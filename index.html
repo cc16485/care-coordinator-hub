@@ -10863,7 +10863,7 @@ async function openClient(seed, tab){
     ['care','team','home'].forEach(k=>{ if(panes[k]) panes[k].innerHTML=note; });
   }
   cpRenderCheckins(); cpRenderPayer(); cpRenderCare(); cpRenderFamily(); cpRenderTeam(); cpRenderChanges(); cpRenderOpenNow();
-  cpRenderCommand(); lpiRender(); if(typeof chMount==='function') chMount(); else { cpRenderChangeLog(); axLogLoad(); callsLoad(); } cpRenderEvvForms(); { const go=()=>{ try{ window.CAG&&window.CAG.mount('cp_agreement'); }catch(e){ console.warn('agreement card', e); } }; if(window.CAG) go(); else { const sc=document.createElement('script'); sc.src='agreement-card.js?v=20261121b'; sc.onload=go; document.head.appendChild(sc); } } { const go=()=>{ try{ window.FSEND&&window.FSEND.mount(); }catch(e){ console.warn('send to family', e); } }; if(window.FSEND) go(); else { const sc=document.createElement('script'); sc.src='family-send.js?v=20261102a'; sc.onload=go; document.head.appendChild(sc); } }
+  cpRenderCommand(); lpiRender(); if(typeof chMount==='function') chMount(); else { cpRenderChangeLog(); axLogLoad(); callsLoad(); } cpRenderEvvForms(); { const go=()=>{ try{ window.CAG&&window.CAG.mount('cp_agreement'); }catch(e){ console.warn('agreement card', e); } }; if(window.CAG) go(); else { const sc=document.createElement('script'); sc.src='agreement-card.js?v=20261130a'; sc.onload=go; document.head.appendChild(sc); } } { const go=()=>{ try{ window.FSEND&&window.FSEND.mount(); }catch(e){ console.warn('send to family', e); } }; if(window.FSEND) go(); else { const sc=document.createElement('script'); sc.src='family-send.js?v=20261102a'; sc.onload=go; document.head.appendChild(sc); } }
   const lslot=document.getElementById('cp_launch');
   if(lslot){ lslot.innerHTML='';
     if(launch&&typeof cqMountProfile==='function') cqMountProfile('cp_launch', launch.id);
@@ -25567,14 +25567,17 @@ async function recRecoverDrop(id){
    with the iPad's own Voice Memos app and add the file here (recAddFile). Never a silent or vague failure. */
 const recEmbedded = () => { try{ return window.self !== window.top; }catch(e){ return true; } };
 const recIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+/* 2026-11-30 (Krystal's home visit would not record: the Hub was open inside the LeadConnector app, which never lets a page use
+   the microphone): say it in the words on her screen, and give her the link to open in Safari, where it records. */
+const REC_IN_APP = 'This screen is inside the LeadConnector (GoHighLevel) app, and that app does not let the Hub use the microphone. Tap Copy the link, open Safari, paste it in the address bar, and record there (cc.mo-care.com on its own records). Or use the backup below.';
 const recAppMode = () => { try{ return !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)); }catch(e){ return false; } };
 function recWhy(e){
   const n = (e && e.name) || '';
   if(n === 'NoRecorder') return recEmbedded()
-    ? 'This screen is inside another app (GoHighLevel), and it does not let the Hub use the microphone. Open cc.mo-care.com on its own in Safari or Chrome to record, or use the backup below.'
+    ? REC_IN_APP
     : 'This browser cannot record. Safari or Chrome can. You can also use the backup below.';
   if(n === 'NotAllowedError' || n === 'SecurityError' || n === 'PermissionDeniedError'){
-    if(recEmbedded()) return 'This screen is inside another app (GoHighLevel), and it does not let the Hub use the microphone. Open cc.mo-care.com on its own in Safari or Chrome to record, or use the backup below.';
+    if(recEmbedded()) return REC_IN_APP;
     if(recIOS()) return 'The microphone is turned off for the Hub on this ' + (/iPhone/.test(navigator.userAgent) ? 'phone' : 'iPad') + '. '
       + (recAppMode() ? 'Close the CC Office app all the way (swipe it up), open it again, and tap Allow when it asks for the microphone.'
         : 'Tap aA in the address bar, then Website Settings, set Microphone to Allow, and press Start again.')
@@ -25588,8 +25591,13 @@ function recWhy(e){
 function recFail(text){
   const err = document.getElementById('recErr'); if(!err) return;
   err.innerHTML = '<b>Not recording.</b> ' + escapeHtmlComms(text)
+    + (text === REC_IN_APP ? '<div style="margin-top:6px"><button type="button" id="recCopyLink" class="primary">Copy the link</button> <span id="recCopied" style="font-size:13px"></span></div>' : '')
     + (REC.kind === 'assessment' ? '<div style="margin-top:6px;color:var(--ink,#16283a)"><b>Backup:</b> open the Voice Memos app and record there. Afterwards, tap <b>Add a recording from this device</b> below and pick the file.</div>' : '');
   err.style.display = 'block';
+  const cp = document.getElementById('recCopyLink');
+  if(cp) cp.onclick = async () => { const u = location.href, said = document.getElementById('recCopied');
+    try{ await navigator.clipboard.writeText(u); said.textContent = 'Copied. Now open Safari and paste it.'; }
+    catch(e){ said.textContent = 'Copy this into Safari: ' + u; } };
   const add = document.getElementById('recAddWrap'); if(add) add.style.display = '';
 }
 /* the backup: a recording made in another app (Voice Memos, a phone) goes up the same private way and is written out */
