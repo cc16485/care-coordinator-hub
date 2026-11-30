@@ -22,6 +22,9 @@
      the Family Circle, the lead and the home visit when the agreement starts (blue boxes to check), the set-up screen picks
      the home visit's level and rate, names are tapped for "Who is signing" and the backup caregiver, numbers open the
      number keypad, and the vehicle boxes are "Not needed" after Decline. Every choice, initial and signature stays a tap.
+     2026-11-30 (Samantha: "i want them to be in the agreement"): Exhibit G on page 19, the card and bank form, has boxes. The server
+     seals the card, account and routing numbers at once and only ever sends back "•••• 1234"; the signature and date there are
+     written at signing when a card or bank account is filled in. No box on "Authorization code": we never take the 3-digit code.
      ============================================================ -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
@@ -311,8 +314,9 @@ let POS=null, saveTimer=null;
 const OFFICE_KEYS=new Set(['level.wellness_care','level.personal_care','level.advanced_care','level.hourly_rate','rates.wellness_care','rates.personal_care','rates.advanced_care',
   'esv.enrolled','esv.once_a_month','esv.every_other_week','esv.regular_visit_day_and_time']);
 const ONE_OF=[['level.wellness_care','level.personal_care','level.advanced_care'],['car.accept','car.decline'],['comm.accept','comm.decline'],['esv.once_a_month','esv.every_other_week'],
+  ['pay.mastercard','pay.visa','pay.discover','pay.amex','pay.other'],['pay.checking','pay.savings','pay.other_2'],   // 2026-11-30 Exhibit G
   ...[1,2,3,4].flatMap(n=>[['c'+n+'.hipaa_yes','c'+n+'.hipaa_no'],['c'+n+'.medical_yes','c'+n+'.medical_no'],['c'+n+'.book_yes','c'+n+'.book_no']])];
-const SERVER_ONLY=k=>k.startsWith('ini.')||k.startsWith('sig.')||k.startsWith('ci.sig.')||k.startsWith('date.')||k==='poa.initials'||k==='ci.client_s_name';
+const SERVER_ONLY=k=>k.startsWith('ini.')||k.startsWith('sig.')||k.startsWith('ci.sig.')||k.startsWith('date.')||k==='poa.initials'||k==='ci.client_s_name'||k==='pay.signature'||k==='pay.date';
 const pad2=n=>String(n).padStart(2,'0');
 const initials=name=>{ const w=String(name||'').trim().split(/\s+/).filter(Boolean); return w.length?(w[0][0]+(w.length>1?w[w.length-1][0]:'')).toUpperCase():''; };
 async function positions(){
@@ -330,14 +334,14 @@ function preview(k){
   return ({ 'date.day':part({day:'numeric'}), 'date.month':part({month:'long'}), 'date.year':part({year:'2-digit'}),
     'ci.client_s_name':A['client.client_s_name']||'', 'sig.client.printed_name':SIGNER.name, 'ci.sig.printed_name':SIGNER.name,
     'sig.client.date':part({month:'numeric',day:'numeric',year:'numeric'}), 'ci.sig.date':part({month:'numeric',day:'numeric',year:'numeric'}),
-    'sig.admin.printed_name':'', 'sig.admin.date':'' })[k];
+    'sig.admin.printed_name':'', 'sig.admin.date':'', 'pay.date':'' })[k];
 }
 const at=f=>{ const [x0,y0,x1,y1]=f.box; return `left:${(x0/6.12).toFixed(3)}%;top:${(y0/7.92).toFixed(3)}%;width:${((x1-x0)/6.12).toFixed(3)}%;height:${((y1-y0)/7.92).toFixed(3)}%`; };
 const centre=f=>{ const [x0,y0,x1,y1]=f.box; return `left:${((x0+x1)/2/6.12).toFixed(3)}%;top:${((y0+y1)/2/7.92).toFixed(3)}%`; };
 /* an initials button starts at the box's left edge and grows into the page margin, so the printed label stays readable */
 const startAt=f=>{ const [x0,y0,x1,y1]=f.box; return `left:${(x0/6.12).toFixed(3)}%;top:${((y0+y1)/2/7.92).toFixed(3)}%`; };
 /* 2026-10-29: the number keypad for numbers, the email keyboard for emails, so less hunting on a tablet */
-const keypad=k=>/phone/.test(k)?'inputmode="tel"':/email/.test(k)?'inputmode="email" autocapitalize="off"':/zip|\.year$|date_of_birth|expiration_date/.test(k)?'inputmode="numeric"':'';
+const keypad=k=>/phone/.test(k)?'inputmode="tel"':/email/.test(k)?'inputmode="email" autocapitalize="off"':/zip|\.year$|date_of_birth|expiration_date|expiration_mm_yy|card_number|account_number|routing_number/.test(k)?'inputmode="numeric"':'';
 /* the vehicle boxes are "complete if Accept above": after Decline they are not needed */
 /* blue while the box still holds what the Hub filled in */
 const isPf=k=>!!PREFILL[k]&&String(A[k]||'').trim()!==''&&String(A[k]).trim()===String(PFV[k]==null?'':PFV[k]).trim();
@@ -424,6 +428,8 @@ function wireFill(again){
     const set={'backup.full_name':A[c+'name'],'backup.relationship_to_client':A[c+'relationship'],'backup.primary_phone':cell||home,'backup.secondary_phone':cell?home:''};
     for(const [k,v] of Object.entries(set)){ if(v) A[k]=v; else delete A[k]; const i=document.querySelector('input[data-k="'+k+'"]'); if(i){ i.value=v||''; i.classList.toggle('pf',isPf(k)); } }
     const y=window.scrollY; soon(); again(); window.scrollTo(0,y); }; });
+  /* 2026-11-30 Exhibit G: the server keeps only "•••• 1234" of a card, account or routing number; tapping that box selects it, so typing replaces the whole number */
+  $('view').querySelectorAll('input[data-k^="pay."]').forEach(i=>{ i.onfocus=()=>{ if(/^\u2022/.test(i.value)) setTimeout(()=>i.select(),0); }; });
   $('view').querySelectorAll('input[data-k]').forEach(i=>{ i.oninput=()=>{ const v=i.value.trim(); if(v) A[i.dataset.k]=i.value; else delete A[i.dataset.k]; i.classList.toggle('pf',isPf(i.dataset.k));
     if(i.dataset.k==='client.client_s_name') document.querySelectorAll('[data-pv="ci.client_s_name"]').forEach(e=>{ e.textContent=i.value; }); soon(); }; });
   $('view').querySelectorAll('[data-t]').forEach(b=>{ b.onclick=()=>{
