@@ -344,7 +344,9 @@
     const cs = checks(a, v), urgent = urgentWhy(a, v);
     const essentialOk = cs.filter((c) => c.essential).every((c) => c.ok), allOk = cs.every((c) => c.ok);
     const blocked = cs.some((c) => c.kind === 'block');
-    return { cs, urgent, blocked, normal: allOk && !blocked, urgentOk: !!urgent && essentialOk && !blocked, exception: isOwner() && essentialOk && !blocked && !allOk,
+    /* 2026-12-01 (Samantha: "dont require anything"): Approve is never held up. The checklist still shows; whatever is open
+       when a plan is approved goes on a "Finish the care plan" card for the person who approved it. */
+    return { cs, urgent, blocked, normal: true, open: cs.filter((c) => !c.ok).map((c) => c.label), urgentOk: !!urgent && essentialOk && !blocked, exception: isOwner() && essentialOk && !blocked && !allOk,
       missingNonessential: cs.filter((c) => !c.essential && !c.ok) };
   }
 
@@ -413,6 +415,10 @@
       v.urgent = { why: g.urgent, finish_by: finishBy(a, v.approved_at), items: g.missingNonessential.map((c) => c.label) };
       await card('finish', a, p, { owner: myEmail(), urgency: 'high', due: v.urgent.finish_by, title: 'Finish ' + (a.client_name || '') + "'s care plan (urgent start)",
         detail: 'Approved for an urgent start. Still to finish: ' + v.urgent.items.join('; ') + '. Due ' + new Date(v.urgent.finish_by).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '.' });
+    } else if (kind === 'normal' && g.open.length) {
+      v.open_at_approval = { at: now(), items: g.open };
+      await card('finish', a, p, { owner: myEmail(), urgency: 'normal', title: 'Finish ' + (a.client_name || '') + "'s care plan",
+        detail: 'Approved with these still open: ' + g.open.join('; ') + '. Fill them in on the care plan when you can (a new version sends the changes on).' });
     } else {
       /* a complete approval finishes an earlier urgent start */
       for (const o of versionsOf(p)) if (o !== v && o.urgent && !o.urgent.done_at) { o.urgent.done_at = now(); o.urgent.done_in = v.n; await closeCard('finish', p, '', 'Finished in version ' + v.n); }
@@ -648,9 +654,10 @@
       h += '<div class="cpv-res" style="margin-top:10px"><b>Care needs for matching</b><div class="cpv-src">Sent to caregiver matching when this is approved, with your name. Untick any that are not right.</div>'
         + (nd.length ? nd.map((x) => '<label style="display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:14px"><input type="checkbox" data-cpvneed="' + E(x.kind) + '"' + (off[x.kind] ? '' : ' checked') + ' style="width:auto;margin-top:3px"><span><b>' + E(x.label) + '</b>: ' + E(x.shown) + ' <span class="cpv-src">(' + E(x.from) + ')</span></span></label>').join('')
           : '<div class="cpv-src">None yet: the visit has no answers that become care needs.</div>') + '</div>';
-      if (g.blocked) h += '<div class="cpv-bad">This plan can\'t be approved while an unsafe issue is open. Change the plan so it\'s safe.</div>';
+      if (g.blocked) h += '<div class="cpv-bad">An unsafe issue is open on this plan. Approve still works, but change the plan so it\'s safe first if you can.</div>';
       h += '<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">'
-        + '<button type="button" class="cpv-b" data-cpva="approve" ' + (g.normal && canApprove() ? '' : 'disabled') + '>Approve version ' + v.n + '</button>'
+        + '<button type="button" class="cpv-b" data-cpva="approve" ' + (canApprove() ? '' : 'disabled') + '>Approve version ' + v.n + '</button>'
+        + (g.open.length ? '<div class="cpv-src">Nothing above is required. ' + g.open.length + ' item' + (g.open.length === 1 ? ' is' : 's are') + ' still open; approving puts ' + (g.open.length === 1 ? 'it' : 'them') + ' on a Finish the care plan card for you.</div>' : '')
         + (g.urgent ? '<button type="button" class="cpv-b cpv-red" data-cpva="approveurgent" ' + (g.urgentOk && canApprove() ? '' : 'disabled') + '>Approve for an urgent start</button>'
           + '<div class="cpv-src">Every safety check and every task\'s instructions are still required. Only the parts marked "can follow" may be finished after, within 3 days or before the second shift.</div>' : '')
         + (g.exception ? '<input class="cpv-f" id="cpvExReason" placeholder="Owner exception: why approve with the rest unfinished"><button type="button" class="cpv-b2" data-cpva="approveexception">Approve with an owner exception</button>' : '')
