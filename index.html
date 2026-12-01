@@ -34332,7 +34332,8 @@ function posPanelHtml(){
          an answer that does not involve digging through deleted records. */
       +((p.holder_history||[]).length?'<div class="field-note" style="margin-top:4px;">'
         +(p.holder_history||[]).map(h=>esc(h.name||h.person)+' · '
-          +String(h.from||'').slice(0,10)+' to '+(h.until?String(h.until).slice(0,10):'now'))
+          /* 2026-12-01: some records end with "to" (Cierra Barber's said "to now" though she left 11-15) */
+          +String(h.from||'').slice(0,10)+' to '+((h.until||h.to)?String(h.until||h.to).slice(0,10):'now'))
           .join('<br>')+'</div>':'')
       /* Only the actions that make sense for where it is now. */
       +(roleCanEdit()?'<div style="display:flex;gap:7px;margin-top:9px;flex-wrap:wrap;">'
