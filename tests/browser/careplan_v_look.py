@@ -120,7 +120,7 @@ async()=>{
   ok('each task shows the six parts; lines without a source are yellow "Ask before approving"', ['When','How to help','Equipment and supplies','Their preferences','Safety','Report to the office if'].every(w=>txt().includes(w)) && c('[data-cpv="task.0.report_if"]').classList.contains('cpv-ask') && c('[data-cpv="task.0.report_if"]').placeholder==='Ask before approving');
   ok('...and where each line came from', /From visit \(family\): safety.falls_note/.test(txt()));
   const ap=()=>c('[data-cpva="approve"]');
-  ok('Approve is locked: report-if, preferences, medicines, the question, the owner reviews and the services tick', ap().disabled && /Report to the office if/i.test(txt()) && /needs an owner's review/.test(txt()) && /I checked that each task/.test(txt()));
+  ok('her rule 12-01 ("dont require anything"): Approve stays open while report-if, medicines, the question, the owner reviews and the services tick are still listed', !ap().disabled && /Nothing above is required/.test(txt()) && /Report to the office if/i.test(txt()) && /needs an owner's review/.test(txt()) && /I checked that each task/.test(txt()));
   ok('no urgent button for a start that is not urgent', !c('[data-cpva="approveurgent"]'));
   ok('"Not needed for this task" is offered on an empty preferences part, never on safety or report-if (and not on a filled equipment part)', !!c('[data-cpva="na"][data-i="0"][data-k="preferences"]') && !c('[data-cpva="na"][data-k="safety"]') && !c('[data-cpva="na"][data-k="report_if"]') && !c('[data-cpva="na"][data-i="0"][data-k="equipment"]'));
   c('[data-cpva="na"][data-i="0"][data-k="preferences"]').click(); await sleep(30);
@@ -137,7 +137,7 @@ async()=>{
   await sleep(1300);
   c('[data-cpva="askdone"]').click(); await sleep(20); c('[data-cpva="scope"]').click(); await sleep(20);
   ok('typed lines are marked written by a person; the services tick records who', CPV._plan(a).versions[0].tasks[0].parts.report_if.edited && CPV._plan(a).versions[0].scope_ok.by==='Krystal Land');
-  ok('still locked: only the owner reviews are left', ap().disabled && CPV.gate(a,CPV._plan(a).versions[0]).cs.filter(x=>!x.ok).every(x=>x.kind==='risk'));
+  ok('only the owner reviews are left, and Approve is open', !ap().disabled && CPV.gate(a,CPV._plan(a).versions[0]).cs.filter(x=>!x.ok).every(x=>x.kind==='risk'));
   /* the owner reviews */
   (0,eval)("ME={ email:'samantha@mo-care.com', name:'Samantha' };"); CPV.open(a.id); await sleep(80);
   const rk=ca('[data-cpva="riskok"]');
@@ -206,7 +206,7 @@ async()=>{
   ok('urgent approval is still locked while a task instruction (report if) is missing', urg().disabled);
   ctype('[data-cpv="task.0.report_if"]','A new bruise or dizziness.'); ctype('[data-cpv="field.medications"]','None.'); await sleep(1300);
   c('[data-cpva="scope"]').click(); await sleep(30);
-  ok('every safety check and instruction done, preferences and the question still open: urgent approval unlocks, normal approval does not', !urg().disabled && ap().disabled && /can follow an urgent start/.test(txt()));
+  ok('every safety check and instruction done, preferences and the question still open: urgent approval and normal approval are both open', !urg().disabled && !ap().disabled && /can follow an urgent start/.test(txt()));
   urg().click(); await sleep(80);
   const uv=CPV._plan(u).versions[0];
   const fb=Date.parse(uv.urgent.finish_by), three=Date.parse(uv.approved_at)+3*864e5;
@@ -222,7 +222,7 @@ async()=>{
   u.visit.acts.transfers={ level:'full' }; u.visit.safety.two_person='yes';
   c('[data-cpva="newver"]').click(); await sleep(60);
   ok('a new version starts clean: no urgent banner, approval or owner reviews carried over from version 1', !CPV._plan(u).versions[1].urgent && !CPV._plan(u).versions[1].approved_by && !/finish by/.test(txt().split('Before approval')[0]) && getComputedStyle(urg()).backgroundColor==='rgb(174, 187, 189)');
-  ok('needs more than one person to transfer, no lift: unsafe, no approval of any kind', /a lift must be in place first/.test(txt()) && ap().disabled && urg().disabled && /can't be approved while an unsafe issue is open/.test(txt()));
+  ok('needs more than one person to transfer, no lift: the unsafe issue is shown in red, and Approve still works (her rule 12-01)', /a lift must be in place first/.test(txt()) && !ap().disabled && /An unsafe issue is open on this plan/.test(txt()));
   CPV.close(); u.visit.acts.transfers={ level:'none' }; u.visit.safety.two_person='';
   window.__hoyer=true; await HV.open({ leadId:'lead_mcd' }); await sleep(100);
   const m=HV._st.a; Object.assign(m.visit.safety,{ falls:'no', lives_alone:'no', oxygen:'no', decline:'no', summon:'phone', hazards:['none'], allergies_ok:'yes', ec_ok:'yes' });
@@ -230,7 +230,7 @@ async()=>{
   m.visit.safety.ec={ name:'Ann Lee (fake)', phone:'(417) 555-0101' };
   q('[data-hvs="10"]').click(); await sleep(20); q('[data-hva="finish"]').click(); await sleep(700);
   CPV.open(m.id); await sleep(100);
-  ok('a lift task for a Medicaid client: blocked as outside our Medicaid services', /Transfer - Hoyer Lift for a Medicaid client is outside our Medicaid services/.test(txt()) && ap().disabled);
+  ok('a lift task for a Medicaid client: flagged as outside our Medicaid services (Approve still open)', /Transfer - Hoyer Lift for a Medicaid client is outside our Medicaid services/.test(txt()) && !ap().disabled);
   CPV.close(); window.__hoyer=false;
   /* ---------- a failed draft ---------- */
   window.__draftFail=true; const fa={ id:'asm_fail', lead_id:'lead_betty', client_name:'Betty Harlow (fake)', status:'Completed', visit:JSON.parse(JSON.stringify(a.visit)) }; DATA.care_assessments.push(fa);

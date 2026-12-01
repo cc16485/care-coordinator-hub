@@ -93,7 +93,7 @@ async()=>{
   q('[data-hvs="10"]').click(); await sleep(20); q('[data-hva="finish"]').click(); await sleep(600);
   CPV.open(a.id); await sleep(150);
   ok('the care plan screen shows each line\'s mark (seen, family)', /From visit \(seen at the visit\): equipment/.test(txt()) && /From visit \(family\): acts.bathing.level/.test(txt()), txt().match(/From visit[^\n]{0,60}/g));
-  ok("doesn't match is on the checklist and holds approval", /Doesn't match: Equipment/.test(txt()) && c('[data-cpva="approve"]').disabled);
+  ok("doesn't match is on the checklist (Approve stays open, her rule 12-01)", /Doesn't match: Equipment/.test(txt()) && !c('[data-cpva="approve"]').disabled);
   ok('missed or unclear is a question that can follow an urgent start', /Missed or unclear: Evening medicines\. Ask which is right\. \(can follow an urgent start\)/.test(txt()));
   ok('the care needs for matching are listed for the approver, each ticked', /Care needs for matching/.test(txt()) && ca('[data-cpvneed]').length===nd.length+1 && ca('[data-cpvneed]').every(x=>x.checked), ca('[data-cpvneed]').length);
   const tr=c('[data-cpvneed="need_transportation"]'); tr.checked=false; tr.dispatchEvent(new Event('change',{bubbles:true})); await sleep(30);
