@@ -15488,13 +15488,16 @@ async function hubAsmtBook(leadId){
       const hits=(who.busy||[]).filter(b=>{ const bs=Date.parse(b.s), be=Date.parse(b.e); return b.hard?(bs<en.getTime()&&be>st.getTime()):(bs<w1&&be>w0); });
       const hard=hits.some(b=>b.hard), inHrs=hrs.some(x=>hm>=x.from && (String(Math.floor((m+MIN)/60)).padStart(2,'0')+':'+String((m+MIN)%60).padStart(2,'0'))<=x.to);
       const lab=st.toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit'});
+      /* 2026-12-01 (Samantha: "we can trump an interview for booking an assessment because Samantha can jump in and do the
+         interview video, or cancel it"): an interview never stops a booking; it is shown calmly, not as a problem */
+      const ivOnly=hits.length&&hits.every(b=>b.what==='Interview');
       const note=hard?'has an assessment':hits.length?[...new Set(hits.map(b=>b.what))].join(', '):'';
-      h+='<button class="secondary" data-t="'+esc(st.toISOString())+'" data-n="'+esc(note)+'"'+(hard?' disabled':'')+' style="font-size:12.5px;padding:4px 10px;'+(hits.length?'border-style:dashed;border-color:#B91C1C;':!inHrs?'color:#8a94a0;background:#F6F8FA;':'font-weight:700;')+'">'+esc(lab)
-        +(note?' <span style="font-size:11px;color:'+(hits.length?'#B91C1C':'#6b7280')+';">'+esc(note)+'</span>':'')+'</button>';
+      h+='<button class="secondary" data-t="'+esc(st.toISOString())+'" data-n="'+esc(note)+'"'+(hard?' disabled':'')+' style="font-size:12.5px;padding:4px 10px;'+(ivOnly?'border-style:dashed;border-color:#B45309;':hits.length?'border-style:dashed;border-color:#B91C1C;':!inHrs?'color:#8a94a0;background:#F6F8FA;':'font-weight:700;')+'">'+esc(lab)
+        +(note?' <span style="font-size:11px;color:'+(ivOnly?'#B45309':hits.length?'#B91C1C':'#6b7280')+';">'+esc(note)+'</span>':'')+'</button>';
     }
     box.innerHTML=h+'</div>';
     box.querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>{ box.querySelectorAll('button[data-t]').forEach(x=>x.className='secondary'); b.className='primary'; pick=b.getAttribute('data-t'); go.disabled=false;
-      const n=b.getAttribute('data-n'); msg.textContent=n?('This sits on '+n+' for '+first+'. You\'ll need to move it by hand.'):''; });
+      const n=b.getAttribute('data-n'); msg.textContent=n==='Interview'?('Fine to book: '+first+'\'s interview then goes to Samantha by video, or gets cancelled.'):n?('This sits on '+n+' for '+first+'. You\'ll need to move it by hand.'):''; });
   };
   const loadPeople=async()=>{
     const r=await hubAsmtCall({ action:'office_people' });
@@ -15551,7 +15554,7 @@ async function hubAsmtBook(leadId){
       email:v('haEmail'), client_name:v('haClient'), relationship:v('haRel'), address:v('haAddr'), notes:v('haNotes'), send_confirmation:true, coordinator_id:(PEOPLE&&ov.querySelector('#haWho').value)||'' });
     if(!r.ok){ go.disabled=false; msg.innerHTML='<span style="color:var(--red);">'+esc(r.error||('Could not book ('+r.status+')'))+'</span>'; if(r.taken){ pick=''; loadSlots(); } return; }
     msg.innerHTML='<b style="color:var(--teal);">Booked: '+esc(r.day)+' at '+esc(r.time)+' with '+esc(r.coordinator)+'.</b> '+esc(r.note||'')
-      +((r.clashes||[]).length?'<div style="margin-top:6px;color:#B91C1C;"><b>✗ Move by hand:</b> '+esc(r.coordinator)+' has '+(r.clashes||[]).map(c=>esc(c.who)+' at '+esc(c.time)).join(', ')+'. They show with a red ✗ on Interviews.</div>':'');
+      +((r.clashes||[]).length?'<div style="margin-top:6px;color:#92400E;"><b>Hand over:</b> '+esc(r.coordinator)+' had '+(r.clashes||[]).map(c=>esc(c.who)+' at '+esc(c.time)).join(', ')+'. An interview goes to Samantha by video, or cancel it; it shows with a red ✗ on Interviews.</div>':'');
     pick=''; go.disabled=true;
     try{ if(typeof loadFromSupabase==='function') await loadFromSupabase(); }catch(_){}
     loadList(); { const keep=PEOPLE&&ov.querySelector('#haWho').value, d=ov.querySelector('#haDay').value; if(PEOPLE){ await loadPeople(); ov.querySelector('#haWho').value=keep; ov.querySelector('#haDay').value=d; drawTimes(); } else loadSlots(); }
