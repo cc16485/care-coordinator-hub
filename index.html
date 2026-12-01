@@ -7659,7 +7659,7 @@ The HomeTogether team</pre>
 <script src="video-interviews.js?v=2"></script><script src="interview-handover.js?v=1"></script><!-- 1547 (2026-11-18): Hand an interview to someone else --><!-- Katlin video interviews, Stage A (2026-11-17); Video per block of hours (1541) -->
 <script src="overnight-handoff.js?v=2"></script><!-- Overnight Handoff (2026-10-29): behind ops_settings.overnight_handoff_live --><!-- My Work, tidier (2026-10-22, her mockup): behind ops_settings.mywork_tidy_live -->
 <script src="team-work.js?v=8"></script><script src="cc-followups.js?v=1"></script><script src="ops-board.js?v=11"></script><script src="cara-steps.js?v=2"></script><!-- 2026-11-18 Cara's ready steps on call cards (switch cara_steps_live) --><script src="board-feeds.js?v=7"></script><script src="ask-panel.js?v=4"></script><script src="ask-start.js?v=1"></script><script src="card-threads.js?v=3"></script><!-- 2026-11-08 Card conversations (switch card_threads_live) --><!-- 2026-11-05 Operations Board (switch ops_board_live); 2026-11-07 new layout (switch ops_board_lanes_live) --><script src="calmer-mywork.js?v=3"></script><!-- 2026-11-05 Calmer My Work (switch calmer_mywork_live) --><!-- 2026-11-05 Follow-ups (switch cc_followups_live) --><script src="cara-p1.js?v=9"></script><script src="last-minute.js?v=2"></script><script src="cara-board.js?v=7"></script><script src="cara-run.js?v=2"></script><script src="caregiver-preview.js?v=6"></script><script src="client-driving.js?v=2"></script><script src="family-notes.js?v=1"></script><script src="profile-cards.js?v=1"></script><script src="shift-link-pilot.js?v=1"></script><script src="life-story.js?v=1"></script><script src="rec-parts.js?v=2"></script>
-<script src="careplan-v.js?v=6"></script><script src="health-update.js?v=5"></script><script src="ask-cara.js?v=3"></script><!-- health news from calls, reviewed and sent to AxisCare (2026-11-07) --><script src="home-visit.js?v=17"></script><!-- Cara response board (2026-10-24), switched by ops_settings.cara_board_live --><!-- Let Cara run it (Cara Phase 2 Part A, 2026-10-24), switched by ops_settings.cara_run_live --><!-- Cara Phase 1 (2026-10-23): the new Today, Cara recommends, Send Cara's list; switched by ops_settings.cara_today_live --><!-- Team Work (Stage 1, 2026-10-18): the on-duty pile, switched by ops_settings.team_work_live -->
+<script src="careplan-v.js?v=7"></script><script src="health-update.js?v=5"></script><script src="ask-cara.js?v=3"></script><!-- health news from calls, reviewed and sent to AxisCare (2026-11-07) --><script src="home-visit.js?v=17"></script><!-- Cara response board (2026-10-24), switched by ops_settings.cara_board_live --><!-- Let Cara run it (Cara Phase 2 Part A, 2026-10-24), switched by ops_settings.cara_run_live --><!-- Cara Phase 1 (2026-10-23): the new Today, Cara recommends, Send Cara's list; switched by ops_settings.cara_today_live --><!-- Team Work (Stage 1, 2026-10-18): the on-duty pile, switched by ops_settings.team_work_live -->
 <script src="my-work-tiers.js?v=2"></script><!-- My Work tiers (Stage 2, 2026-10-18): grouped Today, switched by ops_settings.my_work_tiers_live -->
 <script src="team-actions.js?v=3"></script><script src="ask-help.js?v=1"></script><!-- tracked Ask for help (Stage 2, 2026-10-19), ops_settings.ask_help_live --><!-- Springfield structure (2026-10-17): help, team support, decision, transfer -->
 <script src="desk.js?v=18"></script>
@@ -12658,6 +12658,37 @@ async function lpConvertLead(){
     const pg=ov.querySelector('#ccvPeople'); if(pg) pg.onclick=()=>{ close(); openClient({ lead_id:l.id },'family'); };
   };
 }
+
+/* Automatic Create in AxisCare (Samantha 2026-11-30, decision B of the visit-to-caregivers chain: "create the AxisCare
+   client automatically at Approve, only when the agreement is signed"). Called when a care plan is approved. Same server
+   steps and checks as the button above: AxisCare is searched first, and any possible match, a failed search, or any blocker
+   (the agreement not signed yet) stops it, so a person decides; nothing is ever guessed. Never throws.
+   Resolves { ok, ax, why, created }. */
+async function ccvAuto(l){
+  try{
+    if(!l) return { ok:false, why:'This visit is not linked to a lead, so the client could not be set up in AxisCare from it.' };
+    if(l.axiscare_client_id) return { ok:true, ax:String(l.axiscare_client_id) };
+    const found=await ckFind(ckQuery({phones:[l.phone,l.client_phone],first:l.client_first_name,last:l.client_last_name,dob:l.client_dob}), l.id, false);
+    const hits=(found.clients||[]).filter(m=>m.axiscare_client_id);
+    if(hits.length) return { ok:false, why:'AxisCare may already have this client ('+hits.map(m=>m.name+' #'+m.axiscare_client_id).join(', ')+'). Open the lead and press Create in AxisCare to pick the right record.' };
+    if(found.note) return { ok:false, why:found.note+' Open the lead and press Create in AxisCare.' };
+    let pv; try{ pv=await ccvCall({action:'preview',lead_id:l.id}); }catch(e){ pv={error:String(e.message||e)}; }
+    if(pv.linked){ l.axiscare_client_id=String(pv.linked); await persist('leads', l); return { ok:true, ax:String(pv.linked) }; }
+    if(pv.error||!pv.plan) return { ok:false, why:'Could not build the AxisCare record: '+(pv.error||'no answer')+'.' };
+    const P=pv.plan;
+    if(!P.ok) return { ok:false, why:'Not created in AxisCare yet: '+(P.blockers||[]).join(' ') };
+    let out; try{ out=await ccvCall({action:'convert',lead_id:l.id,phone_type:P.client.homePhone!=null?'home':'mobile'}); }catch(e){ out={outcome:'error',detail:String(e.message||e)}; }
+    if(out.outcome!=='created'&&out.outcome!=='reused') return { ok:false, why:'Not created in AxisCare: '+((out.blockers||[]).join(' ')||out.detail||out.error||out.outcome)+'.' };
+    LeadRules.setStatus(l, 'Converted', { by:(ccActor()||{}).email, why:'AxisCare client created (#'+out.axiscare_client_id+') when the care plan was approved' });
+    l.axiscare_client_id=String(out.axiscare_client_id); l.axiscare_convert=out.record;
+    await persist('leads', l);
+    try{ await jcConnect(l, String(out.axiscare_client_id), 'convert', P.client_name); }catch(e){}
+    try{ if(l.soc) await socReadyCheck(l); }catch(e){}
+    try{ renderLeads(); }catch(e){}
+    return { ok:true, ax:String(out.axiscare_client_id), created:out.outcome, hand_steps:out.hand_steps||[] };
+  }catch(e){ return { ok:false, why:'Could not set up the client in AxisCare: '+String(e.message||e) }; }
+}
+window.ccvAuto=ccvAuto;
 
 /* ── Change 3: answer an AxisCare status change ──────────────────────────
    Only a person's answer changes the hub. "Care ended" ends the Journey and

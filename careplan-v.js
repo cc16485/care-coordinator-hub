@@ -130,12 +130,14 @@
     return FIELDS.filter(([k]) => v.fields && v.fields[k] && v.fields[k].text).map(([k, l]) => l + ': ' + v.fields[k].text).join('\n')
       + (v.tasks || []).map((t) => '\nTask ' + t.name + ': ' + PARTS.map(([k, l]) => { const x = t.parts && t.parts[k]; const tx = k === 'how' ? ((x && x.steps) || []).map((s) => s.text).join(' / ') : x && x.text; return tx ? l + ': ' + tx : ''; }).filter(Boolean).join('; ')).join('');
   }
-  async function request(a, base) {
+  async function request(a, base, p, v) {
     const facts = window.HV && HV.factsFor ? HV.factsFor(a) : [];
     const sess = await sb.auth.getSession(), tok = sess && sess.data && sess.data.session && sess.data.session.access_token;
     if (!tok) throw new Error('Sign in again, then tap Try again.');
     const r = await fetch(CONFIG.supabase_url + '/functions/v1/ai-draft-careplan', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode: 'visit', assessment_id: String(a.id), client: String(a.client_name || '').split(/\s+/)[0], facts, call: callDraft(a), earlier: planText(base), week: (a.visit || {}).week || {} }) });
+      /* plan_id + version (2026-11-30): the server keeps the draft in this plan itself, so a closed page can't lose it */
+      body: JSON.stringify({ mode: 'visit', assessment_id: String(a.id), client: String(a.client_name || '').split(/\s+/)[0], facts, call: callDraft(a), earlier: planText(base), week: (a.visit || {}).week || {},
+        plan_id: p ? p.id : undefined, version: v ? v.n : undefined }) });
     const d = await r.json().catch(() => null);
     if (!r.ok || !d || d.error) throw new Error((d && d.error) || 'The drafting service answered ' + r.status);
     return d;
@@ -154,9 +156,15 @@
     v.asks = [...new Set((v.asks || []).concat(d.asks || d.ask || []))];
     v.draft = { at: d.at || now(), model: d.model || '', parts: (d.parts || []).map((x) => x.rec), parts_waiting: d.parts_waiting || 0, dropped: d.dropped || 0 };
   }
+  const RUNNING = {};
   async function draft(a, opts) {
     opts = opts || {};
     const p = ensurePlan(a);
+    if (RUNNING[p.id]) return;
+    RUNNING[p.id] = 1;
+    try { await draftRun(a, opts, p); } finally { RUNNING[p.id] = 0; }
+  }
+  async function draftRun(a, opts, p) {
     let v = latest(p);
     const base = approvedOf(p) || (v && v.status === 'before' ? v : null);
     let fresh = false;
@@ -165,7 +173,7 @@
     const was = fresh || !(v.tasks || []).length ? 'drafting' : v.status; v.status = was === 'draft' ? 'draft' : 'drafting'; v.drafting_since = now(); delete v.error;
     await save(p, a); paint(a);
     try {
-      const d = await request(a, base);
+      const d = await request(a, base, p, v);
       merge(v, d); v.status = 'draft'; delete v.drafting_since;
       (v.history = v.history || []).push({ at: now(), by: me() || 'The Hub', what: opts.from === 'recording' ? 'Updated from the recording (edited lines kept)' : 'Draft written from the visit' });
       await save(p, a);
@@ -177,6 +185,16 @@
       await card('draft_failed', a, p, { title: 'Care plan draft failed: ' + (a.client_name || 'client'), detail: v.error + ' Open the care plan and tap Try again.', urgency: 'high', due: now() });
     }
     paint(a);
+  }
+  /* a draft stuck at Drafting (the page that started it closed before the server could keep it, as happened 11-30) is
+     started again by the next coordinator or owner who looks at the client, once, after 6 minutes */
+  const RESCUE = {};
+  function rescue(a) {
+    const p = planFor(a); if (!p || !canApprove()) return;
+    const v = latest(p); if (!v || v.status !== 'drafting' || (v.tasks || []).length || RUNNING[p.id]) return;
+    const since = Date.parse(v.drafting_since || v.created_at || '') || 0;
+    if (!since || Date.now() - since < 6 * 6e4 || (RESCUE[p.id] && Date.now() - RESCUE[p.id] < 15 * 6e4)) return;
+    RESCUE[p.id] = Date.now(); draft(a, { from: v.from === 'recording' ? 'recording' : 'visit' });
   }
   /* finishing the visit starts the draft by itself; nothing waits on the iPad */
   function autoDraft(a) { if (!a || !a.visit) return; a.visit.finished_by_email = a.visit.finished_by_email || myEmail(); draft(a, { from: 'visit' }); }
@@ -397,8 +415,10 @@
     }
     log(v, 'Approved' + (kind === 'urgent' ? ' for an urgent start' : kind === 'exception' ? ' with an owner exception: ' + v.exception_reason : ''));
     await closeCard('review', p, '', 'Approved');
-    await save(p, a); S.msg = 'Approved. Send it to AxisCare when you are ready.'; render();
+    await save(p, a); S.msg = 'Approved. Setting up AxisCare and the caregiver packet now; this takes about a minute.'; render();
     if (items.length) await sendNeeds(a, p, v);
+    await chain(a, p, v);
+    S.msg = v.chain && v.chain.done ? 'Approved and sent: AxisCare and the caregiver packet are set. Caregivers get it before their first shift.' : 'Approved. Not everything could be sent; see What happened next below.'; render();
   }
   async function newFrom(n) {
     const a = S.a, p = ensurePlan(a), base = versionsOf(p).find((v) => v.n === n); if (!base) return;
@@ -415,10 +435,17 @@
     const p = t.parts || {}, line = (k, l) => { const x = p[k]; if (k === 'how') { const st = ((x && x.steps) || []).map((s, i) => (i + 1) + '. ' + s.text); return st.length ? l.toUpperCase() + ':\n' + st.join('\n') : ''; } return x && x.text && !x.na ? l.toUpperCase() + ': ' + x.text : ''; };
     return PARTS.map(([k, l]) => line(k, l)).filter(Boolean).join('\n').slice(0, 2000);
   }
+  /* the Send button: the same steps the chain runs, shown on the screen */
   async function send() {
     const a = S.a, p = planFor(a), v = cur(); if (!v || ['approved', 'active'].indexOf(v.status) < 0) return;
+    const r = await sendCore(a, p, v, (m) => { S.busy = m; render(); });
+    S.busy = ''; if (!r.ok) S.msg = r.why; render();
+  }
+  /* AxisCare tasks + the care plan note from one approved version. Resolves { ok, why }; never throws. */
+  async function sendCore(a, p, v, say) {
+    say = say || (() => {});
     const lead = leadOf(a), ax = String(a.axiscare_client_id || (lead && lead.axiscare_client_id) || '').trim();
-    if (!/^\d+$/.test(ax)) { S.msg = 'This client is not in AxisCare yet. Create them in AxisCare first; the plan stays approved.'; return render(); }
+    if (!/^\d+$/.test(ax)) return { ok: false, why: 'This client is not in AxisCare yet. Create them in AxisCare first; the plan stays approved.' };
     if (!a.axiscare_client_id) { a.axiscare_client_id = ax; try { await persist('care_assessments', a); } catch (e) {} }
     /* the approved version becomes the plan's current text, which careplan-tasks and the rest of the Hub read */
     FIELDS.forEach(([k]) => { p[k] = ((v.fields || {})[k] || {}).text || ''; });
@@ -430,14 +457,13 @@
       + 'IF SOMETHING GOES WRONG\n\n' + emText(a) + '\n\n'
       + FIELDS.filter(([k]) => p[k]).map(([k, l]) => l.toUpperCase() + ':\n' + p[k]).join('\n\n');
     const note = full.slice(0, 6000), cut = full.length > 6000;
-    S.busy = 'Reading what AxisCare already has…'; render();
+    say('Reading what AxisCare already has…');
     let pv; try { pv = await cptCall({ action: 'preview', plan_id: p.id }); } catch (e) { pv = { error: String(e.message || e) }; }
-    if (pv.error || pv.outcome === 'no_axiscare_id' || pv.outcome === 'fix_tasks') { S.busy = ''; S.msg = 'Nothing was sent. ' + (pv.error || pv.detail || (pv.task_errors || []).join(' ')); return render(); }
+    if (pv.error || pv.outcome === 'no_axiscare_id' || pv.outcome === 'fix_tasks') return { ok: false, why: 'Nothing was sent to AxisCare. ' + (pv.error || pv.detail || (pv.task_errors || []).join(' ')) };
     const upd = (pv.tasks || []).filter((x) => x.state === 'different').map((x) => +x.task.adl_id);
-    S.busy = 'Sending to AxisCare…'; render();
+    say('Sending to AxisCare…');
     let out; try { out = await cptCall({ action: 'push', plan_id: p.id, note_text: note, update: upd, remove: [] }); } catch (e) { out = { error: String(e.message || e) }; }
-    S.busy = '';
-    if (!out || !out.record) { v.push = { at: now(), by: me(), error: (out && (out.error || (out.task_errors || []).join(' '))) || 'Nothing was sent.', verified: false }; log(v, 'Send to AxisCare failed: ' + v.push.error); await save(p, a); return render(); }
+    if (!out || !out.record) { v.push = { at: now(), by: me(), error: (out && (out.error || (out.task_errors || []).join(' '))) || 'Nothing was sent.', verified: false }; log(v, 'Send to AxisCare failed: ' + v.push.error); await save(p, a); return { ok: false, why: 'AxisCare: ' + v.push.error }; }
     const rb = out.record.readback || [];
     const verified = rb.length === (v.tasks || []).length && rb.every((x) => x.in_axiscare && x.as_planned) && !out.record.readback_error;
     v.push = { at: out.record.at, by: me(), steps: out.record.steps || [], readback: rb, readback_error: out.record.readback_error || null, verified, others: (pv.others || []).map((o) => o.name), note_cut: cut ? full.length : 0 };
@@ -448,8 +474,107 @@
       a.status = 'Pushed to AxisCare'; a.pushed_to_axiscare = true; a.pushed_at = now(); try { await persist('care_assessments', a); } catch (e) {}
       log(v, 'Sent to AxisCare and every task read back');
     } else { p.axiscare_synced = false; log(v, 'Sent to AxisCare, not every task confirmed'); }
-    await save(p, a); render();
+    await save(p, a);
+    return verified ? { ok: true } : { ok: false, why: 'Sent to AxisCare, but not every task reads back as planned. Open the care plan to see which.' };
   }
+
+  /* ---------- after Approve, everything else on its own (Samantha 2026-11-30: "I want this to happen automatically every
+     time a care coordinator completed a home assessment"; her yes to A: the one Approve stop stays, B: the AxisCare client is
+     created at Approve when the agreement is signed, C: the client waiting now goes first). In order: the client in AxisCare (ccvAuto keeps
+     the duplicate check and the signed-agreement rule), the plan's tasks and note in AxisCare (read back), then the caregiver
+     packet built from the approved plan and set to send automatically (care-packet-watch texts each caregiver scheduled in
+     the next 3 days a link; nothing is texted from here). Anything not finished is one My Work card with what is left, and
+     "Finish the rest" on the plan runs it again (every step is safe to repeat). ---------- */
+  const CHAIN = {};
+  const STEP_W = { client: 'AxisCare client', tasks: 'Tasks in AxisCare', packet: 'Caregiver packet' };
+  async function chain(a, p, v) {
+    if (!a || !p || !v || ['approved', 'active'].indexOf(v.status) < 0 || CHAIN[p.id]) return;
+    CHAIN[p.id] = 1;
+    const say = (m) => { if (S.a === a) { S.busy = m; render(); } };
+    const c = v.chain = { at: now(), by: me(), steps: {} };
+    try {
+      const lead = leadOf(a);
+      let ax = String(a.axiscare_client_id || (lead && lead.axiscare_client_id) || '').trim();
+      if (/^\d+$/.test(ax)) c.steps.client = { ok: true, ax, how: 'already' };
+      else {
+        say('Setting ' + (a.client_name || 'the client') + ' up in AxisCare…');
+        const r = typeof window.ccvAuto === 'function' ? await window.ccvAuto(lead) : { ok: false, why: 'Reload the Hub, then tap Finish the rest.' };
+        c.steps.client = r.ok ? { ok: true, ax: r.ax, how: r.created || 'linked', hand_steps: r.hand_steps || [] } : { ok: false, why: r.why };
+        if (r.ok) { ax = r.ax; a.axiscare_client_id = ax; try { await persist('care_assessments', a); } catch (e) {} }
+      }
+      if (!/^\d+$/.test(ax)) c.steps.tasks = { ok: false, why: 'Waits for the client to be in AxisCare.' };
+      else if (v.status === 'active' && v.push && v.push.verified) c.steps.tasks = { ok: true, how: 'already' };
+      else { const r = await sendCore(a, p, v, say); c.steps.tasks = r.ok ? { ok: true } : { ok: false, why: r.why }; }
+      say('Building the caregiver packet…');
+      c.steps.packet = await packetFromPlan(a, v, ax);
+    } catch (e) {
+      c.error = String((e && e.message) || e);
+    } finally { CHAIN[p.id] = 0; }
+    const bad = Object.keys(STEP_W).filter((k) => !c.steps[k] || !c.steps[k].ok);
+    c.done = !bad.length && !c.error;
+    log(v, c.done ? 'Sent on by itself: AxisCare client, tasks and the caregiver packet' : 'Sent on by itself, not finished: ' + bad.map((k) => STEP_W[k]).join(', '));
+    await save(p, a);
+    const name = a.client_name || 'the client';
+    if (c.done) await closeCard('chain', p, '', 'Everything sent');
+    else await card('chain', a, p, { reopen: true, urgency: 'high', due: now(), title: 'Finish sending ' + name + "'s care plan",
+      detail: bad.map((k) => STEP_W[k] + ': ' + ((c.steps[k] && c.steps[k].why) || c.error || 'not done')).join(' ') + ' Then open the care plan and tap Finish the rest.' });
+    if (S.a === a) { S.busy = ''; render(); }
+  }
+
+  /* the caregiver packet's notes, from the approved plan only. Left out on purpose: the diagnosis list, medicines, door and
+     lockbox codes, family phone numbers (the office calls the family). The task wording is the same as AxisCare's. */
+  function packetAbout(a, v) {
+    const vis = (a && a.visit) || {}, st = vis.story || {}, home = vis.home || {};
+    const first = String(st.called || '').trim() || String(a.client_name || '').trim().split(/\s+/)[0] || 'the client';
+    const out = [];
+    if (String(st.called || '').trim()) out.push('What they like to be called: ' + String(st.called).trim());
+    const allg = String(vis.allergies || '').trim(); out.push('Allergies: ' + (allg || 'none known'));
+    if (String(home.pets_note || '').trim()) out.push('Pets: ' + String(home.pets_note).trim());
+    if (String(home.parking || '').trim()) out.push('Parking: ' + String(home.parking).trim());
+    const shift = (vis.shift || []).filter((r) => r && String(r.what || '').trim());
+    if (shift.length) out.push('\nA TYPICAL SHIFT\n' + shift.map((r) => (r.t ? r.t + '  ' : '') + String(r.what).trim()).join('\n'));
+    const tasks = (v.tasks || []).map((t) => {
+      const days = (t.days || []).map((d) => (AX_DAYS.find((x) => x[0] === d) || [0, d])[1]).join(', ');
+      const when = +t.require === 2 ? 'as needed' : WHEN[+t.when || 0];
+      return '• ' + t.name + (days || when ? ' (' + [days, when].filter(Boolean).join('; ') + ')' : '') + '\n' + instructions(t);
+    });
+    if (tasks.length) out.push('\nWHAT YOU WILL HELP WITH\n' + tasks.join('\n\n'));
+    const em = emergency(a).map((b) => {
+      if (b.key !== 'warn') return b;
+      const lines = String(b.text).split('\n').filter((x) => !/^If anything changes with /.test(x));   /* never a diagnosis by name */
+      return lines.length ? Object.assign({}, b, { text: lines.join('\n') }) : null;
+    }).filter(Boolean);
+    out.push('\nIF SOMETHING GOES WRONG\n' + em.map((b) => b.title + ':\n' + b.text).join('\n\n'));
+    let txt = out.join('\n');
+    if (txt.length > 7900) txt = txt.slice(0, 7800).replace(/\n[^\n]*$/, '') + '\n\n(More is in AxisCare under ' + first + "'s tasks.)";
+    return { first: first.slice(0, 40), about: txt };
+  }
+  async function pkCall(body) {
+    const { status, data } = await callAction('care-packet', body);
+    if (!data || status >= 400) throw new Error((data && data.error) || ('The packet service answered ' + status));
+    return data;
+  }
+  /* builds or updates the client's packet; a new approved plan makes a new packet version, so caregivers confirm again */
+  async function packetFromPlan(a, v, ax) {
+    try {
+      if (typeof callAction !== 'function') return { ok: false, why: 'Reload the Hub, then tap Finish the rest.' };
+      const lead = leadOf(a), who = { ax: /^\d+$/.test(String(ax || '')) ? String(ax) : '', lead_id: lead ? String(lead.id) : '' };
+      if (!who.ax && !who.lead_id) return { ok: false, why: 'This visit is not linked to a lead or an AxisCare client.' };
+      const g = await pkCall(Object.assign({ action: 'get' }, who)), cur = g.packet;
+      const { first, about } = packetAbout(a, v);
+      let sugg = [];
+      try { const r = await pkCall(Object.assign({ action: 'suggest', about }, who)); sugg = (r.suggestions || []).map((x) => x.topic); } catch (e) {}
+      const items = ((cur && cur.items) || []).map((x) => ({ topic: x.topic, notes: x.notes || '' }));
+      sugg.forEach((k) => { if (k && items.length < 12 && !items.some((x) => x.topic === k)) items.push({ topic: k, notes: '' }); });
+      const ready = items.length > 0;
+      const sv = await pkCall(Object.assign({ action: 'save', client_first: first, about, items, ready, base_version: cur ? cur.version : undefined }, who));
+      const pk = sv.packet || {};
+      if (!ready) return { ok: false, packet_id: pk.id, why: 'The packet is saved, but no how-to topic fit, so it is not ready for caregivers. Open the Caregiver packet card on the Care tab, pick at least one topic and tick Ready.' };
+      if (!pk.auto_send) await pkCall({ action: 'auto_set', packet_id: pk.id, on: true });
+      return { ok: true, packet_id: pk.id, version: pk.version, topics: items.length, changed: !cur || !!sv.changed };
+    } catch (e) { return { ok: false, why: 'The caregiver packet: ' + String((e && e.message) || e) }; }
+  }
+
 
   /* ---------- the review screen ---------- */
   const S = { a: null, n: null, msg: '', busy: '' };
@@ -551,6 +676,22 @@
       + ((cn.unticked || []).length ? '<div class="cpv-src">Left out by the approver: ' + E(cn.unticked.join(', ')) + '</div>' : '')
       + (cn.status === 'partly' || cn.status === 'failed' || cn.status === 'waiting' ? '<button type="button" class="cpv-b2" style="margin-top:6px" data-cpva="needsretry">Try again now</button>' : '') + '</div>';
   }
+  /* what the automatic steps after Approve did (2026-11-30) */
+  function chainHtml(v) {
+    if (['approved', 'active'].indexOf(v.status) < 0) return '';
+    const c = v.chain;
+    if (!c) return '<div class="cpv-card"><h2>What happened next</h2><div class="cpv-src">Approved before AxisCare and the caregiver packet were set up by themselves.</div>'
+      + '<button type="button" class="cpv-b" style="margin-top:10px" data-cpva="chain" ' + (S.busy ? 'disabled' : '') + '>Set up AxisCare and the caregiver packet now</button></div>';
+    const line = (k) => { const x = c.steps[k] || { ok: false, why: c.error || 'not done' };
+      const how = k === 'client' && x.ok ? (x.how === 'already' ? 'already in AxisCare (#' + x.ax + ')' : 'created in AxisCare (#' + x.ax + ')' + ((x.hand_steps || []).length ? '. Still by hand in AxisCare: ' + x.hand_steps.join('; ') : ''))
+        : k === 'tasks' && x.ok ? (x.how === 'already' ? 'already sent' : 'sent and read back')
+        : k === 'packet' && x.ok ? 'ready, version ' + x.version + ', ' + x.topics + ' how-to topic' + (x.topics === 1 ? '' : 's') + '; sends itself to each caregiver before their first shift' : (x.why || '');
+      return '<div class="cpv-res">' + (x.ok ? '✓ ' : '✗ ') + '<b>' + E(STEP_W[k]) + '</b> <span class="cpv-src">' + E(how) + '</span></div>'; };
+    return '<div class="cpv-card"><h2>What happened next</h2>' + Object.keys(STEP_W).map(line).join('')
+      + '<div class="cpv-src">' + E(new Date(c.at).toLocaleString()) + (c.by ? ' by ' + E(c.by) : '') + '</div>'
+      + (c.done ? '' : '<button type="button" class="cpv-b" style="margin-top:10px" data-cpva="chain" ' + (S.busy ? 'disabled' : '') + '>Finish the rest</button>')
+      + (S.busy ? '<div class="cpv-src">' + E(S.busy) + '</div>' : '') + '</div>';
+  }
   function pushHtml(v) {
     if (['approved', 'active'].indexOf(v.status) < 0) return '';
     const x = v.push;
@@ -605,7 +746,7 @@
         + '</div>'
         + '<details class="cpv-card"><summary style="cursor:pointer;font-weight:700">History</summary>' + (v.history || []).map((x) => '<div class="cpv-res">' + E(String(x.at).slice(0, 16).replace('T', ' ')) + ' · ' + E(x.by) + ' · ' + E(x.what) + '</div>').join('') + '</details>'
         + emHtml(a)
-        + '</div><div>' + (edit ? checksHtml(a, v) : approvedHtml(a, v)) + pushHtml(v) + '</div></div>';
+        + '</div><div>' + (edit ? checksHtml(a, v) : approvedHtml(a, v)) + chainHtml(v) + pushHtml(v) + '</div></div>';
     }
     root.innerHTML = h + '</div>';
   }
@@ -640,6 +781,7 @@
       if (act === 'visit') { const id = S.a.id; close(); if (window.HV) HV.open({ id, sec: 'health' }); return; }
       if (act === 'newver') { await newFrom(v.n); return; }
       if (act === 'send') { await send(); return; }
+      if (act === 'chain') { if (!canApprove()) { S.msg = 'Only care coordinators and owners can send a care plan on.'; return render(); } await chain(S.a, p, v); return; }
       if (act === 'needsretry') { const vv = cur(); if (vv && vv.care_needs) { RETRY[p.id] = 0; await sendNeeds(S.a, p, vv); } return; }
       if (act === 'needsgo') { const sec = +b.getAttribute('data-sec'), id = S.a.id; close(); if (window.HV) HV.open({ id, sec }); return; }
       if (!v || v.status !== 'draft') return;
@@ -752,8 +894,8 @@
     const sv = document.getElementById('emSetSaved'); if (sv) sv.textContent = out && out.error ? 'Could not save: ' + out.error.message : 'Saved. Every care plan uses it from now on.';
   }
   /* the one line the Care tab shows */
-  function label(a) { try { retryNeeds(a); } catch (e) {} const p = planFor(a); if (!p) return 'no care plan yet'; const v = latest(p), act = activeOf(p); if (!v) return 'no care plan yet';
+  function label(a) { try { retryNeeds(a); } catch (e) {} try { rescue(a); } catch (e) {} const p = planFor(a); if (!p) return 'no care plan yet'; const v = latest(p), act = activeOf(p); if (!v) return 'no care plan yet';
     return 'care plan v' + v.n + ' ' + (STATUS_W[v.status] || v.status).toLowerCase() + (act && act !== v ? ' (v' + act.n + ' active)' : '') + (v.urgent && !v.urgent.done_at ? ', urgent start' : ''); }
 
-  window.CPV = { open, close, autoDraft, draft, label, fromForm, needsFrom, sendNeeds, retryNeeds, emergency, emText, emSettingsHtml, emSave, officePhone, EM_DEFAULT, safetyMissing, concerns, checks, gate, finishBy, urgentWhy, merge, instructions, safetyWatch, HAZARDS, SUMMON, _s: S, _versions: versionsOf, _plan: planFor };
+  window.CPV = { open, close, autoDraft, draft, label, chain, packetAbout, fromForm, needsFrom, sendNeeds, retryNeeds, emergency, emText, emSettingsHtml, emSave, officePhone, EM_DEFAULT, safetyMissing, concerns, checks, gate, finishBy, urgentWhy, merge, instructions, safetyWatch, HAZARDS, SUMMON, _s: S, _versions: versionsOf, _plan: planFor };
 })();
