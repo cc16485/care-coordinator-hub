@@ -20,8 +20,9 @@ async()=>{
   const btns=[...sb1.querySelectorAll('button[data-n9a="pick"]')];
   ok('stones · nine pick buttons, tabs, in order, with their steps', btns.length===9 && btns.every(b=>b.getAttribute('role')==='tab') && btns[4].getAttribute('data-k')==='soc.4' && /Step 5: Step title 5/.test(btns[4].getAttribute('aria-label')));
   ok('stones · done steps show a tick, the rest their number', btns[0].querySelector('i').textContent==='✓' && btns[3].querySelector('i').textContent==='4' && btns[8].querySelector('i').textContent==='9');
-  ok('stones · the step you are on is the honey stone', getComputedStyle(btns[3].querySelector('i')).backgroundColor==='rgb(240, 166, 58)' && getComputedStyle(btns[0].querySelector('i')).backgroundColor==='rgb(15, 122, 115)');
-  ok('stones · the house at the end, lights off until the journey is active', !!sb1.querySelector('.pth-house') && /opacity="0.2"/.test(sb1.querySelector('.pth-house').innerHTML) && /opacity="1"/.test(PATHS.stones(items,true)));
+  /* 2026-12-01 (Samantha: "i dont like the visual image of the steps"): a plain checklist, the step you are on says Now */
+  ok('list · the step you are on says Now; done steps are filled', /Now/.test(btns[3].textContent) && !/Now/.test(btns[4].textContent) && getComputedStyle(btns[0].querySelector('i')).backgroundColor==='rgb(15, 122, 115)');
+  ok('list · no picture: no house, no path drawing', !sb1.querySelector('.pth-house, svg') && !/pth-house|<svg/.test(PATHS.stones(items,true)));
   let picked=null; btns.forEach(b=>b.onclick=()=>{ picked=b.getAttribute('data-k'); }); btns[6].click();
   ok('stones · a stone still clicks like the old dot', picked==='soc.6');
 
@@ -100,7 +101,7 @@ async()=>{
   const cj=await src('client-journey.js');
   ok('wired · the Start of Care card draws the stones and asks for the suns', /PATHS\.stones\(v\.rows\.map/.test(cj) && /PATHS\.suns\(box, j, f\)/.test(cj));
   ok('wired · the person page asks for the mileposts while Offered', /PATHS\.roadFill\(r\.id, document\.getElementById\('apProfLeft'\)\)/.test(await src('index.html')));
-  ok('wired · script tag', /<script src="progress-paths\.js\?v=2">/.test(await src('index.html')));
+  ok('wired · script tag', /<script src="progress-paths\.js\?v=3">/.test(await src('index.html')));
   }catch(e){ R.push(['FAIL','threw',String(e&&e.stack||e).slice(0,500)]); }
   return R;
 }

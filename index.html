@@ -7606,7 +7606,7 @@ The HomeTogether team</pre>
 <script src="new-hires.js?v=5"></script>
 <script src="hub-scenes.js?v=1"></script>
 <script src="celebrate.js?v=2"></script>
-<script src="progress-paths.js?v=2"></script>
+<script src="progress-paths.js?v=3"></script>
 <script src="seasons.js?v=1"></script>
 <script src="more-fun.js?v=2"></script><!-- 2026-10-18: Client Goals on the Dashboard, sunshine, Friday wins, the garden, client anniversaries --><!-- 2026-10-18: seasons on the Dashboard and work anniversaries (two owner switches) --><!-- 2026-10-18: progress you can see (stepping stones, the road, the suns) --><!-- 2026-10-18: celebrations where work finishes (first visit, oriented, full house, end of shift) --><!-- 2026-10-18: the Hub's drawing kit (good-news scenes for lists that are done) -->
 <script src="visit-reasons.js?v=2"></script>
@@ -15413,8 +15413,7 @@ async function calBookAssessment(){
    calendars"). With ops_settings.hub_assessment_booking_live on, every "Book the assessment visit" button opens this
    instead of the GoHighLevel calendar: the Hub's own open times (Krystal first 8:30 to 1:30, then Samantha 10:00 to 4:30,
    90 minutes held plus 30 minutes to drive), booked through the assessment-book server, which picks the coordinator,
-   holds their Team Calendar, updates the lead and makes the prep item. The confirmation goes only when the person ticks
-   it. Upcoming visits are listed with a Cancel (nothing is sent; the office calls the family). */
+   holds their Team Calendar, updates the lead and makes the prep item. The confirmation always goes (2026-12-01). Upcoming visits are listed with a Cancel (nothing is sent; the office calls the family). */
 const hubAsmtOn=()=>((DATA.ops_settings||{}).hub_assessment_booking_live===true);
 async function hubAsmtCall(body){
   const { data:{ session } }=await sb.auth.getSession();
@@ -15443,7 +15442,9 @@ async function hubAsmtBook(leadId){
     +'<div style="margin-top:8px;"><label>Address of the visit</label><input id="haAddr" value="'+esc((l&&(l.address||l.client_address))||'')+'"></div>'
     +'<div style="margin-top:8px;"><label>Notes for the coordinator</label><input id="haNotes" value=""></div>'
     +'<div style="margin-top:12px;"><label>Pick a time</label><div id="haSlots" class="field-note">Loading the open times…</div></div>'
-    +'<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600;"><input type="checkbox" id="haSend" checked> Text and email the confirmation to them</label>'
+    /* 2026-12-01 (Samantha: "make sure they get good text and email immediately when booked"): no box to untick; the
+       confirmation always goes (never to anyone who opted out), and the day-before reminder follows */
+    +'<div class="field-note" style="margin-top:12px;background:#EAF4F6;border-radius:8px;padding:8px 10px;"><b>What the family gets:</b> a text and an email right away with the day, time, who is coming and the <b>Before your assessment</b> page; then a text the day before asking them to reply YES to confirm. Add their email above so the email goes too.</div>'
     +'<div style="display:flex;gap:10px;align-items:center;margin-top:12px;"><button class="primary" id="haGo" disabled>Book it</button><span class="field-note" id="haMsg"></span></div>'
     +'<div style="margin-top:16px;border-top:1px solid var(--border);padding-top:10px;"><b style="color:var(--navy);">Coming up</b><div id="haList" class="field-note">Loading…</div></div>'
     +'</div>';
@@ -15489,7 +15490,7 @@ async function hubAsmtBook(leadId){
     if(!pick){ msg.textContent='Pick a time first.'; return; }
     go.disabled=true; msg.textContent='Booking…';
     const r=await hubAsmtCall({ action:'book', office:true, starts_at:pick, lead_id:leadId||'', first_name:v('haFirst'), last_name:v('haLast'), phone:v('haPhone'),
-      email:v('haEmail'), client_name:v('haClient'), relationship:v('haRel'), address:v('haAddr'), notes:v('haNotes'), send_confirmation:ov.querySelector('#haSend').checked });
+      email:v('haEmail'), client_name:v('haClient'), relationship:v('haRel'), address:v('haAddr'), notes:v('haNotes'), send_confirmation:true });
     if(!r.ok){ go.disabled=false; msg.innerHTML='<span style="color:var(--red);">'+esc(r.error||('Could not book ('+r.status+')'))+'</span>'; if(r.taken){ pick=''; loadSlots(); } return; }
     msg.innerHTML='<b style="color:var(--teal);">Booked: '+esc(r.day)+' at '+esc(r.time)+' with '+esc(r.coordinator)+'.</b> '+esc(r.note||'')
       +((r.clashes||[]).length?'<div style="margin-top:6px;color:#B91C1C;"><b>✗ Move by hand:</b> '+esc(r.coordinator)+' has '+(r.clashes||[]).map(c=>esc(c.who)+' at '+esc(c.time)).join(', ')+'. They show with a red ✗ on Interviews.</div>':'');
@@ -15503,7 +15504,7 @@ async function hubAsmtBook(leadId){
 const ASMT_SWITCHES=[
   { k:'hub_assessment_booking_live', name:'Book assessments in the Hub', what:'Every "Book the assessment visit" button in the Hub opens the Hub\'s own times (Krystal first, then Samantha; 90 minutes held plus drive time) instead of the GoHighLevel calendar. The website page is switched separately.',
     on:'Turn on Hub booking?\n\nFrom now, the office books assessments from the Hub\'s own calendar. The GoHighLevel calendar stays as it is.', off:'Turn off Hub booking? The buttons open the GoHighLevel calendar again. Visits already booked in the Hub stay booked.' },
-  { k:'assessment_confirm_live', name:'Confirmation text and email', what:'Your approved exception: a family who books on mo-care.com/book gets one text and one email right away with the day, the time, who is coming and their card. Office bookings send it only when the box is ticked.',
+  { k:'assessment_confirm_live', name:'Confirmation text and email', what:'Your approved exception: a family who books on mo-care.com/book gets one text and one email right away with the day, the time, who is coming and their card. Office bookings send it too (2026-12-01).',
     on:'Turn on the confirmation?\n\nFrom the next website booking, the family gets one text and one email right away.', off:'Turn off the confirmation? Website bookings get no text or email; the office should call them.' },
   { k:'assessment_reminder_live', name:'Day-before reminder text', what:'Your approved exception: one text the day before the visit, from 9 AM, with who is coming and their card. Never to anyone opted out.',
     on:'Turn on the day-before reminder?\n\nFrom the next hourly check after 9 AM, families with a visit tomorrow get one text.', off:'Turn off the day-before reminder? No reminder texts; the office calls if it wants to.' } ];
