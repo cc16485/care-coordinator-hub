@@ -370,6 +370,8 @@
       + (l.what_to_expect_sent_at ? '<div class="field-note" style="margin-top:6px;">✓ What to expect text sent ' + esc(new Date(l.what_to_expect_sent_at).toLocaleDateString('en-US', { month:'short', day:'numeric' })) + (l.what_to_expect_sent_by === 'automatic' ? ' (automatic)' : '') + '.</div>'
         : (DATA.ops_settings || {}).what_to_expect_text_live === true && R().madeFromCall(l) && !l.said_yes_at && !l.auto_msgs_stopped_at ? '<div class="field-note" style="margin-top:6px;">The what to expect text goes to ' + esc(callerFirst) + ' automatically (7 AM to 8 PM).</div>' : '')
       + '<div class="field-note" style="margin-top:8px;">Each button writes what happened and sets the next step. Nothing goes to ' + esc(callerFirst) + ' unless you send it.</div></div>';
+    /* 2026-12-01: Reaching them (lead-touches.js): their wish, how it ended, what we promised, a close the Hub suggests or Undo */
+    if(window.LTU) h += LTU.leadHtml(l);
     /* 2026-11-27: the VA intake (va-intake.js, ops_settings.va_intake_live): a Veteran? question on every open lead, and for a veteran
        the VA path and the whole intake. While it is off, the VA paperwork card as it was.
        2026-11-27 (her "move the VA intake up"): for a veteran (or a veterans page lead) it sits right under the Next box, so it is
