@@ -27,7 +27,12 @@
 
   /* ---------- the parts of a plan ---------- */
   const PARTS = [['when', 'When'], ['how', 'How to help'], ['equipment', 'Equipment and supplies'], ['preferences', 'Their preferences'], ['safety', 'Safety'], ['report_if', 'Report to the office if']];
-  const ESSENTIAL_PARTS = ['when', 'how', 'equipment', 'safety', 'report_if'];   /* preferences can wait for an urgent start */
+  /* 2026-12-01 (Samantha: "not everything needs to be required"; her pick "Hands-on tasks need safety"): every task needs When
+     and How to help before approval. Safety and Report to the office if are required only on hands-on care. Equipment and
+     their preferences never hold up approval (they still show on the task, and blank parts are simply left out of what is sent). */
+  const HANDS_ON = /transfer|ambulat|walk|mobil|fall|toilet|incontin|bath|shower|dress|groom|hygien|feed|eat|medic|hoyer|lift|wheelchair|reposition|position|skin|catheter|ostomy|oral care|shav/i;
+  const handsOn = (t) => HANDS_ON.test(String((t && t.name) || ''));
+  const requiredParts = (t) => handsOn(t) ? ['when', 'how', 'safety', 'report_if'] : ['when', 'how'];
   const FIELDS = [['narrative', 'About the plan'], ['adl_needs', 'Daily living'], ['iadl_needs', 'Around the home'], ['medical_conditions', 'Health'], ['medications', 'Medicines'],
     ['safety_concerns', 'Safety concerns'], ['client_goals', 'Goals'], ['services_recommended', 'What we will do'], ['recommended_frequency', 'How often'], ['recommended_hours_per_week', 'Hours a week']];
   const ESSENTIAL_FIELDS = ['adl_needs', 'medical_conditions', 'medications', 'safety_concerns'];
@@ -316,9 +321,8 @@
     add('safety', miss.length ? 'Safety check: ' + miss.length + ' still to answer (' + miss.slice(0, 3).map((m) => m[0]).join(', ') + (miss.length > 3 ? ', and more' : '') + ')' : 'Safety check answered', !miss.length, true, 'check', 'visit');
     add('tasks', (v.tasks || []).length ? (v.tasks || []).length + ' caregiver task' + ((v.tasks || []).length === 1 ? '' : 's') : 'At least one caregiver task', (v.tasks || []).length, true);
     (v.tasks || []).forEach((t) => {
-      const gap = ESSENTIAL_PARTS.filter((k) => partEmpty(t, k)).map((k) => (PARTS.find((x) => x[0] === k) || [0, k])[1].toLowerCase());
-      add('task_' + t.id, t.name + (gap.length ? ': ' + gap.join(', ') + ' still to write' : ': all instructions written'), !gap.length, true, 'check', 'task_' + t.id);
-      if (partEmpty(t, 'preferences')) add('pref_' + t.id, t.name + ': their preferences still to write', false, false, 'check', 'task_' + t.id);
+      const gap = requiredParts(t).filter((k) => partEmpty(t, k)).map((k) => (PARTS.find((x) => x[0] === k) || [0, k])[1].toLowerCase());
+      add('task_' + t.id, t.name + (gap.length ? ': ' + gap.join(', ') + ' still to write' : ': ready'), !gap.length, true, 'check', 'task_' + t.id);
     });
     FIELDS.forEach(([k, l]) => { const f = (v.fields || {})[k]; if (!f || nil(f.text)) add('field_' + k, l + ' still to write', false, ESSENTIAL_FIELDS.indexOf(k) > -1, 'check', 'fields'); });
     (v.asks || []).forEach((q, i) => add('ask_' + i, 'Question: ' + q, ((v.asks_done || {})[i]), false, 'ask'));
@@ -897,5 +901,5 @@
   function label(a) { try { retryNeeds(a); } catch (e) {} try { rescue(a); } catch (e) {} const p = planFor(a); if (!p) return 'no care plan yet'; const v = latest(p), act = activeOf(p); if (!v) return 'no care plan yet';
     return 'care plan v' + v.n + ' ' + (STATUS_W[v.status] || v.status).toLowerCase() + (act && act !== v ? ' (v' + act.n + ' active)' : '') + (v.urgent && !v.urgent.done_at ? ', urgent start' : ''); }
 
-  window.CPV = { open, close, autoDraft, draft, label, chain, packetAbout, fromForm, needsFrom, sendNeeds, retryNeeds, emergency, emText, emSettingsHtml, emSave, officePhone, EM_DEFAULT, safetyMissing, concerns, checks, gate, finishBy, urgentWhy, merge, instructions, safetyWatch, HAZARDS, SUMMON, _s: S, _versions: versionsOf, _plan: planFor };
+  window.CPV = { open, close, autoDraft, draft, label, chain, packetAbout, requiredParts, fromForm, needsFrom, sendNeeds, retryNeeds, emergency, emText, emSettingsHtml, emSave, officePhone, EM_DEFAULT, safetyMissing, concerns, checks, gate, finishBy, urgentWhy, merge, instructions, safetyWatch, HAZARDS, SUMMON, _s: S, _versions: versionsOf, _plan: planFor };
 })();
