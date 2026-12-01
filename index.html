@@ -1055,6 +1055,7 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
   }
 .navi{width:1.05em;height:1.05em;vertical-align:-0.16em;display:inline-block;}
 </style>
+<style>/* 2026-12-01 axiscare_intake_live: the Hub intake pieces that moved to AxisCare */ body.ax-intake .ax-intake-old{display:none!important} body:not(.ax-intake) .ax-intake-new{display:none!important}</style>
 </head>
 <body>
 <!-- ── PROFILE SLIDE-OVER ──────────────────────────────────────────────
@@ -6179,7 +6180,7 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
           <button class="secondary" onclick="openLeadModal(lpLead.id)">✏️ Edit intake form</button>
-          <button class="secondary" onclick="scheduleAssessmentFromLead(lpLead.id)">📝 Assessment</button>
+          <button class="secondary ax-intake-old" onclick="scheduleAssessmentFromLead(lpLead.id)">📝 Assessment</button>
           <button class="secondary" onclick="asmtBook(lpLead.id)">📅 Book the assessment visit</button>
           <button class="secondary" onclick="lpPrintFacesheet()">🖨 Print facesheet</button>
           <button class="secondary" onclick="openActivityModal(lpLead.id)">📅 Schedule activity</button>
@@ -6220,7 +6221,7 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
            one of the places to see and edit it. Reads the Journey tables,
            writes only through the start-contract function as the signed-in
            person. Nothing here contacts the family. -->
-      <div class="card" style="padding:18px;margin-bottom:14px;border-color:#BBD3E8;" id="lp_sc_card">
+      <div class="card ax-intake-old" style="padding:18px;margin-bottom:14px;border-color:#BBD3E8;" id="lp_sc_card">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <b style="font-size:14px;color:var(--navy);"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-handshake"/></svg> Start Contract</b>
           <span class="field-note" style="font-size:11.5px;">what we've told the family about starting care</span>
@@ -6314,7 +6315,7 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
   <div class="cp-pane" data-cp-pane="home">
     <div id="cp_c_home"></div>
 <div class="cp-lead">
-      <div class="card" style="padding:18px;margin-bottom:14px;background:#FFFDF5;border-color:#FDE68A;">
+      <div class="card ax-intake-old" style="padding:18px;margin-bottom:14px;background:#FFFDF5;border-color:#FDE68A;">
         <b style="font-size:14px;color:var(--navy);">📋 AxisCare Attributes (client)</b>
         <div class="field-note" style="margin:4px 0 10px;">AxisCare's API can't set attributes. Answer here, then copy the checklist and click down AxisCare's Attributes screen in the same order.</div>
         <div id="lp_attrs"></div>
@@ -6332,7 +6333,8 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
       <div class="card" style="padding:18px;">
         <b style="font-size:16px;color:var(--navy);">Documents</b>
         <div class="field-note" style="margin:4px 0 12px;">Stored securely on this lead's record. (AxisCare's API can't receive documents. Attach there by hand if a copy is needed in AxisCare too.)</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;" class="lp-docslots">
+        <div class="ax-intake-new field-note" style="margin:0 0 10px;padding:8px 10px;background:#F3F8FC;border-radius:8px;">New documents go in the client's <b>Documents</b> in AxisCare. Documents saved here before stay below.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;" class="lp-docslots ax-intake-old">
           <label style="border:1.5px dashed var(--border);border-radius:10px;padding:16px;text-align:center;cursor:pointer;display:block;margin:0;font-weight:600;">
             ⬆️ Upload EMOMED PDF<input type="file" style="display:none;" onchange="uploadLeadDoc('EMOMED',this)">
             <span id="lp_doc_emomed" class="field-note" style="display:block;margin-top:4px;">Medicaid verification</span>
@@ -6342,7 +6344,7 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
             <span id="lp_doc_fusion" class="field-note" style="display:block;margin-top:4px;">Referral proof</span>
           </label>
         </div>
-        <label style="border:1.5px dashed var(--border);border-radius:10px;padding:16px;text-align:center;cursor:pointer;display:block;margin:10px 0 0;font-weight:600;">
+        <label class="ax-intake-old" style="border:1.5px dashed var(--border);border-radius:10px;padding:16px;text-align:center;cursor:pointer;display:block;margin:10px 0 0;font-weight:600;">
           ⬆️ Upload any other document<input type="file" style="display:none;" onchange="uploadLeadDoc('General',this)">
         </label>
         <div id="lp_docs" style="margin-top:12px;"></div>
@@ -7617,7 +7619,7 @@ The HomeTogether team</pre>
 <script src="drug-tests.js?v=1"></script><!-- 2026-10-13 her ruling: the Drug tests record (Checks tab); kept by management by hand, nothing automatic -->
 <script src="hepb-card.js?v=3"></script><!-- 2026-10-13: Hepatitis B card (OSHA 1910.1030; Checks tab, applicant Hiring tab); status words for everyone, the medical record for owners only -->
 <script src="training-walkthrough.js?v=2"></script><!-- staff try the new-hire journey (2026-10-11) -->
-<script src="client-journey.js?v=25"></script><script src="getting-ready-table.js?v=3"></script><!-- 2026-11-03: Getting ready as one table (switch getting_ready_table_live) -->
+<script src="client-journey.js?v=26"></script><script src="getting-ready-table.js?v=3"></script><!-- 2026-11-03: Getting ready as one table (switch getting_ready_table_live) -->
 <script src="caregiver-matching.js?v=2"></script><!-- Start of Care stage C (2026-10-17): Find Caregivers, shortlist, family preference, conflicts across plans, the recheck rule -->
 <script src="client-care.js?v=7"></script>
 <script src="review-ask.js?v=1"></script><script src="review-send.js?v=3"></script><!-- 2026-11-11: send and track Google review asks from the Feedback tab -->
@@ -10931,6 +10933,7 @@ const cpOpen=()=>document.getElementById('leadProfileView').style.display==='blo
 function cpRefreshCare(){ if(cpOpen()) cpRenderCare(); }
 function cpRefreshTeam(){ if(cpOpen()) cpRenderTeamCalls(); }
 function cpRenderCare(){
+  try{ document.body.classList.toggle('ax-intake', axIntakeOn()); }catch(e){}
   const box=document.getElementById('cp_care'); if(!box) return;
   const esc=escapeHtmlComms, ax=CP.ax, lead=CP.lead;
   const q=v=>JSON.stringify(String(v)).replace(/"/g,'&quot;');
@@ -10941,14 +10944,15 @@ function cpRenderCare(){
   box.innerHTML='<div class="card" style="padding:14px 18px;margin-bottom:12px;">'
     +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><b style="font-size:15px;color:var(--navy);">📝 Assessments & care plan</b><span style="flex:1;"></span>'
     +(lead?'<button class="secondary" onclick="asmtBook('+q(lead.id)+')">📅 Book the visit</button>':'')
-    +(canAdd&&window.HV?'<button class="primary" onclick="cpHomeVisit()">Start the home visit</button>':'')+(canAdd?'<button class="secondary" onclick="cpNewAssessment()">＋ New assessment</button>':'')+'</div>'
+    +(!axIntakeOn()&&canAdd&&window.HV?'<button class="primary" onclick="cpHomeVisit()">Start the home visit</button>':'')+(!axIntakeOn()&&canAdd?'<button class="secondary" onclick="cpNewAssessment()">＋ New assessment</button>':'')+'</div>'
+    +(axIntakeOn()?axIntakeCard(lead, ax):'')
     +(as.length?as.map(a=>{ const plan=(DATA.care_plans||[]).find(p=>p.assessment_id===a.id);
         return '<div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--border);font-size:13.5px;">'
           +'<b>'+esc(a.visit_date||String(a.created_at||'').slice(0,10))+'</b><span class="field-note">'+esc(a.status||'recorded')+(a.coordinator?' · '+esc(a.coordinator):'')+'</span>'
           +(window.CPV?'<span class="field-note">'+esc(CPV.label(a))+'</span>':plan?'<span class="field-note">care plan '+esc(plan.status||'drafted')+'</span>'+(axPlanNote(plan,a)?'<span class="field-note" style="'+(/not confirmed|check AxisCare/.test(axPlanNote(plan,a))?'color:#92400E;':'')+'">'+esc(axPlanNote(plan,a))+'</span>':''):'<span class="field-note">no care plan yet</span>')
           +'<span style="flex:1;"></span>'+(window.HV?'<button class="linklike" onclick="HV.open({id:'+q(a.id)+'})">'+(a.visit?'Open home visit':'Open on the iPad')+'</button>':'')+'<button class="linklike" onclick="openAssessmentModal('+q(a.id)+')">Open assessment</button>'
-          +'<button class="linklike" onclick="'+(window.CPV?'CPV.open':'openPlanForAssessment')+'('+q(a.id)+')">'+(plan?'Open care plan':'Write the care plan')+'</button></div>'; }).join('')
-      :'<div class="field-note">No assessment recorded yet.</div>')
+          +((plan||!axIntakeOn())?'<button class="linklike" onclick="'+(window.CPV?'CPV.open':'openPlanForAssessment')+'('+q(a.id)+')">'+(plan?'Open care plan':'Write the care plan')+'</button>':'')+'</div>'; }).join('')
+      :(axIntakeOn()?'':'<div class="field-note">No assessment recorded yet.</div>'))
     /* 2026-10-14: the care plan draft the phone calls started (Make this a lead), until a plan is written from a visit */
     +(function(){ const d=lead&&lead.care_plan_draft; if(!d||as.some(a=>(DATA.care_plans||[]).some(p=>p.assessment_id===a.id))) return '';
         const F={ adl_needs:'Daily living', iadl_needs:'Around the home', medical_conditions:'Health', medications:'Medications', safety_concerns:'Safety', client_goals:'Goals', services_recommended:'What we would do', recommended_frequency:'When', recommended_hours_per_week:'Hours a week' };
@@ -10959,13 +10963,13 @@ function cpRenderCare(){
           +(d.narrative?'<div style="margin-top:6px;white-space:pre-wrap;">'+esc(d.narrative)+'</div>':'')
           +(parts.length?'<div style="margin-top:6px;display:grid;grid-template-columns:max-content 1fr;gap:3px 10px;">'+parts.map(k=>'<span class="field-note">'+esc(F[k])+'</span><span>'+esc(d.fields[k])+'</span>').join('')+'</div>':'')
           +((d.axiscare_tasks||[]).length?'<div style="margin-top:6px;"><span class="field-note">AxisCare care tasks:</span> '+d.axiscare_tasks.map(t=>esc(t.name)).join(', ')+'</div>':'')
-          +'<div class="field-note" style="margin-top:6px;">It opens in the care plan when you write it from the visit. Nothing has gone to AxisCare.</div></div>'; })()
+          +'<div class="field-note" style="margin-top:6px;">'+(axIntakeOn()?'What the family told us on the phone. Check it at the visit and use it for the Client Care Plan in AxisCare.':'It opens in the care plan when you write it from the visit. Nothing has gone to AxisCare.')+'</div></div>'; })()
     /* the retired Care Assessments tab's guide lives here now */
-    +'<details style="margin-top:8px;"><summary class="field-note" style="cursor:pointer;">How assessments work</summary><ol style="font-size:13px;margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">'
+    +(axIntakeOn()?'':'<details style="margin-top:8px;"><summary class="field-note" style="cursor:pointer;">How assessments work</summary><ol style="font-size:13px;margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">'
       +'<li>Book the in-home visit with "Book the visit". Bring your transcription app (Otter, Fireflies) to the visit.</li>'
       +'<li>After the visit, open the assessment and paste the transcript link, or the transcript text.</li>'
       +'<li>Finishing the home visit drafts the care plan by itself. Open it, check every line and edit it. You are always the final check.</li>'
-      +'<li>Approve it (a care coordinator or owner; an owner reviews high-risk concerns), then Send to AxisCare. It is Active only when every task reads back in AxisCare.</li></ol></details>'
+      +'<li>Approve it (a care coordinator or owner; an owner reviews high-risk concerns), then Send to AxisCare. It is Active only when every task reads back in AxisCare.</li></ol></details>')
     +'</div>';
   /* Care plan reviews & message care team sub-tab (2026-10-13) */
   const rbox=document.getElementById('cp_care_reviews');
@@ -11303,6 +11307,7 @@ async function cpPayerStep(i, checked){
   cpRenderPayer();
 }
 function renderLeadProfile(){
+  try{ document.body.classList.toggle('ax-intake', axIntakeOn()); }catch(e){}
   const l = lpLead; if(!l) return;
   const esc = escapeHtmlComms;
   const name = [l.first_name,l.last_name].filter(Boolean).join(' ')||'(no name)';
@@ -15416,6 +15421,24 @@ async function calBookAssessment(){
    90 minutes held plus 30 minutes to drive), booked through the assessment-book server, which picks the coordinator,
    holds their Team Calendar, updates the lead and makes the prep item. The confirmation always goes (2026-12-01). Upcoming visits are listed with a Cancel (nothing is sent; the office calls the family). */
 const hubAsmtOn=()=>((DATA.ops_settings||{}).hub_assessment_booking_live===true);
+/* 2026-12-01 (Samantha: "switch fully to axiscare now"): new-client intake happens in AxisCare. With
+   ops_settings.axiscare_intake_live on, the Hub's home visit, care plan writer, Attributes copy, lead document uploads and
+   Start Contract step aside, and each place points to the AxisCare form instead. Records made before stay readable.
+   Booking the visit, texts, Medicaid/VA intake, Caregiver Preview, the caregiver packet and calls stay in the Hub. */
+const axIntakeOn=()=>((DATA.ops_settings||{}).axiscare_intake_live===true);
+function axIntakeCard(lead, ax){
+  const has=!!String(ax||(lead&&lead.axiscare_client_id)||'').trim();
+  return '<div style="margin-top:8px;padding:12px 14px;border:1px solid #BBD3E8;background:#F3F8FC;border-radius:10px;font-size:13.5px;line-height:1.6;">'
+    +'<b style="color:var(--navy);">The home visit and care plan are done in AxisCare</b>'
+    +'<ol style="margin:6px 0 0;padding-left:20px;">'
+    +(has?'':'<li>'+(lead?'<button class="secondary" style="font-size:12.5px;padding:3px 10px;" onclick="lpConvertLead()">Create in AxisCare</button> first, so the forms are there.':'Make them an AxisCare client first.')+'</li>')
+    +'<li>At the visit: <b>Forms &gt; Home Visit</b> (Transcribe can listen).</li>'
+    +'<li><b>Forms &gt; Client Care Agreement</b>; card or bank in the <b>Wallet</b>.</li>'
+    +'<li><b>Forms &gt; Client Care Plan</b>, with the care tasks. Caregivers sign it in the app.</li>'
+    +'<li>Enter the schedule in AxisCare. Then tick the steps on <b>Start of Care</b> here.</li></ol>'
+    +'<div style="margin-top:6px;"><a href="https://16485.axiscare.com" target="_blank" rel="noopener">Open AxisCare</a> · the how-to is in the Care Coordinator AxisCare manual.</div></div>';
+}
+window.axIntakeOn=axIntakeOn; window.axIntakeCard=axIntakeCard;
 async function hubAsmtCall(body){
   const { data:{ session } }=await sb.auth.getSession();
   const r=await fetch(`${CONFIG.supabase_url}/functions/v1/assessment-book`, { method:'POST',
@@ -15569,6 +15592,8 @@ async function hubAsmtBook(leadId){
 }
 /* Assessment booking settings: the three switches (hers) and the coordinator cards (Settings) */
 const ASMT_SWITCHES=[
+  { k:'axiscare_intake_live', name:'New client intake in AxisCare', what:'Your word 12-01: the home visit, agreement, care plan, care needs and documents are done in AxisCare. The Hub hides its home visit, care plan writer, Attributes copy, document upload and Start Contract, and points to the AxisCare forms. Booking, texts, the caregiver packet and calls stay in the Hub.',
+    on:'Turn on intake in AxisCare?\n\nFrom now, coordinators do the home visit, agreement and care plan in AxisCare. The Hub versions are hidden; anything made before stays readable.', off:'Turn off intake in AxisCare? The Hub home visit and care plan writer come back.' },
   { k:'hub_assessment_booking_live', name:'Book assessments in the Hub', what:'Every "Book the assessment visit" button in the Hub opens the Hub\'s own times (Krystal first, then Samantha; 90 minutes held plus drive time) instead of the GoHighLevel calendar. The website page is switched separately.',
     on:'Turn on Hub booking?\n\nFrom now, the office books assessments from the Hub\'s own calendar. The GoHighLevel calendar stays as it is.', off:'Turn off Hub booking? The buttons open the GoHighLevel calendar again. Visits already booked in the Hub stay booked.' },
   { k:'assessment_confirm_live', name:'Confirmation text and email', what:'Your approved exception: a family who books on mo-care.com/book gets one text and one email right away with the day, the time, who is coming and their card. Office bookings send it too (2026-12-01).',
@@ -15576,6 +15601,7 @@ const ASMT_SWITCHES=[
   { k:'assessment_reminder_live', name:'Day-before reminder text', what:'Your approved exception: one text the day before the visit, from 9 AM, with who is coming and their card. Never to anyone opted out, and not when the visit was booked on the day before it (the confirmation covers it, 2026-12-01).',
     on:'Turn on the day-before reminder?\n\nFrom the next hourly check after 9 AM, families with a visit tomorrow get one text.', off:'Turn off the day-before reminder? No reminder texts; the office calls if it wants to.' } ];
 function asmtSetFill(){
+  try{ document.body.classList.toggle('ax-intake', axIntakeOn()); }catch(e){}
   const box=document.getElementById('asmtSet'); if(!box) return; const st=DATA.ops_settings||{}, esc=escapeHtmlComms;
   box.innerHTML=ASMT_SWITCHES.map(sw=>{ const on=st[sw.k]===true; return '<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--border);">'
     +'<div style="flex:1 1 320px;min-width:0;"><b>'+esc(sw.name)+'</b> <span class="badge '+(on?'ok':'muted')+'" style="font-size:10px;">'+(on?'On':'Off')+'</span><div class="field-note" style="margin-top:2px;">'+esc(sw.what)+'</div></div>'

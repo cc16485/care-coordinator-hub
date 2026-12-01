@@ -419,6 +419,8 @@
   /* the button the step itself needs, from the older lead card (shown only when that step is up) */
   function stepAction(r){
     const l = (typeof CP !== 'undefined' && CP.lead) || null; if(!l) return '';
+    /* 2026-12-01 (Samantha: "switch fully to axiscare now"): with intake in AxisCare the home visit step points there */
+    if ((r.key === 'soc.assess' || r.key === 'asmt.outcome') && window.axIntakeOn && window.axIntakeOn()) return window.axIntakeCard(l, l.axiscare_client_id);
     const A = { 'asmt.book':['asmtBook(lpLead.id)', 'Book the assessment visit'], 'asmt.outcome':['scheduleAssessmentFromLead(lpLead.id)', 'Open the assessment'], 'soc.assess':['(window.HV?HV.open({leadId:lpLead.id}):scheduleAssessmentFromLead(lpLead.id))', 'Start the home visit'],
       'ax.client':['lpConvertLead()', 'Convert → AxisCare client'], 'team.staffed':['openStaffingModal(lpLead.id)', 'Send to Staffing'] }[r.key];
     return A ? '<button class="primary" onclick="' + A[0] + '">' + esc(A[1]) + '</button>' : '';
