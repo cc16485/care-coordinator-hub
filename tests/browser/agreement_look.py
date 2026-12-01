@@ -252,7 +252,8 @@ window.__opened = []; window.open = (u) => { __opened.push(u); };
         ck(f'{eng} card: lists signed and started agreements with who signed', 'Signed' in txt and 'Started, not signed' in txt and 'Nancy Fakename (for the client)' in txt, txt)
         pg.click('[data-cag-open]'); pg.wait_for_timeout(300)
         ck(f'{eng} card: Open signed PDF opens the link', pg.evaluate('window.__opened') == ['https://example.com/a1.pdf'])
-        ck(f'{eng} card: a draft offers Continue on the tablet', pg.locator('[data-cag-go="a2"]').inner_text() == 'Continue on the tablet')
+        # 2026-12-01 (Samantha: "Yes, AxisCare only"): no new agreement, paper upload or "Continue on the tablet" here; it points to AxisCare
+        ck(f'{eng} card: no tablet start, no Continue, no paper upload; says sign in AxisCare', pg.locator('[data-cag-new], [data-cag-go="a2"], #cagPaper').count() == 0 and 'signed in AxisCare' in txt and 'Forms > Client Care Agreement' in txt, txt)
         ck(f'{eng} card: no page errors', not errs, errs)
         os.remove(os.path.join(ROOT, '_cag_test.html')); ctx.close()
         br.close()

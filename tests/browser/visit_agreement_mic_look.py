@@ -79,30 +79,17 @@ with sync_playwright() as pw:
     pg = cx.new_page(); pg.route('**/*', serve); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
     popups = []; pg.on('popup', lambda p: popups.append(p.url))
     pg.goto(BASE + 'index.html?proof=va'); pg.wait_for_timeout(1500); pg.evaluate('s=>(0,eval)(s)', STUB)
+    # 2026-12-01 (Samantha: "Yes, AxisCare only"): the agreement is signed in AxisCare, so the visit has no agreement button;
+    # it says where to sign, and a recording that is going keeps going
     r = pg.evaluate("""async()=>{ const sleep=ms=>new Promise(r=>setTimeout(r,ms)), q=s=>document.querySelector('#hvRoot '+s);
       await HV.open({ leadId:'lead_dixie' }); await sleep(300);
       q('#recConsent').click(); q('#recGo').click(); const t=Date.now(); while(RECP.state()!=='recording' && Date.now()-t<8000) await sleep(200);
-      const btn=q('#hvAgree [data-hva="openagree"]'), blank=document.querySelectorAll('#hvRoot a[target="_blank"][href*="agreement.html"]').length;
-      const out={ rec:RECP.state(), btn:!!btn, href:btn&&btn.getAttribute('data-href'), blank };
-      btn.click(); await sleep(200); const sh=document.getElementById('hvAgreeSheet'), fr=sh&&sh.querySelector('iframe');
-      out.sheet=!!sh; out.src=fr&&fr.getAttribute('src'); out.allow=fr&&fr.getAttribute('allow'); return out; }""")
-    ok('the visit is recording before the agreement opens', r['rec'] == 'recording', r)
-    ok('the agreement button is in the Hub, not a link to a new window', r['btn'] and r['blank'] == 0 and r['href'].startswith('agreement.html?lead=lead_dixie&cn=') and r['href'].endswith('&inhub=1'), r)
-    ok('tapping it opens the agreement over the visit (same page, same sign-in)', r['sheet'] and r['src'] == r['href'], r)
-    fr = pg.frame_locator('#hvAgreeSheet iframe')
-    try: fr.locator('#who').filter(has_text='krystal@mo-care.com').wait_for(timeout=15000); signed = True
-    except Exception: signed = False
-    st = pg.evaluate("""()=>{ const d=document.querySelector('#hvAgreeSheet iframe').contentDocument; return { gate:!d.getElementById('gate').classList.contains('hide'), who:d.getElementById('who').textContent, back:d.getElementById('backLink').textContent, view:d.getElementById('view').innerText.slice(0,200) }; }""")
-    ok('no sign-in screen: the agreement opens as the coordinator who is signed in to the Hub', signed and not st['gate'] and st['who'] == 'krystal@mo-care.com', st)
-    ok('the agreement service was called with the Hub sign-in', any(c[1] == 'Bearer kr' and c[0].get('action') == 'form' for c in CALLS), CALLS[:3])
+      const ag=q('#hvAgree'); return { rec:RECP.state(), btn:!!q('#hvAgree [data-hva="openagree"]'), blank:document.querySelectorAll('#hvRoot a[target="_blank"][href*="agreement.html"]').length, txt:ag?ag.innerText:'' }; }""")
+    ok('the visit records', r['rec'] == 'recording', r)
+    ok('no tablet agreement button or link on the visit; it says to sign in AxisCare', not r['btn'] and r['blank'] == 0 and 'Client Care Agreement in AxisCare' in r['txt'], r)
     ok('no new window or tab opened', not popups, popups)
-    ok('its Back button says Back to the visit', 'Back to the visit' in st['back'], st)
-    ok('the recording keeps going while the agreement is open, and the bar says so', pg.evaluate("()=>RECP.state()") == 'recording' and 'still recording' in pg.inner_text('#hvAgreeRec'))
-    fr.locator('#backLink').click(); pg.wait_for_timeout(300)
-    r2 = pg.evaluate("()=>({ sheet:!!document.getElementById('hvAgreeSheet'), visit:!!document.getElementById('hvRoot') && document.getElementById('hvRoot').style.display!=='none', rec:RECP.state() })")
-    ok('Back to the visit closes the agreement, the visit is still there and still recording', not r2['sheet'] and r2['visit'] and r2['rec'] == 'recording', r2)
     pg.evaluate("()=>{ try{ recStop(); }catch(e){} }"); pg.wait_for_timeout(800)
-    ok('no page errors (agreement inside the Hub)', not errs, errs[:3])
+    ok('no page errors (home visit)', not errs, errs[:3])
     cx.close()
 
     # ---- 2. the agreement page on its own, not signed in ----

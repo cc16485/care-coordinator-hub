@@ -92,7 +92,7 @@
     if (a.status === 'countersigned') return { s: 'ok', t: short(a.when) };
     if (a.status === 'signed') return { s: current ? 'todo' : 'wait', t: 'Countersign', hold: 'office' };
     if (a.status === 'draft') return { s: 'wait', t: a.home ? 'Sent to sign from home' : 'Started, not signed', hold: 'family' };
-    if (a.status === 'none') return { s: 'todo', t: 'Start agreement', hold: 'office' };
+    if (a.status === 'none') return { s: 'todo', t: 'Sign in AxisCare', hold: 'office' };   /* 2026-12-01: agreements are signed in AxisCare */
     return { s: 'none', t: '?' };
   }
 
