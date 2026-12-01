@@ -15531,9 +15531,10 @@ async function hubAsmtBook(leadId){
   };
   const loadList=async()=>{
     const box=ov.querySelector('#haList');
-    const { data, error }=await sb.from('assessment_bookings').select('id,starts_at,first_name,last_name,client_name,coordinator_id,send_note').eq('status','booked').gte('starts_at', new Date(Date.now()-3600000).toISOString()).order('starts_at').limit(25);
-    if(error){ box.textContent='Could not load: '+error.message; return; }
-    const names={}; try{ const c=await sb.from('coordinators').select('id,name'); (c.data||[]).forEach(x=>names[x.id]=x.name); }catch(_){}
+    /* 2026-12-01: staff can't read the bookings table directly (it said "permission denied"); the server sends the list */
+    const rl=await hubAsmtCall({ action:'office_list' });
+    if(!rl.ok||!Array.isArray(rl.visits)){ box.textContent='Could not load the visits: '+(rl.error||rl.status); return; }
+    const data=rl.visits, names={}; data.forEach(x=>{ names[x.coordinator_id]=x.coordinator||''; });
     box.innerHTML=(data||[]).length?(data||[]).map(b=>{ const w=hubAsmtWhen(b.starts_at); return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:5px 0;border-top:1px solid var(--border);">'
       +'<span><b>'+esc(w.day)+' '+esc(w.time)+'</b> · '+esc(b.client_name||((b.first_name||'')+' '+(b.last_name||'')).trim())+' · '+esc(String(names[b.coordinator_id]||'').split(' ')[0])+'</span>'
       +(b.send_note?'<span style="color:var(--gray);">'+esc(b.send_note)+'</span>':'')
@@ -15557,7 +15558,7 @@ async function hubAsmtBook(leadId){
       +((r.clashes||[]).length?'<div style="margin-top:6px;color:#92400E;"><b>Hand over:</b> '+esc(r.coordinator)+' had '+(r.clashes||[]).map(c=>esc(c.who)+' at '+esc(c.time)).join(', ')+'. An interview goes to Samantha by video, or cancel it; it shows with a red ✗ on Interviews.</div>':'');
     pick=''; go.disabled=true;
     try{ if(typeof loadFromSupabase==='function') await loadFromSupabase(); }catch(_){}
-    loadList(); { const keep=PEOPLE&&ov.querySelector('#haWho').value, d=ov.querySelector('#haDay').value; if(PEOPLE){ await loadPeople(); ov.querySelector('#haWho').value=keep; ov.querySelector('#haDay').value=d; drawTimes(); } else loadSlots(); }
+    loadList(); { const said=msg.innerHTML, keep=PEOPLE&&ov.querySelector('#haWho').value, d=ov.querySelector('#haDay').value; if(PEOPLE){ await loadPeople(); ov.querySelector('#haWho').value=keep; ov.querySelector('#haDay').value=d; drawTimes(); } else await loadSlots(); msg.innerHTML=said; }   /* keep the Booked line on screen */
   };
   loadSlots(); loadList();
 }
