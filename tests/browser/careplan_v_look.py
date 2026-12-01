@@ -210,10 +210,13 @@ async()=>{
   urg().click(); await sleep(80);
   const uv=CPV._plan(u).versions[0];
   const fb=Date.parse(uv.urgent.finish_by), three=Date.parse(uv.approved_at)+3*864e5;
-  ok('approved for an urgent start; only the nonessential parts are left, with a finish-by date no later than 3 days', uv.status==='approved' && uv.approved_kind==='urgent' && uv.urgent.items.some(x=>/preferences/.test(x)) && uv.urgent.items.some(x=>/Question/.test(x)) && fb<=three+1000, uv.urgent);
+  ok('approved for an urgent start; only the nonessential parts are left (preferences never count, her rule 12-01), with a finish-by date no later than 3 days', uv.status==='approved' && uv.approved_kind==='urgent' && !uv.urgent.items.some(x=>/preferences/.test(x)) && uv.urgent.items.some(x=>/Question/.test(x)) && fb<=three+1000, uv.urgent);
   ok('...the date is the earlier of 3 days or before the second shift', uv.urgent.finish_by===CPV.finishBy(u, uv.approved_at));
   const fc=card('ops_cp_finish_');
-  ok('...a high-urgency card for the approver, due on that date, listing what is left', fc && fc.owner==='krystal@mo-care.com' && fc.urgency==='high' && fc.due===uv.urgent.finish_by && /preferences/.test(fc.detail));
+  ok('...a high-urgency card for the approver, due on that date, listing what is left', fc && fc.owner==='krystal@mo-care.com' && fc.urgency==='high' && fc.due===uv.urgent.finish_by && /Question/.test(fc.detail));
+  ok('her rule 12-01 ("not everything needs to be required"): every task needs When and How; hands-on care also needs Safety and Report-if; equipment and preferences never hold up approval',
+    CPV.requiredParts({ name:'Games' }).join()==='when,how' && CPV.requiredParts({ name:'Laundry' }).join()==='when,how' && CPV.requiredParts({ name:'Conversation' }).join()==='when,how'
+    && ['Transferring','Fall Risk','Toileting Assistance','Incontinence Care','Bathing - Shower','Dressing','Medication Reminders','Ambulation','Feeding'].every(n=>CPV.requiredParts({ name:n }).join()==='when,how,safety,report_if'));
   ok('finish-by math: before the second shift when that comes first', (()=>{ const x={ visit:{ start:'2026-11-02', week:{ mon:{from:'09:00',to:'12:00'}, tue:{from:'09:00',to:'12:00'} } } }; const f=new Date(CPV.finishBy(x,'2026-11-01T15:00:00Z')); return f.getDate()===3 && f.getHours()===9; })());
   /* ---------- unsafe issues block every approval ---------- */
   u.visit.acts.transfers={ level:'full' }; u.visit.safety.two_person='yes';
