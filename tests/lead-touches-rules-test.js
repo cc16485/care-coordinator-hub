@@ -127,5 +127,18 @@ ok('close: stop calling closes and sets do not contact', l.status === 'Lost' && 
 l = base(); T.setWish(l, { how:'call', start:'09:00', end:'11:00', words:'Mornings, call' }, 'Krissy', C('2026-12-01', '10:00'));
 ok('setWish: a person\'s wish sticks', l.contact_wish.by === 'Krissy' && T.fits(l, C('2026-12-02', '10:00')) && !T.fits(l, C('2026-12-02', '13:00')), l.contact_wish);
 
+/* fixes from the server review (2026-12-01) */
+l = base({ our_promise:{ words:'to call back Monday', done:false } });
+T.applyRead(l, { promise:'to send the price sheet', promise_kept:true, from:'Dec 1 call' }, { now:C('2026-12-01', '10:00') });
+ok('fix 1: kept marks the old promise, the new one stays open', l.our_promise.words === 'to send the price sheet' && l.our_promise.done === false, l.our_promise);
+const mixed = base({ next_text:{ text:'AI draft {me}', at:'2026-12-01T16:00:00+00:00' }, contact_events:[{ at:'2026-12-01T15:59:59.000Z', actor:'human', direction:'out', channel:'call', outcome:'voicemail' }] });
+ok('fix 2: an AI draft with +00:00 time still wins over an older .000Z touch', T.draftText(mixed, { me:'Marla' }) === 'AI draft Marla', T.draftText(mixed, { me:'Marla' }));
+l = base({ contact_wish:{ start:'18:30', words:'after 6:30, she works days', by:'hub' }, contact_events:[ev('2026-12-01', '09:10')] });
+t = T.touch(l, { now:C('2026-12-02', '09:00') });
+ok('fix 3: "after 6:30 PM" is honored (until 8 PM, never later)', T.chicago(t.at).hm === '18:30' && T.fits(l, C('2026-12-02', '19:30')) && !T.fits(l, C('2026-12-02', '20:30')), [t, T.chicago(t.at)]);
+txt = T.draftText(base({ our_promise:{ words:'to send the price sheet', done:false } }), { me:'Marla' });
+ok('fix 4: a promise that is not a call back reads well', /I said I would send the price sheet, and I wanted to see/.test(txt), txt);
+ok('fix 5: spam is closed', T.closed(base({ spam:{ at:'2026-12-01' } })) && !T.closed(base({ spam:false })));
+
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

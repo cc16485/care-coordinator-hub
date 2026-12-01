@@ -21,7 +21,7 @@
   const GAPS = [0, 1, 2, 4, 7];            /* days before try 1..5, counted from the try before it */
   const MAX_TRIES = 5;
   const MERGE_MIN = 60;                    /* a call and the text right after it are one try */
-  const DAY_START = '08:00', DAY_END = '18:00';
+  const DAY_START = '08:00', DAY_END = '18:00', LATE_END = '20:00';
   const HOWS = { call:'Call', text:'Text', email:'Email' };
   const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   /* reasons the Hub may close a lead by itself (plain words from the family); keys match LeadRules.LOST */
@@ -120,7 +120,10 @@
   /* is iso inside their window (and inside our working day)? */
   function fits(l, iso){
     const w = wish(l), c = chicago(iso), m = hmMin(c.hm);
-    const s = Math.max(hmMin(DAY_START), w && w.start ? hmMin(w.start) : 0), e = Math.min(hmMin(DAY_END), w && w.end ? hmMin(w.end) : 24 * 60);
+    /* our day is 8 AM to 6 PM; a family who asked for the evening ("after 6") is reached until 8 PM, never later (her quiet hours) */
+    const lateOk = !!(w && ((w.start && hmMin(w.start) >= hmMin(DAY_END)) || (w.end && hmMin(w.end) > hmMin(DAY_END))));
+    const dayEnd = lateOk ? hmMin(LATE_END) : hmMin(DAY_END);
+    const s = Math.max(hmMin(DAY_START), w && w.start ? hmMin(w.start) : 0), e = Math.min(dayEnd, w && w.end ? hmMin(w.end) : 24 * 60);
     if(w && w.not_before && c.ymd < w.not_before) return false;
     if(w && w.days && w.days.indexOf(c.dow) < 0) return false;
     return m >= s && m < e;
@@ -134,8 +137,6 @@
     for(let k = 0; k < 15; k++){
       const d = addDays(day, k), cand = at(d, startHm);
       if(Date.parse(cand) >= Date.parse(iso) && fits(l, cand)) return cand;
-      const now = chicago(iso);
-      if(d === now.ymd && fits(l, iso)) return iso;
     }
     return iso;
   }
@@ -143,7 +144,7 @@
   /* ── the five tries ─────────────────────────────────────────────────────────────────────────────────────────── */
   const evts = l => Array.isArray(l && l.contact_events) ? l.contact_events.filter(e => e && e.at) : [];
   const TOUCH = ['call', 'sms', 'text', 'email'];
-  function closed(l){ return !l || l.archived || l.said_yes_at || l.status === 'Lost' || l.status === 'Converted' || l.status === 'Saved' || l.do_not_contact === true; }
+  function closed(l){ return !l || l.archived || (l.spam && l.spam !== false) || l.said_yes_at || l.status === 'Lost' || l.status === 'Converted' || l.status === 'Saved' || l.do_not_contact === true; }
   /* when the count starts again: the newest family message or real conversation, else when the lead came in */
   function resetPoint(l){
     let best = { at:l && l.created_at || null, kind:'came_in' };
@@ -272,8 +273,9 @@
   function draftText(l, ctx){
     ctx = ctx || {}; const me = meWord(ctx.me), t = ctx.t || touch(l, ctx);
     const nt = l && l.next_text;
-    const newest = evts(l).reduce((m, e) => String(e.at) > m ? String(e.at) : m, '');
-    if(nt && nt.text && String(nt.at || '') >= newest) return String(nt.text).replace(/\{me\}/g, me);
+    const ms = v => { const n = Date.parse(v || ''); return isNaN(n) ? 0 : n; };
+    const newest = evts(l).reduce((m, e) => Math.max(m, ms(e.at)), 0);
+    if(nt && nt.text && ms(nt.at) >= newest) return String(nt.text).replace(/\{me\}/g, me);
     const first = firstName(l.first_name) && !/^\(phone/i.test(l.first_name) ? firstName(l.first_name) : '';
     const hi = 'Hi' + (first ? ' ' + first : '') + ', this is ' + me + ' with Caring Companions.';
     const client = String(l.client_first_name || '').trim();
@@ -284,7 +286,13 @@
     const how = client ? 'how ' + client + ' is doing' : 'how things are going';
     if(t.kind === 'reply') return hi + ' Thank you for getting back to me. [Answer their question.] ' + ask.replace(' since we talked', '');
     if(t.kind === 'park' || (t.kind === 'try' && t.try_n === MAX_TRIES)) return hi + ' I have tried to reach you a few times about care' + forWho + '. I will make this my last check-in for now. If you still need help, just call or text us at (417) 234-8494.';
-    if(t.kind === 'promise' || p) return hi + ' We promised to check back with you' + (p ? ' ' + p.words.replace(/^(to\s+)?(call|check)( back)?( in)?\s*/i, '').replace(/\.$/, '') : '') + ', and I wanted to see ' + how + '. ' + page + ' ' + ask;
+    if(t.kind === 'promise' || p){
+      const pw = p ? p.words.replace(/\.$/, '').trim() : '';
+      const callBack = !pw || /^(to\s+)?(call|check|follow)\b/i.test(pw);
+      const lead = callBack ? ' We promised to check back with you' + (pw ? ' ' + pw.replace(/^(to\s+)?(call|check|follow)( back| up)?( in| with you)?\s*/i, '') : '').replace(/\s+$/, '')
+        : ' I said I would ' + pw.replace(/^to\s+/i, '');
+      return hi + lead + ', and I wanted to see ' + how + '. ' + page + ' ' + ask;
+    }
     if(talked || t.kind === 'check_back') return hi + ' I wanted to gently check in and see ' + how + '. ' + page + ' ' + ask;
     return hi + ' Thank you for reaching out about care' + forWho + '. ' + page + ' I would love to hear how we can help. When is a good time to call?';
   }
@@ -306,8 +314,9 @@
       }
     }
     if(read.ended){ l.call_ended = { words:String(read.ended).trim(), at:whenAt, from }; changes.push('ended'); }
-    if(read.promise){ l.our_promise = { words:String(read.promise).trim(), at:whenAt, from, done:false }; changes.push('promise'); }
+    /* kept first: "kept" is about the promise already on file, a new promise in the same reading starts open */
     if(read.promise_kept && l.our_promise && !l.our_promise.done){ l.our_promise.done = true; l.our_promise.done_at = whenAt; changes.push('promise_kept'); }
+    if(read.promise){ l.our_promise = { words:String(read.promise).trim(), at:whenAt, from, done:false }; changes.push('promise'); }
     const tv = read.temp && String(read.temp.v || '').toLowerCase();
     if(TEMPS.indexOf(tv) > -1){
       const cur = l.lead_temp, mine = !cur || !cur.by || cur.by === 'hub';
