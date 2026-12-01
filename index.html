@@ -15451,7 +15451,7 @@ async function hubAsmtBook(leadId){
     +'<div id="haFields" style="'+(known?'display:none;':'')+'">'
     +'<div class="grid2" style="margin-top:10px;">'+f('haFirst','First name',l&&l.first_name)+f('haLast','Last name',l&&l.last_name)+f('haPhone','Phone',l&&l.phone,'tel')+f('haEmail','Email',l&&l.email,'email')
     +f('haClient','Who the care is for',who)+f('haRel','They are the… (daughter, son, self)',l&&l.relationship)+'</div>'
-    +'<div style="margin-top:8px;"><label>Address of the visit</label><input id="haAddr" value="'+esc(addrFull)+'"></div>'
+    +'<div style="margin-top:8px;"><label>Address of the visit (their home)</label><input id="haAddr" value="'+esc(addrFull)+'"></div>'
     +'<div style="margin-top:8px;"><label>Notes for the coordinator</label><input id="haNotes" value="'+esc(noteFull)+'"></div></div>'
     /* 2026-12-01 (Samantha: "I would rather all hours go out and have a drop down of which care coordinator is going to do it") */
     +'<div class="grid2" style="margin-top:12px;"><div><label>Who is going</label><select id="haWho"><option value="">Loading…</option></select></div>'
@@ -15550,6 +15550,10 @@ async function hubAsmtBook(leadId){
   go.onclick=async()=>{
     const v=id=>ov.querySelector('#'+id).value.trim();
     if(!pick){ msg.textContent='Pick a time first.'; return; }
+    /* 2026-12-01 (Samantha: "make sure it ... says their home address the meeting will be at"): the family's texts name the
+       address, so the visit address is needed before booking */
+    if(v('haAddr').length<6){ const fs=ov.querySelector('#haFields'), sm=ov.querySelector('#haSum'); if(fs) fs.style.display=''; if(sm) sm.style.display='none';
+      msg.innerHTML='<span style="color:var(--red);">Add the address of the visit (their home) first. It goes in the family\'s text.</span>'; ov.querySelector('#haAddr').focus(); return; }
     go.disabled=true; msg.textContent='Booking…';
     const r=await hubAsmtCall({ action:'book', office:true, starts_at:pick, lead_id:leadId||'', first_name:v('haFirst'), last_name:v('haLast'), phone:v('haPhone'),
       email:v('haEmail'), client_name:v('haClient'), relationship:v('haRel'), address:v('haAddr'), notes:v('haNotes'), send_confirmation:true, coordinator_id:(PEOPLE&&ov.querySelector('#haWho').value)||'' });
