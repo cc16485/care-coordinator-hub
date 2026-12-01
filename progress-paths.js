@@ -17,7 +17,17 @@
   function css(){
     if(document.getElementById('pathsCss')) return;
     const st = document.createElement('style'); st.id = 'pathsCss';
-    st.textContent = '.pth-wrap{overflow-x:auto;}'
+    st.textContent = 'ol.n9-rail.pth-list{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 12px;background:none!important}'
+      + 'ol.n9-rail.pth-list li{margin:0}'
+      + 'ol.n9-rail.pth-list button{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:14px;color:#57606a;border:1px solid transparent}'
+      + 'ol.n9-rail.pth-list button:hover,ol.n9-rail.pth-list button:focus-visible{background:#F2F6F8;outline:none}'
+      + 'ol.n9-rail.pth-list button.s{border-color:#0D365F;outline:none}'
+      + 'ol.n9-rail.pth-list i{font-style:normal;flex:0 0 24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;border:2px solid #CADDD9;color:#57606a;background:#fff}'
+      + 'ol.n9-rail.pth-list button.d{color:#1f2a36}ol.n9-rail.pth-list button.d i{background:#0F7A73;border-color:#0F7A73;color:#fff}'
+      + 'ol.n9-rail.pth-list button.n{color:#0D365F;font-weight:800;background:#FFF6E6}ol.n9-rail.pth-list button.n i{border-color:#0D365F;color:#0D365F}'
+      + 'ol.n9-rail.pth-list button.x{text-decoration:line-through;opacity:.6}'
+      + 'ol.n9-rail.pth-list span{flex:1;min-width:0}ol.n9-rail.pth-list .pth-now{font-size:11.5px;color:#fff;background:#0D365F;border-radius:99px;padding:1px 8px}ol.n9-rail.pth-list em{font-size:11.5px;font-style:normal}'
+      + '.pth-wrap{overflow-x:auto;}'
       + '.pth-stones{position:relative;min-width:600px;display:grid;grid-template-columns:repeat(9,minmax(0,1fr)) 76px;align-items:start;padding:14px 0 4px;border-radius:12px;background:' + P + ';}'
       + '.pth-stones > svg.pth-bg{position:absolute;inset:0;width:100%;height:100%;}'
       + '.pth-stones button{position:relative;appearance:none;border:0;background:none;padding:0;cursor:pointer;display:grid;gap:5px;justify-items:center;font:inherit;color:#55677a;}'
@@ -42,23 +52,19 @@
   }
 
   /* ── 1. stepping stones: items = [{ k, cls, label, title, n }] in order; live = the journey is active ── */
+  /* 2026-12-01 (Samantha: "i dont like the visual image of the steps on the client/lead profile"): the stepping stones and
+     the house are gone. The same nine buttons are a plain checklist: done steps ticked, the step you are on says Now, the
+     rest are waiting. Same data-n9a="pick", same role="tab", same click. */
   function stones(items, live){
     css();
-    const n = items.length, cols = n + 1;
-    /* the trail through each stone's centre: columns are equal except the house's, so x is close enough in % */
-    const pts = items.map((_, i) => [((i + .5) / cols) * 100, i % 2 ? 62 : 40]);
-    const d = 'M ' + pts.map(p => p[0].toFixed(2) + ' ' + p[1]).join(' L ') + ' L ' + (((n + .5) / cols) * 100).toFixed(2) + ' 40';
-    const bg = '<svg class="pth-bg" viewBox="0 0 100 120" preserveAspectRatio="none" aria-hidden="true">'
-      + '<path d="M0 120 L0 104 Q 50 92 100 104 L100 120 Z" fill="' + L + '"/>'
-      + '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" opacity=".85"/></svg>';
-    const house = '<div class="pth-house" title="' + (live ? 'A current client' : 'Their home, at the end of the path') + '"><svg width="60" height="56" viewBox="0 0 68 72" aria-hidden="true">'
-      + '<path d="M0 34 L34 8 L68 34" fill="' + T + '" stroke="' + N + '" stroke-width="2.4" stroke-linejoin="round"/><rect x="8" y="32" width="52" height="38" fill="#fff" stroke="' + N + '" stroke-width="2.4"/>'
-      + '<rect x="15" y="40" width="13" height="11" rx="1.5" fill="' + H + '" opacity="' + (live ? 1 : .2) + '"/><rect x="40" y="40" width="13" height="11" rx="1.5" fill="' + H + '" opacity="' + (live ? 1 : .2) + '"/>'
-      + '<rect x="27" y="50" width="14" height="20" fill="' + N + '"/></svg></div>';
-    return '<div class="pth-wrap"><div class="n9-rail pth-stones" role="tablist" aria-label="Start of Care steps">' + bg
-      + items.map(x => '<button type="button" role="tab" class="' + esc(x.cls) + '" data-n9a="pick" data-k="' + esc(x.k) + '" aria-label="Step ' + x.n + ': ' + esc(x.title) + '">'
-        + '<i>' + (/\bd\b/.test(x.cls) ? '✓' : x.n) + '</i><small>' + esc(x.label) + '</small></button>').join('')
-      + house + '</div></div>';
+    return '<ol class="n9-rail pth-list" role="tablist" aria-label="Start of Care steps">'
+      + items.map(x => {
+        const done = /\bd\b/.test(x.cls), now = /\bn\b/.test(x.cls), skip = /\bx\b/.test(x.cls);
+        return '<li><button type="button" role="tab" class="' + esc(x.cls) + '" data-n9a="pick" data-k="' + esc(x.k) + '" aria-label="Step ' + x.n + ': ' + esc(x.title) + '">'
+          + '<i>' + (done ? '✓' : skip ? '–' : x.n) + '</i><span>' + esc(x.title) + '</span>'
+          + (now ? '<b class="pth-now">Now</b>' : skip ? '<em>Not needed</em>' : '') + '</button></li>';
+      }).join('') + '</ol>'
+      + (live ? '<div class="field-note" style="margin:4px 0 0">A current client.</div>' : '');
   }
 
   /* ── 2. the road: now = 0 Applied, 1 Interview, 2 Offered, 3 Working ── */

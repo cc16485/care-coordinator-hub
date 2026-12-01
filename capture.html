@@ -106,6 +106,7 @@
         <input id="cAssess" type="datetime-local">
         <div class="note">Leave empty if none was booked.</div>
         <button id="bookBtn" style="display:none;background:var(--honey);color:#5a4300;margin-top:6px;font-size:14px;" onclick="openBooking()">📅 Book assessment now (opens your calendar, prefilled)</button>
+        <div id="bookNote" style="display:none;margin-top:6px;font-size:13.5px;color:#57606a;">📅 To book the assessment: save this, open their profile in the Hub, and press <b>Book the assessment visit</b>.</div>
       </div>
       <div>
         <label>Follow-up owner</label>
@@ -157,8 +158,12 @@ async function boot(){
   $('loginCard').style.display='none'; $('app').style.display='block';
   try{
     const { data }=await sb.from('app_data').select('data').eq('key','ops_settings').maybeSingle();
-    ASMT_URL=String((data&&data.data&&data.data.assessment_calendar_url)||'');
+    /* 2026-12-01 (Samantha: booking must be clear, one way): with Hub booking on, the old GoHighLevel calendar never opens
+       from here. Save the lead, then book from their profile in the Hub (one calendar, and the family's texts go out). */
+    const hubOn=!!(data&&data.data&&data.data.hub_assessment_booking_live===true);
+    ASMT_URL=hubOn?'':String((data&&data.data&&data.data.assessment_calendar_url)||'');
     if(ASMT_URL) $('bookBtn').style.display='block';
+    else if(hubOn){ const n=$('bookNote'); if(n) n.style.display='block'; }
   }catch(e){}
   // Default follow-up: tomorrow (or Monday if tomorrow is Sunday), agency clock.
   const chi=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Chicago'}));
