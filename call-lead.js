@@ -603,7 +603,7 @@
      Switch ops_settings.auto_lead_from_calls_live (hers); only calls from after it went on (auto_lead_from_calls_live_since).
      It runs in ONE browser: the card owner's (the person who took the call), one tab at a time (a lock in localStorage), and
      never while someone has the lead form open. "Obvious" = the AI read the transcript, says is_new_family true, and heard a
-     first name and a phone. Anything less, or the save stopping for a person (same family found), leaves the row for a
+     phone (a name too until 2026-12-01; now a call with no name heard still becomes a lead). Anything less, or the save stopping for a person (same family found), leaves the row for a
      person, with the reason on the card. Each card is tried once. */
   const AUTO_MIN_S = 120, AUTO_WINDOW_H = 12, AUTO_LOCK = 'clAutoLock';
   const autoSet = () => (typeof DATA !== 'undefined' && DATA.ops_settings) || {};
@@ -650,7 +650,11 @@
     const p = d.prefill || {}, first = String(p.first_name || '').trim();
     if(d.transcript !== true) return leave('there is no transcript of the call');
     if(d.is_new_family !== true) return leave('the AI is not sure it is a new family');
-    if(!first || PLACEHOLDER.test(first)) return leave('no name was heard');
+    /* 2026-12-01 (her "start the fix", after a hospice family who talked 6 minutes on Sunday waited 17 hours as "Unknown
+       caller"): no name heard is no reason to drop a family we talked with. The lead is made without one (the Hub shows
+       "Caller" and the number, the what to expect text says "Hi there") and its next step is to get their name. */
+    const noName = !first || PLACEHOLDER.test(first);
+    if(noName){ p.first_name = ''; if(!String(p.phone || '').replace(/\D/g, '') && d.contact && d.contact.phone) p.phone = d.contact.phone; }
     if(!String(p.phone || '').replace(/\D/g, '')) return leave('no phone number');
     const modal = document.getElementById('leadModalBackdrop');
     if(modal && modal.classList.contains('open')) { delete it.auto_try; await persist('ops_items', it); return; }
@@ -666,7 +670,8 @@
         await leave('the same family may already be in the Hub');
       } else {
         const l = leadFor(id);
-        it.auto_try.made = l ? String(l.id) : ''; await persist('ops_items', it);
+        if(l && noName && !l.follow_up_note){ l.follow_up_note = 'Get their name (not heard on the call)'; await persist('leads', l); }
+        it.auto_try.made = l ? String(l.id) : ''; it.auto_try.no_name = noName || undefined; await persist('ops_items', it);
         say(l ? leadName(l) + ' is a lead (made from ' + String(took.name).split(/\s+/)[0] + '\'s call).' : 'Lead made from a call.');
       }
     }catch(e){ CL.pending = null; try{ if(modal && modal.classList.contains('open')){ if(typeof closeModal === 'function') closeModal('leadModalBackdrop'); else modal.classList.remove('open'); } }catch(_){} await leave('the save did not finish (' + String(e && e.message || e).slice(0, 80) + ')'); }

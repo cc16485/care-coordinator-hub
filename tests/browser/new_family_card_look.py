@@ -41,8 +41,8 @@ STUB = r"""
     if(!url.includes('/functions/v1/call-to-lead')) return realFetch(url,o);
     const b=JSON.parse(o.body); W.__log.fn.push(b);
     if(b.action==='read') return new Response(JSON.stringify({ ok:true, transcript:true, call:{ message_id:b.message_id, at:'2026-10-07T14:42:00Z', direction:'inbound', seconds:372 },
-      contact:{ id:'C77', first_name:'Linda', last_name:'Parker', phone:'+14175550142', email:'' },
-      prefill:{ first_name: b.message_id==='msgSAME05'?'Ruth':'Linda', last_name: b.message_id==='msgSAME05'?'Old':'Parker', phone:'+14175550142', source:'Phone', relationship:'Daughter',
+      contact: b.message_id==='msgAUTO06' ? { id:'C206', first_name:'', last_name:'', phone:'+14175550606', email:'' } : { id:'C77', first_name:'Linda', last_name:'Parker', phone:'+14175550142', email:'' },
+      prefill:{ first_name: b.message_id==='msgSAME05'?'Ruth':b.message_id==='msgAUTO06'?'':'Linda', last_name: b.message_id==='msgSAME05'?'Old':b.message_id==='msgAUTO06'?'':'Parker', phone: b.message_id==='msgAUTO06'?'':'+14175550142', source:'Phone', relationship:'Daughter',
         client_first_name:'Margaret', client_city:'Nixa', desired_start_kind:'this_week', schedule_days:['Mon','Tue','Wed','Thu','Fri'], times_needed:'Mornings',
         number_of_hours:'20', funding_source:'private', interest_notes:'Linda called about her mom Margaret in Nixa.' },
       heard:['relationship','client_first_name','client_city','desired_start_kind','schedule_days','times_needed','number_of_hours','funding_source','interest_notes'],
@@ -183,6 +183,15 @@ async()=>{
   ok('auto: same family found, no lead, form closed, the reason on the card', DATA.leads.length===nLeads+1 && item('msgAUTO05').status==='open' && /same family may already be in the Hub/.test(item('msgAUTO05').auto_note||'') && !$('#leadModalBackdrop').classList.contains('open'), [DATA.leads.length, item('msgAUTO05')]);
   window.__same=null; await CallLead.autoPass();
   ok('auto: each card is tried once', DATA.leads.length===nLeads+1, [nLeads, DATA.leads.length, DATA.leads.map(l=>l.first_name)]);
+  /* 2026-12-01: no name heard (the Sunday hospice family) still becomes a lead, shown as Caller and the number, next step get their name */
+  window.__READ.unshift(A('msgAUTO06',390,'ghlSam','C206','2026-10-07T14:57:00Z'));
+  CallLead._state.at=0; await CallLead.reconcile(); if(!item('msgAUTO06')){ CallLead._state.at=0; await CallLead.reconcile(); } await CallLead.autoPass(); await until(()=>item('msgAUTO06') && item('msgAUTO06').auto_try && (item('msgAUTO06').auto_try.made||item('msgAUTO06').auto_try.left), 6000); await CallLead.reconcile();
+  const nl=CallLead.leadFor('msgAUTO06');
+  ok('auto: no name heard, still a lead', !!nl && DATA.leads.length===nLeads+2 && !(item('msgAUTO06').auto_note||''), [DATA.leads.length, item('msgAUTO06')]);
+  ok('auto: no name lead has the number from the call, no made-up caller name, shown by who needs care', nl && /5550606/.test(String(nl.phone).replace(/\D/g,'')) && !nl.first_name && cpLeadClientName(nl)==='Margaret', nl && [nl.first_name, nl.phone, cpLeadClientName(nl)]);
+  ok('auto: with no names at all it shows as Caller and the number', /^Caller /.test(cpLeadClientName({ first_name:'', phone:nl && nl.phone })), cpLeadClientName({ first_name:'', phone:nl && nl.phone }));
+  ok('auto: no name lead says to get their name', nl && /Get their name/.test(nl.follow_up_note||''), nl && nl.follow_up_note);
+  ok('auto: no name lead greets "Hi there" in the what to expect text', nl && /Hi there/.test(LeadRules.afterCallAuto(nl,{ me:'Samantha Troutman', scripts:{} })||''), nl && LeadRules.afterCallAuto(nl,{ me:'Samantha Troutman', scripts:{} }));
   return R;
 }
 """
