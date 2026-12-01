@@ -31,6 +31,13 @@ STUB = r"""
     const fields={}; ['adl_needs','iadl_needs','medical_conditions','medications','safety_concerns','client_goals','services_recommended','recommended_frequency','recommended_hours_per_week','narrative'].forEach(k=>{ fields[k]=L(k+' from the visit','visit.acts.bathing.level'); });
     fields.medications={ text:'', src:[], ask:true };
     return { ok:true, mode:'visit', model:'claude-opus-5-5', at:new Date().toISOString(), fields, tasks, ask:['Which pharmacy refills her pills?'], dropped:1, parts:W.__recs.filter(r=>r.status==='done').map(r=>({ rec:r.id })), parts_waiting:0 }; };
+  W.__log.pk=[];
+  W.__pkStub=async(fn,b)=>{ if(fn!=='care-packet') return { status:404, data:{ error:'no' } }; W.__log.pk.push(JSON.parse(JSON.stringify(b)));
+    if(b.action==='get') return { status:200, data:{ packet:W.__pk||null, topics:[], recipients:[] } };
+    if(b.action==='suggest') return { status:200, data:{ outcome:'ok', suggestions:[{ topic:'shower_safety', why:'showers' }] } };
+    if(b.action==='save'){ W.__pk=Object.assign({ id:'pk-1', version:0, auto_send:false }, W.__pk||{}, { about:b.about, items:b.items, ready:b.ready, version:((W.__pk&&W.__pk.version)||0)+1, axiscare_client_id:b.ax }); return { status:200, data:{ outcome:'saved', changed:true, packet:W.__pk } }; }
+    if(b.action==='auto_set'){ W.__pk.auto_send=b.on; return { status:200, data:{ outcome:'saved', packet:W.__pk } }; }
+    return { status:400, data:{ error:'?' } }; };
   const of=W.fetch;
   W.fetch=async(u,o)=>{ u=String(u);
     if(/ai-draft-careplan/.test(u)){ const b=JSON.parse(o.body); W.__log.drafts.push(b); await new Promise(r=>setTimeout(r,30));
@@ -53,6 +60,7 @@ STUB = r"""
     CONFIG.supabase_url='https://zz.supabase.co';
     ME={ email:'krystal@mo-care.com', name:'Krystal Land' }; CC_ROLES=['care_coordinator']; CC_ROLES_CHECKED=true;
     CC_ROLE_BY_EMAIL['krystal@mo-care.com']=['care_coordinator']; CC_ROLE_BY_EMAIL['samantha@mo-care.com']=['owner_admin']; CC_ROLE_BY_EMAIL['val@mo-care.com']=['staffing_coordinator'];
+    callAction=window.__pkStub;
     persist=async(k,v)=>{ window.__log.persists.push([k, JSON.parse(JSON.stringify(v))]); };
     tkMerge=async()=>({}); ccConfirm=async(m)=>{ window.__log.asks.push(m); return window.__ask; }; ccToast=(m)=>{ window.__log.toast=m; };`);
   DATA.ops_settings={}; DATA.care_assessments=[]; DATA.care_plans=[]; DATA.client_profiles=[]; DATA.ops_items=[];
@@ -141,21 +149,26 @@ async()=>{
   ok('a staffing coordinator can review but not approve', ap().disabled && /Only care coordinators and owners can approve/.test(txt()));
   (0,eval)("ME={ email:'krystal@mo-care.com', name:'Krystal Land' };"); CPV.open(a.id); await sleep(50);
   ok('every check done: a care coordinator can approve', !ap().disabled);
-  ap().click(); await sleep(80);
+  /* 2026-11-30 (her yes to the visit-to-caregivers chain): Approve sends on by itself. Here AxisCare answers only partly. */
+  window.__pushMode='partial'; ap().click(); await sleep(400);
   let v=CPV._plan(a).versions[0];
-  ok('approved: who, when, normal approval; the review card closes', v.status==='approved' && v.approved_by==='Krystal Land' && v.approved_kind==='normal' && card('ops_cp_review_').status==='done');
+  ok('approved: who, when, normal approval; the review card closes', v.approved_by==='Krystal Land' && v.approved_kind==='normal' && v.approved_at && card('ops_cp_review_').status==='done');
   ok('...the concerns at approval are remembered for the safety watch', v.risks_at_approval.join()==='falls,hazards', v.risks_at_approval);
-  ok('approved is not sent: AxisCare untouched until Send', !L.cpt.some(x=>x.action==='push') && /Send version 1 to AxisCare/.test(txt()));
+  ok('Approve sent it on by itself: the client was already in AxisCare, so no new client was made', v.chain && v.chain.steps.client.ok && v.chain.steps.client.how==='already' && L.cpt.some(x=>x.action==='push'), v.chain);
+  ok('...the caregiver packet was built from the approved plan and set to send itself', v.chain.steps.packet.ok && L.pk.some(x=>x.action==='save' && x.ready===true && x.ax==='777' && /WHAT YOU WILL HELP WITH/.test(x.about) && /Bathing - Shower/.test(x.about) && /IF SOMETHING GOES WRONG/.test(x.about)) && L.pk.some(x=>x.action==='auto_set' && x.on===true), L.pk);
+  { const ab=(L.pk.find(x=>x.action==='save')||{}).about||''; ok('...the packet leaves out the medicines and the health list, and has the allergies line', !/MEDICINES|HEALTH:/.test(ab) && /Allergies:/.test(ab), ab.slice(0,500)); }
+  ok('...the suggested how-to topic is in the packet', L.pk.some(x=>x.action==='save' && x.items.some(i=>i.topic==='shower_safety')));
+  ok('AxisCare only partly answered: a "Finish sending" card with what is left, and Finish the rest on the plan', v.chain.done===false && card('ops_cp_chain_') && card('ops_cp_chain_').status==='open' && /Tasks in AxisCare/.test(card('ops_cp_chain_').detail) && !!c('[data-cpva="chain"]') && /What happened next/.test(txt()), card('ops_cp_chain_'));
   /* a partial push */
-  window.__pushMode='partial'; c('[data-cpva="send"]').click(); await sleep(250);
   v=CPV._plan(a).versions[0];
   ok('a partial push shows what worked and what did not, and stays Approved (not Active)', v.status==='approved' && !v.push.verified && /✓ Care plan note/.test(txt()) && /✗ Bathing - Shower/.test(txt()) && /Not every task is confirmed/.test(txt()) && CPV._plan(a).axiscare_synced===false, txt().slice(-600));
   ok('...the approved version was what went: its six parts as the task instructions, and the plan text the Hub reads', /HOW TO HELP:\n1\. Ask before starting\./.test(CPV._plan(a).axiscare_tasks[0].instructions) && /REPORT TO THE OFFICE IF: Dizzy/.test(CPV._plan(a).axiscare_tasks[0].instructions) && /None she takes herself/.test(CPV._plan(a).medications));
   { const nt=(L.cpt.filter(x=>x.action==='push').slice(-1)[0]||{}).note_text||''; ok('...the AxisCare note puts the emergency steps first (never cut off), then the plan', /^CARE PLAN v1/.test(nt) && nt.indexOf('IF SOMETHING GOES WRONG')>-1 && nt.indexOf('IF SOMETHING GOES WRONG')<nt.indexOf('DAILY LIVING') && /Do not lift/.test(nt) && nt.length<=6000, nt.slice(0,300)); }
   ok('...AxisCare tasks not on the plan are left alone (never removed by this)', L.cpt.filter(x=>x.action==='push').every(x=>!(x.remove||[]).length) && /Companionship/.test(txt()));
-  window.__pushMode='ok'; c('[data-cpva="send"]').click(); await sleep(250);
+  window.__pushMode='ok'; c('[data-cpva="chain"]').click(); await sleep(400);
   v=CPV._plan(a).versions[0];
-  ok('sent again and every task read back: Active in AxisCare; the assessment says pushed', v.status==='active' && v.push.verified && CPV._plan(a).axiscare_synced===true && a.status==='Pushed to AxisCare' && /Every task confirmed in AxisCare/.test(txt()));
+  ok('Finish the rest: every task read back: Active in AxisCare; the assessment says pushed', v.status==='active' && v.push.verified && CPV._plan(a).axiscare_synced===true && a.status==='Pushed to AxisCare' && /Every task confirmed in AxisCare/.test(txt()));
+  ok('...everything done: the Finish sending card closes and the plan says so', v.chain.done===true && card('ops_cp_chain_').status==='done' && !c('[data-cpva="chain"]'), v.chain);
   /* versions */
   c('[data-cpva="newver"]').click(); await sleep(50);
   const p2=CPV._plan(a);
