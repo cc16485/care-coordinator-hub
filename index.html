@@ -32968,7 +32968,7 @@ function teamOwnershipHtml(email){
     h+='<div style="display:flex;gap:8px;font-size:13px;padding:2px 0;">'
       +'<span style="min-width:96px;color:var(--text-muted);font-size:12px;">Working</span>'
       +'<span>'+esc(days.map(d=>D[d]).join(' '))+'  '
-      +esc((rc.from||w.from||'')+'–'+(rc.to||w.to||''))
+      +esc((window.hm12||String)(rc.from||w.from||'')+' to '+(window.hm12||String)(rc.to||w.to||''))
       +'<span class="field-note"> · '+esc(typeof dutyAreaLabel==='function'
         ? dutyAreaLabel(w.area) : (w.area||''))+'</span></span></div>';
   });
@@ -33329,7 +33329,8 @@ function roleEveryone(){
   const seen=new Set(out.map(s=>String(s.email||'').toLowerCase()));
   (DATA.role_profiles||[]).forEach(pr=>{
     const e=String(pr.id||pr.person||'').toLowerCase();
-    if(!e || seen.has(e)) return;
+    /* 2026-12-01 (Samantha: "remove Cierra Barber"): someone whose role is marked inactive is no longer on the Team page */
+    if(!e || seen.has(e) || pr.status==='inactive') return;
     seen.add(e);
     out.push({ email:e, name:pr.full_name || opsOwnerName(e) || e, not_on_roster:true });
   });
@@ -40120,7 +40121,7 @@ const TB_PATTERNS={
 };
 function tbPlans(){ return (DATA.staffing_plans||[]).filter(Boolean); }
 function tbPlan(){ return tbPlans().find(function(p){ return p.id===TB.planId; })||null; }
-function tbT12(t){ var m=String(t||'').match(/^(\d\d):(\d\d)$/); if(!m) return t||''; var h=+m[1]%12||12; return h+(m[2]==='00'?'':':'+m[2])+(+m[1]>=12?'p':'a'); }
+function tbT12(t){ var m=String(t||'').match(/^(\d\d):(\d\d)$/); if(!m) return t||''; var h=+m[1]%12||12; return h+(m[2]==='00'?'':':'+m[2])+(+m[1]>=12?' PM':' AM'); }   /* 2026-12-01: 1 PM, not 1p */
 function tbSlotHours(s){ var a=+s.start.slice(0,2)+s.start.slice(3,5)/60, b=+s.end.slice(0,2)+s.end.slice(3,5)/60; return Math.round(((b>a?b-a:24-a+b))*10)/10; }
 function tbNk(s){ return String(s||'').toLowerCase().replace(/[^a-z]/g,''); }
 /* Slot time → the availability form's categories (morning 6-12, afternoon
@@ -45670,5 +45671,6 @@ function officeFaxOpen(btn){
   }), 0);
 }
 </script>
+<script src="times12.js?v=1"></script><!-- 2026-12-01 HER RULE: 12-hour times everywhere -->
 </body>
 </html>

@@ -114,5 +114,6 @@ if(PREVIEW){
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&window.parent!==window) window.parent.postMessage({ cpkPreviewClose:1 }, location.origin); });
 } else (async()=>{ try{ D=await call('view'); render(); }catch(e){ D=null; render(e.message); } })();
 </script>
+<script src="times12.js?v=1"></script><!-- 2026-12-01 HER RULE: 12-hour times everywhere -->
 </body>
 </html>
