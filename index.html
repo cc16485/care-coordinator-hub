@@ -15433,14 +15433,26 @@ async function hubAsmtBook(leadId){
   const ov=document.createElement('div'); ov.id='asmtBookOv';
   ov.style.cssText='position:fixed;inset:0;background:rgba(13,54,95,.45);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:30px 16px;overflow:auto;';
   const who=l?(cpLeadClientName(l)||''):'';
+  /* 2026-12-01 (Samantha: "why do we have to retype the info about the client/family"): everything already on the lead fills
+     in: relationship, the full address with town and ZIP, and what they need as the coordinator's notes. With a name and a
+     phone on file the boxes fold away behind a short summary; "Change details" opens them. */
+  const addrFull=l?[l.client_address||l.address, [l.client_city, [l.client_state||(l.client_city?'MO':''), l.client_zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')].filter(Boolean).join(', '):'';
+  const noteFull=l?[l.needs, l.schedule||l.times_needed, l.number_of_hours?(l.number_of_hours+' hours'):'', l.interest_notes].map(x=>Array.isArray(x)?x.join(', '):String(x||'').trim()).filter(Boolean).join(' · ').slice(0,400):'';
+  const known=!!(l&&String(l.first_name||'').trim()&&String(l.phone||'').trim());
   const f=(id,lab,val,type)=>'<div><label>'+lab+'</label><input id="'+id+'" type="'+(type||'text')+'" value="'+esc(val||'')+'"></div>';
   ov.innerHTML='<div role="dialog" aria-modal="true" style="background:#fff;border-radius:14px;max-width:760px;width:100%;padding:18px 20px;box-shadow:0 20px 50px rgba(0,0,0,.25);">'
     +'<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><b style="font-size:17px;color:var(--navy);">📅 Book the assessment visit'+(l?' · '+esc(((l.first_name||'')+' '+(l.last_name||'')).trim()):'')+'</b><span style="flex:1;"></span><button class="secondary" id="hubAsmtX">Close</button></div>'
     +'<div class="field-note" style="margin-top:4px;">The Hub picks who goes (Krystal first in her hours) and holds 90 minutes plus drive time on the Team Calendar. Families are told it usually takes 60 to 90 minutes.</div>'
+    +(known?'<div id="haSum" style="margin-top:10px;background:#F6F8FA;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.6;">'
+      +'<b>'+esc(((l.first_name||'')+' '+(l.last_name||'')).trim())+'</b>'+(l.relationship?' ('+esc(l.relationship)+')':'')+(who?' for <b>'+esc(who)+'</b>':'')
+      +'<br>'+esc(l.phone||'')+(l.email?' · '+esc(l.email):' · <span style="color:#B45309;">no email: ask for it so they get the email too</span>')
+      +'<br>'+(addrFull?esc(addrFull):'<span style="color:#B45309;">No address yet</span>')
+      +'<br><button type="button" class="linklike" id="haEdit" style="font-size:12.5px;">Change details</button></div>':'')
+    +'<div id="haFields" style="'+(known?'display:none;':'')+'">'
     +'<div class="grid2" style="margin-top:10px;">'+f('haFirst','First name',l&&l.first_name)+f('haLast','Last name',l&&l.last_name)+f('haPhone','Phone',l&&l.phone,'tel')+f('haEmail','Email',l&&l.email,'email')
-    +f('haClient','Who the care is for',who)+f('haRel','They are the… (daughter, son, self)','')+'</div>'
-    +'<div style="margin-top:8px;"><label>Address of the visit</label><input id="haAddr" value="'+esc((l&&(l.address||l.client_address))||'')+'"></div>'
-    +'<div style="margin-top:8px;"><label>Notes for the coordinator</label><input id="haNotes" value=""></div>'
+    +f('haClient','Who the care is for',who)+f('haRel','They are the… (daughter, son, self)',l&&l.relationship)+'</div>'
+    +'<div style="margin-top:8px;"><label>Address of the visit</label><input id="haAddr" value="'+esc(addrFull)+'"></div>'
+    +'<div style="margin-top:8px;"><label>Notes for the coordinator</label><input id="haNotes" value="'+esc(noteFull)+'"></div></div>'
     +'<div style="margin-top:12px;"><label>Pick a time</label><div id="haSlots" class="field-note">Loading the open times…</div></div>'
     /* 2026-12-01 (Samantha: "make sure they get good text and email immediately when booked"): no box to untick; the
        confirmation always goes (never to anyone who opted out), and the day-before reminder follows */
@@ -15450,6 +15462,7 @@ async function hubAsmtBook(leadId){
     +'</div>';
   document.body.appendChild(ov);
   ov.querySelector('#hubAsmtX').onclick=()=>ov.remove();
+  { const ed=ov.querySelector('#haEdit'); if(ed) ed.onclick=()=>{ ov.querySelector('#haFields').style.display=''; ov.querySelector('#haSum').style.display='none'; }; }
   let pick='';
   const go=ov.querySelector('#haGo'), msg=ov.querySelector('#haMsg');
   const loadSlots=async()=>{
@@ -15461,7 +15474,7 @@ async function hubAsmtBook(leadId){
     const by={}; (r.slots||[]).forEach(s=>{ const w=hubAsmtWhen(s.starts_at); (by[w.ymd]=by[w.ymd]||{ day:w.day, list:[] }).list.push({ iso:s.starts_at, time:w.time, moves:Number(s.moves)||0 }); });
     const days=Object.keys(by).sort();
     if(!days.length){ box.innerHTML='<span style="color:var(--red);">No open times in the next three weeks. Check the assessment hours.</span>'; return; }
-    box.innerHTML=days.slice(0,10).map(k=>'<div style="margin:6px 0;"><b>'+esc(by[k].day)+'</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">'
+    /* 2026-12-01: all three weeks, not the first 10 days */ box.innerHTML=days.map(k=>'<div style="margin:6px 0;"><b>'+esc(by[k].day)+'</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">'
       +by[k].list.map(s=>'<button class="secondary" data-t="'+esc(s.iso)+'" data-m="'+s.moves+'" style="font-size:12.5px;padding:4px 10px;'+(s.moves?'border-style:dashed;':'')+'">'+esc(s.time)
         +(s.moves?' <span style="font-size:11px;color:#B91C1C;">'+s.moves+' interview'+(s.moves===1?'':'s')+' then</span>':'')+'</button>').join('')+'</div></div>').join('')
       +(Object.values(by).some(d=>d.list.some(s=>s.moves))?'<div class="field-note" style="margin-top:6px;">A time marked <b>1 interview then</b> sits on that coordinator\'s interview. Nothing is moved: the interview gets a red ✗ on Interviews, and you move it (video with Samantha, Angiel, or reschedule).</div>':'');
