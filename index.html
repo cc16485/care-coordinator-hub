@@ -15459,7 +15459,7 @@ async function hubAsmtBook(leadId){
     +'<div style="margin-top:8px;"><label>Time</label><div id="haSlots" class="field-note">Loading…</div></div>'
     /* 2026-12-01 (Samantha: "make sure they get good text and email immediately when booked"): no box to untick; the
        confirmation always goes (never to anyone who opted out), and the day-before reminder follows */
-    +'<div class="field-note" style="margin-top:12px;background:#EAF4F6;border-radius:8px;padding:8px 10px;"><b>What the family gets:</b> a text and an email right away with the day, time, who is coming and the <b>Before your assessment</b> page; then a text the day before asking them to reply YES to confirm. Add their email above so the email goes too.</div>'
+    +'<div class="field-note" style="margin-top:12px;background:#EAF4F6;border-radius:8px;padding:8px 10px;"><b>What the family gets:</b> a text and an email right away with the day, time, who is coming and the <b>Before your assessment</b> page; then a text the day before asking them to reply YES to confirm (not when the visit is tomorrow or today: the confirmation covers it). Add their email above so the email goes too.</div>'
     +'<div style="display:flex;gap:10px;align-items:center;margin-top:12px;"><button class="primary" id="haGo" disabled>Book it</button><span class="field-note" id="haMsg"></span></div>'
     +'<div style="margin-top:16px;border-top:1px solid var(--border);padding-top:10px;"><b style="color:var(--navy);">Coming up</b><div id="haList" class="field-note">Loading…</div></div>'
     +'</div>';
@@ -15572,7 +15572,7 @@ const ASMT_SWITCHES=[
     on:'Turn on Hub booking?\n\nFrom now, the office books assessments from the Hub\'s own calendar. The GoHighLevel calendar stays as it is.', off:'Turn off Hub booking? The buttons open the GoHighLevel calendar again. Visits already booked in the Hub stay booked.' },
   { k:'assessment_confirm_live', name:'Confirmation text and email', what:'Your approved exception: a family who books on mo-care.com/book gets one text and one email right away with the day, the time, who is coming and their card. Office bookings send it too (2026-12-01).',
     on:'Turn on the confirmation?\n\nFrom the next website booking, the family gets one text and one email right away.', off:'Turn off the confirmation? Website bookings get no text or email; the office should call them.' },
-  { k:'assessment_reminder_live', name:'Day-before reminder text', what:'Your approved exception: one text the day before the visit, from 9 AM, with who is coming and their card. Never to anyone opted out.',
+  { k:'assessment_reminder_live', name:'Day-before reminder text', what:'Your approved exception: one text the day before the visit, from 9 AM, with who is coming and their card. Never to anyone opted out, and not when the visit was booked on the day before it (the confirmation covers it, 2026-12-01).',
     on:'Turn on the day-before reminder?\n\nFrom the next hourly check after 9 AM, families with a visit tomorrow get one text.', off:'Turn off the day-before reminder? No reminder texts; the office calls if it wants to.' } ];
 function asmtSetFill(){
   const box=document.getElementById('asmtSet'); if(!box) return; const st=DATA.ops_settings||{}, esc=escapeHtmlComms;
