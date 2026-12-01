@@ -147,7 +147,7 @@ with sync_playwright() as pw:
     hub.evaluate('s=>(0,eval)(s)', STUB)
     hub.evaluate("async()=>{ await HV.open({ leadId:'lead_dixie' }); await new Promise(r=>setTimeout(r,300)); const q=s=>document.querySelector('#hvRoot '+s); q('#recConsent').click(); q('#recGo').click(); await new Promise(r=>setTimeout(r,1500)); }")
     t = hub.inner_text('#hvRoot #recErr')
-    ok('inside GoHighLevel (no microphone passed to the Hub): it says so, how to record instead, and the backup', 'GoHighLevel' in t and 'cc.mo-care.com on its own' in t and 'Voice Memos' in t, t)
+    ok('inside GoHighLevel (no microphone passed to the Hub): it says so, how to record instead, and the backup', 'LeadConnector' in t and 'GoHighLevel' in t and 'Safari' in t and 'cc.mo-care.com on its own' in t and 'Voice Memos' in t and 'Copy the link' in t, t)
     cx.close()
     cx, pg = mic_page(deny % 'NotReadableError')
     t = pg.inner_text('#hvRoot #recErr')

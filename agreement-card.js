@@ -4,7 +4,11 @@
    Stage 2 (872): a countersigned agreement shows where its Contacts & Permissions stand and a "Review contacts" button
    that opens the office review (agreement-review.js, CAR.open). Nothing is sent to the family from here.
    873: "Print family copy" (the big "COPY" version to hand them) and "Email family copy" (asks the address first; the
-   copy goes through GoHighLevel with the codes hidden, 8am to 6pm), with how the last email went. */
+   copy goes through GoHighLevel with the codes hidden, 8am to 6pm), with how the last email went.
+   2026-11-30 (Samantha: "i want them to be in the agreement"): Exhibit G, the card and bank form, is filled in on the tablet.
+   A signed agreement with a card or bank account shows it here ("Visa •••• 1111"). A care coordinator, the Billing owner or an
+   owner taps Show numbers (logged, gone from the screen after 5 minutes) to put them in AxisCare, then Entered in AxisCare,
+   which erases them. The server erases them anyway 7 days after signing. */
 (function () {
   'use strict';
   const esc = t => (typeof escapeHtmlComms === 'function' ? escapeHtmlComms(t) : String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]));
@@ -26,6 +30,18 @@
     if (!l || a.status !== 'draft') return ''
     if (l.live) return ` · sent to ${esc(l.to_name)} to sign from home ${esc(at(l.created_at))} · ${l.verified_at ? 'opened, code checked ' + esc(at(l.verified_at)) : l.opened_at ? 'opened ' + esc(at(l.opened_at)) : 'not opened yet'} · works until ${esc(at(l.expires_at))}`
     return l.revoked_by === 'not delivered' ? ' · <span style="color:#a33">the home link could not be sent</span>' : ''
+  }
+
+  /* 2026-11-30 Exhibit G: the payment on a signed agreement, never a full number until Show */
+  function payLine(a) {
+    const p = a.pay; if (!p || a.status === 'draft' || a.status === 'void') return '';
+    const what = [p.card && ('Card: ' + p.card.label + (p.card.exp ? ', exp ' + p.card.exp : '') + (p.card.name ? ', ' + p.card.name : '')),
+      p.bank && ('Bank: ' + p.bank.label + (p.bank.name ? ', ' + p.bank.name : ''))].filter(Boolean).join(' · ');
+    const state = p.entered_at ? `Entered in AxisCare by ${esc(p.entered_by || '')} ${esc(when(p.entered_at))}; the numbers were erased.`
+      : !p.locked ? (p.erased_why === 'void' ? 'The numbers were erased when it was set aside.' : 'The numbers were erased after 7 days without "Entered in AxisCare". If they are not in AxisCare, send a payment form.')
+      : `Put it in AxisCare, then tap Entered. The numbers are erased ${p.erase_by ? esc(when(p.erase_by)) : 'in 7 days'} either way.`;
+    const btns = p.locked ? `<span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><button type="button" data-cag-payshow="${esc(a.id)}">Show numbers</button><button type="button" data-cag-payin="${esc(a.id)}">Entered in AxisCare</button></span><div data-cag-paynums="${esc(a.id)}"></div>` : '';
+    return `<div style="margin:0 0 8px;padding:8px 10px;border-radius:8px;background:${p.locked ? '#fff7e0' : '#f2f0e9'}"><b>Payment on the agreement (Exhibit G)</b><div class="field-note">${esc(what)}</div><div class="field-note">${state}</div>${btns}</div>`;
   }
 
   async function mount(boxId) {
@@ -61,6 +77,7 @@
         <div><span style="font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;color:${st[1]};background:${st[2]}">${esc(st[0])}</span>
         ${cst ? `<span style="font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;margin-left:4px;color:${cst[1]};background:${cst[2]}">${esc(cst[0])}</span>` : ''}
         <span class="field-note" style="margin-left:6px">${esc(a.version || '')} · started ${esc(when(a.created_at))}${who ? ' · ' + who : ''}${a.countersigned_at ? ' · signed ' + esc(when(a.countersigned_at)) : ''}${a.void_reason ? ' · ' + esc(a.void_reason) : ''}${mailNote}${homeLine(a)}</span></div>${btn}</div>
+        ${payLine(a)}
         ${a.status === 'countersigned' ? `<div data-cag-revbox="${esc(a.id)}"></div>` : ''}`;
     }).join('');
     box.innerHTML = `<div class="card" style="padding:14px;margin:10px 0">${head}
@@ -101,6 +118,28 @@
         try { const r = await call({ action: 'copy_email', id: b.dataset.cagMail, to: String(to).trim() }); msg.textContent = r.email.detail; msg.style.color = r.email.outcome === 'sent' ? '#0f7a4d' : '#a33'; }
         catch (e) { msg.textContent = e.message; msg.style.color = '#a33'; }
         b.disabled = false; b.textContent = 'Email family copy';
+      };
+    });
+    box.querySelectorAll('[data-cag-payshow]').forEach(b => {
+      b.onclick = async () => {
+        const msg = box.querySelector('#cagMsg'), slot = box.querySelector(`[data-cag-paynums="${b.dataset.cagPayshow}"]`); b.disabled = true;
+        try {
+          const r = await call({ action: 'pay_show', id: b.dataset.cagPayshow }), sp = n => String(n).replace(/(\d{4})(?=\d)/g, '$1 ');
+          slot.innerHTML = `<div style="margin-top:6px;padding:8px;border:1px dashed #8a6d00;border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-size:15px;user-select:all">`
+            + (r.card_number ? `Card number: ${esc(sp(r.card_number))}<br>` : '') + (r.routing_number ? `Routing: ${esc(r.routing_number)}<br>` : '') + (r.account_number ? `Account: ${esc(r.account_number)}` : '')
+            + `</div><div class="field-note">This was logged. It disappears from the screen in 5 minutes.</div>`;
+          setTimeout(() => { slot.innerHTML = ''; }, (r.seconds || 300) * 1000); msg.textContent = '';
+        } catch (e) { msg.textContent = e.message; msg.style.color = '#a33'; }
+        b.disabled = false;
+      };
+    });
+    box.querySelectorAll('[data-cag-payin]').forEach(b => {
+      b.onclick = async () => {
+        const ask = typeof ccConfirm === 'function' ? ccConfirm : m => Promise.resolve(window.confirm(m));
+        if (!(await ask('Is the card or bank account in AxisCare? The numbers are erased from the Hub now.'))) return;
+        const msg = box.querySelector('#cagMsg'); b.disabled = true;
+        try { await call({ action: 'pay_entered', id: b.dataset.cagPayin }); mount(boxId); }
+        catch (e) { msg.textContent = e.message; msg.style.color = '#a33'; b.disabled = false; }
       };
     });
     box.querySelectorAll('[data-cag-open]').forEach(b => {

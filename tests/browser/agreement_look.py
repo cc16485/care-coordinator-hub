@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp'
 FIELDS = json.load(open(os.path.join(HERE, 'agreement_fields.json')))
-SERVER_ONLY = lambda k: k.startswith(('ini.', 'sig.', 'ci.sig.', 'date.')) or k in ('poa.initials', 'ci.client_s_name')
+SERVER_ONLY = lambda k: k.startswith(('ini.', 'sig.', 'ci.sig.', 'date.')) or k in ('poa.initials', 'ci.client_s_name', 'pay.signature', 'pay.date')   # 2026-11-30 Exhibit G
 OFFICE_KEYS = ['level.wellness_care', 'level.personal_care', 'level.advanced_care', 'level.hourly_rate', 'rates.wellness_care', 'rates.personal_care', 'rates.advanced_care',
                'esv.enrolled', 'esv.once_a_month', 'esv.every_other_week', 'esv.regular_visit_day_and_time']   # 2026-11-12 Exhibit J: the office decides
 INITIALS = {'1': 'Rates, billing and cancellations', '2': 'Services, safety, home access and the emergency plan (Exhibits B and D)', '3': 'Transportation and use of my car',
@@ -130,7 +130,16 @@ def flow(browser, name, w, h):
     # 2026-11-07 (Samantha: the Booking App is no longer offered): Exhibit I has no "Can book in the app" question
     ck(f'{name}: no "Can book in the app" boxes on the new pages, and the list of blanks never asks for it', page.locator('[data-t*=".book_"],[data-k*=".book_"]').count() == 0 and 'Booking App' not in page.inner_text('body'))
     ck(f'{name}: Yes/No is one-or-the-other for the family too', page.locator('button[data-t="c1.hipaa_no"].on').count() == 0 and page.locator('button[data-t="c1.hipaa_yes"]').inner_text() == '✓')
-    ck(f'{name}: 6 initials boxes plus the POA box, and 2 signature lines (agreement and Exhibit I)', page.locator('[data-tap]').count() == 7 and page.locator('[data-sign]').count() == 2)
+    ck(f'{name}: 6 initials boxes plus the POA box, and 3 signature lines (agreement, Exhibit G card and bank form, Exhibit I)', page.locator('[data-tap]').count() == 7 and page.locator('[data-sign]').count() == 3)
+    # 2026-11-30 (Samantha: "i want them to be in the agreement"): Exhibit G on page 19 is filled in on the tablet
+    p19 = page.evaluate("() => [...document.querySelectorAll('#page19 [data-k],#page19 [data-t],#page19 [data-sign]')].map(e => e.dataset.k || e.dataset.t || 'sign')")
+    ck(f'{name}: Exhibit G (page 19): card and bank boxes to fill in, a signature line, no box for the 3-digit code',
+       {'pay.card_number', 'pay.routing_number', 'pay.account_number', 'pay.expiration_mm_yy', 'pay.visa', 'pay.checking', 'pay.i_wish_to_use_the_above_credit', 'sign'} <= set(p19) and len(p19) == 24 and 'pay.authorization_code' not in p19, p19)
+    ck(f'{name}: Exhibit G: card, account and routing numbers open the number keypad',
+       all(page.get_attribute(f'input[data-k="{k}"]', 'inputmode') == 'numeric' for k in ('pay.card_number', 'pay.account_number', 'pay.routing_number', 'pay.expiration_mm_yy')))
+    page.click('button[data-t="pay.visa"]'); page.click('button[data-t="pay.amex"]')
+    ck(f'{name}: Exhibit G: one card type at a time', page.locator('button[data-t="pay.visa"].on').count() == 0 and page.locator('button[data-t="pay.amex"].on').count() == 1)
+    page.click('button[data-t="pay.amex"]')
     big = page.evaluate("() => [...document.querySelectorAll('[data-tap],[data-sign]')].map(b => { const r=b.getBoundingClientRect(); return [r.width, r.height]; })")
     ck(f'{name}: every box to tap is big enough for a finger (at least 140 x 52)', all(w_ >= 138 and h_ >= 50 for w_, h_ in big), big)
     page.locator('[data-sign]').first.click(); page.wait_for_selector('#shNext')
