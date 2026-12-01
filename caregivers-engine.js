@@ -10605,10 +10605,10 @@ async function step2Sent(id, resend){
   if(!resend){
     if(!(await ccConfirm('Record that Viventium Step 2 was sent to ' + name + '?\n\nThis records your name and the time. On the new onboarding path the Hub then texts and emails them the Step 2 message with their private "I finished Step 2" link (practice while the switch is off). Pressing it twice is refused.'))) return;
     note = (await ccPrompt('Optional note (for example the email address used in Viventium):', '')) || '';
-  } else if(!(await ccConfirm('Resend the Step 2 message to ' + name + '? This is its own stamp.'))) return;
+  } else if(!(await ccConfirm('Send ' + name + ' a Step 2 reminder?\n\nThey get a short text and email: their Step 2 tasks are waiting in Viventium, with their private "I finished Step 2" link (8am to 6pm, yes-to-texts, opt-outs). This is its own stamp.'))) return;
   try{ const d = await s2Call({ action:'sent', candidate_id:String(id), note, resend: !!resend });
     const m = d.message || {};
-    alert((resend ? 'Resent' : 'Recorded') + ' for ' + name + '.' + (m.state === 'practice' ? '\n\nPractice: the Step 2 message was recorded, not sent (the switch is off).' : m.state === 'sent' ? '\n\nThe Step 2 message went by ' + [m.texted ? 'text' : '', m.emailed ? 'email' : ''].filter(Boolean).join(' and ') + '.' : m.state === 'failed' ? '\n\nThe message did not go: ' + (m.not_sent || []).join('; ') : (d.new_path ? '' : '\n\nNo message from the Hub: this person is on the current path (their Viventium welcome text is unchanged).')));
+    alert((resend ? 'Reminder recorded' : 'Recorded') + ' for ' + name + '.' + (m.state === 'quiet' ? '\n\nNo Step 2 text was sent: their orientation welcome already asked them to finish Step 2. Their day 3 and day 6 reminders still go, or press Send a Step 2 reminder.' : m.state === 'practice' ? '\n\nPractice: the Step 2 message was recorded, not sent (the switch is off).' : m.state === 'sent' ? '\n\nThe Step 2 ' + (resend ? 'reminder' : 'message') + ' went by ' + [m.texted ? 'text' : '', m.emailed ? 'email' : ''].filter(Boolean).join(' and ') + '.' : m.state === 'failed' ? '\n\nThe message did not go: ' + (m.not_sent || []).join('; ') : (d.new_path ? '' : '\n\nNo message from the Hub: this person is on the current path (their Viventium welcome text is unchanged).')));
     await s2After(id, d);
   }catch(e){ alert('Not recorded: ' + e.message); }
 }
@@ -10666,10 +10666,10 @@ function step2Html(c){
   if(c.step2_done_at) return chip('#E0F2FE', '#075985', 'Step 2 reported ' + wcDay(c.step2_done_at), 'They said it is done (' + wcEsc(c.step2_done_how || 'office') + '). Not verified yet: open Viventium and check.')
     + btn(`step2Verify(${id})`, '✓ Verify in Viventium', 'Tick what you checked in Viventium; confirms the card rows in your name', 'background:var(--teal);color:#fff;border-color:var(--teal)')
     + btn(`step2StillOpen(${id})`, 'Still open…', 'Text them which task is still open (new path), with a preview') + undo('reported');
-  if(c.step2_sent_at) return chip('#FEF3C7', '#92400E', 'Step 2 sent ' + wcDay(c.step2_sent_at), 'Recorded sent' + by('step2_sent_by') + (c.step2_msg && c.step2_msg.state === 'practice' ? ' · message recorded, not sent (practice)' : c.step2_msg && c.step2_msg.state === 'sent' ? ' · message sent' : '') + (c.step2_reminders ? ' · reminders: ' + Object.keys(c.step2_reminders).join(', ') : ''))
+  if(c.step2_sent_at) return chip('#FEF3C7', '#92400E', 'Step 2 sent ' + wcDay(c.step2_sent_at), 'Recorded sent' + by('step2_sent_by') + (c.step2_msg && c.step2_msg.state === 'practice' ? ' · message recorded, not sent (practice)' : c.step2_msg && c.step2_msg.state === 'quiet' ? ' · no Step 2 text (the orientation welcome already asked for it)' : c.step2_msg && c.step2_msg.state === 'sent' ? ' · message sent' : '') + (c.step2_reminders ? ' · reminders: ' + Object.keys(c.step2_reminders).join(', ') : ''))
     + btn(`step2Reported(${id})`, 'They said done', 'Record a DONE you heard yourself (a call); on the new path they tap their link or reply DONE')
     + btn(`step2Verify(${id})`, '✓ Verify', 'Open Viventium and tick what you see completed')
-    + btn(`step2Sent(${id},true)`, 'Resend', 'Resend the Step 2 message (its own stamp)') + undo('sent');
+    + btn(`step2Sent(${id},true)`, 'Send a Step 2 reminder', 'Texts and emails a short reminder with their I finished Step 2 link (its own stamp)') + undo('sent');
   return chip('#F3F4F6', '#4B5563', 'Step 2 not sent', 'Create them in Viventium, then record it here') + btn(`step2Sent(${id})`, 'Record Step 2 sent', 'Records your name and the time; sends the Step 2 message on the new path');
 }
 /* "📹 Invite to Orientation Video Call": gated on Step 2 done; after inviting, the

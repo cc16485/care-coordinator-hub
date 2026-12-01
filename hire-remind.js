@@ -10,7 +10,7 @@
      · Offer sent:              Resend the offer (Training job-offer resend_offer). History: every send, reminder and resend
                                 (offer_events, through hub-training-data offer_reminders).
      · Step 1:                  Resend Step 1 (resend_step1). History: the same, for Step 1.
-     · Checks and Step 2:       once Step 2 is out and not done, Resend the Step 2 message (step2-handoff). History: sent,
+     · Checks and Step 2:       once Step 2 is out and not done, Send a Step 2 reminder (step2-handoff). History: sent,
                                 resent, the automatic reminders.
      · Orientation:             the Training Platform's orientation reminder (send-reminder, with your own Hub sign-in).
                                 History: the Sent line the Orientation tab already shows.
@@ -200,11 +200,11 @@
   }
 
   /* ── Checks and Step 2 ── */
-  function s2Btn(c){ return c && c.step2_sent_at && !c.step2_done_at && !c.step2_verified_at && typeof window.step2Sent === 'function' ? btnHtml('step2Sent(' + JSON.stringify(c.id).replace(/"/g, '&quot;') + ',true)', 'Sends the Viventium Step 2 message again (you confirm first)') : ''; }
+  function s2Btn(c){ return c && c.step2_sent_at && !c.step2_done_at && !c.step2_verified_at && typeof window.step2Sent === 'function' ? btnHtml('step2Sent(' + JSON.stringify(c.id).replace(/"/g, '&quot;') + ',true)', 'Sends a short Step 2 reminder with their "I finished Step 2" link (you confirm first)') : ''; }
   function s2Line(c){
     if(!c || !c.step2_sent_at || c.step2_done_at || c.step2_verified_at) return '';
     const items = [{ at:c.step2_sent_at, who:who(c.step2_sent_by), what:'Step 2 sent' }];
-    if(c.step2_resent_at) items.push({ at:c.step2_resent_at, who:who(c.step2_resent_by), what:'Step 2 resent' });
+    if(c.step2_resent_at) items.push({ at:c.step2_resent_at, who:who(c.step2_resent_by), what:'Step 2 reminder (office)' });
     Object.keys(c.step2_reminders || {}).forEach(k => { const r = c.step2_reminders[k] || {}; if(r.at) items.push({ at:r.at, who:'automatic', what:'reminder' }); });
     return line(items) + lcLine({ candidate_id:c.id }, ['step2']);
   }
