@@ -1,0 +1,131 @@
+/* lead-touches-rules.js (2026-12-01 lead follow-up). node tests/lead-touches-rules-test.js · made-up people only. */
+require('../lead-rules.js');
+const T = require('../lead-touches-rules.js');
+let pass = 0, fail = 0;
+const ok = (name, cond, detail) => { if(cond){ pass++; } else { fail++; console.log('FAIL', name, detail === undefined ? '' : JSON.stringify(detail).slice(0, 400)); } };
+
+/* Chicago times as ISO (December = CST, UTC-6) */
+const C = (day, hm) => T.at(day, hm);
+const SETTINGS = { lead_shifts:{ live:true, people:[
+  { name:'Krissy', email:'k@example.com', start:'06:00', end:'12:00', days:[1, 2, 3, 4, 5] },
+  { name:'Marla', email:'m@example.com', start:'12:00', end:'17:00', days:[1, 2, 3, 4, 5] } ] } };
+
+/* time */
+ok('at: 9 AM Chicago in December is 15:00 UTC', C('2026-12-01', '09:00') === '2026-12-01T15:00:00.000Z', C('2026-12-01', '09:00'));
+ok('at: 9 AM Chicago in July is 14:00 UTC', C('2026-07-01', '09:00') === '2026-07-01T14:00:00.000Z', C('2026-07-01', '09:00'));
+
+/* who owns a new lead */
+ok('shift: Tue 9 AM is Krissy', T.onShift(SETTINGS, C('2026-12-01', '09:00')) === 'Krissy');
+ok('shift: Tue 1 PM is Marla', T.onShift(SETTINGS, C('2026-12-01', '13:00')) === 'Marla');
+ok('shift: noon exactly is Marla', T.onShift(SETTINGS, C('2026-12-01', '12:00')) === 'Marla');
+ok('shift: 7 PM is nobody (a turn)', T.onShift(SETTINGS, C('2026-12-01', '19:00')) === null);
+ok('shift: Saturday is nobody (a turn)', T.onShift(SETTINGS, C('2026-12-05', '10:00')) === null);
+ok('shift: someone out is skipped', T.onShift(SETTINGS, C('2026-12-01', '09:00'), { isOut:n => n === 'Krissy' }) === null);
+ok('cover: owner in works her own', T.coveredBy('Krissy', SETTINGS, { isOut:() => false }) === 'Krissy');
+ok('cover: owner out, the other covers', T.coveredBy('Krissy', SETTINGS, { isOut:n => n === 'Krissy' }) === 'Marla');
+
+/* the five tries */
+const base = (o) => Object.assign({ id:'L1', first_name:'Dana', last_name:'Example', phone:'+14175550100', status:'New', created_at:C('2026-12-01', '09:00'), contact_events:[] }, o || {});
+const ev = (day, hm, o) => Object.assign({ at:C(day, hm), actor:'human', direction:'out', channel:'call', outcome:'voicemail', by:'k@example.com' }, o || {});
+let l = base();
+let t = T.touch(l, { now:C('2026-12-01', '09:05') });
+ok('tries: a new lead is try 1, due now', t.kind === 'try' && t.try_n === 1 && t.due, t);
+l = base({ contact_events:[ev('2026-12-01', '09:10'), ev('2026-12-01', '09:12', { channel:'sms', outcome:'sent' })] });
+ok('tries: a call and the text right after are one try', T.triesSince(l, null).length === 1);
+t = T.touch(l, { now:C('2026-12-01', '15:00') });
+ok('tries: try 2 is tomorrow 8 AM, not due today', t.kind === 'try' && t.try_n === 2 && !t.due && t.day === '2026-12-02', t);
+t = T.touch(l, { now:C('2026-12-02', '08:30') });
+ok('tries: try 2 is due tomorrow morning', t.due && t.try_n === 2, t);
+l = base({ contact_events:[ev('2026-12-01', '09:10'), ev('2026-12-02', '09:00'), ev('2026-12-04', '09:00', { channel:'sms', outcome:'sent' }), ev('2026-12-08', '09:00')] });
+t = T.touch(l, { now:C('2026-12-10', '09:00') });
+ok('tries: try 5 is 7 days after try 4 (Dec 15) and is the last', t.try_n === 5 && t.day === '2026-12-15' && /last/.test(t.words) && t.channel === 'text', t);
+l.contact_events.push(ev('2026-12-15', '10:00', { channel:'sms', outcome:'sent' }));
+t = T.touch(l, { now:C('2026-12-16', '09:00') });
+ok('tries: after five, close as Unable to reach', t.kind === 'park', t);
+l = base({ contact_events:[ev('2026-12-01', '09:10'), { at:C('2026-12-01', '18:00'), actor:'family', direction:'in', channel:'sms', outcome:'reply' }] });
+t = T.touch(l, { now:C('2026-12-02', '08:00') });
+ok('reply: a family text after our try comes first', t.kind === 'reply' && t.due && t.channel === 'text', t);
+l = base({ first_human_contact_at:C('2026-12-01', '10:00'), contact_events:[ev('2026-12-01', '10:00', { outcome:'connected' })] });
+t = T.touch(l, { now:C('2026-12-01', '16:00') });
+ok('talked: the count starts over, next try the day after the talk', t.kind === 'try' && t.try_n === 1 && t.day === '2026-12-02' && t.after === 'talked', t);
+
+l = base({ contact_events:[{ at:C('2026-12-01', '10:00'), actor:'family', direction:'in', channel:'call', outcome:'connected' }] });
+t = T.touch(l, { now:C('2026-12-01', '16:00') });
+ok('talked: an inbound call we answered is not a reply waiting', t.kind === 'try' && t.after === 'talked', t);
+l = base({ contact_events:[ev('2026-12-01', '09:10'), { at:C('2026-12-01', '11:00'), actor:'family', direction:'in', channel:'call', outcome:'missed' }] });
+ok('reply: a missed call back from them is waiting on us', T.touch(l, { now:C('2026-12-01', '12:00') }).kind === 'reply');
+
+/* their wish */
+l = base({ contact_wish:{ how:'text', start:'15:00', end:'18:00', said:'text me after 3, I am at work', from:'Dec 1 call', by:'hub' }, contact_events:[ev('2026-12-01', '09:10')] });
+t = T.touch(l, { now:C('2026-12-02', '09:00') });
+ok('wish: the try waits for their window (after 3 PM) and texts first', t.kind === 'try' && !t.due && T.chicago(t.at).hm === '15:00' && t.channel === 'text', t);
+ok('wish: words', /Text/.test(T.wishWords(l)) && /3 PM to 6 PM/.test(T.wishWords(l)), T.wishWords(l));
+l = base({ contact_wish:{ not_before:'2026-12-08', words:'Call after the hearing, early December', by:'hub' } });
+t = T.touch(l, { now:C('2026-12-02', '09:00') });
+ok('wish: not before a date', t.day === '2026-12-08' && !t.due, t);
+ok('wish: none is null', T.wish(base()) === null);
+
+/* a promise from LeadRules wins */
+l = base({ promised_callback_at:'2026-12-03T10:00:00', contact_events:[ev('2026-12-01', '09:10')] });
+t = T.touch(l, { now:C('2026-12-03', '11:00') });
+ok('promise: we said we would call back, it comes first', t.kind === 'promise' && t.due, t);
+
+/* closed leads are quiet */
+ok('closed: Lost is quiet', T.touch(base({ status:'Lost' }), { now:C('2026-12-02', '09:00') }).kind === 'none');
+ok('closed: do not contact is quiet', T.touch(base({ do_not_contact:true }), { now:C('2026-12-02', '09:00') }).kind === 'none');
+
+/* the lists */
+const L = [
+  base({ id:'a', assigned_coordinator:'Krissy' }),
+  base({ id:'b', assigned_coordinator:'Marla', lead_temp:{ v:'hot' } }),
+  base({ id:'c', assigned_coordinator:'Krissy', contact_events:[ev('2026-12-02', '08:30')] }),
+  base({ id:'d', assigned_coordinator:'Krissy', status:'Lost' })
+];
+let tl = T.touchesFor(L, 'Krissy', { now:C('2026-12-02', '09:00'), settings:SETTINGS, isOut:() => false });
+ok('list: Krissy has her one due family, and one done today', tl.due.length === 1 && tl.due[0].lead.id === 'a' && tl.done.length === 1 && tl.done[0].lead.id === 'c', [tl.due.map(x => x.lead.id), tl.done.map(x => x.lead.id)]);
+tl = T.touchesFor(L, 'Krissy', { now:C('2026-12-02', '09:00'), settings:SETTINGS, isOut:n => n === 'Marla' });
+ok('list: Marla off, Krissy covers her family (hot first)', tl.due.length === 2 && tl.due[0].lead.id === 'b' && tl.due[0].covering === 'Marla', tl.due.map(x => [x.lead.id, x.covering]));
+const un = T.untouchedToday(L, { now:C('2026-12-02', '16:30') });
+ok('4:30: the two families nobody touched today', un.map(x => x.id).sort().join() === 'a,b', un.map(x => x.id));
+
+/* the text */
+const hospice = base({ first_name:'', phone:'+14175550199', interest_notes:'Overnight care for a 95-year-old on hospice.', first_human_contact_at:C('2026-11-30', '17:09'), contact_events:[ev('2026-11-30', '17:09', { outcome:'connected' })] });
+let txt = T.draftText(hospice, { me:'Krissy Example', now:C('2026-12-01', '09:00') });
+ok('text: gentle check-in, the overnight page, offer questions', /gently check in/.test(txt) && /mo-care\.com\/services\/overnight-care/.test(txt) && /questions have come up/.test(txt), txt);
+ok('text: no shift times, no STOP line, no em dash', !/7 ?PM/i.test(txt) && !/STOP/.test(txt) && txt.indexOf('—') < 0, txt);
+ok('text: no name heard, says Hi with no name', /^Hi, this is Krissy with Caring Companions\./.test(txt), txt);
+txt = T.draftText(base({ funding_source:'va' }), { me:'Marla', now:C('2026-12-01', '13:00') });
+ok('text: a veteran gets the VA page', /guides\/va-benefits-for-home-care/.test(txt) && /When is a good time to call\?/.test(txt), txt);
+txt = T.draftText(base({ client_first_name:'Rose', interest_notes:'Mom has dementia', first_human_contact_at:C('2026-11-18', '13:00'), contact_events:[ev('2026-11-18', '13:00', { outcome:'connected' })] }), { me:'Marla', now:C('2026-12-01', '13:00') });
+ok('text: memory loss gets the dementia page and names the client', /care-paths\/dementia/.test(txt) && /how Rose is doing/.test(txt), txt);
+txt = T.draftText(base({ our_promise:{ words:'to call back in early December, after the hearing', done:false } }), { me:'Marla', now:C('2026-12-01', '13:00') });
+ok('text: a promise is kept in the words', /We promised to check back with you early December, after the hearing/.test(txt), txt);
+const fresh = base({ next_text:{ text:'Hi Dana, this is {me}. A fresh draft.', at:C('2026-12-01', '10:00') }, contact_events:[ev('2026-12-01', '09:10')] });
+ok('text: a fresh AI draft wins', T.draftText(fresh, { me:'Marla Example' }) === 'Hi Dana, this is Marla. A fresh draft.');
+fresh.contact_events.push(ev('2026-12-01', '11:00'));
+ok('text: an AI draft older than the newest touch is not used', !/fresh draft/.test(T.draftText(fresh, { me:'Marla' })));
+
+/* what the reader may write */
+l = base({ lead_temp:{ v:'warm', by:'k@example.com', by_name:'Krissy' }, contact_wish:{ how:'call', by:'k@example.com', words:'Call her husband' } });
+let ch = T.applyRead(l, { wish:{ how:'text', words:'Text only' }, temp:{ v:'hot', why:'starting Monday' }, ended:'She will talk to her family', promise:'to send the overnight page', from:'Dec 1 call' }, { now:C('2026-12-01', '10:00') });
+ok('read: a person\'s wish and temperature are kept', l.contact_wish.words === 'Call her husband' && l.lead_temp.v === 'warm' && ch.indexOf('wish') < 0 && ch.indexOf('temp') < 0, [l.contact_wish, l.lead_temp, ch]);
+ok('read: how it ended and our promise are saved', l.call_ended.words === 'She will talk to her family' && l.our_promise.words === 'to send the overnight page', [l.call_ended, l.our_promise]);
+l = base();
+T.applyRead(l, { wish:{ how:'text', start:'15:00' }, temp:{ v:'Hot', why:'mom home Friday' }, from:'Dec 1 call' }, { now:C('2026-12-01', '10:00') });
+ok('read: the Hub sets wish and Hot when nobody has', l.contact_wish.by === 'hub' && l.contact_wish.start === '15:00' && l.lead_temp.v === 'hot' && l.lead_temp.by === 'hub', [l.contact_wish, l.lead_temp]);
+l = base({ status:'Contacted' });
+ch = T.applyRead(l, { close:{ key:'price', said:'we cannot afford it' }, from:'Dec 1 call' }, { now:C('2026-12-01', '10:00') });
+ok('close: switch off, only a suggestion', l.status === 'Contacted' && l.close_suggest && l.close_suggest.key === 'price' && ch.indexOf('close_suggest') > -1, l);
+ch = T.applyRead(l, { close:{ key:'hospice_deceased', said:'he passed away last week' }, from:'Dec 1 call' }, { now:C('2026-12-01', '10:00'), autoClose:true });
+ok('close: switch on, closed with the reason and their words', l.status === 'Lost' && l.lost_reason_key === 'hospice_deceased' && /passed away/.test(l.lost_detail) && l.hub_closed && ch.indexOf('closed') > -1, l);
+ok('close: undo brings it back', T.undoClose(l, 'Samantha', C('2026-12-01', '11:00')) && l.status === 'Contacted' && !l.lost_reason && !l.hub_closed && l.hub_closed_undone, l);
+l = base({ status:'New' });
+T.applyRead(l, { close:{ key:'referred_cds', said:'can my daughter be paid' } }, { autoClose:true });
+ok('close: a CDS referral is never closed by the Hub', l.status === 'New' && !l.close_suggest, l);
+T.applyRead(l, { close:{ key:'do_not_contact', said:'please stop calling' } }, { autoClose:true, now:C('2026-12-01', '12:00') });
+ok('close: stop calling closes and sets do not contact', l.status === 'Lost' && l.do_not_contact === true, l);
+l = base(); T.setWish(l, { how:'call', start:'09:00', end:'11:00', words:'Mornings, call' }, 'Krissy', C('2026-12-01', '10:00'));
+ok('setWish: a person\'s wish sticks', l.contact_wish.by === 'Krissy' && T.fits(l, C('2026-12-02', '10:00')) && !T.fits(l, C('2026-12-02', '13:00')), l.contact_wish);
+
+console.log(pass + ' passed, ' + fail + ' failed');
+process.exit(fail ? 1 : 0);
