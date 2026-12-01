@@ -52,7 +52,7 @@
     const hasAx = /^\d{1,12}$/.test(ax), key = hasAx ? { client_ax: ax } : { lead_id: lid };
     const head = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div style="font-weight:800;color:var(--navy);font-size:15px">📝 Client Care Agreement</div>';
     if (!hasAx && !lid) {
-      box.innerHTML = '<div class="card" style="padding:14px;margin:10px 0">' + head + '</div><div class="field-note" style="margin-top:6px">Open this client from their lead, or set them up in AxisCare, to start the agreement.</div></div>';
+      box.innerHTML = '<div class="card" style="padding:14px;margin:10px 0">' + head + '</div><div class="field-note" style="margin-top:6px">Client Care Agreements are signed in <b>AxisCare</b> now: open the client in AxisCare, then <b>Forms</b> &gt; <b>Client Care Agreement</b>. Card and bank details go in the client\'s <b>Wallet</b>.</div></div>';
       return;
     }
     box.innerHTML = '<div class="card" style="padding:14px;margin:10px 0">' + head + '</div><div class="field-note" style="margin-top:6px">Loading…</div></div>';
@@ -72,7 +72,7 @@
       const mailNote = last ? (last.outcome === 'sent' ? ` · family copy emailed to ${esc(last.to)} ${esc(when(last.at))}` : ` · <span style="color:#a33">family copy not emailed: ${esc(last.detail || last.outcome)}</span>`) : ''
       const copyBtns = a.status === 'countersigned' && a.has_pdf ? `<button type="button" data-cag-print="${esc(a.id)}">Print family copy</button>${(a.answers && a.answers['comm.decline'] === true) || (a.office && a.office.paper) ? '' : `<button type="button" data-cag-mail="${esc(a.id)}">Email family copy</button>`}` : ''
       const btn = a.status === 'countersigned' && a.has_pdf ? `<span style="display:flex;gap:6px;flex-wrap:wrap">${rbtn}${copyBtns}<button type="button" class="primary" data-cag-open="${esc(a.id)}">Open signed PDF</button></span>`
-        : (a.status === 'draft' || a.status === 'signed') ? `<button type="button" data-cag-go="${esc(a.id)}">${a.status === 'draft' ? 'Continue on the tablet' : 'Countersign'}</button>` : '';
+        : a.status === 'signed' ? `<button type="button" data-cag-go="${esc(a.id)}">Countersign</button>` : '';
       return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--border)">
         <div><span style="font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;color:${st[1]};background:${st[2]}">${esc(st[0])}</span>
         ${cst ? `<span style="font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;margin-left:4px;color:${cst[1]};background:${cst[2]}">${esc(cst[0])}</span>` : ''}
@@ -80,16 +80,13 @@
         ${payLine(a)}
         ${a.status === 'countersigned' ? `<div data-cag-revbox="${esc(a.id)}"></div>` : ''}`;
     }).join('');
-    box.innerHTML = `<div class="card" style="padding:14px;margin:10px 0">${head}
-      <button type="button" class="primary" data-cag-new="1">${open.length ? 'Start another' : 'Start on the tablet'}</button></div>
-      <div class="field-note" style="margin:6px 0 4px">The tablet shows the real agreement pages. The office or the family types into the blanks, the family taps their initials and signs, and the office countersigns. The signed PDF is saved here. To have them sign from home, open it and use "Send to sign from home".</div>
-      ${rows || '<div class="field-note" style="padding-top:6px">No agreement yet.</div>'}
-      <div id="cagPaper"></div><!-- 2026-11-21: a signed paper agreement uploaded as a PDF (agreement-paper.js) -->
+    /* 2026-12-01 (Samantha: "Yes, AxisCare only"): new agreements are signed in AxisCare, so the tablet start, the paper upload
+       and "Continue on the tablet" are gone. Agreements already made here stay listed, so a family-signed one can still be
+       countersigned and a signed PDF, a family copy or card numbers waiting to go in AxisCare can still be finished. */
+    box.innerHTML = `<div class="card" style="padding:14px;margin:10px 0">${head}</div>
+      <div class="field-note" style="margin:6px 0 4px">Client Care Agreements are signed in <b>AxisCare</b> now: open the client in AxisCare, then <b>Forms</b> &gt; <b>Client Care Agreement</b>. Card and bank details go in the client\'s <b>Wallet</b>.</div>
+      ${rows ? '<div class="field-note" style="margin-top:8px">Agreements started in the Hub before 12/1:</div>' + rows : ''}
       <div class="field-note" id="cagMsg" style="margin-top:6px"></div></div>`;
-    /* 2026-11-21 (Samantha: "upload a pdf of signed care agreement and pull the info from it") */
-    { const ps = box.querySelector('#cagPaper'), done = () => mount(boxId);
-      if (window.CAP) CAP.mount(ps, key, done); else { const sc = document.createElement('script'); sc.src = 'agreement-paper.js?v=1'; sc.onload = () => CAP.mount(ps, key, done); document.head.appendChild(sc); } }
-    box.querySelector('[data-cag-new]').onclick = () => go(hasAx ? 'ax=' + encodeURIComponent(ax) : 'lead=' + encodeURIComponent(lid));
     box.querySelectorAll('[data-cag-go]').forEach(b => { b.onclick = () => go('id=' + encodeURIComponent(b.dataset.cagGo)); });
     box.querySelectorAll('[data-cag-rev]').forEach(b => {
       b.onclick = () => {

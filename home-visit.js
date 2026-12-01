@@ -902,9 +902,8 @@
          the agreement opens INSIDE the Hub, over the visit, not in a new window. A new window is a separate browser on the
          iPad's home-screen app and inside GoHighLevel, so it could not see the coordinator's sign-in and asked again. In the
          Hub it uses the same sign-in, and a recording that is going keeps going. */
-      + (href ? '<button type="button" class="hv-b hv-big" data-hva="openagree" data-href="' + E(href + '&cn=' + encodeURIComponent(ST.a.client_name || '') + '&inhub=1') + '">Open the Client Care Agreement</button>'
-        + '<div class="hv-n">Set the level and rate on its first screen from what is above. They sign it here, before anything is set up in AxisCare.</div>'
-        : '<div class="hv-note">This visit is not linked to a lead, so open the agreement from the client\'s Start of Care tab, or use the paper agreement.</div>');
+      /* 2026-12-01 (Samantha: "Yes, AxisCare only"): the agreement is signed in AxisCare now, not on this iPad page */
+      + '<div class="hv-note">The family signs the Client Care Agreement in <b>AxisCare</b>: open the client in AxisCare, then <b>Forms</b> &gt; <b>Client Care Agreement</b>. Card or bank details go in the client\'s <b>Wallet</b>, never on a form.</div>';
   }
   /* the agreement over the visit, same page and same sign-in (agreement.html asks to close it by message) */
   function agreeSheet(href) {
