@@ -2906,7 +2906,17 @@ async function sendCandidateSMS(payload){
 // ── ATTENDANCE & DISCIPLINE (Handbook 2U Attendance & Dependability +
 //    2V Corrective Action, applied consistently; humans issue, hub drafts) ──
 let ATT_EVENTS=[], DISC_ACTIONS=[];
-const ATT_DEFAULTS={notice_hours:4, callin_count:3, callin_window:90, tardy_grace:7, tardy_count:3, tardy_window:90, lookback_months:12};
+/* ATTENDANCE STANDARD (Samantha 2026-12-01, "Yes, use them"; handbook 2U addendum, AxisCare form "Attendance Standard"):
+   late = clocked in 8+ minutes after the start (grace 7) unless the office OK'd it; a step on the 3rd late in 90 days and
+   each after; call-off with notice (4h, or by 5 PM the day before a 7 to 9 AM shift) a step on the 3rd in 90 days and each
+   after; a short-notice call-off a step each time; no call, no show the same day to an owner. Steps in order over 12 months:
+   coaching, verbal, written, final written, termination review. standard_start: nothing before it counts (the day the
+   Attendance Standard was given to the team); empty means the standard has not started and nothing triggers. */
+const ATT_DEFAULTS={notice_hours:4, callin_count:3, callin_window:90, tardy_grace:7, tardy_count:3, tardy_window:90, lookback_months:12, standard_start:''};
+const ATT_LADDER=['Coaching','Verbal Warning','Written Warning','Final Written Warning','Termination Review'];
+/* The reasons a flagged one does not count (the Attendance Standard, "What does not count"). */
+const ATT_NOT_COUNTED=['The office approved it before the shift','The client or family cancelled','Hospital, ER or a real emergency (proof noted)',
+  'The office closed or changed shifts for weather','A clock-in problem: they were there on time','Goes to Samantha: leave, an injury, an accommodation or a complaint'];
 function attCfg(){ return Object.assign({}, ATT_DEFAULTS, appSettings.attendance||{}); }
 function saveAttSettings(){
   appSettings.attendance={
@@ -2917,6 +2927,7 @@ function saveAttSettings(){
     tardy_count:+document.getElementById('att-set-tcount').value||3,
     tardy_window:+document.getElementById('att-set-twin').value||90,
     lookback_months:+document.getElementById('att-set-look').value||12,
+    standard_start:((document.getElementById('att-set-start')||{}).value||attCfg().standard_start||''),
   };
   syncToSupabase('settings', appSettings);
   renderAttendance();
@@ -3006,9 +3017,15 @@ function attStatus(cg){
   const G=attGroups(), K=/^(ax|nm):/.test(String(cg||''))?String(cg):G.keyOf({caregiver:cg});
   const evs=ATT_EVENTS.filter(e=>G.keyOf(e)===K);
   const inWin=(e,days)=>now-new Date(e.shift_date+'T00:00').getTime()<=days*86400000;
-  const uncovered=evs.filter(e=>!e.action_id);
-  const callinsWin=evs.filter(e=>e.type==='callin'&&inWin(e,cfg.callin_window));
-  const tardiesWin=evs.filter(e=>e.type==='tardy'&&inWin(e,cfg.tardy_window));
+  /* Only what happened on or after the Attendance Standard started counts; a late under the grace is not a late; one
+     marked as not counted (a reason from ATT_NOT_COUNTED) never counts. */
+  const counts=e=>!!cfg.standard_start && String(e.shift_date||'')>=cfg.standard_start && e.action_id!=='no_writeup'
+    && !(e.type==='tardy' && e.minutes_late!=null && e.minutes_late!=='' && +e.minutes_late<=cfg.tardy_grace);
+  const isShort=e=>e.type==='callin' && (typeof WriteupRules!=='undefined' ? WriteupRules.shortNotice(e, cfg.notice_hours).short
+    : (e.notice_hours!=null&&e.notice_hours<cfg.notice_hours));
+  const uncovered=evs.filter(e=>!e.action_id&&counts(e));
+  const callinsWin=evs.filter(e=>e.type==='callin'&&!isShort(e)&&counts(e)&&inWin(e,cfg.callin_window));
+  const tardiesWin=evs.filter(e=>e.type==='tardy'&&counts(e)&&inWin(e,cfg.tardy_window));
   const triggers=[];
   uncovered.filter(e=>e.type==='ncns').forEach(e=>triggers.push({kind:'ncns',events:[e],label:'No-call/no-show: immediate termination review'}));
   /* SOP ruling 5 (2026-10-18): short notice per handbook 2A/2U, including the 7 to 9 AM shift rule (writeup-rules.js). */
@@ -3019,18 +3036,31 @@ function attStatus(cg){
   });
   const uncCallins=callinsWin.filter(e=>!e.action_id);
   if(callinsWin.length>=cfg.callin_count&&uncCallins.length)
-    triggers.push({kind:'callin_total',events:uncCallins,label:callinsWin.length+' call-ins in '+cfg.callin_window+' days (policy: '+cfg.callin_count+')'});
+    triggers.push({kind:'callin_total',events:uncCallins,label:callinsWin.length+' call-offs with notice in '+cfg.callin_window+' days (Attendance Standard: a step on the '+cfg.callin_count+'rd and each after)'});
   const uncTardies=tardiesWin.filter(e=>!e.action_id);
   if(tardiesWin.length>=cfg.tardy_count&&uncTardies.length)
-    triggers.push({kind:'tardy_total',events:uncTardies,label:tardiesWin.length+' tardies in '+cfg.tardy_window+' days (policy: '+cfg.tardy_count+')'});
+    triggers.push({kind:'tardy_total',events:uncTardies,label:tardiesWin.length+' lates in '+cfg.tardy_window+' days (Attendance Standard: a step on the '+cfg.tardy_count+'rd and each after)'});
   const lookMs=cfg.lookback_months*30.4*86400000;
   const issued=DISC_ACTIONS.filter(a=>G.keyOf(a)===K&&a.status==='issued'&&now-new Date(a.issued_at).getTime()<=lookMs);
   const drafts=DISC_ACTIONS.filter(a=>G.keyOf(a)===K&&(a.status==='draft'||a.status==='pending_approval'||a.status==='approved'));
-  const LADDER=['Verbal Warning','Written Warning','Final Written Warning','Termination Review'];
-  const nextLevel=triggers.some(t=>t.kind==='ncns')?'Termination Review':LADDER[Math.min(issued.length,3)];
+  const nextLevel=triggers.some(t=>t.kind==='ncns')?'Termination Review':ATT_LADDER[Math.min(issued.length,ATT_LADDER.length-1)];
   return {evs,callinsWin,tardiesWin,triggers,issued,drafts,nextLevel,
     termEligible:issued.length>=2||triggers.some(t=>t.kind==='ncns')};
 }
+/* Attendance Standard (2026-12-01): every step due right now, for the My Work cards (index.html opsReconcileAttendance).
+   One entry per trigger: who, what, which step is next, and the events behind it. Empty until the standard starts. */
+function attStepsNow(){
+  if(!attCfg().standard_start) return [];
+  const out=[];
+  attCaregivers().forEach(cg=>{
+    const st=attStatus(cg);
+    if(st.drafts.length) return;   /* a write-up is already being prepared: its own approval card takes over */
+    st.triggers.forEach(t=>out.push({ key:cg, name:attGroupName(cg), kind:t.kind, label:t.label, level:st.nextLevel,
+      event_ids:t.events.map(e=>e.id), first_event:String((t.events.slice().sort((a,b)=>String(a.shift_date).localeCompare(String(b.shift_date)))[0]||{}).id||'') }));
+  });
+  return out;
+}
+window.attStepsNow=attStepsNow;
 /* one entry per person with attendance history: their key (see attGroups), sorted by the name shown */
 function attCaregivers(){ const G=attGroups(); return [...new Set(ATT_EVENTS.map(e=>G.keyOf(e)))].sort((a,b)=>attGroupName(a).localeCompare(attGroupName(b))); }
 
@@ -3260,19 +3290,22 @@ function renderAttendance(){
     const map={notice:'notice_hours',ccount:'callin_count',cwin:'callin_window',grace:'tardy_grace',tcount:'tardy_count',twin:'tardy_window',look:'lookback_months'};
     const el=document.getElementById('att-set-'+k); if(el&&!el.value) el.value=cfg[map[k]];
   });
+  { const st=document.getElementById('att-set-start'); if(st&&!st.value) st.value=cfg.standard_start||''; }
   const dl=document.getElementById('att-cg-list');
   if(dl) dl.innerHTML=(caregivers||[]).map(c=>'<option value="'+creqEsc(((c.first||'')+' '+(c.last||'')).trim())+'">').join('');
   if(!document.getElementById('att-shift-date').value) document.getElementById('att-shift-date').value=new Date().toISOString().slice(0,10);
   attTypeUi();
   const wrap=document.getElementById('att-roster'); if(!wrap) return;
   const names=attCaregivers();
-  if(!names.length){ wrap.innerHTML='<div style="color:#A89C8B;font-size:.85rem">No attendance events logged yet. The record starts with the first log.</div>'; updateAttBadge(); return; }
+  const notStarted=!cfg.standard_start?'<div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:10px;padding:.6rem .9rem;margin-bottom:.6rem;font-size:.8rem;color:#92400e"><b>The Attendance Standard has not started.</b> Nothing counts toward a step until an owner sets its start date (Settings above), the day it is given to the team to sign in AxisCare.</div>'
+    :'<div style="font-size:.75rem;color:#6E6559;margin-bottom:.5rem">Counting under the Attendance Standard since '+creqEsc(cfg.standard_start)+'. Late = 8 minutes or more; a step on the 3rd late or 3rd call-off with notice in 90 days, and each short-notice call-off.</div>';
+  if(!names.length){ wrap.innerHTML=notStarted+'<div style="color:#A89C8B;font-size:.85rem">No attendance events logged yet. The record starts with the first log.</div>'; updateAttBadge(); return; }
   const TYPE_ICON={callin:'📞',tardy:'🕐',ncns:'🚨'};
-  wrap.innerHTML=names.map(cg=>{
+  wrap.innerHTML=notStarted+names.map(cg=>{
     const s=attStatus(cg);
     const chip=s.triggers.some(t=>t.kind==='ncns')?'<span style="background:#DC2626;color:#fff;border-radius:999px;padding:.15rem .6rem;font-size:.7rem;font-weight:800">🚨 TERMINATION REVIEW</span>'
       :s.triggers.length?'<span style="background:#fef3c7;color:#92400e;border-radius:999px;padding:.15rem .6rem;font-size:.7rem;font-weight:800">⚠ REVIEW NEEDED</span>'
-      :s.termEligible?'<span style="background:#fee2e2;color:#b91c1c;border-radius:999px;padding:.15rem .6rem;font-size:.7rem;font-weight:800">next step is leadership\'s (final warning or above)</span>'
+      :s.termEligible?'<span style="background:#fee2e2;color:#b91c1c;border-radius:999px;padding:.15rem .6rem;font-size:.7rem;font-weight:800">next step is Samantha or Zach\'s (written warning or above)</span>'
       :'<span style="background:#dcfce7;color:#166534;border-radius:999px;padding:.15rem .6rem;font-size:.7rem;font-weight:700">in good standing</span>';
     return '<div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:.85rem 1.1rem;margin-bottom:.6rem">'
       +'<div style="display:flex;align-items:center;gap:.7rem;flex-wrap:wrap">'
@@ -3284,8 +3317,8 @@ function renderAttendance(){
         +'<span style="flex:1">'+creqEsc(t.label)+'</span>'
         /* 2026-11-17: Care Coordinators and Samantha draft or dismiss a write-up; everyone else sees who decides. */
         +(attCanDecide()
-          ? '<button class="fb" style="font-size:.72rem;background:#DC2626" onclick="draftWriteup(\''+creqEsc(cg).replace(/'/g,"\\'")+'\','+ti+')">📝 Draft '+creqEsc(attStatus(cg).nextLevel)+'</button>'
-            +(t.kind==='ncns'?'':'<button class="fb" style="font-size:.72rem;background:#FAF9F6;color:var(--navy);border:1px solid var(--border)" onclick="noWriteup(\''+creqEsc(cg).replace(/'/g,"\\'")+'\','+ti+')">No write-up</button>')
+          ? '<button class="fb" style="font-size:.72rem;background:#DC2626" onclick="draftWriteup(\''+creqEsc(cg).replace(/'/g,"\\'")+'\','+ti+')">📝 Start write-up: '+creqEsc(attStatus(cg).nextLevel)+'</button>'
+            +(t.kind==='ncns'?'':'<button class="fb" style="font-size:.72rem;background:#FAF9F6;color:var(--navy);border:1px solid var(--border)" onclick="noWriteup(\''+creqEsc(cg).replace(/'/g,"\\'")+'\','+ti+')">Doesn\'t count</button>')
           : '<span style="font-size:.72rem;color:#6E6559">A Care Coordinator reviews this</span>')
         +'</div>').join('')+'</div>':'')
       +(s.drafts.length?s.drafts.map(a=>{
@@ -3375,9 +3408,16 @@ async function draftWriteup(cg, triggerIdx){
    No Call / No Show always goes to a termination review, so it has no such button. */
 async function noWriteup(cg, triggerIdx){
   const t=attStatus(cg).triggers[triggerIdx]; if(!t||t.kind==='ncns') return;
-  const why=await ccPrompt('No write-up for '+attGroupName(cg)+' ('+t.label+'). What was the good reason? It is kept on their record.','');
-  if(why===null) return;
-  if(!why.trim()){ alert('Write the reason first. It is what shows this was reviewed.'); return; }
+  /* Attendance Standard (2026-12-01): only the reasons it lists, plus a note. Samantha sees every one. */
+  const pick=await ccPrompt('Doesn\'t count, for '+attGroupName(cg)+' ('+t.label+').\n\nType the number of the reason:\n'
+    +ATT_NOT_COUNTED.map((r,i)=>(i+1)+'. '+r).join('\n')+'\n\nIf none of these fit, it counts: press Cancel and start the write-up.','');
+  if(pick===null) return;
+  const reason=ATT_NOT_COUNTED[(parseInt(pick,10)||0)-1];
+  if(!reason){ alert('Pick one of the numbers. If none fit, it counts.'); return; }
+  const note=await ccPrompt('What happened, in a few words (dates, who OK\'d it, the proof). It is kept on their record and Samantha sees it.','');
+  if(note===null) return;
+  if(!note.trim()){ alert('Write a few words first. It is what shows this was reviewed.'); return; }
+  const why=reason+': '+note.trim();
   let by=''; try{ const {data:{session}}=await sb.auth.getSession(); by=(session&&session.user&&session.user.email)||''; }catch(e){}
   for(const e of t.events){
     e.action_id='no_writeup'; e.review_note=why.trim(); e.reviewed_by=by.toLowerCase(); e.reviewed_at=new Date().toISOString();
@@ -3717,8 +3757,8 @@ async function issueWriteup(){
   // Proof onto the caregiver's AxisCare record — the paper trail lives where
   // the state and the schedule live.
   const ok=await pushAxNote(a.id);
-  alert(ok?'Issued ✓. Proof note added to '+a.caregiver+'\'s AxisCare record. File the signed original in Viventium.'
-          :'Issued ✓, but the AxisCare note didn\'t attach ('+(a.ax_note_error||'error')+'). A retry link is on their card; file the signed original in Viventium either way.');
+  alert(ok?'Issued ✓. Proof note added to '+a.caregiver+'\'s AxisCare record. The signed Corrective Action Notice in AxisCare is the record.'
+          :'Issued ✓, but the AxisCare note didn\'t attach ('+(a.ax_note_error||'error')+'). A retry link is on their card; the signed Corrective Action Notice in AxisCare is the record either way.');
   renderAttendance();
 }
 async function scanClockins(btn){

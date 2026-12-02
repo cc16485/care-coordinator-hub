@@ -2927,6 +2927,7 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
             <label>Tardies before write-up<br><input type="number" id="att-set-tcount" style="width:70px"></label>
             <label>…within (days)<br><input type="number" id="att-set-twin" style="width:70px"></label>
             <label>Warnings count back (months)<br><input type="number" id="att-set-look" style="width:70px"></label>
+            <label title="The day the Attendance Standard was given to the team. Nothing before it counts. Empty: nothing counts yet.">Attendance Standard starts<br><input type="date" id="att-set-start"></label>
             <button class="fb" onclick="SCX.saveAttSettings()">Save</button>
           </div>
         </details>
@@ -31781,6 +31782,7 @@ function renderMyWork(){
   try{ if(window.CMW) CMW.sync(); }catch(e){}   /* Calmer My Work (2026-11-05): the page class, before anything draws */
   if(window.CallLead&&CallLead.reconcile) CallLead.reconcile();   /* New family? cards (2026-10-18); redraws only when one opens or closes */
   try{ opsReconcileInbox(); }catch(e){ console.warn('[inbox cards]', e); }   /* Today gap cards (2026-10-18): messages and meeting requests */
+  try{ opsReconcileAttendance(); }catch(e){ console.warn('[attendance cards]', e); }   /* Attendance Standard (2026-12-01): required step cards */
   try{ renderTodayStrip(); }catch(e){ console.warn('[today strip]', e); }   /* NEW TODAY (2026-10-19) */
   try{ if(window.AXF) AXF.render(); }catch(e){ console.warn('[axis follow-ups]', e); }   /* AxisCare call follow-ups (2026-12-01) */
   try{ if(window.AFH) AFH.pin(); }catch(e){ console.warn('[after-hours card]', e); }   /* After-Hours shift card (2026-11-09): only for people on an After Hours window */
@@ -35745,6 +35747,7 @@ const OPS_KINDS = {
   coaching:       { label:'Coaching',      hours:120 },
   /* HR step 8 (2026-10-18): a signed or refused notice's PDF to upload to AxisCare (its system takes no files); hr-ack writes this card */
   hr_file:        { label:'HR filing',     hours:72 },
+  attendance_step:{ label:'Attendance step', hours:48 },   /* Attendance Standard (2026-12-01): due in 2 days, closes only by a write-up or Doesn't count */
   request:        { label:'Request',       hours:72 },
   open_shift:     { label:'Open shift',    hours:12 },   /* 2026-10-18: an AxisCare visit with no caregiver and no coverage case (coverage-watch) */
   client_issue:   { label:'Client issue',  hours:24 },
@@ -38298,6 +38301,43 @@ function opsCanSee(i){
    One item covers both readings: the owners see something to approve, the
    person who raised it sees it is still waiting. Marked sensitive, so nobody
    else sees it exists. */
+/* ATTENDANCE STANDARD CARDS (Samantha 2026-12-01: "It still feels optional"; then "Yes, use them").
+   Every step the Attendance Standard makes due becomes one required card on My Work, due in 2 days, for the Care
+   Coordinators' work area (a no call, no show goes to the owners, today). There is no plain Done: the card opens HR >
+   Attendance, where the only ways out are Start write-up or Doesn't count with a reason. It closes itself when the
+   step is no longer due (a write-up was started, or it was marked as not counting). Sensitive: only the owners and
+   the person it is given to see it. */
+function opsReconcileAttendance(){
+  if(typeof window.attStepsNow!=='function') return;
+  let steps; try{ steps=window.attStepsNow(); }catch(e){ return; }
+  DATA.ops_items = DATA.ops_items || [];
+  const existing = new Map(DATA.ops_items.filter(i=>i.kind==='attendance_step').map(i=>[i.id,i]));
+  const touched = new Map(), live = new Set(), now=new Date().toISOString();
+  const owners=(typeof ccOwnerEmails==='function'?ccOwnerEmails():[]).slice().sort((x,y)=>(y==='samantha@mo-care.com')-(x==='samantha@mo-care.com'));
+  steps.forEach(st=>{
+    const id='ops_att_'+String(st.key).replace(/[^a-z0-9]+/gi,'_')+'_'+st.kind+'_'+st.first_event;
+    live.add(id);
+    let it=existing.get(id);
+    if(it){ if(it.status!=='open'){ return; } if(it.detail!==st.label){ it.detail=st.label; touched.set(id,it); } return; }
+    const ncns=st.kind==='ncns';
+    const owner=ncns ? (owners[0]||'samantha@mo-care.com') : ccNoticeTo('caregiver_performance');
+    it={ id, kind:'attendance_step', source_id:st.key, sensitive:true,
+      title:(ncns?'No call, no show: ':'Attendance step due: ')+st.name,
+      detail:st.label, next_action: ncns ? 'Call Samantha or Zach today. Then start the Termination Review write-up.' : 'Start the write-up ('+st.level+'), or mark it Doesn\'t count with a reason from the Attendance Standard.',
+      about:st.name, urgency: ncns?'today':'normal', status:'open', created_at:now, last_activity_at:now,
+      due: ncns ? opsDueFor('attendance_step','today',now) : opsDueFor('attendance_step','normal',now),
+      domain:'caregiver_performance', owner, owner_name:opsOwnerName(owner), opened_by:'system', created_by:'system' };
+    DATA.ops_items.push(it); touched.set(id,it);
+  });
+  existing.forEach((it,id)=>{
+    if(it.status==='open' && !live.has(id)){
+      it.status='done'; it.closed_at=now; it.closed_by='system'; it.auto_closed_reason='The step is no longer due (a write-up was started, or it was marked as not counting).';
+      touched.set(id,it);
+    }
+  });
+  touched.forEach(i=>persist('ops_items', i));
+}
+
 function opsReconcileDiscipline(){
   DATA.ops_items = DATA.ops_items || [];
   const existing = new Map(DATA.ops_items.filter(i=>i.kind==='discipline').map(i=>[i.source_id,i]));
@@ -38525,6 +38565,7 @@ function opsClose(id, anchorId){
   /* HR step 5 (2026-10-18): a coaching card closes only when the conversation is recorded on HR > Coaching */
   if(it.kind==='coaching'){ location.hash='hr/coaching'; return; }
   if(it.kind==='hr_file'){ location.hash=it.link?String(it.link).replace(/^#/,''):'hr/formal'; return; }
+  if(it.kind==='attendance_step'){ location.hash='hr/attendance'; return; }   /* closes only by Start write-up or Doesn't count (with a reason) */
   if(it.kind==='livein_countersign'){ location.hash='hr/livein'; return; }
   if(window.CAA&&CAA.guards(it)) return CAA.ask(it, document.getElementById(anchorId||('act_'+id)));   /* a Was it covered? card closes with an answer (2026-11-05) */   /* closes only when the Live-In Agreement is countersigned (2026-10-29) */   /* Tell Zach cards open Incidents and concerns (2026-10-27) */
   const esc=escapeHtmlComms;
@@ -38833,6 +38874,7 @@ async function renderOps(btn){
     opsReconcileLeads();
     opsReconcileDiscipline();
     opsReconcileInbox();
+    opsReconcileAttendance();
   }catch(e){ /* still show whatever is already saved */ }
   finally{ if(btn){ btn.disabled=false; btn.textContent='↻ Refresh'; } }
   opsRenderStatus();
@@ -38995,6 +39037,7 @@ async function renderCalls(force, btn){
     opsReconcileCalls();
     opsReconcileLeads();
     opsReconcileDiscipline();
+    opsReconcileAttendance();
     opsRenderCallbacks();
     callsPaint();
     if(window.CallCoach) CallCoach.render();
