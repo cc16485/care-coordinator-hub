@@ -52,7 +52,27 @@
     S.drvBusy = false; S.drvAt = Date.now(); draw();
   }
   /* one plain next step instead of the server's full list (the full list stays in the hover and on the Driving tab) */
+  /* expiry (dates from the driver server's own record, 2026-12-02 "Yes, add dates"): expired, or expiring within 30 days */
+  const todayC = () => { try{ return new Date().toLocaleDateString('en-CA', { timeZone:'America/Chicago' }); }catch(e){ return new Date().toISOString().slice(0,10); } };
+  function dateWords(x){
+    const out = [], t = Date.parse(todayC() + 'T12:00:00Z');
+    [['License', x.license_expires], ['Insurance', x.insurance_expires]].forEach(([what, d]) => {
+      if(!d || !/^\d{4}-\d{2}-\d{2}/.test(String(d))) return;
+      const n = Math.round((Date.parse(String(d).slice(0,10) + 'T12:00:00Z') - t) / 864e5);
+      if(n < 0) out.push({ bad:2, words:what + ' expired ' + day(d) + '.' });
+      else if(n <= 30) out.push({ bad:1, words:what + ' expires ' + day(d) + ' (' + (n === 0 ? 'today' : n + ' day' + (n === 1 ? '' : 's')) + ').' });
+    });
+    return out;
+  }
   function driverStep(x, left){
+    if(x.status !== 'none' && x.status !== 'non_driver'){
+      const dw = dateWords(x);
+      if(dw.some(w => w.bad === 2)) return dw.map(w => w.words).join(' ') + ' Ask them for the new one.';
+      if(dw.length) return dw.map(w => w.words).join(' ') + ' ' + driverStepPlain(x, left);
+    }
+    return driverStepPlain(x, left);
+  }
+  function driverStepPlain(x, left){
     const has = re => left.some(l => re.test(l));
     if(x.status === 'none') return 'Not set up: ask if they drive clients.';
     if(x.status === 'non_driver') return 'Confirm Non-Driver is right, then record it.';
@@ -70,10 +90,10 @@
     if(S.drv.err) return { err:S.drv.err, items:[] };
     const items = (S.drv.rows || []).filter(x => x && !x.done && !/canceled shift/i.test(x.name || '')).map(x => {
       const left = (x.left || []).map(String);
-      return { key:String(x.axiscare_id || x.caregiver_id || x.key || x.name), name:shortName(x.name), sig:left.join(' | '),
+      return { key:String(x.axiscare_id || x.caregiver_id || x.key || x.name), name:shortName(x.name), sig:left.join(' | ') + ' | ' + (x.license_expires || '') + ' | ' + (x.insurance_expires || ''), urgent:Math.max(0, ...dateWords(x).map(w => w.bad)) * (x.status === 'none' || x.status === 'non_driver' ? 0 : 1),
         sub:driverStep(x, left), title:left.join('; '), link:x.axiscare_id && typeof W.openCaregiverProfile === 'function'
           ? { label:'Driving tab', js:'openCaregiverProfile(\'' + esc(x.axiscare_id) + '\',\'driving\')' } : null };
-    }).sort((a, b) => a.name.localeCompare(b.name));
+    }).sort((a, b) => (b.urgent || 0) - (a.urgent || 0) || a.name.localeCompare(b.name));   /* expired first, then expiring, then A to Z */
     return { items };
   }
 
