@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Call from the office line · Caring Companions</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="icon" href="cc-logo.png">
+<link rel="apple-touch-icon" href="cc-office-icon-180.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{ --navy:#0D365F; --cta:#1F7A8C; --cta-h:#155A68; --cream:#faf9f6; --ink:#16283a; --muted:#55677a; --border:#e4e1d8;
+         --pale:#EAF4F6; --red:#a33; --red-bg:#fdf0f0; }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  body{ font-family:-apple-system,BlinkMacSystemFont,'Inter',Helvetica,Arial,sans-serif; background:var(--navy); color:var(--ink);
+        font-size:16px; line-height:1.5; min-height:100vh; display:flex; align-items:flex-start; justify-content:center; padding:40px 18px; }
+  .box{ background:#fff; border-radius:18px; padding:28px 24px; width:100%; max-width:400px; text-align:center; }
+  .box img{ width:150px; margin:0 auto 14px; display:block; }
+  h1{ font-size:21px; color:var(--navy); margin-bottom:4px; }
+  p.sub{ color:var(--muted); font-size:14px; margin-bottom:16px; }
+  label{ display:block; font-size:13px; font-weight:700; color:var(--navy); margin:12px 0 5px; text-align:left; }
+  input{ width:100%; padding:12px; font-size:17px; font-family:inherit; color:var(--ink); background:var(--cream);
+         border:1px solid var(--border); border-radius:10px; }
+  input:focus{ outline:2px solid var(--cta); border-color:var(--cta); background:#fff; }
+  .btn{ display:block; width:100%; font-family:inherit; font-size:17px; font-weight:700; padding:14px; border-radius:12px; border:none;
+        cursor:pointer; background:var(--cta); color:#fff; margin-top:14px; text-decoration:none; }
+  .btn:active{ background:var(--cta-h); }
+  .btn.ghost{ background:#fff; color:var(--navy); border:1px solid var(--border); font-size:15px; padding:11px; }
+  .num{ font-size:26px; font-weight:800; color:var(--navy); letter-spacing:.01em; margin:6px 0 2px; }
+  .note{ font-size:13px; color:var(--muted); margin-top:12px; }
+  .err{ background:var(--red-bg); color:var(--red); border-radius:10px; padding:10px 12px; font-size:14px; margin-top:12px; }
+  .hide{ display:none !important; }
+</style>
+</head>
+<body>
+<!--
+  CALL FROM THE OFFICE LINE (2026-12-02, Samantha: "when i try to call, it calls from my cell phone" about AxisCare;
+  her "Yes, build both"). AxisCare's phone numbers are plain tel: links, so they always dial from the staff member's own
+  cell. This page takes ANY number and calls it through the Hub's call bridge (433, office-call.js + ghl-call-link
+  {action:'bridge'}): GoHighLevel rings your phone, then connects you from the office number, (417) 234-8494.
+  How it is used: copy a number in AxisCare, then run the iPhone shortcut "Call from office line", which opens
+  call.html#n=<the copied text>. The number rides in the # part of the address, so it never reaches a server log.
+  Same sign-in as the Hub. The call still only starts from a tap on "Call from office line" on this page.
+  Limits (the bridge's own): the person must already be a GoHighLevel contact with exactly that number; otherwise the
+  panel says so and offers "Call from my cell" instead of calling.
+-->
+<div class="box">
+  <img src="cc-logo.png" alt="Caring Companions">
+  <div id="gate" class="hide">
+    <h1>Call from the office line</h1>
+    <p class="sub">Same sign-in as your hub.</p>
+    <label for="em">Email</label><input id="em" type="email" autocomplete="username" placeholder="you@mo-care.com">
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+    <button class="btn" id="signin" type="button">Sign in</button>
+    <div class="err hide" id="gateErr"></div>
+  </div>
+  <div id="app" class="hide">
+    <h1>Call from the office line</h1>
+    <div id="have" class="hide">
+      <div class="num" id="numShow"></div>
+      <a class="btn" id="go" href="#">📞 Call from office line</a>
+      <div class="note">Your phone rings first. Answer, press any key, and they see the office number.</div>
+      <button class="btn ghost" id="other" type="button">Call a different number</button>
+    </div>
+    <div id="ask">
+      <p class="sub">Paste or type the number you want to call.</p>
+      <input id="numIn" type="tel" inputmode="tel" autocomplete="off" placeholder="(417) 555-0123">
+      <button class="btn" id="use" type="button">Next</button>
+      <div class="err hide" id="numErr"></div>
+    </div>
+    <a class="btn ghost" href="index.html" style="margin-top:18px">Open the hub</a>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var SUPA_URL = 'https://zngsgedlsxinbygwmxwn.supabase.co';
+  var SUPA_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuZ3NnZWRsc3hpbmJ5Z3dteHduIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI1NDIzNDQsImV4cCI6MjA5ODExODM0NH0.L_31_UKdccyRH9n7p1GaBlZTqcJipB008H-GIvxwLxM';
+  var sb = window.supabase.createClient(SUPA_URL, SUPA_ANON);
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* office-call.js asks this for the bridge (it is the same call the Hub's own Call buttons make) */
+  window.ocHubBridge = function (q) {
+    return sb.functions.invoke('ghl-call-link', { body: q }).then(function (r) {
+      if (r.error || !r.data) return { ok: false, why: 'error', message: 'Could not reach the Hub\'s call service.' };
+      return r.data;
+    });
+  };
+
+  /* a US number from whatever was copied: "(417) 555-0123", "+1 417.555.0123", "Cell: 4175550123" */
+  function tenDigits(s) {
+    var d = String(s || '').replace(/\D/g, '');
+    if (d.length === 11 && d.charAt(0) === '1') d = d.slice(1);
+    return d.length === 10 ? d : '';
+  }
+  function pretty(d) { return '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6); }
+  function fromHash() {
+    var h = location.hash.replace(/^#/, '');
+    var m = h.match(/(?:^|&)n=([^&]*)/);
+    var raw = m ? m[1] : h;
+    try { raw = decodeURIComponent(raw.replace(/\+/g, ' ')); } catch (e) { /* keep as is */ }
+    return raw;
+  }
+  function showNumber(d) {
+    $('numShow').textContent = pretty(d);
+    $('go').setAttribute('data-oc-phone', d);
+    $('go').setAttribute('title', 'Call (rings your phone first)');
+    $('have').classList.remove('hide'); $('ask').classList.add('hide');
+  }
+  function askNumber(msg) {
+    $('have').classList.add('hide'); $('ask').classList.remove('hide');
+    $('go').removeAttribute('data-oc-phone');
+    if (msg) { $('numErr').textContent = msg; $('numErr').classList.remove('hide'); } else $('numErr').classList.add('hide');
+  }
+  function start() {
+    var raw = fromHash();
+    if (!raw) return askNumber('');
+    var d = tenDigits(raw);
+    if (d) showNumber(d);
+    else { $('numIn').value = raw.slice(0, 40); askNumber('That doesn\'t look like a 10-digit phone number. Fix it below.'); }
+  }
+  $('use').addEventListener('click', function () {
+    var d = tenDigits($('numIn').value);
+    if (!d) return askNumber('Enter a 10-digit phone number.');
+    history.replaceState(null, '', '#n=' + d);
+    showNumber(d);
+  });
+  $('numIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('use').click(); });
+  $('other').addEventListener('click', function () { $('numIn').value = ''; askNumber(''); $('numIn').focus(); });
+  window.addEventListener('hashchange', function () { if (!$('app').classList.contains('hide')) start(); });
+
+  /* sign in: the same Supabase session as the Hub, so usually nothing to type */
+  function boot() { $('gate').classList.add('hide'); $('app').classList.remove('hide'); start(); }
+  sb.auth.getSession().then(function (r) { if (r.data && r.data.session) boot(); else $('gate').classList.remove('hide'); });
+  function signIn() {
+    $('gateErr').classList.add('hide'); $('signin').disabled = true; $('signin').textContent = 'Signing in...';
+    sb.auth.signInWithPassword({ email: $('em').value.trim(), password: $('pw').value }).then(function (r) {
+      $('signin').disabled = false; $('signin').textContent = 'Sign in';
+      if (r.error) { $('gateErr').textContent = r.error.message; $('gateErr').classList.remove('hide'); return; }
+      boot();
+    });
+  }
+  $('signin').addEventListener('click', signIn);
+  $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') signIn(); });
+})();
+</script>
+<script src="office-call.js?v=433"></script>
+</body>
+</html>
