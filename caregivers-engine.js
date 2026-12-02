@@ -8005,8 +8005,8 @@ async function ckdBadgeNotNeeded(offerId, btn){
   renderCkd();
 }
 function ckdMoreHTML(L){
-  return badgeListHTML()
-    + ''
+  /* 2026-12-02: the Badges to mail box moved to the Office lists cards on My Work (office-lists.js); badgeListHTML stays for the old tests */
+  return ''
     + '<div class="ckd-more"><span class="ckd-more-l">More:</span>'
     +   '<button type="button" class="ckd-link" onclick="switchTab(\'cgorient\')">Orientation Video Calls and office orientation</button>'
     +   '<button type="button" class="ckd-link" onclick="ckdOldView(\'stats\')">How long people take</button>'
