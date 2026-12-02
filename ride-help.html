@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="inhub.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ride to Work Help · Caring Companions</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="icon" href="cc-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --navy:#0D365F; --cta:#1F7A8C; --cta-h:#155A68; --honey:#F0A63A; --deep-honey:#C17A12;
+         --cream:#faf9f6; --panel:#f2f0e9; --ink:#16283a; --muted:#55677a; --border:#e4e1d8; --pale:#EAF4F6;
+         --green:#0f7a4d; --green-bg:#e8f6ef; --red:#a33; --red-bg:#fdf0f0; }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  body{ font-family:'Inter',Helvetica,Arial,sans-serif; background:var(--cream); color:var(--ink); font-size:15px; line-height:1.6; }
+  header{ background:var(--navy); color:#fff; padding:16px 22px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  header img{ height:34px; }
+  header .ttl{ font-family:'Source Serif 4',Georgia,serif; font-weight:600; font-size:20px; }
+  header .ttl em{ font-style:normal; color:var(--honey); }
+  header a.back{ color:#fff; font-size:13px; text-decoration:underline; opacity:.85; }
+  main{ max-width:900px; margin:0 auto; padding:24px 18px 80px; }
+  h2{ font-family:'Source Serif 4',Georgia,serif; font-weight:600; font-size:22px; color:var(--navy); margin:0 0 4px; }
+  h3{ font-size:16px; color:var(--navy); margin:0 0 8px; }
+  .lead{ color:var(--muted); font-size:14.5px; margin:0 0 18px; max-width:76ch; }
+  .card{ background:#fff; border:1px solid var(--border); border-radius:14px; padding:18px 20px; margin:0 0 14px; }
+  .card.go{ border-left:4px solid var(--cta); }
+  .card.rule{ border-left:4px solid var(--honey); }
+  .btn{ display:inline-block; font-family:inherit; font-size:15px; font-weight:700; padding:11px 18px; border-radius:10px; border:none;
+        cursor:pointer; background:var(--cta); color:#fff; min-height:44px; text-decoration:none; }
+  .btn:hover{ background:var(--cta-h); }
+  .btn.ghost{ background:#fff; color:var(--navy); border:1px solid var(--border); }
+  .btn.ghost:hover{ background:var(--pale); }
+  .btn.sm{ font-size:13px; padding:8px 13px; min-height:38px; }
+  ol, ul{ padding-left:22px; }
+  li{ margin:0 0 6px; }
+  .two{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .pill{ font-size:12px; font-weight:700; border-radius:999px; padding:2px 10px; display:inline-block; }
+  .pill.pay{ background:#fff4dd; color:#8a5a00; }
+  .pill.free{ background:var(--green-bg); color:var(--green); }
+  .copy{ background:var(--cream); border:1px solid var(--border); border-radius:10px; padding:12px 14px; font-size:14.5px; margin:8px 0 10px; white-space:pre-wrap; }
+  .muted{ color:var(--muted); font-size:13.5px; }
+  .ok{ color:var(--green); font-size:13px; font-weight:600; margin-left:8px; }
+  blockquote{ border-left:3px solid var(--border); padding:4px 0 4px 12px; margin:8px 0; color:var(--ink); font-size:14px; }
+  .src{ font-size:12.5px; color:var(--muted); font-weight:600; margin-top:12px; }
+  @media (max-width:700px){ .two{ grid-template-columns:1fr; } }
+  @media print{ header img[src="cc-logo-light.png"]{ content:url(cc-logo.png); } .btn{ display:none; } }
+</style>
+</head>
+<body>
+<!--
+  RIDE TO WORK HELP (2026-12-02, Samantha: "help me set up the uber account and link it somewhere in the hub as well with
+  instructions"). SOPs > Ride to Work, opened inside the Hub like Order Supplies. A reading page only: nothing is saved here.
+  The office books a ride in Uber for Business when a caregiver's car breaks down. Commute rides (home to the first client,
+  last client to home): the caregiver replies YES to a $10 payroll deduction (or the fare if less), up to 2 a month.
+  Rides between clients and client errands are free to the caregiver. No caregiver drives another caregiver (her word 12-02).
+  Missouri check (12-02): no deduction may take a week below $15.00 an hour (Missouri 2026 minimum), never out of overtime pay,
+  never more than the fare. Draft: ~/Claude/Hiring and caregivers/Ride to Work Help.
+  The account's card is saved in Uber. A card number never goes into the Hub, a text or an email.
+-->
+<header>
+  <img src="cc-logo-light.png" alt="Caring Companions">
+  <span class="ttl">Ride to <em>Work</em> Help</span>
+  <a class="back" href="index.html#sops">Back to the Hub</a>
+</header>
+<main>
+  <h2>Car trouble? We book the ride.</h2>
+  <p class="lead">When a caregiver calls (417) 234-8494 because their car won't start, the office books an Uber in our Uber for Business account so the client still gets their visit. The caregiver doesn't need to pay up front.</p>
+
+  <div class="card go">
+    <h3>Book a ride</h3>
+    <p style="margin-bottom:12px">Sign in with the office phone number, <b>(417) 234-8494</b>. Uber texts a code to the office inbox. In the menu on the left choose <b>Central</b>, then <b>Request a ride</b>. Pick the <b>Ride to Work</b> program, then put in the caregiver's name and cell, the pickup address, and the client's address. Only UberX is turned on, so the cheapest regular ride is the only choice.</p>
+    <p class="muted" style="margin-bottom:12px">The caregiver doesn't need the Uber app. Uber texts them the driver's name, car and arrival time.</p>
+    <a class="btn" id="uberLink" href="https://business.uber.com" target="_blank" rel="noopener">Open Uber for Business</a>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h3>Ride to or from work <span class="pill pay">$10 from pay</span></h3>
+      <ul>
+        <li>Home to their first client, or last client back home.</li>
+        <li>$10 comes out of their next paycheck, or the fare if it was less. We pay the rest.</li>
+        <li>They must reply <b>YES</b> to the text below <b>before</b> you book.</li>
+        <li>Up to 2 a month. A third needs Samantha or Zach.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Ride for work <span class="pill free">Free</span></h3>
+      <ul>
+        <li>Between two clients, or a client errand.</li>
+        <li>That's agency work, so we pay all of it.</li>
+        <li>No YES text needed. Book it right away and text them the driver's details.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Step by step</h3>
+    <ol>
+      <li>The caregiver calls (417) 234-8494. Ask where they are and which client they're going to.</li>
+      <li>Decide: <b>to or from work</b> ($10), or <b>for work</b> (free).</li>
+      <li>To or from work: send the text below and wait for <b>YES</b>. Anything else, call them first.</li>
+      <li>Book the ride in Uber for Business and text them the driver's details.</li>
+      <li>Tell the client or family if the caregiver will be late.</li>
+      <li>Write a note on the caregiver in AxisCare: date, client, fare, to/from work or for work, the $ amount to take out, and a screenshot of their YES.</li>
+      <li>Count their rides this month. A third ride to or from work needs Samantha or Zach first.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>The YES text (rides to or from work)</h3>
+    <div class="copy" id="yesText">Hi [first name], we're booking your Uber to [client first name]'s home for your [time] shift today. The ride costs [$fare]. You pay $[10.00 or the fare if less] from your next paycheck, and Caring Companions pays the rest. Reply YES to agree, and we'll send your driver's details.</div>
+    <button class="btn ghost sm" id="copyYes" type="button">Copy the text</button><span class="ok" id="copied" hidden>Copied</span>
+  </div>
+
+  <div class="card rule">
+    <h3>Payroll, every Friday</h3>
+    <ul>
+      <li>Take out each ride amount with the <b>Ride to Work</b> deduction. Keep each YES with the payroll record.</li>
+      <li>Never take out more than the fare.</li>
+      <li>Check the week still pays at least <b>$15.00 an hour</b> (Missouri's 2026 minimum wage): (gross pay minus ride deductions) divided by hours worked. If it would drop below, take less, and the agency covers the rest.</li>
+      <li>In a week with overtime, take it from regular pay only, never from overtime pay.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Good to know</h3>
+    <ul>
+      <li>Caregivers can always find their own ride. This is help when they need it.</li>
+      <li>We don't ask caregivers to drive other caregivers.</li>
+      <li>If we can't get a ride there in time, work out the schedule with them. Nobody is written up for a ride we couldn't book.</li>
+      <li>The company card is saved in Uber. Never type a card number into the Hub, a text or an email.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>In the handbook, word for word</h3>
+    <p class="src">2A Scheduling Assignments, Reliable transportation</p>
+    <blockquote>"All employees must have reliable transportation to arrive at scheduled shifts on time."</blockquote>
+    <blockquote>"If transportation problems will affect your ability to arrive on time, notify the office immediately."</blockquote>
+    <p class="src">3B Payroll Deductions</p>
+    <blockquote>"Other deductions authorized by law or by the employee"</blockquote>
+    <p class="src">3F Mileage Reimbursement</p>
+    <blockquote>"Mileage reimbursement does not apply to: Travel from home to the first client; Travel from the last client back home"</blockquote>
+  </div>
+</main>
+<script>
+  document.getElementById('copyYes').addEventListener('click', function () {
+    var t = document.getElementById('yesText').textContent, done = function () { var c = document.getElementById('copied'); c.hidden = false; setTimeout(function () { c.hidden = true; }, 2000); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () {});
+  });
+</script>
+<script src="times12.js?v=1"></script>
+</body>
+</html>
