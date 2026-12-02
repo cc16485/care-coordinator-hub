@@ -8,11 +8,13 @@
    a written warning.
    · Care Coordinators prepare and send write-ups. A coaching talk or a verbal warning a Care Coordinator decides
      and issues; Samantha sees every one in her Friday review.
-   · A written warning, final written warning, suspension or termination review waits for Samantha's approval.
-     Only Samantha approves these. Zach is no longer the HR lead (he steps into the business later).
+   · A written warning, final written warning, suspension or termination review waits for an owner's approval.
+     UPDATED 2026-12-01 (Samantha, asked "Who should approve write-ups and decide terminations: you, Zach, or either
+     of you?"): "Either of us". Samantha or Zach approves these, but never one they started themselves (her July SOP:
+     "No one may approve a case they initiated"); the other owner does.
    · A case marked as involving protected leave, an accommodation, an injury or workers' comp, a discrimination or
      harassment complaint, a retaliation concern, or another serious legal risk is Samantha's at every level.
-   · A level this file does not know is Samantha's, never anyone else's.
+   · A level this file does not know is an owner's, never anyone else's.
    ============================================================================= */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -24,7 +26,9 @@
   const LEADERSHIP_LEVELS = ['Coaching', 'Verbal Warning', 'Written Warning', 'Final Written Warning', 'Suspension', 'Termination Review'];
   const FIRING_LEVELS = ['Termination Review'];
   const OWNER_APPROVER = 'samantha@mo-care.com';
-  const FIRING_APPROVERS = [OWNER_APPROVER];
+  /* The owners who approve a written warning or higher and decide a termination (2026-12-01: "Either of us"). */
+  const OWNER_APPROVERS = [OWNER_APPROVER, 'zach@mo-care.com'];
+  const FIRING_APPROVERS = OWNER_APPROVERS;
   const HR_LEAD = OWNER_APPROVER;
   const CONSULT_WITH = OWNER_APPROVER;
   /* The situations that need Samantha consulted before a final decision (decision 1). */
@@ -57,7 +61,7 @@
       && (!x.issued_at || t - Date.parse(x.issued_at) <= YEAR_MS));
   }
 
-  /* 'team' (a Care Coordinator decides) or 'leadership' (Samantha approves). */
+  /* 'team' (a Care Coordinator decides) or 'leadership' (Samantha or Zach approves). */
   function tier(a) {
     return TEAM_LEVELS.indexOf(String((a && a.level) || '')) > -1 ? 'team' : 'leadership';
   }
@@ -98,12 +102,15 @@
     const email = low(who.email);
     if (!a || !email) return { ok: false, why: 'Sign in again to approve this.' };
     const isSam = email === OWNER_APPROVER && !!who.owner;
+    const isOwner = OWNER_APPROVERS.indexOf(email) > -1 && !!who.owner;
     const teamLevel = tier(a) === 'team';
     if (!isSam) {
-      if (!teamLevel) return { ok: false, why: 'Samantha approves a ' + levelWords(a) + '. Send it to her.' };
-      if (!who.team) return { ok: false, why: 'A Care Coordinator or Samantha decides a ' + levelWords(a) + '.' };
       if (needsConsult(a)) return { ok: false, why: 'Send this to Samantha: it involves ' + protectedWords(a).join(', ') + '.' };
+      if (!teamLevel && !isOwner) return { ok: false, why: 'Samantha or Zach approves a ' + levelWords(a) + '. Send it to one of them.' };
+      if (teamLevel && !isOwner && !who.team) return { ok: false, why: 'A Care Coordinator, Samantha or Zach decides a ' + levelWords(a) + '.' };
     }
+    if (!teamLevel && !needsConsult(a) && startedBy(a, email))
+      return { ok: false, why: 'You started this ' + levelWords(a) + ', so the other owner approves it.' };
     const miss = missingBeforeDecision(a);
     if (miss.length) return { ok: false, missing: miss, why: 'Before this can be approved, fill in: ' + miss.join(', ') + '. Open it in Write-Ups.' };
     return { ok: true, why: '' };
@@ -117,8 +124,9 @@
 
   /* Who can approve it, said the way a person would say it. */
   function whoApproves(a) {
-    if (tier(a) === 'team' && !needsConsult(a)) return 'a Care Coordinator (Samantha sees it)';
-    return 'Samantha';
+    if (needsConsult(a)) return 'Samantha';
+    if (tier(a) === 'team') return 'a Care Coordinator (Samantha sees it)';
+    return 'Samantha or Zach';
   }
 
   /* The first person in `people` (emails, in the order to try) who may approve it.
@@ -165,7 +173,7 @@
     return { short: false, kind: '', why: '' };
   }
 
-  return { shortNotice, centralLocal, TEAM_LEVELS, LEADERSHIP_LEVELS, FIRING_LEVELS, FIRING_APPROVERS, HR_LEAD, CONSULT_WITH, OWNER_APPROVER,
+  return { shortNotice, centralLocal, TEAM_LEVELS, LEADERSHIP_LEVELS, FIRING_LEVELS, FIRING_APPROVERS, OWNER_APPROVERS, HR_LEAD, CONSULT_WITH, OWNER_APPROVER,
     PROTECTED, protectedWords, needsConsult, consultDone, missingBeforeDecision, REQUIRED,
     tier, isFiring, priorWritten, startedBy, canApprove, whoApproves, levelWords, approverFor, samePerson };
 });

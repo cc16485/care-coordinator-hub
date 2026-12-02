@@ -11,21 +11,24 @@ const wu = (level, extra) => Object.assign({ id: 'x' + Math.random(), caregiver:
   facts_checked_at: '2026-10-18', handbook: { section: '2U Attendance & Dependability' }, explanation: { asked_on: '2026-10-17', how: 'phone', text: 'Car trouble' }, protected: [] }, extra || {});
 const can = (a, who, all) => W.canApprove(a, who, all || [a], NOW);
 
-// 2026-11-17: coaching and verbal warnings are a Care Coordinator's to decide; everything else is Samantha's alone.
+// 2026-11-17: coaching and verbal warnings are a Care Coordinator's to decide. 2026-12-01: everything else is Samantha's or Zach's.
 for (const lv of ['Coaching', 'Verbal Warning']) {
   const a = wu(lv);
   ck(lv + ': a Care Coordinator decides it', W.tier(a) === 'team' && can(a, KRYSTAL).ok && can(a, ANGIEL).ok);
-  ck(lv + ': the Staffing Coordinator cannot', !can(a, STAFFING).ok && /Care Coordinator or Samantha/.test(can(a, STAFFING).why), can(a, STAFFING));
+  ck(lv + ': the Staffing Coordinator cannot', !can(a, STAFFING).ok && /Care Coordinator, Samantha or Zach/.test(can(a, STAFFING).why), can(a, STAFFING));
   ck(lv + ': Samantha can', can(a, SAM).ok);
   ck(lv + ': whoApproves names a Care Coordinator', W.whoApproves(a) === 'a Care Coordinator (Samantha sees it)');
   ck(lv + ': a coordinator may decide one she started', can(wu(lv, { created_by: 'krystal', created_by_email: 'krystal@mo-care.com' }), KRYSTAL).ok);
 }
 for (const lv of ['Written Warning', 'Final Written Warning', 'Suspension', 'Termination Review', 'Something new', '']) {
   const a = wu(lv);
-  ck((lv || 'no level') + ': Samantha decides', W.tier(a) === 'leadership' && W.whoApproves(a) === 'Samantha');
-  ck((lv || 'no level') + ': a Care Coordinator cannot, and is told to send it to Samantha', !can(a, KRYSTAL).ok && /Samantha approves/.test(can(a, KRYSTAL).why), can(a, KRYSTAL));
-  ck((lv || 'no level') + ': Zach cannot (no longer the HR lead)', !can(a, ZACH).ok, can(a, ZACH));
+  ck((lv || 'no level') + ': Samantha or Zach decides (12-01 "Either of us")', W.tier(a) === 'leadership' && W.whoApproves(a) === 'Samantha or Zach');
+  ck((lv || 'no level') + ': a Care Coordinator cannot, and is told to send it to Samantha or Zach', !can(a, KRYSTAL).ok && /Samantha or Zach approves/.test(can(a, KRYSTAL).why), can(a, KRYSTAL));
+  ck((lv || 'no level') + ': Zach can', can(a, ZACH).ok, can(a, ZACH));
   ck((lv || 'no level') + ': Samantha can', can(a, SAM).ok);
+  ck((lv || 'no level') + ': Zach cannot approve one he started', !can(wu(lv, { created_by: 'zach', created_by_email: 'zach@mo-care.com' }), ZACH).ok && /other owner/.test(can(wu(lv, { created_by_email: 'zach@mo-care.com' }), ZACH).why));
+  ck((lv || 'no level') + ': Samantha cannot approve one she started', !can(wu(lv, { created_by_email: 'samantha@mo-care.com' }), SAM).ok);
+  ck((lv || 'no level') + ': Zach without the owner role cannot', !can(a, { email: ZACH.email, owner: false, team: true }).ok);
 }
 
 // protected situations: Samantha's at every level
@@ -33,7 +36,7 @@ for (const k of ['leave', 'accommodation', 'injury', 'discrimination', 'retaliat
   const v = wu('Verbal Warning', { protected: [k] });
   ck(k + ': a verbal warning goes to Samantha, not the coordinator', !can(v, KRYSTAL).ok && /Send this to Samantha/.test(can(v, KRYSTAL).why) && W.whoApproves(v) === 'Samantha', can(v, KRYSTAL));
   ck(k + ': ...Samantha can approve it', can(v, SAM).ok);
-  ck(k + ': ...a termination too', can(wu('Termination Review', { protected: [k] }), SAM).ok && !can(wu('Termination Review', { protected: [k] }), ZACH).ok);
+  ck(k + ': ...a termination too, and Zach cannot take a protected one', can(wu('Termination Review', { protected: [k] }), SAM).ok && !can(wu('Termination Review', { protected: [k] }), ZACH).ok);
 }
 const pw = wu('Written Warning', { protected: ['injury', 'retaliation'] });
 const pv = wu('Coaching', { protected: ['injury', 'retaliation'] });
@@ -56,9 +59,11 @@ ck('...one issued over 12 months ago does not count', W.levelWords(second, [wu('
 const whoFor = e => ({ 'krystal@mo-care.com': KRYSTAL, 'samantha@mo-care.com': SAM, 'zach@mo-care.com': ZACH })[e] || { email: e };
 const order = [W.HR_LEAD, 'zach@mo-care.com'];
 ck('routing: a written warning goes to Samantha', W.approverFor(wu('Written Warning'), order, whoFor, [], NOW) === SAM.email);
-ck('routing: never to Zach', W.approverFor(wu('Written Warning'), ['zach@mo-care.com'], whoFor, [], NOW) === '');
+ck('routing: Zach when he is the one listed', W.approverFor(wu('Written Warning'), ['zach@mo-care.com'], whoFor, [], NOW) === ZACH.email);
+ck('routing: Samantha started it, so it goes to Zach', W.approverFor(wu('Written Warning', { created_by_email: SAM.email }), order, whoFor, [], NOW) === ZACH.email);
+ck('routing: a protected written warning never goes to Zach', W.approverFor(wu('Written Warning', { protected: ['injury'] }), ['zach@mo-care.com'], whoFor, [], NOW) === '');
 ck('routing: a protected verbal warning goes to Samantha', W.approverFor(wu('Verbal Warning', { protected: ['leave'] }), ['krystal@mo-care.com'].concat(order), whoFor, [], NOW) === SAM.email);
-ck('the HR lead, the firing approver and the consult are all Samantha', W.HR_LEAD === SAM.email && W.FIRING_APPROVERS.join() === SAM.email && W.CONSULT_WITH === SAM.email && W.OWNER_APPROVER === SAM.email);
+ck('Samantha is the HR lead and the consult; either owner may fire', W.HR_LEAD === SAM.email && W.FIRING_APPROVERS.join() === SAM.email + ',' + ZACH.email && W.CONSULT_WITH === SAM.email && W.OWNER_APPROVER === SAM.email);
 
 // short notice (ruling 5, handbook 2A/2U)
 const ci = (o) => Object.assign({ type: 'callin', shift_date: '2026-10-20', shift_time: '08:00' }, o);
@@ -87,11 +92,11 @@ ck('"they chose not to give their side" counts, with the date asked', W.missingB
 ck('their side without the date asked is missing', W.missingBeforeDecision(wu('Written Warning', { explanation: { text: 'x' } })).join() === "the caregiver's side");
 ck('an empty side is missing', W.missingBeforeDecision(wu('Written Warning', { explanation: { asked_on: '2026-10-17', text: '  ' } })).join() === "the caregiver's side");
 ck('the protected check must have been done (an empty list counts as done)', W.missingBeforeDecision(wu('Written Warning', { protected: undefined })).join() === 'the protected-situation check');
-ck('a Care Coordinator with a bare written warning is told Samantha approves (not the missing list)', /Samantha approves/.test(can(bare, KRYSTAL).why));
+ck('a Care Coordinator with a bare written warning is told Samantha or Zach approves (not the missing list)', /Samantha or Zach approves/.test(can(bare, KRYSTAL).why));
 // no em dashes, and no Zach, in anything a person reads
 const said = [W.whoApproves(wu('Coaching')), W.whoApproves(pw), can(wu('Suspension'), KRYSTAL).why, can(pv, KRYSTAL).why, can(wu('Coaching'), STAFFING).why, can(wu('Written Warning'), ZACH).why];
 ck('no em dashes in the words', said.every(t => !/—/.test(t)), said);
-ck('Zach is not named in the words', said.every(t => !/Zach/.test(t)), said);
+ck('a protected case never names Zach', said.filter(t => /Send this to Samantha/.test(t)).every(t => !/Zach/.test(t)), said);
 
 let f = 0; for (const [n, ok, d] of res) { console.log((ok ? 'PASS' : 'FAIL') + ' · ' + n + (ok ? '' : '  ' + d)); if (!ok) f++; }
 console.log((res.length - f) + '/' + res.length); process.exit(f ? 1 : 0);
