@@ -46,7 +46,7 @@ STUB = r"""
         client_first_name:'Margaret', client_city:'Nixa', desired_start_kind:'this_week', schedule_days:['Mon','Tue','Wed','Thu','Fri'], times_needed:'Mornings',
         number_of_hours:'20', funding_source:'private', interest_notes:'Linda called about her mom Margaret in Nixa.' },
       heard:['relationship','client_first_name','client_city','desired_start_kind','schedule_days','times_needed','number_of_hours','funding_source','interest_notes'],
-      is_new_family:true, medicaid_mentioned:false, care_plan:{ fields:{}, narrative:'', axiscare_tasks:[], heard:[] } }), { status:200 });
+      is_new_family:true, no_next_step: b.message_id==='msgAUTO07', no_next_step_reason: b.message_id==='msgAUTO07'?'told to call other agencies (Medicaid)':'', medicaid_mentioned: b.message_id==='msgAUTO07', care_plan:{ fields:{}, narrative:'', axiscare_tasks:[], heard:[] } }), { status:200 });
     if(b.action==='made') return new Response(JSON.stringify({ ok:true, tagged:true }), { status:200 });
     return new Response('{}', { status:400 }); };
   DATA.ops_settings={}; DATA.referral_orgs=[]; DATA.care_assessments=[]; DATA.care_plans=[]; DATA.ops_items=[]; DATA.call_lead_marks=[]; DATA.coverage_cases=[];
@@ -192,6 +192,10 @@ async()=>{
   ok('auto: with no names at all it shows as Caller and the number', /^Caller /.test(cpLeadClientName({ first_name:'', phone:nl && nl.phone })), cpLeadClientName({ first_name:'', phone:nl && nl.phone }));
   ok('auto: no name lead says to get their name', nl && /Get their name/.test(nl.follow_up_note||''), nl && nl.follow_up_note);
   ok('auto: no name lead greets "Hi there" in the what to expect text', nl && /Hi there/.test(LeadRules.afterCallAuto(nl,{ me:'Samantha Troutman', scripts:{} })||''), nl && LeadRules.afterCallAuto(nl,{ me:'Samantha Troutman', scripts:{} }));
+  /* 2026-12-02 her word "its not good to send this text to everyone": a call that ended with no next step with us is never made a lead by itself */
+  window.__READ.unshift(A('msgAUTO07',300,'ghlSam','C207','2026-10-07T14:58:00Z'));
+  CallLead._state.at=0; await CallLead.reconcile(); if(!item('msgAUTO07')){ CallLead._state.at=0; await CallLead.reconcile(); } await CallLead.autoPass(); await until(()=>item('msgAUTO07') && item('msgAUTO07').auto_note, 6000);
+  ok('auto: no next step with us (sent elsewhere), no lead, no text, the reason on the card', !CallLead.leadFor('msgAUTO07') && DATA.leads.length===nLeads+2 && item('msgAUTO07').status==='open' && /no next step with us \(told to call other agencies/.test(item('msgAUTO07').auto_note||'') && !$('#leadModalBackdrop').classList.contains('open'), [DATA.leads.length, item('msgAUTO07')]);
   return R;
 }
 """

@@ -205,6 +205,7 @@
       + ((d.calls || []).length > 1 ? '<div style="margin-top:4px;">Read from ' + d.calls.length + ' calls with this family; where they disagree, the newest wins.</div>' : '')
       + (d.tasks_note ? '<div style="margin-top:4px;color:#8A5A00;">' + esc(d.tasks_note) + '</div>' : '')
       + (d.note ? '<div style="margin-top:4px;color:#8A5A00;"><b>' + esc(d.note) + '</b></div>' : '')
+      + (!leadId && d.no_next_step === true ? '<div style="margin-top:4px;color:#A83A2F;"><b>The call ended with no next step with us' + (d.no_next_step_reason ? ' (' + esc(d.no_next_step_reason) + ')' : '') + '.</b> Saving sends the what to expect text. Save only if it fits.</div>' : '')
       + (!leadId && d.is_new_family === false ? '<div style="margin-top:4px;color:#A83A2F;"><b>The AI thinks this may not be a new family' + (d.not_new_family_reason ? ' (' + esc(d.not_new_family_reason) + ')' : '') + '.</b> Save only if it is.</div>' : '')
       + '</div>';
     if(sub) sub.insertAdjacentHTML('afterend', banner);
@@ -650,6 +651,11 @@
     const p = d.prefill || {}, first = String(p.first_name || '').trim();
     if(d.transcript !== true) return leave('there is no transcript of the call');
     if(d.is_new_family !== true) return leave('the AI is not sure it is a new family');
+    /* 2026-12-02 her word "its not good to send this text to everyone, read the call transcript": a Medicare + Medicaid
+       caller was told to call other agencies and hung up to look elsewhere, and still got the what to expect text. A call
+       that ended with no next step with us, or a Medicaid family with no way to pay we take, waits for a person. */
+    if(d.no_next_step === true) return leave('the call ended with no next step with us' + (d.no_next_step_reason ? ' (' + d.no_next_step_reason + ')' : ''));
+    if(d.medicaid_mentioned === true && !p.funding_source) return leave('they mentioned Medicaid and no way to pay that we take');
     /* 2026-12-01 (her "start the fix", after a hospice family who talked 6 minutes on Sunday waited 17 hours as "Unknown
        caller"): no name heard is no reason to drop a family we talked with. The lead is made without one (the Hub shows
        "Caller" and the number, the what to expect text says "Hi there") and its next step is to get their name. */
@@ -695,6 +701,7 @@
       if(modal) modal.classList.add('cl-quiet');
       fillForm(d, '');
       if(d.is_new_family === false){ shown = true; say('The AI is not sure this is a new family. Check the form, then save.'); return; }
+      if(d.no_next_step === true){ shown = true; say('The call ended with no next step with us' + (d.no_next_step_reason ? ' (' + d.no_next_step_reason + ')' : '') + '. Saving sends the what to expect text. Check the form, then save only if it fits.'); return; }
       if(typeof saveLead !== 'function') throw new Error('the lead form is not loaded');
       await saveLead();
       if(modal && modal.classList.contains('open')){ shown = true; say('Check this one before it is saved.'); }
