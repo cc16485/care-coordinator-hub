@@ -2165,12 +2165,20 @@ async function autoAskReferences(){
 /* STEP 1 BEFORE CHECKS (Samantha 2026-10-11): "we CANNOT run background checks and references before we have their signed
    permission, which is in the Step 1 documents". On the new path a person reaches this tab only when Step 1 is complete; this
    is the second guard for anyone who got here earlier (the old path is unchanged: its consents come by the start form). */
-function bgrStep1Wait(c){
+/* 2026-12-01 (Krystal: an applicant signed the background check forms, the Hub texted "you can start the background checks",
+   but the Checklist would not open the FCSR sheet or record a check): since 11-11 the background check forms come first and
+   put them in Background & References (step1_landed.bg). what 'checks' (OIG, EDL, FCSR, Case.net, the Screening desk) opens
+   then; references (the default) still wait for all of Step 1, which holds the reference consent. */
+function bgrStep1Wait(c, what){
   if(!c || c.onboarding_path !== 'new') return false;
   const o = (typeof OFFERS !== 'undefined' ? OFFERS : []).find(x => String(x.id) === String(c.offer_id || ''));
   const done = !!(c.step1_done_at || (c.step1_landed && c.step1_landed.done) || (o && o.step1_done_at));
   if(done) return false;
-  alert('Not yet: ' + ((c.first || '') + ' ' + (c.last || '')).trim() + ' has not finished Step 1, which holds their signed permission for background checks and references. Nothing was run or sent. The Hub tells Recruiting the moment Step 1 is complete.');
+  const bg = !!(c.step1_landed && c.step1_landed.bg);
+  if(what === 'checks' && bg) return false;
+  const name = ((c.first || '') + ' ' + (c.last || '')).trim();
+  if(bg) alert('Not yet: ' + name + ' signed the background check forms, so the background checks are open, but the references wait until they finish Step 1, which holds their okay to contact references. Nothing was sent. The Hub tells Recruiting the moment Step 1 is complete.');
+  else alert('Not yet: ' + name + ' has not signed the background check forms in Step 1, which hold their permission for background checks. Nothing was run or sent. The Hub texts Recruiting the moment they sign them.');
   return true;
 }
 async function askReferences(candId, btn){
@@ -5617,7 +5625,7 @@ async function bgrRunOIG(boardId, btn){
   if(!HYDRATED){ alert('Open Background & References first so the shared data loads, then run the check.'); return; }
   const c = candidates.find(x => x.id === boardId);
   if(!c){ alert('That candidate could not be found. Refresh the tab and try again.'); return; }
-  if(bgrStep1Wait(c)) return;
+  if(bgrStep1Wait(c, 'checks')) return;
   if(btn){ btn.disabled = true; btn._t = btn.textContent; btn.textContent = 'Checking…'; }
   try {
     const result = await runOIGCheck(c.first, c.last);
@@ -5682,7 +5690,7 @@ function sdWipeAll(){ Object.keys(SD.timers).forEach(k => clearInterval(SD.timer
 async function bgrScreeningDesk(candId){
   if(!HYDRATED){ alert('Open Background & References first so the shared data loads.'); return; }
   const c = candidates.find(x => x.id === candId); if(!c || !c.offer_id) return;
-  if(bgrStep1Wait(c)) return;
+  if(bgrStep1Wait(c, 'checks')) return;
   sdEnsureModal(); sdWipeAll();
   SD.candId = candId; SD.offerId = String(c.offer_id); SD.data = null;
   const m = document.getElementById('sdModal'); m.style.display = 'flex';
@@ -6566,7 +6574,7 @@ function bgrRecordCheck(candId, which){
   if(!HYDRATED){ alert('Open Background & References first so the shared data loads, then record the check.'); return; }
   const c = candidates.find(x => x.id === candId);
   if(!c){ alert('That candidate could not be found. Refresh the tab and try again.'); return; }
-  if(bgrStep1Wait(c)) return;
+  if(bgrStep1Wait(c, 'checks')) return;
   const meta = BGR_CHECKS.find(x => x.k === which); if(!meta) return;
   bgrEnsureCheckModal();
   _bgrCheckCand = candId; _bgrCheckWhich = which;
