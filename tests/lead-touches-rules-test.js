@@ -155,5 +155,31 @@ const old = JSON.parse(JSON.stringify(l)); old.contact_events.unshift({ at:C('20
 ok('stop: a family text from before the stop does not', T.stopped(old));
 ok('stop: restart puts them back and keeps the history', T.restartFollowUp(l, 'm@example.com', C('2026-12-05', '09:00')) && !T.stopped(l) && l.touch_stop_history.length === 1 && T.touch(l, { now:C('2026-12-05', '09:00') }).kind !== 'none');
 
+/* INACTIVE (Samantha 2026-12-01 "Yes, build it") */
+const talkedOn = (day) => ({ at:C(day, '10:00'), actor:'human', direction:'out', channel:'call', outcome:'connected', by:'k@example.com' });
+let q = base({ created_at:C('2026-10-01', '09:00'), contact_events:[talkedOn('2026-10-20')] });
+ok('inactive: talked 29 days ago, still active', T.inactive(q, { now:C('2026-11-18', '09:00') }) === null, T.inactive(q, { now:C('2026-11-18', '09:00') }));
+let ia = T.inactive(q, { now:C('2026-11-19', '09:00') });
+ok('inactive: 30 days with no real contact', ia && ia.key === 'quiet' && /30 days/.test(ia.words), ia);
+ok('inactive: our own unanswered tries do not restart the 30 days', (T.inactive(base({ created_at:C('2026-10-01', '09:00'), contact_events:[talkedOn('2026-10-20'), ev('2026-11-10', '09:00'), ev('2026-11-12', '09:00')] }), { now:C('2026-11-25', '09:00') }) || {}).key === 'quiet');
+ok('inactive: a check-back date keeps them active until 30 days after it', T.inactive(Object.assign(JSON.parse(JSON.stringify(q)), { follow_up_due:'2026-12-15', follow_up_kind:'check_back' }), { now:C('2026-12-01', '09:00') }) === null,
+  T.inactive(Object.assign(JSON.parse(JSON.stringify(q)), { follow_up_due:'2026-12-15', follow_up_kind:'check_back' }), { now:C('2026-12-01', '09:00') }));
+ok('inactive: only at new or talking (an assessment stage never goes)', T.inactive(q, { now:C('2026-12-01', '09:00'), stage:'assessment' }) === null && !!T.inactive(q, { now:C('2026-12-01', '09:00'), stage:'talking' }));
+ok('inactive: off the touches list', T.touchesFor([Object.assign(q, { assigned_coordinator:'Krissy' })], 'Krissy', { now:C('2026-12-01', '09:00'), settings:SETTINGS }).due.length === 0);
+let five = base({ created_at:C('2026-12-01', '09:00'), contact_events:[ev('2026-12-01', '09:10'), ev('2026-12-02', '09:00'), ev('2026-12-04', '09:00'), ev('2026-12-08', '09:00'), ev('2026-12-15', '09:00')] });
+ok('inactive: five tries, the day of the last try it is still on the list', T.inactive(five, { now:C('2026-12-15', '15:00') }) === null);
+ia = T.inactive(five, { now:C('2026-12-16', '09:00') });
+ok('inactive: five tries, no answer, the next day', ia && ia.key === 'no_answer', ia);
+let st2 = T.stopFollowUp(base(), 'Already has care', 'k@example.com', C('2026-12-01', '10:00'));
+ok('inactive: a stopped follow-up', (T.inactive(st2, { now:C('2026-12-01', '11:00') }) || {}).key === 'stopped');
+const fam = JSON.parse(JSON.stringify(q)); fam.contact_events.push({ at:C('2026-12-02', '10:00'), actor:'family', direction:'in', channel:'sms', outcome:'received' });
+ok('inactive: a family text brings them back by itself, as a reply', T.inactive(fam, { now:C('2026-12-02', '10:05') }) === null && T.touch(fam, { now:C('2026-12-02', '10:05') }).kind === 'reply');
+T.bringBack(q, 'm@example.com', C('2026-12-01', '09:00'));
+let bt = T.touch(q, { now:C('2026-12-01', '09:01') });
+ok('bring back: active again, try 1 due now', T.inactive(q, { now:C('2026-12-01', '09:01') }) === null && bt.kind === 'try' && bt.try_n === 1 && bt.due, bt);
+ok('bring back: the 30 days start again from then', T.inactive(q, { now:C('2026-12-30', '09:00') }) === null && !!T.inactive(q, { now:C('2026-12-31', '09:00') }));
+T.bringBack(st2, 'm@example.com', C('2026-12-02', '09:00'));
+ok('bring back: clears a stopped follow-up and keeps its history', !st2.touch_stop && st2.touch_stop_history.length === 1 && T.inactive(st2, { now:C('2026-12-02', '09:01') }) === null);
+
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

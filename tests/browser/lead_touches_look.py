@@ -110,9 +110,23 @@ async()=>{
   ok('stop · saved on the lead with why and who, lead stays open', k1s.touch_stop && k1s.touch_stop.why==='Already has care: daughter moved in' && !!k1s.touch_stop.by && k1s.status!=='Lost' && L.writes.some(w=>w.k==='leads'), k1s.touch_stop);
   ok('stop · K1 leaves the list', !document.querySelector('#ltuBox [data-lead="K1"]'), txt('ltuBox').slice(0,300));
   openLeadProfile('K1','summary'); await sleep(300);
-  ok('stop · lead page says it stopped, why, and Start again', /Follow-up stopped/.test(txt('lwHost')) && /daughter moved in/.test(txt('lwHost')) && /Start again/.test(txt('lwHost')), txt('lwHost').slice(0,500));
-  await LTU.restart('K1', [...document.querySelectorAll('#lwHost button')].find(b=>/Start again/.test(b.textContent))); await sleep(300);
-  ok('stop · Start again brings them back, history kept', !k1s.touch_stop && (k1s.touch_stop_history||[]).length===1 && /Reaching them/.test(txt('lwHost')) && !/Follow-up stopped/.test(txt('lwHost')));
+  ok('stop · lead page says Inactive, why, and Bring back', /Inactive/.test(txt('lwHost')) && /daughter moved in/.test(txt('lwHost')) && /Bring back/.test(txt('lwHost')), txt('lwHost').slice(0,500));
+  switchTab('leadsstarts'); renderLeadsStarts(); await sleep(200);
+  const pill=[...document.querySelectorAll('#lbLookup .filter-pill')].find(b=>/^Inactive/.test(b.textContent.trim()));
+  ok('board · an Inactive pill in Look up, with the count', !!pill && /Inactive 1/.test(pill.textContent), pill && pill.textContent);
+  ok('board · K1 is off the working board', !document.querySelector('#lbBoard [data-open-lead="K1"], #lbBoard [data-lead-id="K1"]') || /Inactive/.test(txt('lbBoard')));
+  lbFilter('set:inactive'); await sleep(200);
+  ok('board · Inactive lists K1 with the reason and Bring back', /Already has care: daughter moved in/.test(txt('lbBoard')) && /Bring back/.test(txt('lbBoard')) && /come back on their own/.test(txt('lbBoard')), txt('lbBoard').slice(0,400));
+  await lbBringBack('K1', [...document.querySelectorAll('#lbBoard button')].find(b=>/Bring back/.test(b.textContent))); await sleep(300);
+  ok('board · Bring back: history kept, back on the board, Inactive empty', !k1s.touch_stop && (k1s.touch_stop_history||[]).length===1 && !!k1s.touch_back && /Nobody here/.test(txt('lbBoard')), txt('lbBoard').slice(0,300));
+  lbFilter('All'); await sleep(150);
+  // quiet for 30 days: Inactive by itself
+  const Q={ id:'Q1', first_name:'Quinn', last_name:'Quiet', phone:'+14175550299', status:'Contacted', assigned_coordinator:'Krystal', created_at:new Date(Date.now()-60*864e5).toISOString(),
+    contact_events:[{ at:new Date(Date.now()-40*864e5).toISOString(), actor:'human', direction:'out', channel:'call', outcome:'connected' }] };
+  DATA.leads.push(Q); renderLeadsStarts(); await sleep(200);
+  ok('quiet · 40 days with no real contact goes Inactive by itself', /No real contact in 40 days/.test((lsRows().find(r=>r.l.id==='Q1')||{}).move||'') && (lsRows().find(r=>r.l.id==='Q1')||{}).set==='inactive', lsRows().find(r=>r.l.id==='Q1'));
+  LTU.view('Krystal'); await sleep(100);
+  ok('quiet · not on the touches list', !document.querySelector('#ltuBox [data-lead="Q1"]'));
   return R;
 }
 """

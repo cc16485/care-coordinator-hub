@@ -26,6 +26,7 @@
     const t = T().chicago(new Date().toISOString()).ymd, f = first(name).toLowerCase();
     return !!f && (D().coordinator_staff || []).some(s => s && String(s.out_until || '').slice(0, 10) >= t && !(String(s.out_from || '').slice(0, 10) > t) && first(s.name).toLowerCase() === f);
   }
+  function stageOf(l){ try{ return typeof root.ccLeadStage === 'function' ? root.ccLeadStage(l).k : null; }catch(e){ return null; } }
   function lead(id){ return (D().leads || []).find(x => x && String(x.id) === String(id)); }
   function people(){
     const ss = T().shiftSettings(S()).people.map(p => p.name);
@@ -123,7 +124,7 @@
   }
   function listHtml(){
     const who = viewer(), list = people(), now = new Date().toISOString();
-    const r = T().touchesFor(D().leads || [], who, { now, settings:S(), isOut });
+    const r = T().touchesFor(D().leads || [], who, { now, settings:S(), isOut, stageOf });
     const tabs = (owner() || list.indexOf(first(actor().name)) < 0) && list.length > 1
       ? '<div class="ltu-tabs">' + list.map(n => '<button class="ltu-tab' + (n === who ? ' on' : '') + '" onclick="LTU.view(\'' + esc(n) + '\')">' + esc(n) + '</button>').join('') + '</div>' : '';
     return '<div class="ltu"><div class="ltu-head"><div><h2 class="ltu-h">Lead touches today' + (who ? ' · ' + esc(who) : '') + '</h2>'
@@ -195,7 +196,7 @@
   function stop(id, btn){
     const l = lead(id); if(!l || typeof root.ccPopOpen !== 'function') return;
     root.ccPopOpen(btn, '<div style="font-size:13.5px;font-weight:700;margin-bottom:6px;">Stop following up with ' + esc(T().who(l)) + '?</div>'
-      + '<div class="ltu-muted" style="margin-bottom:8px;">They leave the list and the emails. The lead stays open. If they text, email or we talk on a call, they come back on their own.</div>'
+      + '<div class="ltu-muted" style="margin-bottom:8px;">They move to Inactive: off the board, the list and the emails. The lead stays open. If they text, email or we talk on a call, they come back on their own.</div>'
       + '<label class="ltu-muted" for="ltuStW">Why</label><select id="ltuStW" style="width:100%;margin:3px 0 8px;">' + STOP_WHY.map(w => '<option>' + esc(w) + '</option>').join('') + '<option value="">Other (say why)</option></select>'
       + '<input id="ltuStN" placeholder="A few words (optional)" style="width:100%;box-sizing:border-box;margin-bottom:8px;">'
       + '<div class="ltu-btns"><button class="ltu-btn go" id="ltuStGo">Stop follow-up</button><button class="ltu-btn" onclick="ccPopClose()">Cancel</button></div><div class="ltu-muted" id="ltuStM"></div>');
@@ -205,11 +206,11 @@
       const why = [pick, note].filter(Boolean).join(': ');
       if(!why){ document.getElementById('ltuStM').textContent = 'Say why in a few words.'; return; }
       go.disabled = true; T().stopFollowUp(l, why, actor().email || '');
-      try{ await save(l); root.ccPopClose(); if(typeof root.ccToast === 'function') root.ccToast('Follow-up stopped. They come back if they reach out.'); redraw(); }
+      try{ await save(l); root.ccPopClose(); if(typeof root.ccToast === 'function') root.ccToast('Moved to Inactive. They come back if they reach out.'); try{ if(typeof root.renderLeadsStarts === 'function') root.renderLeadsStarts(); }catch(e){} redraw(); }
       catch(e){ go.disabled = false; document.getElementById('ltuStM').textContent = 'Not saved: ' + (e && e.message || e); }
     };
   }
-  async function restart(id, btn){ const l = lead(id); if(!l) return; btn.disabled = true; T().restartFollowUp(l, actor().email || ''); await save(l); redraw(); }
+  async function restart(id, btn){ const l = lead(id); if(!l) return; btn.disabled = true; T().bringBack(l, actor().email || ''); await save(l); try{ if(typeof root.renderLeadsStarts === 'function') root.renderLeadsStarts(); }catch(e){} redraw(); }
   function open(id){ if(typeof root.openLeadProfile === 'function') root.openLeadProfile(id, 'summary'); }
   function view(n){ VIEW = n; mount(); }
   function setPreview(onOff){ try{ if(onOff) root.localStorage.setItem(PREVIEW, '1'); else root.localStorage.removeItem(PREVIEW); }catch(e){} redraw(); }
@@ -258,11 +259,13 @@
         + '<div class="lb-actions" style="margin-top:8px;"><button class="lb-btn" onclick="LTU.undo(\'' + id + '\', this)">Undo, reopen the lead</button></div></div>';
     }
     if(T().closed(l)) return '';
-    if(T().stopped(l)){
-      const st = l.touch_stop, d = new Date(st.at);
-      return '<div class="card lw-card ltu-lp"><div class="lw-next-k">Reaching them</div><div class="ltu-stop"><b>Follow-up stopped</b> ' + esc(isNaN(d) ? '' : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + T().clock(st.at))
-        + (st.by ? ' by ' + esc(String(st.by).split('@')[0].replace(/^./, c => c.toUpperCase())) : '') + (st.why ? ': ' + esc(st.why) : '') + '. They come back on their own if they reach out.'
-        + ' <button class="lb-btn" onclick="LTU.restart(\'' + id + '\', this)">Start again</button></div></div>';
+    const ia = T().inactive(l, { stage:stageOf(l) });
+    if(ia){
+      const st = l.touch_stop, d = new Date(ia.since || '');
+      const by = st && st.by ? ' by ' + esc(String(st.by).split('@')[0].replace(/^./, c => c.toUpperCase())) : '';
+      return '<div class="card lw-card ltu-lp"><div class="lw-next-k">Reaching them</div><div class="ltu-stop"><b>Inactive</b>' + (isNaN(d) ? '' : ' since ' + (d.getMonth() + 1) + '/' + d.getDate()) + by + ': ' + esc(ia.words)
+        + '. Off the board and the touches list. They come back on their own if they text, call or email.'
+        + ' <button class="lb-btn" onclick="LTU.restart(\'' + id + '\', this)">Bring back</button></div></div>';
     }
     const e = T().ended(l), p = T().promise(l), c = l.close_suggest, t = T().touch(l, {});
     return '<div class="card lw-card ltu-lp"><div class="lw-next-k">Reaching them</div>'
