@@ -25,6 +25,8 @@ window.DRV={ _call:async()=>({ok:true,data:{source:'axiscare',rows:[
   {name:'Dana Driver',axiscare_id:'11',status:'pending',done:false,left:['insurance expired 11/15/26']},
   {name:'Eli Done',axiscare_id:'12',status:'approved',done:true,left:[]},
   {name:'Fay Nothing',axiscare_id:'13',status:'none',done:false,left:['not set up']},
+  {name:'Hal Expired',axiscare_id:'14',status:'pending',done:false,left:['The insurance is not verified'],insurance_expires:new Date(Date.now()-17*864e5).toISOString().slice(0,10),license_expires:'2030-01-01'},
+  {name:'Ivy Soon',axiscare_id:'15',status:'pending',done:false,left:['The license is not verified'],license_expires:new Date(Date.now()+10*864e5).toISOString().slice(0,10)},
   {name:'Canceled Shift',axiscare_id:'618',status:'none',done:false,left:['not set up']}]}}) };
 """
 T = r"""
@@ -35,6 +37,10 @@ async()=>{
   const card=id=>document.querySelector('.ofl-c[data-list="'+id+'"]'), txt=id=>(card(id)||{}).textContent||'';
   ok('three cards: drivers, badges, write-ups', ['drivers','badges','writeups'].every(card));
   ok('drivers: only people not complete, placeholder left out, one plain next step, full list on hover', /Dana D\.\s*Office: check license/.test(txt('drivers')) && card('drivers').querySelector('[title*="insurance expired 11/15/26"]') && /Fay N\.\s*Not set up: ask if they drive/.test(txt('drivers')) && !/Eli|Canceled/.test(txt('drivers')), txt('drivers'));
+  const drvNames=[...card('drivers').querySelectorAll('.ofl-i b')].map(b=>b.textContent);
+  ok('drivers: expired first, then expiring soon, then A to Z', drvNames[0]==='Hal E.' && drvNames[1]==='Ivy S.', drvNames);
+  ok('expired insurance says so with the date and the ask', /Hal E\.\s*Insurance expired [A-Z][a-z]{2} \d+\. Ask them for the new one\./.test(txt('drivers')), txt('drivers'));
+  ok('license expiring in 10 days says so, then the next step', /Ivy S\.\s*License expires [A-Z][a-z]{2} \d+ \(10 days\)\. Office: check/.test(txt('drivers')), txt('drivers'));
   ok('badges: same list as Onboarding, oldest first, mailed lately shown', /Ava M\.[\s\S]*Ben S\./.test(txt('badges')) && /Checked lately: Cy T\./.test(txt('badges')), txt('badges'));
   ok('write-ups: start date not set says nothing counts yet', /start date is not set/.test(txt('writeups')), txt('writeups'));
   ok('no New list button for a coordinator', !/\+ New list/.test(document.getElementById('oflWrap').textContent));
@@ -42,9 +48,9 @@ async()=>{
   card('badges').querySelector('input[type=checkbox]').click(); await wait(30);
   ok('checking a badge records Mailed through the badge record', MAILED[0]==='o1' && !/Ava M\.\s*Added/.test(txt('badges')), [MAILED, txt('badges')]);
   /* driver check: saved with name + time, moves to Checked lately, Undo brings it back */
-  card('drivers').querySelector('input[type=checkbox]').click(); await wait(30);
+  [...card('drivers').querySelectorAll('.ofl-i')].find(r=>/Dana/.test(r.textContent)).querySelector('input').click(); await wait(30);
   const mk=DATA.ops_settings.office_lists.marks['drivers|11'];
-  ok('driver check saves who and when and what was missing', mk && mk.by==='Krystal' && mk.sig==='insurance expired 11/15/26', mk);
+  ok('driver check saves who and when and what was missing', mk && mk.by==='Krystal' && /^insurance expired 11\/15\/26/.test(mk.sig), mk);
   ok('checked driver moves to Checked lately', /Checked lately: Dana D\. \(Krystal/.test(txt('drivers')), txt('drivers'));
   /* the server later says something new is missing: back on the list */
   DRV._call=async()=>({ok:true,data:{rows:[{name:'Dana Driver',axiscare_id:'11',status:'pending',done:false,left:['license expired 1/2/27']}]}});
