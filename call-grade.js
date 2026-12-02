@@ -10,11 +10,11 @@
 (function(root){
   'use strict';
   /* eight checks (her review 12-01 dropped "How to reach them"; then her list: how they heard about us, attempt to book the
-     assessment, an email or address to send materials, ask if we can follow up). Same order as _shared/call-grade.ts. */
-  const CHECKS = [['why_now', 'Why now', 'What made them call today'], ['heard_about_us', 'How they heard about us', 'Asked how they found us'],
+     assessment, an email or address to send materials, ask if we can follow up; how they heard about us toward the end). Same order as _shared/call-grade.ts. */
+  const CHECKS = [['why_now', 'Why now', 'What made them call today'],
     ['story_first', 'Their story first', 'They talked more; we said it back'],
     ['real_picture', 'The real picture', 'Who, what is happening, what they tried, who decides'], ['price_plan', 'Price after their story', 'Honest, tied to their situation'],
-    ['next_step', 'Asked to book the assessment', 'Offered the assessment with two times'], ['send_info', 'Email or address for materials', 'Got where to send our information'],
+    ['next_step', 'Asked to book the assessment', 'Offered the assessment with two times'], ['heard_about_us', 'How they heard about us', 'Asked how they found us, near the end'], ['send_info', 'Email or address for materials', 'Got where to send our information'],
     ['follow_up_ok', 'Asked to follow up', 'Asked if we can check back with them']];
   const NAME = Object.fromEntries(CHECKS.map(c => [c[0], c[1]]));
   const STALLS = { family_decision:'"I need to talk to my family"', price:'Price', just_looking:'"Just gathering information"', timing:'Not ready yet', other:'Something else' };

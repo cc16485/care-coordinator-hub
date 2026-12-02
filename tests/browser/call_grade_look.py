@@ -36,7 +36,7 @@ EXTRA = r"""
 GRADES = r"""
 (()=>{
   const W=window, ago=ms=>new Date(Date.now()-ms).toISOString(), H=3600e3;
-  const ck=(st)=>['why_now','heard_about_us','story_first','real_picture','price_plan','next_step','send_info','follow_up_ok'].map((k,i)=>({ key:k, status:st[i], quote:st[i]==='yes'||st[i]==='partly'?'Coordinator: "What made today the day you reached out?" Family: "Mom fell Sunday."':'', note:st[i]==='missed'?'Not asked.':'' }));
+  const ck=(st)=>['why_now','story_first','real_picture','price_plan','next_step','heard_about_us','send_info','follow_up_ok'].map((k,i)=>({ key:k, status:st[i], quote:st[i]==='yes'||st[i]==='partly'?'Coordinator: "What made today the day you reached out?" Family: "Mom fell Sunday."':'', note:st[i]==='missed'?'Not asked.':'' }));
   W.__grades=[
     { message_id:'g1', lead_id:'K2', status:'graded', staff:'kry@mo-care.com', staff_name:'Krystal', msg_at:ago(5*H), seconds:840, direction:'outbound', checks:ck(['yes','yes','yes','partly','na','missed','yes','na']),
       talk_share:0.41, next_step:'visit_booked', next_step_words:'Home visit Thu, Oct 8, 10:00 AM', stall:{ key:'family_decision', said:'My brother keeps saying she is fine.' },
