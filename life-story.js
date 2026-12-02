@@ -24,7 +24,9 @@
   const st = () => (typeof DATA !== 'undefined' && DATA && DATA.ops_settings) || {};
   const live = () => st().life_story_live === true;
   const owner = () => typeof CC_ROLES !== 'undefined' && Array.isArray(CC_ROLES) && CC_ROLES.includes('owner_admin');
-  const visible = () => live() || owner();
+  /* 2026-12-01 (Samantha: "Yes, trim it"): with new-client intake in AxisCare (ops_settings.axiscare_intake_live) the
+     Home Visit form's "Their story" page takes over, so the Hub card steps aside. Answers saved before are kept. */
+  const visible = () => st().axiscare_intake_live !== true && (live() || owner());
   const who = () => (typeof ME !== 'undefined' && ME && (ME.name || ME.email)) || '';
   const ctxs = {};
   const profId = (ax) => 'cp_ax' + String(ax);
