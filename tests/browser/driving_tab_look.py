@@ -30,6 +30,19 @@ CASES = {
   'nd_done': {'row': row('non_driver'), 'docs': [], 'derived': {'cleared_to_drive': False, 'audit': audit(True, [], {'at': '2026-11-21T16:00:00Z', 'by': 'Krystal Land', 'how': 'by phone'})}},
   'suspended': {'row': row('suspended', status_reason='insurance expired'), 'docs': DOCS, 'derived': {'cleared_to_drive': False, 'audit': audit(False, ['The insurance is expired or has no expiration date'])}},
   'none': {'row': None, 'docs': [], 'derived': None},
+  # 2026-12-02: the Finish in AxisCare card
+  'axis_driver': {'row': row('approved', axiscare_id='626'), 'docs': DOCS, 'derived': {'cleared_to_drive': True, 'audit': audit(True, []), 'axis_live': False,
+      'axis_last': {'at': '2026-12-02T16:00:00Z', 'moment': 'approved', 'class': 'practice', 'note': 'practice', 'live': False},
+      'axis_finish': {'needed': True, 'for': 'driver', 'axiscare_id': '626', 'left': 2, 'steps': [
+        {'step': 'transport', 'label': 'Transportation: Yes', 'how': 'Open their Attributes, set Transportation to Yes, then Save.', 'link': 'https://16485.axiscare.com/?caregivers-attributes.php&id=626&p=2', 'done': True, 'by': 'Krystal Land', 'at': '2026-12-02T16:05:00Z'},
+        {'step': 'insurance', 'label': 'Car insurance date', 'how': 'Open their Compliance, add or update the Car Insurance certification with the expiration 1/1/2027.', 'link': 'https://16485.axiscare.com/?/caregivers/626/compliance', 'done': False, 'by': None, 'at': None},
+        {'step': 'group', 'label': 'Add to the Driver group', 'how': 'Messaging, Message Groups, Driver, the pencil: Add Caregiver, pick them, Save Group.', 'link': 'https://16485.axiscare.com/?messaging-groups.php', 'done': False, 'by': None, 'at': None}]}},
+    'events': [{'at': '2026-12-02T16:00:00Z', 'kind': 'note', 'by_name': 'Samantha Troutman', 'detail': {'axiscare_push': {'live': False, 'moment': 'approved', 'class': {'outcome': 'practice'}, 'note': {'outcome': 'practice'}}}},
+               {'at': '2026-12-02T16:05:00Z', 'kind': 'note', 'by_name': 'Krystal Land', 'detail': {'axis_finish': 'transport', 'done': True}}]},
+  'axis_nd_noax': {'row': row('non_driver'), 'docs': [], 'derived': {'cleared_to_drive': False, 'audit': audit(False, ['Check with them that Non-Driver is right, then record it']),
+      'axis_finish': {'needed': True, 'for': 'non_driver', 'axiscare_id': None, 'left': 2, 'steps': [
+        {'step': 'transport', 'label': 'Transportation: No', 'how': 'Open their Attributes, set Transportation to No, then Save.', 'link': None, 'done': False, 'by': None, 'at': None},
+        {'step': 'group', 'label': 'Not in the Driver group', 'how': 'If their name is there, remove it.', 'link': 'https://16485.axiscare.com/?messaging-groups.php', 'done': False, 'by': None, 'at': None}]}}},
   'from_ghl': {'row': row('pending', status_reason='pre-hire license and insurance copied from GoHighLevel; the office verifies', agreement_form=None, agreement_signed_at=None), 'docs': [dict(d, uploaded_by='GoHighLevel (pre-hire)', expires='2030-03-04') for d in DOCS],
                'derived': {'cleared_to_drive': False, 'approve_blockers': ['The Driver/Vehicle agreement is not signed'], 'audit': audit(False, ['The Driver/Vehicle agreement is not signed', 'The license is not verified'])}},
 }
@@ -52,6 +65,7 @@ window.sb = { functions: { invoke: async (name, o) => {
   if(b.action === 'open') return { data:{ ok:true, url:'http://pics.test/' + b.doc_id } };
   if(b.action === 'confirm'){ if(!b.how) return { data:{ ok:false, error:'How did you check with them: by phone, by text or in person?' } }; window.CASE = 'nd_done'; return { data:{ ok:true } }; }
   if(b.action === 'audit') return { data: AUDIT };
+  if(b.action === 'axis_finish') return { data:{ ok:true, axis_finish:{} } };
   if(b.action === 'ghl_pull'){ if(window.GHL_ANSWER) return { data: window.GHL_ANSWER }; window.CASE = 'from_ghl'; return { data:{ ok:true, state:'copied', created:true, copied:[{ kind:'license_front', ok:true }, { kind:'license_back', ok:true }, { kind:'insurance', ok:true }] } }; }
   if(b.action === 'send_link') return { data:{ ok:true, state:'practice', why:'nothing was sent', link:'https://cc.mo-care.com/driver.html?d=x' } };
   return { data:{ ok:false, error:'Unknown action.' } };
@@ -84,6 +98,23 @@ try:
     ck('...verified and not verified said under each picture', 'verified' in t and 'not verified' in t)
     ck('...the tab says it is complete', 'This tab is complete' in t, t)
     pg.screenshot(path=os.path.join(OUT, 'driving_tab_approved.png'), full_page=True)
+    t = show('axis_driver')
+    ck('Finish in AxisCare: a driver sees the card with 2 left, what the Hub already did, and that the switch is off', 'Finish in AxisCare · 2 left' in t and 'The Hub already set the class and license date in AxisCare: practice only (switch off)' in t and 'The AxisCare switch is off' in t, t)
+    ck('...three steps with their words; the done one says by whom', 'Transportation: Yes' in t and 'Car insurance date' in t and 'Add to the Driver group' in t and 'Done by Krystal Land' in t and '1/1/2027' in t, t)
+    ck('...the links open their own AxisCare pages in a new tab', pg.evaluate('[...document.querySelectorAll("#card a")].filter(a => a.textContent === "Open in AxisCare").map(a => a.href + "|" + a.target).join(" ")') ==
+       'https://16485.axiscare.com/?caregivers-attributes.php&id=626&p=2|_blank https://16485.axiscare.com/?/caregivers/626/compliance|_blank https://16485.axiscare.com/?messaging-groups.php|_blank', pg.evaluate('[...document.querySelectorAll("#card a")].map(a => a.href).join(" ")'))
+    ck('...the done step is ticked, the others not', pg.evaluate('[...document.querySelectorAll("#card input[type=checkbox]")].map(x => x.checked).join()') == 'true,false,false')
+    pg.screenshot(path=os.path.join(OUT, 'driving_tab_axis_finish.png'), full_page=True)
+    pg.locator('#card input[type=checkbox]').nth(2).click(); pg.wait_for_timeout(400)
+    ck('...ticking a step sends axis_finish { key, step, done } and reads the card again', any(c.get('action') == 'axis_finish' and c.get('key') == DC and c.get('step') == 'group' and c.get('done') is True for c in pg.evaluate('CALLS'))
+       and sum(1 for c in pg.evaluate('CALLS') if c.get('action') == 'get') >= 2, pg.evaluate('CALLS'))
+    pg.click('#card summary:has-text("Full history")'); pg.wait_for_timeout(150); t = pg.inner_text('#card')
+    ck('...the history says the AxisCare push and the tick in words', 'AxisCare: class practice only (switch off), note practice only (switch off) (switch off)' in t and 'Finish in AxisCare: Transportation done' in t, t)
+    t = show('axis_nd_noax')
+    ck('Finish in AxisCare for a Non-Driver with no AxisCare number: Transportation No, not in the group, and it says the links are missing', 'Transportation: No' in t and 'Not in the Driver group' in t and 'No AxisCare number on their Hub record' in t
+       and pg.evaluate('[...document.querySelectorAll("#card a")].filter(a => a.textContent === "Open in AxisCare").length') == 1, t)
+    t = show('approved')
+    ck('No axis_finish from the server (older server): no card', 'Finish in AxisCare' not in t, t)
     t = show('expired')
     ck('Approved but a date passed: red NOT CLEARED TO DRIVE, never schedule them', 'NOT CLEARED TO DRIVE' in t and 'Never schedule them to drive a client' in t, t)
     t = show('pending')

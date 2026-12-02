@@ -136,6 +136,36 @@
     return '<div style="background:#FFF7ED;border:1px solid #FCD9A8;border-radius:10px;padding:7px 12px;margin-bottom:10px;font-size:13.5px"><b>Still to do on this tab:</b><ul style="margin:3px 0 0 18px;padding:0">'
       + (a.left || []).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
   }
+  /* 2026-12-02 (Samantha, "Finish in AxisCare card"): the server puts their Driver or Non-Driver class, license date and a note
+     into AxisCare by itself; AxisCare's API cannot change Transportation, the car insurance certification or the Driver
+     message group, so this card lists those three with the links, and the office ticks each one after doing it. */
+  const PUSH_WORD = { confirmed:'done', unchanged:'already right', practice:'practice only (switch off)', sent:'sent, not confirmed', refused:'did not go through', no_credentials:'did not go through', skipped:'skipped' };
+  function finishHtml(c, d){
+    const f = d && d.axis_finish; if(!f || !f.needed) return '';
+    const i = cardIdx(c), last = d.axis_last, live = d.axis_live === true;
+    const head = f.for === 'driver' ? 'Approved Driver' : f.for === 'non_driver' ? 'Non-Driver' : 'Suspended';
+    let h = '<div style="border:1px solid ' + (f.left ? '#BFD4EA' : '#B7E0CB') + ';background:' + (f.left ? '#F5F9FD' : '#F0F7F4') + ';border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13.5px">';
+    h += '<div style="font-weight:800;color:var(--navy,#0D365F)">Finish in AxisCare' + (f.left ? ' · ' + f.left + ' left' : ' · ✓ done') + '</div>';
+    if(last){
+      const cw = PUSH_WORD[last.class] || last.class, nw = PUSH_WORD[last.note] || last.note;
+      h += '<div class="field-note" style="margin:2px 0 6px">The Hub already set the class' + (last.moment === 'approved' ? ' and license date' : '') + ' in AxisCare: ' + esc(cw)
+        + (last.note && last.note !== 'skipped' ? '; note: ' + esc(nw) : '') + ' (' + esc(central(last.at)) + ').'
+        + (!live ? ' The AxisCare switch is off, so nothing was written yet.' : '') + '</div>';
+    } else h += '<div class="field-note" style="margin:2px 0 6px">' + esc(head) + ': do these on AxisCare\'s own screens (the Hub cannot change them), then tick each one.</div>';
+    if(!f.axiscare_id) h += '<div style="color:#B45309;font-size:13px;margin-bottom:4px">No AxisCare number on their Hub record, so the links to their AxisCare page are missing. Find them in AxisCare by name.</div>';
+    h += f.steps.map(s => '<div style="display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-top:1px solid #E3ECF5">'
+      + '<input type="checkbox" ' + (s.done ? 'checked ' : '') + 'aria-label="' + esc(s.label) + ' done" style="margin-top:3px;width:18px;height:18px;flex:0 0 auto" onchange="DRV.finish(' + i + ',\'' + s.step + '\',this.checked,this)">'
+      + '<div style="flex:1"><b>' + esc(s.label) + '</b>' + (s.link ? ' <a href="' + esc(s.link) + '" target="_blank" rel="noopener" style="font-weight:700">Open in AxisCare</a>' : '')
+      + '<div style="font-size:12.5px;color:#4B5563">' + esc(s.how) + '</div>'
+      + (s.done ? '<div class="field-note">Done' + (s.by ? ' by ' + esc(s.by) : '') + (s.at ? ', ' + esc(central(s.at)) : '') + '</div>' : '') + '</div></div>').join('');
+    return h + '</div>';
+  }
+  async function finishTick(i, step, done, box){
+    const c = cardAt(i); if(!c) return; const row = rowOf(c); if(!row) return;
+    if(box) box.disabled = true;
+    const r = await call({ action:'axis_finish', key:row.id, step, done:!!done });
+    await after(c, r, done ? 'Ticked.' : 'Unticked.');
+  }
   function nonDriverHtml(c, row, d, ev){
     const i = cardIdx(c), a = (d && d.audit) || {};
     const signed = row.agreement_form === 'non_driver' && row.agreement_signed_at;
@@ -268,6 +298,7 @@
     const st = row.status || 'none';
     h += banner(st, d);
     h += leftHtml(c, d);
+    h += finishHtml(c, d);
     if(st === 'non_driver') h += nonDriverHtml(c, row, d, ev);
     else h += quickLook(c, docs);
     if(c.openDetail == null) c.openDetail = st !== 'non_driver';   /* a Non-Driver's record is the agreement above; a driver's checks and buttons stay in view */
@@ -355,6 +386,9 @@
     if(d.link_sent) parts.push('secure link: ' + (d.link_sent === 'sent' ? 'sent' : d.link_sent === 'practice' ? 'practice, nothing sent' : 'not sent') + (d.why ? ' (' + d.why + ')' : ''));
     else if(d.why) parts.push(d.why);
     if(d.from) parts.push(d.from);
+    if(d.axiscare_push){ const p = d.axiscare_push; parts.push('AxisCare: class ' + (PUSH_WORD[p.class && p.class.outcome] || (p.class && p.class.outcome) || '') + (p.note && p.note.outcome && p.note.outcome !== 'skipped' ? ', note ' + (PUSH_WORD[p.note.outcome] || p.note.outcome) : '') + (p.live ? '' : ' (switch off)') + (p.class && p.class.detail ? ' · ' + p.class.detail : '')); }
+    if(d.axis_finish) parts.push('Finish in AxisCare: ' + ({ transport:'Transportation', insurance:'car insurance date', group:'Driver group' }[d.axis_finish] || d.axis_finish) + (d.done === false ? ' unticked' : ' done'));
+    if(d.confirmed === 'non_driver') parts.push('Non-Driver checked with them' + (d.how ? ' ' + ({ phone:'by phone', text:'by text', in_person:'in person' }[d.how] || d.how) : ''));
     return parts.join(' · ');
   }
   function msgHtml(c){
@@ -439,7 +473,9 @@
     const r = await call(body);
     busy(btn, false);
     if(action === 'send_link' && r.ok) return after(c, r, sendWords(r.data), r.data.state === 'failed');
-    const words = { setup:'Set up at Pending Verification. Nothing counts until the office verifies the documents and approves.', setup_nd:'Set up as Non-Driver.', approve:'Approved to drive clients.', suspend:'Driving suspended.', non_driver:'Marked Non-Driver.' }[action] || 'Done.';
+    const ax = r.ok && r.data && r.data.axis, axw = ax && ax.class ? ' AxisCare: ' + (PUSH_WORD[ax.class.outcome] || ax.class.outcome) + (ax.class.detail && ax.class.outcome !== 'confirmed' && ax.class.outcome !== 'unchanged' ? ' (' + ax.class.detail + ')' : '') + '.' : '';
+    const words0 = { setup:'Set up at Pending Verification. Nothing counts until the office verifies the documents and approves.', setup_nd:'Set up as Non-Driver.', approve:'Approved to drive clients.', suspend:'Driving suspended.', non_driver:'Marked Non-Driver.' }[action] || 'Done.';
+    const words = words0 + axw;
     await after(c, r, words);
   }
   /* send_link answers { state: sent | practice | failed, texted, emailed, not_sent[], link (practice only) } */
@@ -530,7 +566,7 @@
     gate(document.getElementById('cgdDrvGate'), k);
   }
   function shown(){ Object.values(CARDS).forEach(c => { if(c.el.isConnected && c.el.querySelector('.drv-look span.field-note')) fillLooks(c); }); }
-  window.DRV = { shown, ghl:ghlPull, mount, gate, mountCaregiver, open, act, verify, form:setForm, confirm:confirmIt, sendWhy, audit:auditOpen,
+  window.DRV = { shown, finish:finishTick, ghl:ghlPull, mount, gate, mountCaregiver, open, act, verify, form:setForm, confirm:confirmIt, sendWhy, audit:auditOpen,
     detail:(i, on) => { const c = cardAt(i); if(c) c.openDetail = !!on; }, reload:(i) => { const c = cardAt(i); if(c){ drop(c.ids); load(c, true); } },
     _call:call, _status:STATUS, daysLeft };
 })();
