@@ -66,7 +66,7 @@ async()=>{
   ok('off · nothing on the lead page', !/Call coaching/.test(txt('lwHost')));
   CallGrade.preview(true); await sleep(200); window.__realOpen('K2','summary'); await sleep(900);
   const h=txt('lwHost');
-  ok('preview · the call on the lead page: who, the checks count, marked as owner preview', /Call coaching/.test(h) && /Call with Krystal/.test(h) && /3 of 5 checks/.test(h) && /1 partly, 1 missed/.test(h) && /Owner preview/.test(h), h.slice(0,600));
+  ok('preview · the call on the lead page: who, the checks count, marked as owner preview', /Call coaching/.test(h) && /Call with Krystal/.test(h) && /3 of 5 checks/.test(h) && /1 partly, 1 missed/.test(h) && /Only you see this/.test(h), h.slice(0,600));
   ok('no letter grade anywhere', !!document.querySelector('.ccg-card') && !/Grade [A-F]\b|>[A-F][+-]?</.test(document.querySelector('.ccg-card').innerHTML), {on:CallGrade.on(), cache:JSON.stringify(CallGrade._cache).slice(0,300), owner:ccIsOwner(), pv:localStorage.getItem('cgPreview')});
   ok('six checks with their pills and the words that earned them', document.querySelectorAll('.ccg-call[open] .ccg-row').length===6 && /What made today the day/.test(h) && /Missed/.test(h) && /n\/a/.test(h));
   ok('who talked, the next step, what held them back', /Krystal 41%/.test(h) && /the family 59%/.test(h) && /Home visit Thu, Oct 8, 10:00 AM/.test(h) && /need to talk to my family/.test(h) && /My brother keeps saying/.test(h));
@@ -85,8 +85,8 @@ async()=>{
   await CallGrade.open(); await sleep(300);
   const m=txt('ccgModal');
   ok('page · Krystal and Mary side by side, booked, who talked, each one\'s focus', /Krystal/.test(m) && /Mary/.test(m) && /home visits booked/.test(m) && /68%/.test(m) && /A focus shows once a check has come up on two calls/.test(m), m.slice(0,800));
-  ok('page · the six checks table, where calls stall, teach the coach, Call of the Week, the switches', /The six checks, side by side/.test(m) && /Where calls stall/.test(m) && /Price/.test(m) && /Teach the coach your standard/.test(m) && /1 of 5 calls reviewed/.test(m) && /Call of the Week/.test(m) && /Friday coaching email/.test(m), m.slice(0,1500));
-  const cb=[...document.querySelectorAll('#ccgModal input[type=checkbox]')][0]; cb.checked=true; await CallGrade.toggle('call_grade_live', cb); await sleep(300);
+  ok('page · the six checks table, where calls stall, teach the coach, Call of the Week, the switches', /The six checks, side by side/.test(m) && /Where calls stall/.test(m) && /Price/.test(m) && /Teach the coach your standard/.test(m) && /1 of 5 calls reviewed/.test(m) && /Call of the Week/.test(m) && /Grade calls, only you see them/.test(m) && /Show each coordinator her own checks/.test(m) && /Friday coaching email/.test(m), m.slice(0,1500));
+  const cb=[...document.querySelectorAll('#ccgModal input[type=checkbox]')][1]; cb.checked=true; await CallGrade.toggle('call_grade_live', cb); await sleep(300);
   ok('switch · grading on, with a start 14 days back so the last two weeks get checks', DATA.ops_settings.call_grade_live===true && !!DATA.ops_settings.call_grade_since && (Date.now()-Date.parse(DATA.ops_settings.call_grade_since))>13*864e5, DATA.ops_settings);
   CallGrade.close();
   // a coordinator: her own page, no change buttons
@@ -94,9 +94,14 @@ async()=>{
   switchTab('leadsstarts'); renderLeadsStarts(); await sleep(200);
   ok('coordinator · "My call checks" on her list', /My call checks/.test(txt('ltuBox')), txt('ltuBox').slice(0,300));
   Object.keys(CallGrade._cache).forEach(k=>delete CallGrade._cache[k]); window.__realOpen('K2','summary'); await sleep(900);
-  ok('coordinator · sees her call, no change buttons, says she sees her own', /Call with Krystal/.test(txt('lwHost')) && !document.querySelector('.ccg-card button.linklike') && /You see your own calls/.test(txt('lwHost')) && !/Owner preview/.test(txt('lwHost')), txt('lwHost').slice(0,500));
+  ok('coordinator · sees her call, no change buttons, says she sees her own', /Call with Krystal/.test(txt('lwHost')) && !document.querySelector('.ccg-card button.linklike') && /You see your own calls/.test(txt('lwHost')) && !/Only you see this/.test(txt('lwHost')), txt('lwHost').slice(0,500));
   await CallGrade.open(); await sleep(300);
   ok('coordinator · her page: her own calls, no switches or side by side', /My call checks/.test(txt('ccgModal')) && !/Switches/.test(txt('ccgModal')) && !/Mary/.test(txt('ccgModal')), txt('ccgModal').slice(0,500));
+  // the trial switch: the owner sees checks without the preview link, coordinators do not
+  window.__owner=true; try{ localStorage.removeItem('cgPreview'); }catch(e){} DATA.ops_settings.call_grade_live=false; DATA.ops_settings.call_grade_trial=true;
+  ok('trial · the owner sees call coaching without previewing', CallGrade.on());
+  window.__owner=false;
+  ok('trial · a coordinator does not see it yet', !CallGrade.on());
   return R;
 }
 """

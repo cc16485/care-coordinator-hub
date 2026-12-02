@@ -24,7 +24,8 @@
   const db = () => { try{ return typeof sb !== 'undefined' && sb ? sb : null; }catch(e){ return null; } };   // eslint-disable-line no-undef
   function liveOn(){ return S().call_grade_live === true; }
   function preview(){ try{ return root.localStorage.getItem(PREVIEW) === '1'; }catch(e){ return false; } }
-  function on(){ return liveOn() || (owner() && preview()); }
+  /* the owner sees it while she tries it (ops_settings.call_grade_trial) or previews it; everyone once call_grade_live is on */
+  function on(){ return liveOn() || (owner() && (preview() || S().call_grade_trial === true)); }
   const BY_LEAD = {}, LOADING = {};
   let WEEK = null, RANGE = 7;
 
@@ -116,7 +117,7 @@
     if(Date.now() - c.at >= TTL) load(l.id);
     if(!c.rows.length) return '';
     return '<div class="ccg-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div class="ccg-k">Call coaching</div>'
-      + (!liveOn() ? '<span class="ccg-sub"><b>Owner preview</b> (only you see this)</span>' : '') + '</div>'
+      + (!liveOn() ? '<span class="ccg-sub"><b>Only you see this</b> until you show each coordinator her own checks</span>' : '') + '</div>'
       + c.rows.map((g, i) => callHtml(g, i === 0)).join('')
       + '<div class="ccg-sub" style="margin-top:8px;">The same six checks on every call with a family, with the words that earned each one.' + (owner() ? '' : ' You see your own calls.') + '</div></div>';
   }
@@ -146,7 +147,7 @@
 
   /* ── the coaching page: owners see everyone side by side; a coordinator sees her own ── */
   function headerHtml(){
-    if(owner() && !liveOn() && !preview()) return '<button class="ltu-tab" onclick="CallGrade.preview(true)">Preview call coaching (only you)</button>';
+    if(owner() && !on()) return '<button class="ltu-tab" onclick="CallGrade.preview(true)">Preview call coaching (only you)</button>';
     if(!on()) return '';
     return '<button class="ltu-tab" onclick="CallGrade.open()">' + (owner() ? 'Call coaching' : 'My call checks') + '</button>';
   }
@@ -176,7 +177,9 @@
       + '<div class="ccg-card" style="margin:0;"><b style="color:#0D365F;">Teach the coach your standard</b><div style="font-size:14px;margin-top:6px;line-height:1.5;">Open any call and press <b>change</b> on a check you see differently. The coach uses your changes on every call after.</div><div class="ccg-sub" style="margin-top:6px;">' + cal + ' of 5 calls reviewed' + (cal >= 5 ? '. Thank you.' : '') + '</div></div>'
       + '<div class="ccg-card" style="margin:0;"><b style="color:#0D365F;">Call of the Week</b><div style="font-size:14px;margin-top:6px;line-height:1.5;">' + (starred ? esc(starred.staff_name || '') + ', ' + esc(when(starred.msg_at)) + '. <button class="linklike" onclick="CallGrade.openLead(\'' + esc(starred.lead_id) + '\')">Open it</button>' : 'Star a call on its lead page to save it for training.') + '</div></div>'
       + '</div><div class="ccg-card"><b style="color:#0D365F;">Switches</b>'
-      + [['call_grade_live', 'Grade calls and show the checks to everyone', 'Each coordinator sees the checks on her own calls.'], ['call_coach_email_live', 'Friday coaching email', 'Each coordinator gets her week at her email time on Fridays.']]
+      + [['call_grade_trial', 'Grade calls, only you see them', 'Try it first: calls from the last two weeks get their checks, and only you see them.'],
+         ['call_grade_live', 'Show each coordinator her own checks', 'On each lead page and on My call checks. They never see each other\'s.'],
+         ['call_coach_email_live', 'Friday coaching email', 'Each coordinator gets her week at her email time on Fridays.']]
         .map(w => '<label style="display:flex;justify-content:flex-start;gap:10px;align-items:flex-start;font-size:13.5px;margin-top:10px;text-align:left;width:auto;"><input type="checkbox" style="flex:0 0 auto;width:18px;height:18px;margin:2px 0 0;"' + (s[w[0]] === true ? ' checked' : '') + ' onchange="CallGrade.toggle(\'' + w[0] + '\', this)"><span style="flex:1 1 auto;text-align:left;"><b>' + esc(w[1]) + '</b><br><span class="ccg-sub">' + esc(w[2]) + '</span></span></label>').join('') + '</div>' : '';
     return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><div><div class="ccg-sub">' + (owner() ? 'Only you see this page' : 'Your own calls') + '</div><h2 style="margin:2px 0 0;color:#0D365F;">' + (owner() ? 'Call coaching' : 'My call checks') + '</h2></div>'
       + '<div style="display:flex;gap:6px;"><button class="ccg-btn' + (RANGE === 7 ? ' go' : '') + '" onclick="CallGrade.range(7)">This week</button><button class="ccg-btn' + (RANGE === 28 ? ' go' : '') + '" onclick="CallGrade.range(28)">Last 4 weeks</button><button class="ccg-btn" onclick="CallGrade.close()">Close</button></div></div>'
@@ -201,7 +204,7 @@
   async function toggle(key, box){
     if(!owner() || typeof root.tkMerge !== 'function') return;
     const v = !!box.checked;
-    const out = await root.tkMerge(m => { m[key] = v; if(v && key === 'call_grade_live' && !m.call_grade_since) m.call_grade_since = new Date(Date.now() - 14 * 864e5).toISOString(); if(v && !m[key + '_since']) m[key + '_since'] = new Date().toISOString(); return [key + (v ? ' ON' : ' OFF')]; }, 'call coaching');
+    const out = await root.tkMerge(m => { m[key] = v; if(v && (key === 'call_grade_live' || key === 'call_grade_trial') && !m.call_grade_since) m.call_grade_since = new Date(Date.now() - 14 * 864e5).toISOString(); if(v && !m[key + '_since']) m[key + '_since'] = new Date().toISOString(); return [key + (v ? ' ON' : ' OFF')]; }, 'call coaching');
     if(out && out.error){ box.checked = !v; alert('Not saved: ' + (out.error.message || out.error)); }
   }
   function setPreview(onOff){ try{ if(onOff) root.localStorage.setItem(PREVIEW, '1'); else root.localStorage.removeItem(PREVIEW); }catch(e){} try{ if(typeof root.lwRender === 'function') root.lwRender(); }catch(e){} try{ if(root.LTU) root.LTU.mount(); }catch(e){} }
