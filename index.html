@@ -1635,7 +1635,7 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
     <section class="tabpanel" id="tab-myweek"><div id="t100Week"></div><div id="mwWrap"></div></section><!-- 2026-11-17: My Week (my-week.js) -->
     <section class="tabpanel" id="tab-howto"><div id="htWrap"></div></section><!-- 2026-11-13: How-to for care coordinators (howto.js) -->
     <section class="tabpanel" id="tab-myinterviews"><div id="mivWrap"></div></section><!-- 2026-11-23: My interviews, each interviewer's own interview calendar (my-interviews.js) -->
-    <section class="tabpanel" id="tab-cctraining"><div id="ctWrap"></div></section><!-- 2026-11-14: Coordinator Training, the eight-week program for a new care coordinator (coordinator-training.js) -->
+    <section class="tabpanel" id="tab-cctraining"><div id="ctWrap"></div></section><!-- 2026-12-02: Coordinator Training is now the Coordinator Academy (coordinator-academy.js; replaced the 2026-11-14 eight-week program) -->
 
     <!-- ===================== TAB: TEAM MEETINGS (Today, 2026-10-05) =====================
          Meeting notes and action items (moved in from the Team Hub; each action item is a
@@ -7673,8 +7673,7 @@ The HomeTogether team</pre>
 <script src="client-goals.js?v=4"></script><!-- 2026-10-18: Client Goals on My Work -->
 <script src="howto.js?v=3"></script>
 <script src="my-week.js?v=20261117n"></script><script src="todays-100.js?v=20261125a"></script><script src="office-lists.js?v=1"></script><!-- 2026-12-02: Office lists --><!-- 2026-11-25: Today's 100 --><!-- 2026-11-17: My Week, Samantha only --><!-- 2026-11-13: How-to for care coordinators, a pill on the Operations Board row -->
-<script src="coordinator-training.js?v=7"></script>
-<script src="coordinator-practice.js?v=3"></script><!-- 2026-11-14: Coordinator Training's Practice tab: practice calls, scenarios, steps in order, practice rounds, trainer view --><!-- 2026-11-14: Coordinator Training, a pill beside How-to -->
+<script src="coordinator-academy.js?v=1"></script><!-- 2026-12-02 (her ask): the Coordinator Academy on the Coordinator Training pill: 4-week plan, lessons and drills, practice calls, Ask the coach, skills, trainer sign-offs. Built from ~/Claude/Coordinator Academy (build.py). -->
 <script src="send-to-cds.js?v=1"></script><!-- Send to Caring CDS (2026-11-01): behind ops_settings.send_to_cds_live -->
 <script src="call-lead.js?v=10"></script><!-- Make this a lead (2026-10-14); v4 the New family? card on Today (2026-10-18); v8 one card per family, v9 leads made by themselves (2026-11-23); v10 no name heard still makes the lead (2026-12-01) -->
 <script src="call-coach.js?v=1"></script><!-- Taking a call + call coaching (2026-10-18) -->
@@ -8370,7 +8369,7 @@ const CC_SUBTABS = {
     { t:'clientgoals', l:'Client Goals', i:'i-target' },
     /* 2026-11-13 (her ask): the care coordinators' How-to, one pill with its own sub tabs inside (howto.js) */
     { t:'howto', l:'How-to', i:'i-book' },
-    /* 2026-11-14 (her ask): Coordinator Training, the eight-week program for a new care coordinator (coordinator-training.js) */
+    /* 2026-11-14 (her ask): Coordinator Training. Since 2026-12-02 it opens the Coordinator Academy (coordinator-academy.js) */
     { t:'cctraining', l:'Coordinator Training', i:'i-grad' },
     /* 2026-11-23 (her ask): "Make samantha and krystals video interview setup like katlins": each interviewer's own
        interview calendar with Join video and About the applicant (my-interviews.js; only interviewers and owners see it) */
@@ -9107,7 +9106,7 @@ function renderActiveTab(){
   if(activeTab==='howto' && window.HT) HT.render();
   if(activeTab==='myweek' && window.MW) MW.render('mwWrap');
   if(activeTab==='myweek' && window.T100){ try{ T100.render('t100Week','week'); }catch(e){} }   /* 2026-11-25: Today's 100 */
-  if(activeTab==='cctraining' && window.CTR) CTR.render();
+  if(activeTab==='cctraining' && window.ACADH) ACADH.render();
   if(activeTab==='myinterviews' && window.MIV) MIV.render();
   /* the Augusta interview feed was removed 2026-10-01 */
   if(activeTab==='offers'){ offView(offCurrentView); renderInterviews(); }
