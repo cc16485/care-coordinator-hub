@@ -1463,8 +1463,6 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
       <div id="todayHero"></div>
       <!-- Booked today: interviews and assessments, the same two lists as the Morning Brief. -->
       <div id="todayBooked"></div>
-      <!-- AxisCare call follow-ups (2026-12-01, axis-followups.js): open "needs a follow-up" calls from the AxisCare Alerts calendar, read live. -->
-      <div id="todayAxisFollowups"></div>
       <!-- The Responsible Now board moved here when the Home tab retired
            (Samantha, 2026-09-14: "i dont think we need the home tab"). Who
            holds each function right now belongs on the page everyone opens. -->
@@ -1740,6 +1738,9 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
       <div id="afhPin"></div><!-- After-Hours shift card (2026-11-09): after-hours.js, only for people on an After Hours duty window -->
       <div id="ohPin"></div><!-- Overnight Handoff (2026-10-29): overnight-handoff.js, behind ops_settings.overnight_handoff_live -->
       <div id="todayStrip"></div>
+      <!-- AxisCare call follow-ups (2026-12-01, axis-followups.js): open "needs a follow-up" calls from the AxisCare Alerts calendar, read live.
+           12-01 moved here from the retired Today panel (tab-today is hidden; Today opens My Work). -->
+      <div id="todayAxisFollowups"></div>
       <div id="dkDashLine"></div>
       <!-- Today cockpit Phase 4 (2026-10-05): the Staffing view, open for whoever is on Staffing duty. staffing-view.js. -->
       <div id="staffingView" style="margin-bottom:12px;"></div>
@@ -7663,7 +7664,7 @@ The HomeTogether team</pre>
 <script src="my-interviews.js?v=2"></script><!-- 2026-11-23: My interviews (every interviewer, like Katlin's calendar) -->
 <script src="video-interviews.js?v=2"></script><script src="interview-handover.js?v=1"></script><!-- 1547 (2026-11-18): Hand an interview to someone else --><!-- Katlin video interviews, Stage A (2026-11-17); Video per block of hours (1541) -->
 <script src="overnight-handoff.js?v=2"></script><!-- Overnight Handoff (2026-10-29): behind ops_settings.overnight_handoff_live --><!-- My Work, tidier (2026-10-22, her mockup): behind ops_settings.mywork_tidy_live -->
-<script src="team-work.js?v=8"></script><script src="cc-followups.js?v=1"></script><script src="ops-board.js?v=11"></script><script src="cara-steps.js?v=2"></script><!-- 2026-11-18 Cara's ready steps on call cards (switch cara_steps_live) --><script src="board-feeds.js?v=7"></script><script src="ask-panel.js?v=4"></script><script src="ask-start.js?v=1"></script><script src="card-threads.js?v=3"></script><!-- 2026-11-08 Card conversations (switch card_threads_live) --><!-- 2026-11-05 Operations Board (switch ops_board_live); 2026-11-07 new layout (switch ops_board_lanes_live) --><script src="calmer-mywork.js?v=3"></script><!-- 2026-11-05 Calmer My Work (switch calmer_mywork_live) --><!-- 2026-11-05 Follow-ups (switch cc_followups_live) --><script src="cara-p1.js?v=9"></script><script src="last-minute.js?v=2"></script><script src="cara-board.js?v=7"></script><script src="cara-run.js?v=2"></script><script src="caregiver-preview.js?v=6"></script><script src="client-driving.js?v=2"></script><script src="family-notes.js?v=1"></script><script src="profile-cards.js?v=1"></script><script src="shift-link-pilot.js?v=1"></script><script src="life-story.js?v=1"></script><script src="rec-parts.js?v=2"></script><script src="axis-followups.js?v=1"></script><!-- 2026-12-01 AxisCare call follow-ups on Today (switch axis_followups_live) -->
+<script src="team-work.js?v=8"></script><script src="cc-followups.js?v=1"></script><script src="ops-board.js?v=11"></script><script src="cara-steps.js?v=2"></script><!-- 2026-11-18 Cara's ready steps on call cards (switch cara_steps_live) --><script src="board-feeds.js?v=7"></script><script src="ask-panel.js?v=4"></script><script src="ask-start.js?v=1"></script><script src="card-threads.js?v=3"></script><!-- 2026-11-08 Card conversations (switch card_threads_live) --><!-- 2026-11-05 Operations Board (switch ops_board_live); 2026-11-07 new layout (switch ops_board_lanes_live) --><script src="calmer-mywork.js?v=3"></script><!-- 2026-11-05 Calmer My Work (switch calmer_mywork_live) --><!-- 2026-11-05 Follow-ups (switch cc_followups_live) --><script src="cara-p1.js?v=9"></script><script src="last-minute.js?v=2"></script><script src="cara-board.js?v=7"></script><script src="cara-run.js?v=2"></script><script src="caregiver-preview.js?v=6"></script><script src="client-driving.js?v=2"></script><script src="family-notes.js?v=1"></script><script src="profile-cards.js?v=1"></script><script src="shift-link-pilot.js?v=1"></script><script src="life-story.js?v=1"></script><script src="rec-parts.js?v=2"></script><script src="axis-followups.js?v=2"></script><!-- 2026-12-01 AxisCare call follow-ups on Today (switch axis_followups_live) -->
 <script src="careplan-v.js?v=9"></script><script src="health-update.js?v=5"></script><script src="ask-cara.js?v=3"></script><!-- health news from calls, reviewed and sent to AxisCare (2026-11-07) --><script src="home-visit.js?v=18"></script><!-- Cara response board (2026-10-24), switched by ops_settings.cara_board_live --><!-- Let Cara run it (Cara Phase 2 Part A, 2026-10-24), switched by ops_settings.cara_run_live --><!-- Cara Phase 1 (2026-10-23): the new Today, Cara recommends, Send Cara's list; switched by ops_settings.cara_today_live --><!-- Team Work (Stage 1, 2026-10-18): the on-duty pile, switched by ops_settings.team_work_live -->
 <script src="my-work-tiers.js?v=2"></script><!-- My Work tiers (Stage 2, 2026-10-18): grouped Today, switched by ops_settings.my_work_tiers_live -->
 <script src="team-actions.js?v=3"></script><script src="ask-help.js?v=1"></script><!-- tracked Ask for help (Stage 2, 2026-10-19), ops_settings.ask_help_live --><!-- Springfield structure (2026-10-17): help, team support, decision, transfer -->
@@ -11969,7 +11970,6 @@ function renderToday(){
   try{ renderSinceYouLeft(); }catch(e){}
   try{ renderTodayHero(); }catch(e){}
   try{ renderTodayBooked(); }catch(e){}
-  try{ if(window.AXF) AXF.render(); }catch(e){}
   try{ const dd=document.getElementById('dutyDock'); if(dd) dd.innerHTML=dutyPanelHtml(); }catch(e){}
   const t = today();
   const acts = (DATA.activities||[]).filter(a=>!a.done_at);
@@ -31777,6 +31777,7 @@ function renderMyWork(){
   if(window.CallLead&&CallLead.reconcile) CallLead.reconcile();   /* New family? cards (2026-10-18); redraws only when one opens or closes */
   try{ opsReconcileInbox(); }catch(e){ console.warn('[inbox cards]', e); }   /* Today gap cards (2026-10-18): messages and meeting requests */
   try{ renderTodayStrip(); }catch(e){ console.warn('[today strip]', e); }   /* NEW TODAY (2026-10-19) */
+  try{ if(window.AXF) AXF.render(); }catch(e){ console.warn('[axis follow-ups]', e); }   /* AxisCare call follow-ups (2026-12-01) */
   try{ if(window.AFH) AFH.pin(); }catch(e){ console.warn('[after-hours card]', e); }   /* After-Hours shift card (2026-11-09): only for people on an After Hours window */
   try{ if(window.OH) OH.pin(); }catch(e){ console.warn('[overnight handoff]', e); }   /* Overnight Handoff (2026-10-29): above everything while unread */
   try{ if(typeof dkDashRender==='function') dkDashRender(); }catch(e){}

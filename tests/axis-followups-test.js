@@ -99,8 +99,11 @@ const H = (w) => w.els.todayAxisFollowups.innerHTML;
   /* 6 · wiring */
   const idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   ck('index loads the script', /<script src="axis-followups\.js\?v=\d+"><\/script>/.test(idx));
-  ck('Today has the slot right after the booked cards', /<div id="todayBooked"><\/div>\n[^\n]*\n\s*<div id="todayAxisFollowups"><\/div>/.test(idx));
-  ck('renderToday draws it', /try\{ renderTodayBooked\(\); \}catch\(e\)\{\}\n  try\{ if\(window\.AXF\) AXF\.render\(\); \}catch\(e\)\{\}/.test(idx));
+  ck('My Work has the slot right under the day strip (Today opens My Work)', /<div id="todayStrip"><\/div>\n(?:[^\n]*\n){2}\s*<div id="todayAxisFollowups"><\/div>/.test(idx));
+  ck('only one slot', (idx.match(/id="todayAxisFollowups"/g) || []).length === 1);
+  { const at = idx.indexOf('id="todayAxisFollowups"'), mw = idx.indexOf('id="tab-mywork"'), next = idx.indexOf('<section', mw + 10);
+    ck('inside the My Work panel, not the retired Today panel', at > mw && at < next, [at, mw, next]); }
+  ck('renderMyWork draws it right after the strip', /try\{ renderTodayStrip\(\); \}catch\(e\)\{ console\.warn\('\[today strip\]', e\); \}[^\n]*\n  try\{ if\(window\.AXF\) AXF\.render\(\); \}/.test(idx));
   ck('no em dashes', !/—/.test(code));
 
   console.log(`\naxis-followups-test: ${pass}/${pass + fail}`);
