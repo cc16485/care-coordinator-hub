@@ -13,7 +13,7 @@ let caregivers=[{first:'Ava',last:'Madeup',offer_id:'o1',hire_date:ago(9),axisca
   {first:'Cy',last:'Trial',offer_id:'o3',badge_mailed_at:new Date().toISOString(),badge_mailed_by:'krystal@x'}];
 let DATA={ ops_settings:{}, attendance_events:[] };
 let ME={email:'krystal@example.com',name:'Krystal',shift:'day'};
-let appSettings={attendance:{}};
+let SETTINGS={attendance:{}}; window.sb={from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:{data:SETTINGS},error:null})})})})};
 let SAVE_FAIL=false, SAVES=0, MAILED=[];
 function ccActor(){ return {email:ME.email,name:ME.name}; }
 function ccIsOwner(){ return ME.shift==='manager'; }
@@ -34,7 +34,7 @@ async()=>{
   OFL.render(); await wait(50);
   const card=id=>document.querySelector('.ofl-c[data-list="'+id+'"]'), txt=id=>(card(id)||{}).textContent||'';
   ok('three cards: drivers, badges, write-ups', ['drivers','badges','writeups'].every(card));
-  ok('drivers: only people not complete, placeholder left out, what is missing shown', /Dana D\./.test(txt('drivers')) && /insurance expired 11\/15\/26/.test(txt('drivers')) && /Fay N\./.test(txt('drivers')) && !/Eli|Canceled/.test(txt('drivers')), txt('drivers'));
+  ok('drivers: only people not complete, placeholder left out, one plain next step, full list on hover', /Dana D\.\s*Office: check license/.test(txt('drivers')) && card('drivers').querySelector('[title*="insurance expired 11/15/26"]') && /Fay N\.\s*Not set up: ask if they drive/.test(txt('drivers')) && !/Eli|Canceled/.test(txt('drivers')), txt('drivers'));
   ok('badges: same list as Onboarding, oldest first, mailed lately shown', /Ava M\.[\s\S]*Ben S\./.test(txt('badges')) && /Checked lately: Cy T\./.test(txt('badges')), txt('badges'));
   ok('write-ups: start date not set says nothing counts yet', /start date is not set/.test(txt('writeups')), txt('writeups'));
   ok('no New list button for a coordinator', !/\+ New list/.test(document.getElementById('oflWrap').textContent));
@@ -49,7 +49,7 @@ async()=>{
   /* the server later says something new is missing: back on the list */
   DRV._call=async()=>({ok:true,data:{rows:[{name:'Dana Driver',axiscare_id:'11',status:'pending',done:false,left:['license expired 1/2/27']}]}});
   await OFL.refresh(); await wait(30);
-  ok('a new missing item brings the driver back unchecked', /Dana D\.[\s\S]*license expired/.test(txt('drivers')) && !/Checked lately: Dana/.test(txt('drivers')), txt('drivers'));
+  ok('a new missing item brings the driver back unchecked', card('drivers').querySelector('[title*="license expired"]') && !/Checked lately: Dana/.test(txt('drivers')), txt('drivers'));
   /* hand item */
   OFL.addOpen('writeups'); const inp=document.getElementById('oflAddIn'); inp.value='Talk to Gina about Friday'; await OFL.add('writeups', inp); await wait(20);
   ok('anyone can add a hand item; it shows with who added it', /Talk to Gina about Friday/.test(txt('writeups')) && /Added by Krystal/.test(txt('writeups')), txt('writeups'));
@@ -74,7 +74,7 @@ async()=>{
   const s3=OFL._steps([ev(1,'callin','2026-11-10',{notice_hours:2}),ev(2,'ncns','2026-11-11'),ev(3,'callin','2026-11-13',{shift_time:'08:00',notice_hours:14,reported_at:'2026-11-12T23:30:00Z'})],D0);
   ok('short notice, no call no show, and after 5 PM the day before a 7-9 AM shift are each a step', s3.length===3, s3.map(x=>x.why));
   ok('no start date: nothing counts', OFL._steps([ev(1,'ncns','2026-11-11')],'').length===0);
-  appSettings.attendance.standard_start='2026-11-01'; DATA.attendance_events=[ev(9,'ncns',new Date().toISOString().slice(0,10),{axiscare_caregiver_id:'77'})]; OFL.draw();
+  SETTINGS.attendance.standard_start='2026-11-01'; OFL.state.start=undefined; OFL.draw(); await wait(30); DATA.attendance_events=[ev(9,'ncns',new Date().toISOString().slice(0,10),{axiscare_caregiver_id:'77'})]; OFL.draw();
   ok('write-up row links to the caregiver in AxisCare', /No call, no show/.test(txt('writeups')) && card('writeups').querySelector('a[href*="caregivers-profile.php&id=77"]'), txt('writeups'));
   return R;
 }"""

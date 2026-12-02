@@ -35,9 +35,10 @@
   const short = (first, last) => (String(first || '').trim() + (last ? ' ' + String(last).trim().charAt(0) + '.' : '')).trim() || 'Someone';
   const shortName = full => { const p = String(full || '').trim().split(/\s+/); return p.length > 1 ? p[0] + ' ' + p[p.length - 1].charAt(0) + '.' : (p[0] || 'Someone'); };
   const when = iso => { try{ return new Date(iso).toLocaleString('en-US', { timeZone:'America/Chicago', month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }); }catch(e){ return ''; } };
-  const day = d => { try{ return new Date(String(d).slice(0,10) + 'T12:00:00').toLocaleDateString('en-US', { month:'short', day:'numeric' }); }catch(e){ return String(d || ''); } };
+  const day = d => { try{ const x = new Date(String(d).slice(0,10) + 'T12:00:00'); return x.toLocaleDateString('en-US', x.getFullYear() === new Date().getFullYear() ? { month:'short', day:'numeric' } : { month:'short', day:'numeric', year:'numeric' }); }catch(e){ return String(d || ''); } };
   const time12 = hm => { const m = String(hm || '').match(/^(\d{1,2}):(\d{2})/); if(!m) return ''; let h = +m[1]; const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + m[2] + ' ' + ap; };
-  const cgs = () => (typeof W.caregivers !== 'undefined' && Array.isArray(W.caregivers)) ? W.caregivers : ((typeof caregivers !== 'undefined' && Array.isArray(caregivers)) ? caregivers : []);
+  /* the caregiver list lives inside the lazy caregiver engine; ckdRoster() is its read-only window onto it */
+  const cgs = () => { try{ if(typeof W.ckdRoster === 'function'){ const l = W.ckdRoster(); if(Array.isArray(l)) return l; } }catch(e){} return (typeof caregivers !== 'undefined' && Array.isArray(caregivers)) ? caregivers : []; };
   const nkey = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
 
   /* ---------------- drivers: the driver-compliance server's own reading ---------------- */
@@ -50,13 +51,27 @@
     catch(e){ S.drv = { err:(e && e.message) || 'no answer' }; }
     S.drvBusy = false; S.drvAt = Date.now(); draw();
   }
+  /* one plain next step instead of the server's full list (the full list stays in the hover and on the Driving tab) */
+  function driverStep(x, left){
+    const has = re => left.some(l => re.test(l));
+    if(x.status === 'none') return 'Not set up: ask if they drive clients.';
+    if(x.status === 'non_driver') return 'Confirm Non-Driver is right, then record it.';
+    if(x.status === 'suspended') return 'Suspended.';
+    const owe = [];
+    if(has(/agreement is not signed/i)) owe.push('the driver agreement');
+    if(has(/photo of the license/i)) owe.push('a license photo');
+    if(has(/auto insurance is not on file/i)) owe.push('an insurance card');
+    if(owe.length) return 'Waiting on them: ' + owe.join(', ') + '.';
+    if(left.length) return 'Office: check license, insurance, coverage and driving record, then Approve.';
+    return x.status_label || '';
+  }
   function driverItems(){
     if(!S.drv) return { loading:true, items:[] };
     if(S.drv.err) return { err:S.drv.err, items:[] };
     const items = (S.drv.rows || []).filter(x => x && !x.done && !/canceled shift/i.test(x.name || '')).map(x => {
       const left = (x.left || []).map(String);
       return { key:String(x.axiscare_id || x.caregiver_id || x.key || x.name), name:shortName(x.name), sig:left.join(' | '),
-        sub:left.length ? left.join('; ') : (x.status_label || ''), link:x.axiscare_id && typeof W.openCaregiverProfile === 'function'
+        sub:driverStep(x, left), title:left.join('; '), link:x.axiscare_id && typeof W.openCaregiverProfile === 'function'
           ? { label:'Driving tab', js:'openCaregiverProfile(\'' + esc(x.axiscare_id) + '\',\'driving\')' } : null };
     }).sort((a, b) => a.name.localeCompare(b.name));
     return { items };
@@ -64,7 +79,17 @@
 
   /* ---------------- badges: the Onboarding list, moved here ---------------- */
   function badgeItems(){
-    if(typeof W.badgeToMail !== 'function') return { err:'The badge list is not loaded on this page.', items:[] };
+    if(typeof W.badgeToMail !== 'function' || !S.cgReady){
+      /* the caregiver engine loads lazily (scxEnsure); the badge list and its saves live there, so load it once and redraw when its data is in */
+      if(!S.cgAsked){ S.cgAsked = true;
+        W.addEventListener('scx-hydrated', () => { S.cgReady = true; draw(); });
+        try{ if(typeof W.badgeToMail !== 'function' && typeof W.scxEnsure === 'function') W.scxEnsure('offers'); }catch(e){}
+        setTimeout(() => { if(!S.cgReady){ if(typeof W.badgeToMail === 'function' && cgs().length) S.cgReady = true; else S.cgFail = true; draw(); } }, 20000);
+      }
+      if(S.cgFail && typeof W.badgeToMail !== 'function') return { err:'The badge list did not load', items:[] };
+      if(typeof W.badgeToMail !== 'function' || !cgs().length) return { loading:true, items:[] };
+      S.cgReady = true;
+    }
     return { items:W.badgeToMail(cgs()).map(g => ({ key:String(g.offer_id), name:short(g.first, g.last),
       sub:g.hire_date ? 'Added ' + day(g.hire_date) : '', badge:true })) };
   }
@@ -112,7 +137,13 @@
     return out;
   }
   function writeupItems(){
-    const start = String(((typeof appSettings !== 'undefined' && appSettings && appSettings.attendance) || {}).standard_start || '').slice(0,10);
+    /* the start date sits in app_data 'settings' (attendance.standard_start), which this page does not load: read it once */
+    if(S.start === undefined){ S.start = null;
+      (async () => { try{ const { data, error } = await sb.from('app_data').select('data').eq('key','settings').maybeSingle(); if(error) throw error;
+        S.start = String(((data && data.data && data.data.attendance) || {}).standard_start || '').slice(0,10); }catch(e){ S.startErr = (e && e.message) || 'no answer'; S.start = ''; } draw(); })(); }
+    if(S.startErr) return { err:'Could not read the Attendance Standard start date (' + S.startErr + ')', items:[] };
+    if(S.start === null) return { loading:true, items:[] };
+    const start = S.start;
     const evs = (D() && Array.isArray(D().attendance_events) && D().attendance_events.length) ? D().attendance_events : ((typeof ATT_EVENTS !== 'undefined' && Array.isArray(ATT_EVENTS)) ? ATT_EVENTS : []);
     if(!/^\d{4}-\d{2}-\d{2}$/.test(start)) return { note:'Nothing counts yet: the Attendance Standard start date is not set. Once everyone has signed it and the date is set, people who reach a step show here.', items:[] };
     const cutoff = new Date(Date.now() - 60 * 864e5).toISOString().slice(0,10);
@@ -177,7 +208,7 @@
     if(it.badge) links.push('<button type="button" class="ofl-a" onclick="OFL.notNeeded(\'' + k + '\',this)">Not needed</button>');
     if(it.hand) links.push('<button type="button" class="ofl-a" onclick="OFL.remove(\'' + esc(it.hid) + '\',this)">Remove</button>');
     return '<div class="ofl-i"><input type="checkbox" aria-label="Check off ' + esc(it.name) + '" onchange="OFL.check(\'' + id + '\',\'' + k + '\',this)">'
-      + '<div class="ofl-x"><b>' + esc(it.name) + '</b>' + (it.sub ? '<span class="ofl-s">' + esc(it.sub) + '</span>' : '')
+      + '<div class="ofl-x"' + (it.title ? ' title="' + esc(it.title) + '"' : '') + '><b>' + esc(it.name) + '</b>' + (it.sub ? '<span class="ofl-s">' + esc(it.sub) + '</span>' : '')
       + (links.length ? '<div>' + links.join('') + '</div>' : '') + '</div></div>';
   }
   function cardHTML(L){
@@ -186,7 +217,7 @@
     let h = '<div class="ofl-c" data-list="' + id + '"><div class="ofl-t"><span>' + esc(L.name) + '</span>'
       + (r.loading ? '<span class="ofl-n" style="flex:none">…</span>' : '<span class="ofl-n" style="flex:none">' + r.open.length + '</span>') + '</div>';
     if(r.err) h += '<div class="ofl-err">Could not read this list: ' + esc(r.err) + '. ' + (L.id === 'drivers' ? '<button type="button" class="ofl-a" onclick="OFL.refresh()">Try again</button>' : 'Reload the page to try again.') + '</div>';
-    else if(r.loading) h += '<div class="ofl-q">Reading every active caregiver from AxisCare…</div>';
+    else if(r.loading) h += '<div class="ofl-q">' + (L.id === 'drivers' ? 'Reading every active caregiver from AxisCare…' : 'Loading…') + '</div>';
     if(r.note) h += '<div class="ofl-q" style="margin-bottom:4px">' + esc(r.note) + '</div>';
     h += shown.map(it => itemHTML(L, it)).join('');
     if(!r.open.length && !r.loading && !r.err) h += '<div class="ofl-q">' + esc(L.empty) + '</div>';
