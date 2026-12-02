@@ -129,7 +129,7 @@
       ? '<div class="ltu-tabs">' + list.map(n => '<button class="ltu-tab' + (n === who ? ' on' : '') + '" onclick="LTU.view(\'' + esc(n) + '\')">' + esc(n) + '</button>').join('') + '</div>' : '';
     return '<div class="ltu"><div class="ltu-head"><div><h2 class="ltu-h">Lead touches today' + (who ? ' · ' + esc(who) : '') + '</h2>'
       + '<div class="ltu-sub">' + r.due.length + ' due · ' + r.done.length + ' done today. A call, a text or an email each count. Nothing goes to a family unless you send it.'
-      + (!liveOn() ? ' <b>Owner preview</b> (only you see this). <button class="linklike" onclick="LTU.preview(false)">Hide it</button>' : '') + '</div></div>' + tabs + '</div>'
+      + (!liveOn() ? ' <b>Owner preview</b> (only you see this). <button class="linklike" onclick="LTU.preview(false)">Hide it</button>' : '') + '</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' + tabs + (root.CallGrade ? root.CallGrade.headerHtml() : '') + '</div></div>'
       + (r.due.length ? '<div class="ltu-card">' + r.due.map((x, i) => rowHtml(Object.assign({}, x, { n:i + 1, of:r.due.length }))).join('') + '</div>' : '<div class="ltu-card"><div class="ltu-row quiet"><span class="ltu-done">Everyone due today has been reached. Thank you.</span></div></div>')
       + (r.done.length ? '<details style="margin-top:8px;"><summary class="ltu-muted" style="cursor:pointer;">Done today (' + r.done.length + ')</summary><div class="ltu-card" style="margin-top:6px;">' + r.done.map(doneHtml).join('') + '</div></details>' : '')
       + (owner() ? settingsHtml() : '') + '</div>';

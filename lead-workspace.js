@@ -372,6 +372,8 @@
       + '<div class="field-note" style="margin-top:8px;">Each button writes what happened and sets the next step. Nothing goes to ' + esc(callerFirst) + ' unless you send it.</div></div>';
     /* 2026-12-01: Reaching them (lead-touches.js): their wish, how it ended, what we promised, a close the Hub suggests or Undo */
     if(window.LTU) h += LTU.leadHtml(l);
+    /* 2026-12-01: Call coaching (call-grade.js): the six checks on each call with this family, ops_settings.call_grade_live */
+    if(window.CallGrade) h += CallGrade.leadHtml(l);
     /* 2026-11-27: the VA intake (va-intake.js, ops_settings.va_intake_live): a Veteran? question on every open lead, and for a veteran
        the VA path and the whole intake. While it is off, the VA paperwork card as it was.
        2026-11-27 (her "move the VA intake up"): for a veteran (or a veterans page lead) it sits right under the Next box, so it is
