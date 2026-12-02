@@ -145,6 +145,24 @@
   const evts = l => Array.isArray(l && l.contact_events) ? l.contact_events.filter(e => e && e.at) : [];
   const TOUCH = ['call', 'sms', 'text', 'email'];
   function closed(l){ return !l || l.archived || (l.spam && l.spam !== false) || l.said_yes_at || l.status === 'Lost' || l.status === 'Converted' || l.status === 'Saved' || l.do_not_contact === true; }
+  /* a person stopped following up (Samantha 2026-12-01: "a way to also dismiss the follow up ... we dont want to follow up
+     with for whatever reason"). The lead stays open; it only leaves the touches list and the emails. If the family reaches
+     out again (a message, or a call where we talked) after the stop, they come back on their own. */
+  function stopped(l){
+    const s = l && l.touch_stop; if(!s || !s.at) return false;
+    const rp = resetPoint(l);
+    return !(rp.kind !== 'came_in' && rp.at && Date.parse(rp.at) > Date.parse(s.at));
+  }
+  function stopFollowUp(l, why, by, nowIso){
+    if(!l) return l;
+    l.touch_stop = { at:nowIso || new Date().toISOString(), by:String(by || ''), why:String(why || '').trim() };
+    return l;
+  }
+  function restartFollowUp(l, by, nowIso){
+    if(!l || !l.touch_stop) return false;
+    l.touch_stop_history = (Array.isArray(l.touch_stop_history) ? l.touch_stop_history : []).concat([Object.assign({}, l.touch_stop, { ended_at:nowIso || new Date().toISOString(), ended_by:String(by || '') })]);
+    delete l.touch_stop; return true;
+  }
   /* when the count starts again: the newest family message or real conversation, else when the lead came in */
   function resetPoint(l){
     let best = { at:l && l.created_at || null, kind:'came_in' };
@@ -184,7 +202,7 @@
   function touch(l, ctx){
     ctx = ctx || {}; const now = ctx.now || new Date().toISOString(), today = chicago(now).ymd;
     const out = o => { o.day = o.at ? chicago(o.at).ymd : null; o.due = !!o.at && Date.parse(o.at) <= Date.parse(now); o.late_days = o.due ? Math.max(0, daysBetween(o.day, today)) : 0; return o; };
-    if(closed(l)) return { kind:'none', due:false, at:null, words:'' };
+    if(closed(l) || stopped(l)) return { kind:'none', due:false, at:null, words:'' };
     const rep = replyWaiting(l);
     if(rep) return out({ kind:'reply', at:rep.at, channel:rep.channel === 'email' ? 'email' : rep.channel === 'call' ? 'call' : 'text', words:'They reached out. Answer them' });
     const R = ctx.rules || root.LeadRules;
@@ -211,7 +229,7 @@
     ctx = ctx || {}; const now = ctx.now || new Date().toISOString(), today = chicago(now).ymd, settings = ctx.settings || {};
     const due = [], done = [];
     (Array.isArray(leads) ? leads : []).forEach(l => {
-      if(!l || closed(l)) return;
+      if(!l || closed(l) || stopped(l)) return;
       const worker = coveredBy(ownerOf(l), settings, ctx);
       if(!same(worker, who)) return;
       const t = touch(l, Object.assign({}, ctx, { now }));
@@ -228,7 +246,7 @@
   function untouchedToday(leads, ctx){
     ctx = ctx || {}; const now = ctx.now || new Date().toISOString(), today = chicago(now).ymd;
     return (Array.isArray(leads) ? leads : []).filter(l => {
-      if(!l || closed(l)) return false;
+      if(!l || closed(l) || stopped(l)) return false;
       const t = touch(l, Object.assign({}, ctx, { now }));
       if(!(t.due && t.kind !== 'park' && t.kind !== 'none')) return false;
       return !evts(l).some(e => e.actor === 'human' && e.direction === 'out' && chicago(e.at).ymd === today);
@@ -358,7 +376,8 @@
 
   const api = { TZ, GAPS, MAX_TRIES, MERGE_MIN, HOWS, AUTO_CLOSE, TEMPS, chicago, at, addDays, daysBetween, clock, dayWords,
     shiftSettings, onShift, coveredBy, wish, wishWords, fits, nextFit, resetPoint, triesSince, channelFor, replyWaiting, touch,
-    touchesFor, untouchedToday, who, ended, promise, PAGES, PAGE_DEFAULT, pageFor, pageLine, draftText, applyRead, undoClose, setWish, closed };
+    touchesFor, untouchedToday, who, ended, promise, PAGES, PAGE_DEFAULT, pageFor, pageLine, draftText, applyRead, undoClose, setWish, closed,
+    stopped, stopFollowUp, restartFollowUp };
   if(typeof module !== 'undefined' && module.exports) module.exports = api;
   root.LeadTouches = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -43,7 +43,10 @@
     s.textContent = '.ltu{margin:0 0 16px;}.ltu-head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:10px;}'
       + '.ltu-h{margin:0;font-size:20px;color:#0D365F;}.ltu-sub{font-size:13px;color:var(--text-muted,#55677a);}'
       + '.ltu-tabs{display:flex;gap:6px;flex-wrap:wrap;}.ltu-tab{border:1px solid #e4e1d8;background:#fff;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;color:#0D365F;min-height:34px;}.ltu-tab.on{background:#0D365F;color:#fff;border-color:#0D365F;}'
-      + '.ltu-card{background:#fff;border:1px solid #e4e1d8;border-radius:14px;overflow:hidden;}.ltu-row{display:flex;flex-wrap:wrap;gap:18px;padding:16px 18px;border-top:1px solid #f2f0e9;}.ltu-row:first-child{border-top:0;}'
+      + '.ltu-card{display:flex;flex-direction:column;gap:14px;}'
+      + '.ltu-row{display:flex;flex-wrap:wrap;gap:18px;padding:16px 18px 16px 20px;background:#fff;border:1px solid #d6dbe1;border-left:5px solid #9DB0C3;border-radius:14px;box-shadow:0 1px 3px rgba(13,54,95,.08);}'
+      + '.ltu-row.t-hot{border-left-color:#F0A63A;}.ltu-row.t-warm{border-left-color:#1F7A8C;}.ltu-row.t-cold{border-left-color:#9DB0C3;}.ltu-row.quiet{padding:10px 16px;box-shadow:none;}'
+      + '.ltu-n{font-size:12px;font-weight:700;color:#55677a;}.ltu-stop{background:#f2f0e9;border-radius:9px;padding:8px 12px;font-size:13px;margin-top:6px;}'
       + '.ltu-l{flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:6px;}.ltu-r{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:8px;}'
       + '.ltu-name{font-size:16px;font-weight:700;color:#0D365F;cursor:pointer;background:none;border:0;padding:0;text-align:left;}.ltu-chip{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;}'
       + '.ltu-hot{background:#FDE9CC;color:#7A4A06;}.ltu-warm{background:#EAF4F6;color:#14606F;}.ltu-cold{background:#EEF0F3;color:#3C4E60;}'
@@ -86,8 +89,8 @@
     const l = x.lead, t = x.t, id = esc(l.id), tp = tempOf(l), e = T().ended(l), p = T().promise(l), fs = facts(l), why = whyOf(l), last = lastOf(l);
     const draft = T().draftText(l, { me:actor().name || '', t });
     const tel = String(l.phone || '').replace(/[^\d+]/g, '');
-    return '<div class="ltu-row" data-lead="' + id + '"><div class="ltu-l">'
-      + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;"><button class="ltu-name" onclick="LTU.open(\'' + id + '\')">' + esc(T().who(l)) + '</button>'
+    return '<div class="ltu-row' + (tp ? ' t-' + tp : '') + '" data-lead="' + id + '"><div class="ltu-l">'
+      + '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">' + (x.n ? '<span class="ltu-n">' + x.n + ' of ' + x.of + '</span>' : '') + '<button class="ltu-name" onclick="LTU.open(\'' + id + '\')">' + esc(T().who(l)) + '</button>'
       + (tp ? '<span class="ltu-chip ltu-' + tp + '">' + tp.charAt(0).toUpperCase() + tp.slice(1) + '</span>' : '')
       + '<span class="ltu-muted">' + esc(t.words) + (x.covering ? ' · covering for ' + esc(x.covering) : '') + '</span></div>'
       + '<div class="ltu-muted">' + esc([l.phone, l.email, l.source].filter(Boolean).join(' · ')) + '</div>'
@@ -109,13 +112,14 @@
       + (tel ? '<a class="ltu-btn" href="tel:' + esc(tel) + '">Call</a><button class="ltu-btn" onclick="LTU.logCall(\'' + id + '\', this)">Log the call</button>' : '')
       + (l.email ? '<button class="ltu-btn" onclick="LTU.email(\'' + id + '\', this)">Email</button>' : '')
       + (t.kind === 'park' ? '<button class="ltu-btn" onclick="LTU.closeUnable(\'' + id + '\', this)">Close: Unable to reach</button>' : '')
+      + '<button class="ltu-btn" onclick="LTU.stop(\'' + id + '\', this)">Stop follow-up</button>'
       + '</div><span class="ltu-muted" id="ltuM-' + id + '"></span></div></div>';
   }
   function doneHtml(x){
     const l = x.lead, today = T().chicago(new Date().toISOString()).ymd;
     const last = (l.contact_events || []).filter(e => e && e.actor === 'human' && e.direction === 'out' && T().chicago(e.at).ymd === today).pop();
     const what = last ? ({ call:'Called', sms:'Texted', text:'Texted', email:'Emailed' }[last.channel] || 'Touched') + ' at ' + T().clock(last.at) + (last.outcome && last.channel === 'call' ? ' (' + String(last.outcome).replace(/_/g, ' ') + ')' : '') : 'Done';
-    return '<div class="ltu-row" style="opacity:.7;"><div class="ltu-l"><button class="ltu-name" onclick="LTU.open(\'' + esc(l.id) + '\')">' + esc(T().who(l)) + '</button></div><div class="ltu-r"><span class="ltu-done">' + esc(what) + '</span></div></div>';
+    return '<div class="ltu-row quiet" style="opacity:.75;"><div class="ltu-l"><button class="ltu-name" onclick="LTU.open(\'' + esc(l.id) + '\')">' + esc(T().who(l)) + '</button></div><div class="ltu-r"><span class="ltu-done">' + esc(what) + '</span></div></div>';
   }
   function listHtml(){
     const who = viewer(), list = people(), now = new Date().toISOString();
@@ -125,7 +129,7 @@
     return '<div class="ltu"><div class="ltu-head"><div><h2 class="ltu-h">Lead touches today' + (who ? ' · ' + esc(who) : '') + '</h2>'
       + '<div class="ltu-sub">' + r.due.length + ' due · ' + r.done.length + ' done today. A call, a text or an email each count. Nothing goes to a family unless you send it.'
       + (!liveOn() ? ' <b>Owner preview</b> (only you see this). <button class="linklike" onclick="LTU.preview(false)">Hide it</button>' : '') + '</div></div>' + tabs + '</div>'
-      + (r.due.length ? '<div class="ltu-card">' + r.due.map(rowHtml).join('') + '</div>' : '<div class="ltu-card"><div class="ltu-row"><span class="ltu-done">Everyone due today has been reached. Thank you.</span></div></div>')
+      + (r.due.length ? '<div class="ltu-card">' + r.due.map((x, i) => rowHtml(Object.assign({}, x, { n:i + 1, of:r.due.length }))).join('') + '</div>' : '<div class="ltu-card"><div class="ltu-row quiet"><span class="ltu-done">Everyone due today has been reached. Thank you.</span></div></div>')
       + (r.done.length ? '<details style="margin-top:8px;"><summary class="ltu-muted" style="cursor:pointer;">Done today (' + r.done.length + ')</summary><div class="ltu-card" style="margin-top:6px;">' + r.done.map(doneHtml).join('') + '</div></details>' : '')
       + (owner() ? settingsHtml() : '') + '</div>';
   }
@@ -186,6 +190,26 @@
     R().setStatus(l, 'Lost', { by:actor().email || '', why:'Five tries, no answer' });
     await save(l); redraw();
   }
+  /* stop following up (the lead stays open; they come back on their own if the family reaches out) */
+  const STOP_WHY = ['Not interested right now', 'Already has care', 'Wrong number or not a family', 'Going with CDS or Medicaid', 'We decided not to'];
+  function stop(id, btn){
+    const l = lead(id); if(!l || typeof root.ccPopOpen !== 'function') return;
+    root.ccPopOpen(btn, '<div style="font-size:13.5px;font-weight:700;margin-bottom:6px;">Stop following up with ' + esc(T().who(l)) + '?</div>'
+      + '<div class="ltu-muted" style="margin-bottom:8px;">They leave the list and the emails. The lead stays open. If they text, email or we talk on a call, they come back on their own.</div>'
+      + '<label class="ltu-muted" for="ltuStW">Why</label><select id="ltuStW" style="width:100%;margin:3px 0 8px;">' + STOP_WHY.map(w => '<option>' + esc(w) + '</option>').join('') + '<option value="">Other (say why)</option></select>'
+      + '<input id="ltuStN" placeholder="A few words (optional)" style="width:100%;box-sizing:border-box;margin-bottom:8px;">'
+      + '<div class="ltu-btns"><button class="ltu-btn go" id="ltuStGo">Stop follow-up</button><button class="ltu-btn" onclick="ccPopClose()">Cancel</button></div><div class="ltu-muted" id="ltuStM"></div>');
+    const go = document.getElementById('ltuStGo');
+    go.onclick = async () => {
+      const pick = document.getElementById('ltuStW').value, note = String(document.getElementById('ltuStN').value || '').trim();
+      const why = [pick, note].filter(Boolean).join(': ');
+      if(!why){ document.getElementById('ltuStM').textContent = 'Say why in a few words.'; return; }
+      go.disabled = true; T().stopFollowUp(l, why, actor().email || '');
+      try{ await save(l); root.ccPopClose(); if(typeof root.ccToast === 'function') root.ccToast('Follow-up stopped. They come back if they reach out.'); redraw(); }
+      catch(e){ go.disabled = false; document.getElementById('ltuStM').textContent = 'Not saved: ' + (e && e.message || e); }
+    };
+  }
+  async function restart(id, btn){ const l = lead(id); if(!l) return; btn.disabled = true; T().restartFollowUp(l, actor().email || ''); await save(l); redraw(); }
   function open(id){ if(typeof root.openLeadProfile === 'function') root.openLeadProfile(id, 'summary'); }
   function view(n){ VIEW = n; mount(); }
   function setPreview(onOff){ try{ if(onOff) root.localStorage.setItem(PREVIEW, '1'); else root.localStorage.removeItem(PREVIEW); }catch(e){} redraw(); }
@@ -234,6 +258,12 @@
         + '<div class="lb-actions" style="margin-top:8px;"><button class="lb-btn" onclick="LTU.undo(\'' + id + '\', this)">Undo, reopen the lead</button></div></div>';
     }
     if(T().closed(l)) return '';
+    if(T().stopped(l)){
+      const st = l.touch_stop, d = new Date(st.at);
+      return '<div class="card lw-card ltu-lp"><div class="lw-next-k">Reaching them</div><div class="ltu-stop"><b>Follow-up stopped</b> ' + esc(isNaN(d) ? '' : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + T().clock(st.at))
+        + (st.by ? ' by ' + esc(String(st.by).split('@')[0].replace(/^./, c => c.toUpperCase())) : '') + (st.why ? ': ' + esc(st.why) : '') + '. They come back on their own if they reach out.'
+        + ' <button class="lb-btn" onclick="LTU.restart(\'' + id + '\', this)">Start again</button></div></div>';
+    }
     const e = T().ended(l), p = T().promise(l), c = l.close_suggest, t = T().touch(l, {});
     return '<div class="card lw-card ltu-lp"><div class="lw-next-k">Reaching them</div>'
       + wishHtml(l, true)
@@ -242,6 +272,7 @@
       + (p ? '<div class="ltu-promise" style="margin-top:6px;"><b>We promised:</b> ' + esc(p.words) + ' <button class="linklike" onclick="LTU.promiseDone(\'' + id + '\')">done</button></div>' : '')
       + (c ? '<div class="ltu-nowish" style="margin-top:8px;"><b>The Hub heard:</b> "' + esc(c.said) + '"' + (c.from ? ' (' + esc(c.from) + ')' : '') + '. Close as <b>' + esc(T().AUTO_CLOSE[c.key] || c.key) + '</b>?'
         + ' <button class="lb-btn" onclick="LTU.closeAsSuggested(\'' + id + '\', this)">Close it</button> <button class="linklike" onclick="LTU.notNow(\'' + id + '\')">Not now</button></div>' : '')
+      + '<div style="margin-top:8px;"><button class="linklike" onclick="LTU.stop(\'' + id + '\', this)">Stop follow-up</button></div>'
       + '</div>';
   }
 
@@ -297,6 +328,6 @@
     if(out.error){ box.checked = !v; alert('Not saved: ' + out.error); } redraw();
   }
 
-  const api = { on, liveOn, mount, leadHtml, sendText, logCall, email, closeUnable, open, view, preview:setPreview, editWish, promiseDone, closeAsSuggested, notNow, undo, saveShifts, toggle, _listHtml:listHtml };
+  const api = { on, liveOn, mount, leadHtml, sendText, logCall, email, closeUnable, stop, restart, open, view, preview:setPreview, editWish, promiseDone, closeAsSuggested, notNow, undo, saveShifts, toggle, _listHtml:listHtml };
   root.LTU = api;
 })(typeof window !== 'undefined' ? window : globalThis);

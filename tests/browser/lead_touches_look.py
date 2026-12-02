@@ -95,6 +95,24 @@ async()=>{
   cb.checked=true; await LTU.toggle('lead_touches_live', cb); await sleep(200);
   ok('settings · the switch saves with a since', DATA.ops_settings.lead_touches_live===true && !!DATA.ops_settings.lead_touches_live_since);
   ok('on · no owner preview words', !/Owner preview/.test(txt('ltuBox')));
+  // separate cards and Stop follow-up (Samantha 2026-12-01)
+  LTU.view('Krystal'); await sleep(150);
+  const rws=[...document.querySelectorAll('#ltuBox .ltu-card .ltu-row[data-lead]')];
+  const gap=rws.length>1 ? rws[1].getBoundingClientRect().top - rws[0].getBoundingClientRect().bottom : 99;
+  ok('cards · each family is its own card with space between and a colored edge', rws.length>=1 && getComputedStyle(rws[0]).borderLeftWidth==='5px' && gap>=10, [rws.length, gap, rws[0] && getComputedStyle(rws[0]).borderLeftWidth]);
+  ok('cards · numbered "1 of N"', /1 of \d/.test(rws[0].textContent), rws[0].textContent.slice(0,80));
+  const sb=[...document.querySelectorAll('[data-lead="K1"] .ltu-btn')].find(b=>/Stop follow-up/.test(b.textContent));
+  ok('stop · a Stop follow-up button on the row', !!sb);
+  LTU.stop('K1', sb); await sleep(100);
+  ok('stop · it asks why and says they come back if they reach out', /come back on their own/.test(document.body.textContent) && !!$('ltuStW'));
+  $('ltuStW').value='Already has care'; $('ltuStN').value='daughter moved in'; $('ltuStGo').click(); await sleep(300);
+  const k1s=DATA.leads.find(x=>x.id==='K1');
+  ok('stop · saved on the lead with why and who, lead stays open', k1s.touch_stop && k1s.touch_stop.why==='Already has care: daughter moved in' && !!k1s.touch_stop.by && k1s.status!=='Lost' && L.writes.some(w=>w.k==='leads'), k1s.touch_stop);
+  ok('stop · K1 leaves the list', !document.querySelector('#ltuBox [data-lead="K1"]'), txt('ltuBox').slice(0,300));
+  openLeadProfile('K1','summary'); await sleep(300);
+  ok('stop · lead page says it stopped, why, and Start again', /Follow-up stopped/.test(txt('lwHost')) && /daughter moved in/.test(txt('lwHost')) && /Start again/.test(txt('lwHost')), txt('lwHost').slice(0,500));
+  await LTU.restart('K1', [...document.querySelectorAll('#lwHost button')].find(b=>/Start again/.test(b.textContent))); await sleep(300);
+  ok('stop · Start again brings them back, history kept', !k1s.touch_stop && (k1s.touch_stop_history||[]).length===1 && /Reaching them/.test(txt('lwHost')) && !/Follow-up stopped/.test(txt('lwHost')));
   return R;
 }
 """

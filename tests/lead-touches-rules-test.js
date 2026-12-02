@@ -140,5 +140,20 @@ txt = T.draftText(base({ our_promise:{ words:'to send the price sheet', done:fal
 ok('fix 4: a promise that is not a call back reads well', /I said I would send the price sheet, and I wanted to see/.test(txt), txt);
 ok('fix 5: spam is closed', T.closed(base({ spam:{ at:'2026-12-01' } })) && !T.closed(base({ spam:false })));
 
+/* stop follow-up (Samantha 2026-12-01: dismiss a follow-up we do not want to make) */
+l = base({ owner:'Krissy', assigned_to:'Krissy', contact_events:[ev('2026-12-01', '09:10')] });
+ok('stop: due before the stop', T.touch(l, { now:C('2026-12-02', '09:00') }).due);
+T.stopFollowUp(l, 'Not interested right now', 'k@example.com', C('2026-12-02', '09:30'));
+ok('stop: stopped', T.stopped(l) && l.touch_stop.why === 'Not interested right now');
+ok('stop: no touch, not due', T.touch(l, { now:C('2026-12-03', '09:00') }).kind === 'none');
+ok('stop: not on anyone\'s list', ['Krissy', 'Marla'].every(n => T.touchesFor([l], n, { now:C('2026-12-03', '09:00'), settings:SETTINGS }).due.length === 0));
+ok('stop: not in the 4:30 check', T.untouchedToday([l], { now:C('2026-12-03', '16:30') }).length === 0);
+ok('stop: the lead itself stays open', !T.closed(l) && l.status === 'New');
+const back = JSON.parse(JSON.stringify(l)); back.contact_events.push({ at:C('2026-12-04', '10:00'), actor:'family', direction:'in', channel:'sms', outcome:'received' });
+ok('stop: a family text after the stop brings them back as a reply', !T.stopped(back) && T.touch(back, { now:C('2026-12-04', '10:05') }).kind === 'reply', T.touch(back, { now:C('2026-12-04', '10:05') }));
+const old = JSON.parse(JSON.stringify(l)); old.contact_events.unshift({ at:C('2026-12-01', '08:00'), actor:'family', direction:'in', channel:'sms', outcome:'received' });
+ok('stop: a family text from before the stop does not', T.stopped(old));
+ok('stop: restart puts them back and keeps the history', T.restartFollowUp(l, 'm@example.com', C('2026-12-05', '09:00')) && !T.stopped(l) && l.touch_stop_history.length === 1 && T.touch(l, { now:C('2026-12-05', '09:00') }).kind !== 'none');
+
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
