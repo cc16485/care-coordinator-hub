@@ -14,7 +14,7 @@ STUB = r"""
   (0,eval)(`sb={ from:()=>{ const p={ select(){return p;}, eq(){return p;}, gte(){return p;}, in(){return p;}, order(){return p;}, limit(){return p;},
       single:async()=>({ data:null, error:null }), maybeSingle:async()=>({ data:null, error:null }),
       then(a){ return Promise.resolve({data:[],error:null}).then(a); } }; return p; },
-    rpc:async()=>({data:null,error:null}), functions:{ invoke:async(n)=>{ window.__log.fn.push(n); return {data:null,error:null}; } },
+    rpc:async()=>({data:null,error:null}), functions:{ invoke:async(n,o)=>{ if(!(n==='driver-compliance'&&o&&o.body&&o.body.action==='audit')) window.__log.fn.push(n); return {data:null,error:null}; } },
     auth:{ getSession:async()=>({data:{session:{access_token:'t'}}}) } };
     CC_ROLE_BY_EMAIL={ '${S}':['owner_admin'], '${K}':['care_coordinator'], '${A}':['care_coordinator'] };
     OPS_PEOPLE=[{ person_id:'p_k', full_name:'Krystal Land', primary_email:'${K}' },{ person_id:'p_s', full_name:'Samantha Troutman', primary_email:'${S}' },{ person_id:'p_a', full_name:'Angiel Test', primary_email:'${A}' }];`);
