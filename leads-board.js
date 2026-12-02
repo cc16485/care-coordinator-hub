@@ -211,7 +211,7 @@
       + '<button class="filter-pill" onclick="lbGettingReady()">Said yes this month ' + yesMonth + ' · Getting ready</button>'
       /* 2026-10-15: Future Service Opportunities (future-opps.js) */
       + (window.FutureOpps ? '<button class="filter-pill' + (LB.filter === 'future' ? ' active' : '') + '" onclick="lbFilter(\'future\')">Future opportunities ' + count('future') + (FutureOpps.matchCount() ? ' <b style="color:#6D28D9;">· ' + FutureOpps.matchCount() + ' may fit now</b>' : '') + '</button>' : '')
-      + [['care', 'Receiving care'], ['past', 'Past'], ['archived', 'Archived'], ['spam', 'Spam']].map(s => '<button class="filter-pill' + (LB.filter === 'set:' + s[0] ? ' active' : '') + '" onclick="lbFilter(\'set:' + s[0] + '\')">' + s[1] + ' ' + count(s[0]) + '</button>').join('')
+      + [['inactive', 'Inactive'], ['care', 'Receiving care'], ['past', 'Past'], ['archived', 'Archived'], ['spam', 'Spam']].map(s => '<button class="filter-pill' + (LB.filter === 'set:' + s[0] ? ' active' : '') + '" onclick="lbFilter(\'set:' + s[0] + '\')">' + s[1] + ' ' + count(s[0]) + '</button>').join('')
       /* 2026-10-15: Medicaid is no longer accepted: State submissions only while an older Medicaid family is still open */
       + ((DATA.leads || []).some(x => x && x.funding_source === 'medicaid' && !x.archived && x.status !== 'Lost') ? '<button class="filter-pill' + (LB.filter === 'state' ? ' active' : '') + '" onclick="lbFilter(\'state\')">State submissions</button>' : '')
       + '<span style="flex:1;"></span><button class="linklike" onclick="switchLeadsSubtab(\'followups\')">All follow-up drafts (pending, approved, sent)</button>';
@@ -233,8 +233,9 @@
     if(LB.filter === 'state'){ box.innerHTML = (typeof lsStateHtml === 'function') ? lsStateHtml() : ''; return; }
     if(LB.filter.indexOf('set:') === 0){
       const set = LB.filter.slice(4), list = rows.filter(r => r.set === set);
-      box.innerHTML = '<div class="card lb-group"><div class="lb-group-head" style="background:var(--bg);"><span class="lb-group-title" style="color:var(--text-muted);">' + esc({ care:'Receiving care', past:'Past', archived:'Archived', spam:'Spam' }[set]) + '</span><span class="field-note">' + list.length + ' · click a family to open their profile</span></div>'
-        + (list.length ? list.map(r => '<div class="lb-row" data-open-lead="' + esc(r.l.id) + '" data-open-tab="summary"><div class="lb-when"><div class="lb-when-sub">' + esc(r.l.created_at ? R.dayWords(R.chicago(r.l.created_at).ymd, today) : '') + '</div></div><div class="lb-story"><div class="lb-name">' + esc(r.name) + '</div><div class="lb-last">' + esc(r.move || '') + '</div></div><div class="lb-next"></div><div class="lb-owner">' + avatar(r.l.assigned_coordinator) + '</div></div>').join('') : '<div class="lb-empty">Nobody here.</div>') + '</div>';
+      box.innerHTML = '<div class="card lb-group"><div class="lb-group-head" style="background:var(--bg);"><span class="lb-group-title" style="color:var(--text-muted);">' + esc({ inactive:'Inactive', care:'Receiving care', past:'Past', archived:'Archived', spam:'Spam' }[set]) + '</span><span class="field-note">' + list.length + ' · click a family to open their profile'
+          + (set === 'inactive' ? '. Still open, off the board and the touches list, nothing is sent to them. If they text, call or email, they come back on their own.' : '') + '</span></div>'
+        + (list.length ? list.map(r => '<div class="lb-row" data-open-lead="' + esc(r.l.id) + '" data-open-tab="summary"><div class="lb-when"><div class="lb-when-sub">' + esc(r.l.created_at ? R.dayWords(R.chicago(r.l.created_at).ymd, today) : '') + '</div></div><div class="lb-story"><div class="lb-name">' + esc(r.name) + '</div><div class="lb-last">' + esc(r.move || '') + '</div></div><div class="lb-next">' + (set === 'inactive' ? '<button class="lb-btn" onclick="event.stopPropagation();lbBringBack(\'' + esc(r.l.id) + '\', this)">Bring back</button>' : '') + '</div><div class="lb-owner">' + avatar(r.l.assigned_coordinator) + '</div></div>').join('') : '<div class="lb-empty">Nobody here.</div>') + '</div>';
       return;
     }
     rdLoad();
@@ -370,7 +371,17 @@
   function lbDraft(id, draftId){ if(typeof openFollowUpModal === 'function') openFollowUpModal(draftId, id); }
   function lbYes(id, btn){ if(typeof cjSaidYes === 'function') cjSaidYes(id, btn); else alert('The client journey page did not load. Refresh and try again.'); }
   function lbFilter(f){ LB.filter = f; redraw(); }
+  /* 2026-12-01 Inactive: a person brings a family back onto the board (try 1 due now, the 30 days start again) */
+  async function lbBringBack(id, btn){
+    const l = (DATA.leads || []).find(x => x && String(x.id) === String(id)); if(!l || !window.LeadTouches) return;
+    if(btn) btn.disabled = true;
+    const me = typeof ccActor === 'function' ? ccActor() : {};
+    LeadTouches.bringBack(l, me.email || me.name || '');
+    try{ if(typeof persist === 'function') await persist('leads', l); if(typeof ccToast === 'function') ccToast('Back on the board. Try 1 is due now.'); }
+    catch(e){ if(btn) btn.disabled = false; alert('Not saved: ' + (e && e.message || e)); return; }
+    redraw();
+  }
   function lbOwner(o){ LB.owner = o || ''; redraw(); }
   function lbGettingReady(){ if(typeof ccParentClick === 'function') ccParentClick('gettingready'); else if(typeof switchTab === 'function') switchTab('soc'); }
-  Object.assign(window, { lbSort, lbToggle, LeadsBoard:{ render, state:LB, ctxFor, valueOf }, lbText, lbOpen, lbOpenAsmt, lbSchedule, lbLog, lbFollowUp, lbMore, lbLost, lbYes, lbDsds, lbDraft, lbFilter, lbOwner, lbGettingReady, lbWaiting, lbBridge, lbCaseManager, lbPayer, lbLostCds });
+  Object.assign(window, { lbSort, lbToggle, LeadsBoard:{ render, state:LB, ctxFor, valueOf }, lbText, lbOpen, lbOpenAsmt, lbSchedule, lbLog, lbFollowUp, lbMore, lbLost, lbYes, lbDsds, lbDraft, lbBringBack, lbFilter, lbOwner, lbGettingReady, lbWaiting, lbBridge, lbCaseManager, lbPayer, lbLostCds });
 })();

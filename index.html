@@ -7647,8 +7647,8 @@ The HomeTogether team</pre>
 <script src="family-link.js?v=1"></script>
 <script src="call-notes.js?v=1"></script><!-- Call notes from recorded calls (2026-10-29): behind ops_settings.call_notes_live --><!-- Who did they call for? (2026-10-29): a family caller's own lead linked to the family they called for --><!-- Leads list the GoHighLevel way, made better (2026-10-29): replaces the cards under ops_settings.leads_cards_live -->
 <script src="leads-groups.js?v=3"></script><!-- The simpler Leads list (2026-11-23): three groups, behind ops_settings.leads_groups_live -->
-<script src="lead-touches-rules.js?v=1"></script><script src="lead-touches.js?v=1"></script><!-- Lead touches today (2026-12-01): five tries, their wish, editable texts; behind ops_settings.lead_touches_live -->
-<script src="leads-board.js?v=25"></script><!-- Leads intake desk Stage 2 (2026-10-06): the board, drawn from LeadRules.boardRow -->
+<script src="lead-touches-rules.js?v=3"></script><script src="lead-touches.js?v=3"></script><!-- Lead touches today (2026-12-01): five tries, their wish, editable texts; behind ops_settings.lead_touches_live -->
+<script src="leads-board.js?v=26"></script><!-- Leads intake desk Stage 2 (2026-10-06): the board, drawn from LeadRules.boardRow -->
 <script src="va-intake.js?v=6"></script><!-- 2026-11-27: the VA intake on the lead page, behind ops_settings.va_intake_live -->
 <script src="lead-workspace.js?v=20"></script><!-- the lead workspace (her design's screen 2, 2026-10-07): the profile's Overview until the yes -->
 <script src="client-history.js?v=6"></script><!-- Step D (2026-10-15): the client profile's one History list -->
@@ -37766,12 +37766,15 @@ function lsRows(){
     let st=ccLeadStage(l); if(st.k==='care'&&idr&&idr.role_status&&idr.role_status!=='active') st={ k:'past', d:'ended care' };
     if(st.k==='ready'&&!leadIsSpam(l)&&!l.archived) return;   /* said yes: they live in Client Care → Getting ready (her call, 2026-09-28) */
     if(l.said_yes_at&&!leadIsSpam(l)&&!l.archived) return;        /* Stage 3: They said yes = off the Leads board, whatever the journey's stage word */
-    const set=leadIsSpam(l)?'spam':l.archived?'archived':st.k==='saved'?'future':st.k==='care'?'care':st.k==='past'?'past':'work';
+    let set=leadIsSpam(l)?'spam':l.archived?'archived':st.k==='saved'?'future':st.k==='care'?'care':st.k==='past'?'past':'work';
+    /* 2026-12-01 Inactive (her "Yes, build it"): 30 days with no real contact and nothing booked, five tries unanswered, or follow-up stopped */
+    let inact=null; if(set==='work'&&window.LeadTouches&&LeadTouches.inactive){ try{ inact=LeadTouches.inactive(l,{ stage:st.k }); }catch(e){} if(inact) set='inactive'; }
     const ep=F.epOf[String(l.id)], sc=ep?F.scOf[ep]:null, pid=ep?F.planOf[ep]:null;
     const launch=ax?launches.find(c=>c.status!=='complete'&&String(c.axiscare_client_id||'').trim()===ax):null;
     const r=lsRow({ lead:l, st, sc, launch, plan:pid?(DATA.staffing_plans||[]).find(p=>p.id===pid):null }); r.set=set;
     if(set!=='work'){ r.risk=[]; r.owe=false; r.tab='summary';
       r.move=set==='spam'?'Marked spam by '+lpscName(l.spam.by)+', '+lsDate(l.spam.at)+(leadSpamUndoable(l)?' (Not spam is in their profile\'s More menu)':'')
+        :set==='inactive'?inact.words+(inact.since?' · inactive since '+lsDate(inact.since):'')
         :set==='archived'?(l.linked_to?'Linked: called for '+(l.linked_to.name||'another family')+' (Unlink is on that family\'s People involved)':'Archived (restore it from their profile)'):set==='future'?'Saved for future: '+((l.future&&l.future.reason)||''):set==='care'?'Receiving care':(l.status==='Lost'?'Lost: '+(l.lost_reason||'no reason given'):'Care ended'); }
     rows.push(r);
   });

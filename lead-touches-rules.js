@@ -18,7 +18,8 @@
 (function(root){
   'use strict';
   const TZ = 'America/Chicago';
-  const GAPS = [0, 1, 2, 4, 7];            /* days before try 1..5, counted from the try before it */
+  const GAPS = [0, 1, 2, 4, 7];
+  const QUIET_DAYS = 30;                   /* Samantha 2026-12-01 "Yes, build it": no real contact and nothing booked for 30 days = Inactive */            /* days before try 1..5, counted from the try before it */
   const MAX_TRIES = 5;
   const MERGE_MIN = 60;                    /* a call and the text right after it are one try */
   const DAY_START = '08:00', DAY_END = '18:00', LATE_END = '20:00';
@@ -145,6 +146,51 @@
   const evts = l => Array.isArray(l && l.contact_events) ? l.contact_events.filter(e => e && e.at) : [];
   const TOUCH = ['call', 'sms', 'text', 'email'];
   function closed(l){ return !l || l.archived || (l.spam && l.spam !== false) || l.said_yes_at || l.status === 'Lost' || l.status === 'Converted' || l.status === 'Saved' || l.do_not_contact === true; }
+  /* a person stopped following up (Samantha 2026-12-01: "a way to also dismiss the follow up ... we dont want to follow up
+     with for whatever reason"). The lead stays open; it only leaves the touches list and the emails. If the family reaches
+     out again (a message, or a call where we talked) after the stop, they come back on their own. */
+  function stopped(l){
+    const s = l && l.touch_stop; if(!s || !s.at) return false;
+    const rp = resetPoint(l);
+    return !(rp.kind !== 'came_in' && rp.at && Date.parse(rp.at) > Date.parse(s.at));
+  }
+  function stopFollowUp(l, why, by, nowIso){
+    if(!l) return l;
+    l.touch_stop = { at:nowIso || new Date().toISOString(), by:String(by || ''), why:String(why || '').trim() };
+    return l;
+  }
+  function restartFollowUp(l, by, nowIso){
+    if(!l || !l.touch_stop) return false;
+    l.touch_stop_history = (Array.isArray(l.touch_stop_history) ? l.touch_stop_history : []).concat([Object.assign({}, l.touch_stop, { ended_at:nowIso || new Date().toISOString(), ended_by:String(by || '') })]);
+    delete l.touch_stop; return true;
+  }
+  /* INACTIVE (Samantha 2026-12-01: "another tab that says inactive, i dont want to have a forever long cold list"; her yes
+     to: 30 days with no real contact and nothing scheduled, five tries unanswered, or a person stopped the follow-up).
+     The lead stays open, off the board, the touches list and the emails. Nothing is ever sent to them on its own. A family
+     message or a call where we talked brings them back by itself; Bring back does it by hand.
+     ctx.stage (the Hub's stage word): only a family still at 'new' or 'talking' can go Inactive. */
+  function inactive(l, ctx){
+    ctx = ctx || {}; if(!l || closed(l)) return null;
+    if(ctx.stage && ctx.stage !== 'new' && ctx.stage !== 'talking') return null;
+    if(stopped(l)) return { key:'stopped', since:l.touch_stop.at, words:'Follow-up stopped' + (l.touch_stop.why ? ': ' + l.touch_stop.why : '') };
+    const now = ctx.now || new Date().toISOString(), today = chicago(now).ymd;
+    const t = touch(l, Object.assign({}, ctx, { now }));
+    if(t.kind === 'reply') return null;
+    if(t.kind === 'park' && t.at && chicago(t.at).ymd < today) return { key:'no_answer', since:t.at, words:'Five tries, no answer' };
+    if(t.kind === 'promise' || t.kind === 'check_back' || t.kind === 'follow_up'){
+      if(t.at && daysBetween(chicago(t.at).ymd, today) < QUIET_DAYS) return null;
+    }
+    const rp = resetPoint(l); if(!rp.at) return null;
+    const quiet = daysBetween(chicago(rp.at).ymd, today);
+    if(quiet >= QUIET_DAYS && !(t.kind === 'try' && !t.due)) return { key:'quiet', since:at(addDays(chicago(rp.at).ymd, QUIET_DAYS), DAY_START), words:'No real contact in ' + quiet + ' days' };
+    return null;
+  }
+  function bringBack(l, by, nowIso){
+    if(!l) return l; const now = nowIso || new Date().toISOString();
+    if(l.touch_stop) restartFollowUp(l, by, now);
+    l.touch_back = { at:now, by:String(by || '') };
+    return l;
+  }
   /* when the count starts again: the newest family message or real conversation, else when the lead came in */
   function resetPoint(l){
     let best = { at:l && l.created_at || null, kind:'came_in' };
@@ -153,6 +199,9 @@
       const talk = e.channel === 'call' && e.outcome === 'connected';
       if((fam || talk) && (!best.at || String(e.at) > String(best.at))) best = { at:e.at, kind:talk ? 'talked' : 'replied', ev:e };
     });
+    /* a person brought them back from Inactive: the count and the 30 days start again from then */
+    const bb = l && l.touch_back && l.touch_back.at;
+    if(bb && (!best.at || Date.parse(bb) > Date.parse(best.at))) best = { at:bb, kind:'brought_back' };
     return best;
   }
   /* our tries since the reset: a person's call, text or email; one within MERGE_MIN minutes of the last counts once */
@@ -184,7 +233,7 @@
   function touch(l, ctx){
     ctx = ctx || {}; const now = ctx.now || new Date().toISOString(), today = chicago(now).ymd;
     const out = o => { o.day = o.at ? chicago(o.at).ymd : null; o.due = !!o.at && Date.parse(o.at) <= Date.parse(now); o.late_days = o.due ? Math.max(0, daysBetween(o.day, today)) : 0; return o; };
-    if(closed(l)) return { kind:'none', due:false, at:null, words:'' };
+    if(closed(l) || stopped(l)) return { kind:'none', due:false, at:null, words:'' };
     const rep = replyWaiting(l);
     if(rep) return out({ kind:'reply', at:rep.at, channel:rep.channel === 'email' ? 'email' : rep.channel === 'call' ? 'call' : 'text', words:'They reached out. Answer them' });
     const R = ctx.rules || root.LeadRules;
@@ -198,7 +247,7 @@
     if(n >= MAX_TRIES) return out({ kind:'park', at:tries[n - 1].at, try_n:n, of:MAX_TRIES, channel:channelFor(l, MAX_TRIES), words:'Five tries and no answer: close as Unable to reach' });
     const nextN = n + 1;
     let base;
-    if(n === 0) base = rp.kind === 'came_in' ? (rp.at || now) : at(addDays(chicago(rp.at).ymd, 1), DAY_START);
+    if(n === 0) base = rp.kind === 'came_in' || rp.kind === 'brought_back' ? (rp.at || now) : at(addDays(chicago(rp.at).ymd, 1), DAY_START);
     else base = at(addDays(chicago(tries[n - 1].at).ymd, GAPS[nextN - 1]), DAY_START);
     const when = nextFit(l, base);
     return out({ kind:'try', at:when, try_n:nextN, of:MAX_TRIES, after:rp.kind, channel:channelFor(l, nextN),
@@ -211,7 +260,7 @@
     ctx = ctx || {}; const now = ctx.now || new Date().toISOString(), today = chicago(now).ymd, settings = ctx.settings || {};
     const due = [], done = [];
     (Array.isArray(leads) ? leads : []).forEach(l => {
-      if(!l || closed(l)) return;
+      if(!l || closed(l) || inactive(l, Object.assign({}, ctx, { now, stage:ctx.stageOf ? ctx.stageOf(l) : null }))) return;
       const worker = coveredBy(ownerOf(l), settings, ctx);
       if(!same(worker, who)) return;
       const t = touch(l, Object.assign({}, ctx, { now }));
@@ -228,7 +277,7 @@
   function untouchedToday(leads, ctx){
     ctx = ctx || {}; const now = ctx.now || new Date().toISOString(), today = chicago(now).ymd;
     return (Array.isArray(leads) ? leads : []).filter(l => {
-      if(!l || closed(l)) return false;
+      if(!l || closed(l) || inactive(l, Object.assign({}, ctx, { now, stage:ctx.stageOf ? ctx.stageOf(l) : null }))) return false;
       const t = touch(l, Object.assign({}, ctx, { now }));
       if(!(t.due && t.kind !== 'park' && t.kind !== 'none')) return false;
       return !evts(l).some(e => e.actor === 'human' && e.direction === 'out' && chicago(e.at).ymd === today);
@@ -358,7 +407,8 @@
 
   const api = { TZ, GAPS, MAX_TRIES, MERGE_MIN, HOWS, AUTO_CLOSE, TEMPS, chicago, at, addDays, daysBetween, clock, dayWords,
     shiftSettings, onShift, coveredBy, wish, wishWords, fits, nextFit, resetPoint, triesSince, channelFor, replyWaiting, touch,
-    touchesFor, untouchedToday, who, ended, promise, PAGES, PAGE_DEFAULT, pageFor, pageLine, draftText, applyRead, undoClose, setWish, closed };
+    touchesFor, untouchedToday, who, ended, promise, PAGES, PAGE_DEFAULT, pageFor, pageLine, draftText, applyRead, undoClose, setWish, closed,
+    stopped, stopFollowUp, restartFollowUp, QUIET_DAYS, inactive, bringBack };
   if(typeof module !== 'undefined' && module.exports) module.exports = api;
   root.LeadTouches = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
