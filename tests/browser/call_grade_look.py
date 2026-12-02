@@ -36,12 +36,12 @@ EXTRA = r"""
 GRADES = r"""
 (()=>{
   const W=window, ago=ms=>new Date(Date.now()-ms).toISOString(), H=3600e3;
-  const ck=(st)=>['why_now','story_first','real_picture','price_plan','next_step'].map((k,i)=>({ key:k, status:st[i], quote:st[i]==='yes'||st[i]==='partly'?'Coordinator: "What made today the day you reached out?" Family: "Mom fell Sunday."':'', note:st[i]==='missed'?'Not asked.':'' }));
+  const ck=(st)=>['why_now','heard_about_us','story_first','real_picture','price_plan','next_step','send_info','follow_up_ok'].map((k,i)=>({ key:k, status:st[i], quote:st[i]==='yes'||st[i]==='partly'?'Coordinator: "What made today the day you reached out?" Family: "Mom fell Sunday."':'', note:st[i]==='missed'?'Not asked.':'' }));
   W.__grades=[
-    { message_id:'g1', lead_id:'K2', status:'graded', staff:'kry@mo-care.com', staff_name:'Krystal', msg_at:ago(5*H), seconds:840, direction:'outbound', checks:ck(['yes','yes','partly','na','missed']),
+    { message_id:'g1', lead_id:'K2', status:'graded', staff:'kry@mo-care.com', staff_name:'Krystal', msg_at:ago(5*H), seconds:840, direction:'outbound', checks:ck(['yes','yes','yes','partly','na','missed','yes','na']),
       talk_share:0.41, next_step:'visit_booked', next_step_words:'Home visit Thu, Oct 8, 10:00 AM', stall:{ key:'family_decision', said:'My brother keeps saying she is fine.' },
       strength:'You asked what made today the day, then let her talk.', tip:{ check:'real_picture', words:'"Will your brother want a say in this?"', why:'So the visit is not the first he hears of it.' }, owner_checks:null, starred:false },
-    { message_id:'g2', lead_id:'M1', status:'graded', staff:'mar@mo-care.com', staff_name:'Mary', msg_at:ago(26*H), seconds:420, direction:'inbound', checks:ck(['missed','missed','partly','yes','missed','yes']),
+    { message_id:'g2', lead_id:'M1', status:'graded', staff:'mar@mo-care.com', staff_name:'Mary', msg_at:ago(26*H), seconds:420, direction:'inbound', checks:ck(['missed','missed','missed','partly','yes','missed','yes','partly']),
       talk_share:0.68, next_step:'none', stall:{ key:'price', said:'That is more than we thought.' }, strength:'You were honest about price.', tip:{ check:'why_now', words:'"What made today the day you reached out?"' }, owner_checks:null, starred:false } ];
   W.__rpc=[];
   (0,eval)(`sb={ from:(t)=>{ const st={ f:{} }; const p={ select(){return p;}, eq(k,v){ st.f[k]=v; return p;}, gte(){return p;}, in(){return p;}, not(){return p;}, is(){return p;}, order(){return p;}, limit(){return p;},
@@ -66,9 +66,9 @@ async()=>{
   ok('off · nothing on the lead page', !/Call coaching/.test(txt('lwHost')));
   CallGrade.preview(true); await sleep(200); window.__realOpen('K2','summary'); await sleep(900);
   const h=txt('lwHost');
-  ok('preview · the call on the lead page: who, the checks count, marked as owner preview', /Call coaching/.test(h) && /Call with Krystal/.test(h) && /2 of 4 checks/.test(h) && /1 partly, 1 missed/.test(h) && /Only you see this/.test(h), h.slice(0,600));
+  ok('preview · the call on the lead page: who, the checks count, marked as owner preview', /Call coaching/.test(h) && /Call with Krystal/.test(h) && /4 of 6 checks/.test(h) && /1 partly, 1 missed/.test(h) && /Only you see this/.test(h), h.slice(0,600));
   ok('no letter grade anywhere', !!document.querySelector('.ccg-card') && !/Grade [A-F]\b|>[A-F][+-]?</.test(document.querySelector('.ccg-card').innerHTML), {on:CallGrade.on(), cache:JSON.stringify(CallGrade._cache).slice(0,300), owner:ccIsOwner(), pv:localStorage.getItem('cgPreview')});
-  ok('five checks with their pills and the words that earned them', document.querySelectorAll('.ccg-call[open] .ccg-row').length===5 && /What made today the day/.test(h) && /Missed/.test(h) && /n\/a/.test(h));
+  ok('eight checks with their pills and the words that earned them', document.querySelectorAll('.ccg-call[open] .ccg-row').length===8 && /What made today the day/.test(h) && /Missed/.test(h) && /n\/a/.test(h));
   ok('who talked, the next step, what held them back', /Krystal 41%/.test(h) && /the family 59%/.test(h) && /Home visit Thu, Oct 8, 10:00 AM/.test(h) && /need to talk to my family/.test(h) && /My brother keeps saying/.test(h));
   ok('what went well and one thing to try, with the exact words', /What went well/.test(h) && /One thing to try next time/.test(h) && /Will your brother want a say in this/.test(h));
   const chg=[...document.querySelectorAll('.ccg-call[open] button.linklike')].find(b=>/change/.test(b.textContent));
@@ -77,7 +77,7 @@ async()=>{
   const rp=window.__rpc.find(r=>r[0]==='call_grade_owner_set');
   ok('owner · change a check: saved with her note', rp && rp[1].p_message_id==='g1' && rp[1].p_key==='story_first' && rp[1].p_status==='partly' && /pitched/.test(rp[1].p_note), window.__rpc);
   window.__realOpen('K2','summary'); await sleep(900);
-  ok('owner · her change shows on the call and counts', /Samantha changed this from Yes: She pitched before the story/.test(txt('lwHost')) && /1 of 4 checks/.test(txt('lwHost')), txt('lwHost').slice(0,700));
+  ok('owner · her change shows on the call and counts', /Samantha changed this from Yes: She pitched before the story/.test(txt('lwHost')) && /3 of 6 checks/.test(txt('lwHost')), txt('lwHost').slice(0,700));
   await CallGrade.star('g1', true, null); await sleep(400);
   ok('owner · Call of the Week', window.__rpc.some(r=>r[0]==='call_grade_star' && r[1].p_star===true));
   switchTab('leadsstarts'); renderLeadsStarts(); await sleep(200);
@@ -85,7 +85,7 @@ async()=>{
   await CallGrade.open(); await sleep(300);
   const m=txt('ccgModal');
   ok('page · Krystal and Mary side by side, booked, who talked, each one\'s focus', /Krystal/.test(m) && /Mary/.test(m) && /home visits booked/.test(m) && /68%/.test(m) && /A focus shows once a check has come up on two calls/.test(m), m.slice(0,800));
-  ok('page · the six checks table, where calls stall, teach the coach, Call of the Week, the switches', /The five checks, side by side/.test(m) && /Where calls stall/.test(m) && /Price/.test(m) && /Teach the coach your standard/.test(m) && /1 of 5 calls reviewed/.test(m) && /Call of the Week/.test(m) && /Grade calls, only you see them/.test(m) && /Show each coordinator her own checks/.test(m) && /Friday coaching email/.test(m), m.slice(0,1500));
+  ok('page · the six checks table, where calls stall, teach the coach, Call of the Week, the switches', /The eight checks, side by side/.test(m) && /Where calls stall/.test(m) && /Price/.test(m) && /Teach the coach your standard/.test(m) && /1 of 5 calls reviewed/.test(m) && /Call of the Week/.test(m) && /Grade calls, only you see them/.test(m) && /Show each coordinator her own checks/.test(m) && /Friday coaching email/.test(m), m.slice(0,1500));
   const cb=[...document.querySelectorAll('#ccgModal input[type=checkbox]')][1]; cb.checked=true; await CallGrade.toggle('call_grade_live', cb); await sleep(300);
   ok('switch · grading on, with a start 14 days back so the last two weeks get checks', DATA.ops_settings.call_grade_live===true && !!DATA.ops_settings.call_grade_since && (Date.now()-Date.parse(DATA.ops_settings.call_grade_since))>13*864e5, DATA.ops_settings);
   CallGrade.close();

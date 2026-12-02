@@ -9,9 +9,13 @@
    coaching page. Nothing here sends anything to anyone. */
 (function(root){
   'use strict';
-  const CHECKS = [['why_now', 'Why now', 'What made them call today'], ['story_first', 'Their story first', 'They talked more; we said it back'],
-    ['real_picture', 'The real picture', 'Who, what is happening, what they tried, who decides'], ['price_plan', 'Price with a plan', 'Honest, tied to their situation'],
-    ['next_step', 'One next step', 'The visit offered with two times, or a set time']];  /* five checks: her review 12-01 dropped "How to reach them" */
+  /* eight checks (her review 12-01 dropped "How to reach them"; then her list: how they heard about us, attempt to book the
+     assessment, an email or address to send materials, ask if we can follow up). Same order as _shared/call-grade.ts. */
+  const CHECKS = [['why_now', 'Why now', 'What made them call today'], ['heard_about_us', 'How they heard about us', 'Asked how they found us'],
+    ['story_first', 'Their story first', 'They talked more; we said it back'],
+    ['real_picture', 'The real picture', 'Who, what is happening, what they tried, who decides'], ['price_plan', 'Price after their story', 'Honest, tied to their situation'],
+    ['next_step', 'Asked to book the assessment', 'Offered the assessment with two times'], ['send_info', 'Email or address for materials', 'Got where to send our information'],
+    ['follow_up_ok', 'Asked to follow up', 'Asked if we can check back with them']];
   const NAME = Object.fromEntries(CHECKS.map(c => [c[0], c[1]]));
   const STALLS = { family_decision:'"I need to talk to my family"', price:'Price', just_looking:'"Just gathering information"', timing:'Not ready yet', other:'Something else' };
   const PILL = { yes:['Yes', '#DDF1EC', '#0F5E52'], partly:['Partly', '#FDE9CC', '#7A4A06'], missed:['Missed', '#F8DEDA', '#8A2A1C'], na:['n/a', '#EEF1F4', '#3C4E60'] };
@@ -119,7 +123,7 @@
     return '<div class="ccg-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div class="ccg-k">Call coaching</div>'
       + (!liveOn() ? '<span class="ccg-sub"><b>Only you see this</b> until you show each coordinator her own checks</span>' : '') + '</div>'
       + c.rows.map((g, i) => callHtml(g, i === 0)).join('')
-      + '<div class="ccg-sub" style="margin-top:8px;">The same five checks on every call with a family, with the words that earned each one.' + (owner() ? '' : ' You see your own calls.') + '</div></div>';
+      + '<div class="ccg-sub" style="margin-top:8px;">The same eight checks on every call with a family, with the words that earned each one.' + (owner() ? '' : ' You see your own calls.') + '</div></div>';
   }
 
   /* ── the owner changes a check (it teaches the coach her standard), stars a call ── */
@@ -186,7 +190,7 @@
       + (WEEK.error ? '<div class="ccg-try" style="margin-top:12px;">Could not load the calls: ' + esc(WEEK.error) + '</div>' : '')
       + (!rows.length ? '<div class="ccg-card">No graded calls yet in this time.</div>'
         : '<div class="ccg-grid" style="margin-top:12px;">' + names.map(n => personCard(n, people[n])).join('') + '</div>'
-          + '<div class="ccg-card"><b style="color:#0D365F;">The five checks' + (names.length > 1 ? ', side by side' : '') + '</b><table class="ccg-tbl" style="margin-top:6px;"><tr><th>Check</th>' + names.map(n => '<th>' + esc(n) + '</th>').join('') + '</tr>'
+          + '<div class="ccg-card"><b style="color:#0D365F;">The eight checks' + (names.length > 1 ? ', side by side' : '') + '</b><table class="ccg-tbl" style="margin-top:6px;"><tr><th>Check</th>' + names.map(n => '<th>' + esc(n) + '</th>').join('') + '</tr>'
           + CHECKS.map((c, i) => '<tr><td style="font-weight:600;color:#0D365F;">' + (i + 1) + ' · ' + esc(c[1]) + '</td>' + names.map(n => { const r = rates(people[n])[i]; return '<td>' + bar(r.yes, r.n) + '</td>'; }).join('') + '</tr>').join('') + '</table></div>'
           + '<div class="ccg-card"><b style="color:#0D365F;">The calls</b>' + rows.slice(0, 40).map(g => { const sc = score(g); return '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid #efede6;padding:8px 0;font-size:13.5px;"><span>' + esc(g.staff_name || '') + ' · ' + esc(when(g.msg_at)) + '</span><span><span class="ccg-score">' + esc(sc.words) + '</span> <button class="linklike" onclick="CallGrade.openLead(\'' + esc(g.lead_id) + '\')">Open</button></span></div>'; }).join('') + '</div>')
       + ownerBits;
