@@ -45,6 +45,7 @@ with sync_playwright() as p:
             if width >= 1000:
                 ck(tag + ': video file loads', pg.evaluate("fetch('ride-video/booking-ride-to-work.mp4',{method:'HEAD'}).then(r=>r.ok)"))
                 ck(tag + ': poster loads', pg.evaluate("fetch('ride-video/booking-ride-to-work-poster.jpg',{method:'HEAD'}).then(r=>r.ok)"))
+            ck(tag + ': GHL snippet option is named', 'Ride to Work YES text' in pg.inner_text('#snippetTip'))
             ck(tag + ': nothing wider than the screen', pg.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'), pg.evaluate('document.documentElement.scrollWidth'))
             if eng == 'chromium':
                 pg.click('#copyYes'); pg.wait_for_timeout(200)
