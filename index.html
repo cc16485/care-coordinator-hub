@@ -4510,6 +4510,8 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
 <textarea id="set_cov_admin_alert" rows="2" placeholder="New call-in: {client} {when}.{who} Called in at {called_at}. Choose who to ask, confirm, or call from your link: {link}"></textarea>
 <div id="cvAfter" class="field-note" style="margin:2px 0 4px;"></div>
 <button class="secondary" id="cvAfterBtn" onclick="ahToggle('callin',this)" style="margin-bottom:10px;">Turn off after-hours texts</button>
+<div id="cvOffice" class="field-note" style="margin:2px 0 4px;"></div>
+<button class="secondary" id="cvOfficeBtn" onclick="caraOfficeToggle(this)" style="margin-bottom:10px;">Let Cara alert during office hours</button>
 <div id="crRemind" class="field-note" style="margin:6px 0 4px;"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
   <button class="secondary" id="crRemindBtn" onclick="crToggle(this)">Turn on call-in reminders</button>
@@ -15855,7 +15857,26 @@ async function ahToggle(kind, btn){
   if(s) s.textContent=out.error?('Could not save: '+out.error.message):(ahLabel(kind)+(on?': on.':': off.'));
   tkRenderStatus();
 }
+/* CARA WAITS WHILE THE OFFICE IS OPEN (Samantha, 2026-12-03): ops_settings.cara_office_hours_quiet, ON unless false.
+   Same rule as the server (_shared/quiet-hours.ts caraWaitsForOffice) and caraHeldForOffice (Hub cards). */
+function caraOfficeOn(){ const v=(DATA.ops_settings||{}).cara_office_hours_quiet; return !(v===false||v==='false'); }
+async function caraOfficeToggle(btn){
+  const on=!caraOfficeOn();
+  const msg=on?'Have Cara wait while the office is open? Monday to Friday, 8:00 AM to 5:00 PM Central (not holidays), missed clock-ins, call-ins, running late, YES replies and nobody-answered alerts will not text the office, and their cards will not show in the Hub. Caregiver texts still go. Evenings, weekends and holidays work as before.'
+    :'Let Cara alert during office hours again? Her scheduling texts to the office and her Hub cards will come all day, the same as before 12/3.';
+  if(!(await ccConfirm(msg))) return;
+  if(btn) btn.disabled=true;
+  const out=await tkMerge((m)=>{ m.cara_office_hours_quiet=on; return ['Cara waits while the office is open'+(on?' ON':' OFF')]; }, 'call-in alert settings');
+  if(btn) btn.disabled=false;
+  const s2=document.getElementById('covMsgsSaved');
+  if(s2) s2.textContent=out.error?('Could not save: '+out.error.message):('Cara waits while the office is open: '+(on?'on.':'off.'));
+  ahRender();
+}
 function ahRender(){
+  { const n=document.getElementById('cvOffice'), b=document.getElementById('cvOfficeBtn'), on=caraOfficeOn();
+    if(n) n.innerHTML=on?'<b style="color:#1E8449;">Cara waits while the office is open: ON.</b> Monday to Friday, 8:00 AM to 5:00 PM Central (not holidays), Cara\'s scheduling alerts do not text the office and their cards do not show in the Hub. Caregiver texts still go. Evenings, weekends and holidays work as before.'
+      :'<b style="color:#B7791F;">Cara waits while the office is open: OFF.</b> Cara\'s scheduling texts and Hub cards come all day.';
+    if(b) b.textContent=on?'Let Cara alert during office hours':'Have Cara wait while the office is open'; }
   const q=tkQuiet(), cap=tkCap(), loopOn=(DATA.ops_settings||{}).timekeeper_admin_loop_live===true;
   const put=(id,html)=>{ const n=document.getElementById(id); if(n) n.innerHTML=html; };
   const btn=(id,on)=>{ const b=document.getElementById(id); if(b) b.textContent=on?'Turn off after-hours texts':'Turn on after-hours texts'; };
@@ -38288,7 +38309,37 @@ function opsReconcileLeads(){
    The gate lives in opsOpen() on purpose. Every display path — the queue, the
    badges, the overdue count, the status card — reads through here, so there is
    no second place to remember. */
+/* CARA WAITS WHILE THE OFFICE IS OPEN (Samantha, 2026-12-03): "keep the scheduling help, texting the office and
+   making it seen in the Hub, to only after hours and weekends. When care coordinators are actively working in the
+   office they are seeing the texts and calls, and this extra from the Hub makes more work."
+   A Cara scheduling card (missed clock-in, call-in, running late, a caregiver's YES, nobody answered, open shift)
+   that came in on a weekday 8 AM to 5 PM Central (not a company holiday) is not shown anywhere in the Hub. Cards
+   that came in evenings, weekends and holidays show as before. The Scheduling tab's cases are not touched.
+   Switch: ops_settings.cara_office_hours_quiet (ON unless false). Same hours as the server (_shared/quiet-hours.ts). */
+const CARA_SCHED_JOBS=new Set(['timekeeper-watch','coverage-run','coverage-reply','coverage-watch','late-watch']);
+function caraOfficeOpenAt(ms){
+  const st=(typeof DATA!=='undefined' && DATA && DATA.ops_settings)||{};
+  if(st.cara_office_hours_quiet===false || st.cara_office_hours_quiet==='false') return false;
+  if(!Number.isFinite(ms)) return false;
+  const hr=(v,d)=>{ const n=Number(v); return (v!==null&&v!==undefined&&v!==''&&Number.isInteger(n)&&n>=0&&n<=23)?n:d; };
+  const start=hr(st.office_open_start,8), end=hr(st.office_open_end,17);
+  const parts={}; new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23',weekday:'short'})
+    .formatToParts(new Date(ms)).forEach(p=>{ parts[p.type]=p.value; });
+  if(parts.weekday==='Sat'||parts.weekday==='Sun') return false;
+  const ymd=parts.year+'-'+parts.month+'-'+parts.day;
+  const hols=Array.isArray(st.company_holidays)?st.company_holidays:[];
+  if(hols.some(h=>(typeof h==='string'?h:(h&&h.date))===ymd)) return false;
+  const h=Number(parts.hour)%24;
+  return h>=start && h<end;
+}
+function caraHeldForOffice(i){
+  if(!i || !CARA_SCHED_JOBS.has(String(i.created_by||''))) return false;
+  if(i.domain && i.domain!=='scheduling_coverage') return false;
+  return caraOfficeOpenAt(Date.parse(i.created_at||i.opened_at||''));
+}
+
 function opsCanSee(i){
+  if(typeof caraHeldForOffice==="function" && caraHeldForOffice(i)) return false;   // Cara waits while the office is open (12-03)
   if(!i || !i.sensitive) return true;
   const meEmail=(typeof ME!=='undefined' && ME.email) ? ME.email.toLowerCase() : '';
   if(meEmail && ccIsOwner(meEmail)) return true;
