@@ -8551,11 +8551,18 @@ function obtRender(box){
 /* THE LITTLE PARTY (her ask 2026-10-21: "celebrate when someone ... has completed background checks and references").
    The first time this coordinator's list shows a person past the checks, a ribbon and confetti, once; after that the small
    ribbon on their row. Good news only, nothing sent, nothing counted or compared, still for reduced motion. "Seen" is kept
-   in this browser only (CEL's own memory), a convenience and never a record. */
+   in this browser only (CEL's own memory), a convenience and never a record.
+   2026-12-03 her word "this keeps popping up constantly": inside the admin.mo-care.com frame Safari forgets that memory
+   when the tab closes, so the party replayed on every load for 14 days. Now it plays only when the clearing happens
+   while this page is open (cleared after the page loaded, one minute of grace), once per page. Old news never plays;
+   the ribbon on their row stays. */
+const CKD_PAGE_T0 = Date.now();
+const CKD_PARTY_PLAYED = new Set();
 function ckdCelebrate(ppl){
-  const fresh = ppl.filter(p => p.c && p.stop >= 2 && p.stop <= 3 && p.c.resolvedAt && (Date.now() - new Date(p.c.resolvedAt).getTime()) < 14 * 864e5);
+  const fresh = ppl.filter(p => p.c && p.stop >= 2 && p.stop <= 3 && p.c.resolvedAt && new Date(p.c.resolvedAt).getTime() >= CKD_PAGE_T0 - 60e3 && !CKD_PARTY_PLAYED.has(p.c.id));
   if(!fresh.length || document.getElementById('ckdParty')) return;
   const first = window.CEL && typeof CEL._firstTime === 'function' ? CEL._firstTime : (k => { try{ if(localStorage.getItem('ckd_' + k)) return false; localStorage.setItem('ckd_' + k, '1'); return true; }catch(e){ return false; } });
+  fresh.forEach(x => CKD_PARTY_PLAYED.add(x.c.id));
   const p = fresh.find(x => first('cleared_' + x.c.id)); if(!p) return;
   const c = p.c, name = ckdName(c), firstName = c.first || name;
   const sh = document.createElement('div'); sh.id = 'ckdParty'; sh.className = 'ckd-party-shade';
