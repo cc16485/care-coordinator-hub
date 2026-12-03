@@ -156,6 +156,17 @@ async()=>{
   ok('the videos are narrated by Samantha and say so', all.filter(([k,m])=>m.kind==='video').every(([k,m])=>/narrated by Samantha/.test(m.alt) && /Samantha walks you through/.test(m.cap)));
   ok('Visit Verification shows its video and the marked screenshot', !!$('ac-L-axis-verify').querySelector('video source[src$="video-verify.mp4"]') && !!$('ac-L-axis-verify').querySelector('img[src$="ax-verify.webp"]'));
   ok('the write-up lesson names the real AxisCare forms (Write-up, not Corrective Action Notice)', /New Form > Write-up: Coaching or verbal warning/.test(JSON.stringify(ACAD.TRACKS)) && !/New Form > Corrective Action Notice/.test(JSON.stringify(ACAD.TRACKS)));
+
+  /* full screen (2026-12-03, her ask "make it more full screen for coordinator training") */
+  const fs=$('ac-fs'), root=$('acad');
+  ok('a Full screen button is in the Hub', fs && !fs.hidden && /Full screen/.test(fs.textContent));
+  fs.click(); await sleep(200);
+  const rr=root.getBoundingClientRect();
+  ok('Full screen fills the whole window, above the Hub menus', root.classList.contains('acad-full') && getComputedStyle(root).position==='fixed' && rr.left===0 && rr.top===0 && Math.round(rr.width)===innerWidth && Math.round(rr.height)===innerHeight && document.body.classList.contains('acad-full-on') && /Exit full screen/.test(fs.textContent), [rr.left,rr.top,rr.width,rr.height]);
+  ACADEMY.nav('skills'); await sleep(150);
+  ok('...tabs still work in full screen', !$('ac-v-skills').hidden && root.classList.contains('acad-full'));
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})); await sleep(150);
+  ok('Escape goes back to the normal Hub view', !root.classList.contains('acad-full') && !document.body.classList.contains('acad-full-on') && /Full screen/.test(fs.textContent));
   ok('no em or en dash anywhere in the Academy', !/[—–]/.test(txt()));
   ok('nothing was texted, emailed or called', !(L.fn||[]).some(f=>/sms|text|email|send|call/i.test(String(f))), L.fn);
   ok('the address bar never changed', location.hash===hash0, location.hash);
