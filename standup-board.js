@@ -655,7 +655,8 @@
     const months = {}; shown.forEach(m => { const k = String(m.meeting_date || '').slice(0, 7); (months[k] = months[k] || []).push(m); });
     const keys = Object.keys(months).sort().reverse();
     box.innerHTML = '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">'
-      + '<button class="primary" onclick="tmPrepare()">Prepare a meeting</button>'
+      + (window.MH ? '<button class="primary" onclick="MH.open(\'monday\')">Monday huddle</button><button class="primary" onclick="MH.open(\'friday\')">Friday wrap-up</button><button class="secondary" onclick="tmVideo()">Join video</button>' : '')
+      + '<button class="' + (window.MH ? 'secondary' : 'primary') + '" onclick="tmPrepare()">Prepare a meeting</button>'
       + '<button class="secondary" onclick="tmEdit()">＋ Log a meeting</button>'
       + '<input placeholder="Search notes and action items" value="' + esc(TM.q) + '" oninput="tmSearch(this.value)" style="width:240px;font-size:12.5px;padding:5px 8px;">'
       + '<label class="field-note" style="display:flex;gap:6px;align-items:center;"><input type="checkbox" style="width:auto;"' + (TM.showArchived ? ' checked' : '') + ' onchange="tmShowArchived(this.checked)"> Show archived</label>'
@@ -985,5 +986,7 @@
   };
   Object.assign(window, { suSchedule, suSchedWords, suNextStandup, suSchedEdit, suDesk, suTalk, suOpenWork, suTalkNew, suWorthFlag, suWorthNote, suReply, suSetFill, suSetToggle });
   Object.assign(window, { suOpen, suRender, suSet, suEdit, suAct, suTodayRender, suTeamCountHtml, tmOpen, tmRender, tmToggle, tmSearch, tmShowArchived, tmEdit, tmAct, tmVideo, tmPrepare, prepList,
-    SUB: { suNorm, suAge, suSort, suFilter, suOpenFor, suDiff, tmPrior, tmCarry, safeUrl, isOverdue, SU, TM, SU_CATS } });
+    SUB: { suNorm, suAge, suSort, suFilter, suOpenFor, suDiff, tmPrior, tmCarry, safeUrl, isOverdue, SU, TM, SU_CATS,
+      /* meeting-huddle.js (2026-12-02) saves its commitments on this same list, through these same safe changes */
+      people, me, nameOf, suLoad, tmLoad, suCreate, suMutate } });
 })();
