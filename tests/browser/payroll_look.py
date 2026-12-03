@@ -15,7 +15,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = 'http://127.0.0.1:%d' % srv.server_address[1]
 idx = open(os.path.join(ROOT, 'index.html')).read()
 ck('hub: SOPs Procedures lists the payroll page under Office', "id:'page_payroll', moment:'office'" in idx and "page:'payroll.html'" in idx)
-NEED = ['Visit Verification', 'LOAD VISITS', 'New Payroll Batch', 'Show paid visits', 'CREATE PAYROLL BATCH', 'Download Viventium',
+NEED = ['Visit Verification', 'LOAD VISITS', 'New Payroll Batch', 'All paid', 'CREATE PAYROLL BATCH', 'Download Viventium',
         'Payroll Export', 'Export for Viventium', 'START PAYROLL', 'Import Payroll', 'REVIEW PAYROLL', 'SUBMIT PAYROLL',
         'Monday to Sunday', 'Wednesday at 2:00 PM Central', 'Never delete or undo a batch', 'OR Orientation / Training', '$15.00']
 with sync_playwright() as p:
@@ -25,7 +25,7 @@ with sync_playwright() as p:
             tag = '%s %dpx' % (eng, w)
             pg = b.new_page(viewport={'width': w, 'height': 900}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
             pg.route('**/fonts.googleapis.com/**', lambda r, q: r.fulfill(status=200, body=''))
-            pg.goto(BASE + '/payroll.html'); t = pg.inner_text('main')
+            pg.goto(BASE + '/payroll.html'); pg.wait_for_load_state('load'); pg.evaluate("Promise.all([...document.images].map(i=>{i.loading='eager'; return i.complete?1:new Promise(r=>{i.onload=i.onerror=r})}))"); t = pg.inner_text('main')
             miss = [n for n in NEED if n not in t]
             ck(tag + ': every step and exact button name shows', not miss, miss)
             hs = pg.eval_on_selector_all('h3', 'els => els.map(e => e.textContent)')
@@ -34,6 +34,8 @@ with sync_playwright() as p:
             ck(tag + ': no em dashes', '—' not in t)
             ck(tag + ': no sentence starts with "And"', not re.search(r'(^|[.!?]\s+)And\s', t))
             ck(tag + ': nothing wider than the screen', pg.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), pg.evaluate('document.documentElement.scrollWidth'))
+            imgs = pg.eval_on_selector_all('.shot img', 'els => els.map(e => [e.getAttribute("src"), e.naturalWidth])')
+            ck(tag + ': five screenshots load', len(imgs) == 5 and all(w > 0 for _, w in imgs), imgs)
             ck(tag + ': no page errors', not errs, errs)
             pg.close()
         b.close()
