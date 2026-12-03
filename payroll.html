@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="inhub.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running Payroll · Caring Companions</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="icon" href="cc-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --navy:#0D365F; --cta:#1F7A8C; --cta-h:#155A68; --honey:#F0A63A; --deep-honey:#C17A12;
+         --cream:#faf9f6; --panel:#f2f0e9; --ink:#16283a; --muted:#55677a; --border:#e4e1d8; --pale:#EAF4F6;
+         --green:#0f7a4d; --green-bg:#e8f6ef; --red:#a33; --red-bg:#fdf0f0; }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  body{ font-family:'Inter',Helvetica,Arial,sans-serif; background:var(--cream); color:var(--ink); font-size:15px; line-height:1.6; }
+  header{ background:var(--navy); color:#fff; padding:16px 22px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  header img{ height:34px; }
+  header .ttl{ font-family:'Source Serif 4',Georgia,serif; font-weight:600; font-size:20px; }
+  header .ttl em{ font-style:normal; color:var(--honey); }
+  header a.back{ color:#fff; font-size:13px; text-decoration:underline; opacity:.85; }
+  main{ max-width:900px; margin:0 auto; padding:24px 18px 80px; }
+  h2{ font-family:'Source Serif 4',Georgia,serif; font-weight:600; font-size:22px; color:var(--navy); margin:0 0 4px; }
+  h3{ font-size:16.5px; color:var(--navy); margin:0 0 8px; }
+  .lead{ color:var(--muted); font-size:14.5px; margin:0 0 18px; max-width:76ch; }
+  .card{ background:#fff; border:1px solid var(--border); border-radius:14px; padding:18px 20px; margin:0 0 14px; }
+  .card.rule{ border-left:4px solid var(--honey); }
+  .card.go{ border-left:4px solid var(--cta); }
+  ol, ul{ padding-left:22px; }
+  li{ margin:0 0 6px; }
+  table{ width:100%; border-collapse:collapse; font-size:14px; }
+  th, td{ text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--border); }
+  th{ color:var(--navy); font-size:13px; }
+  .muted{ color:var(--muted); font-size:13.5px; }
+  .toc a{ display:inline-block; margin:0 10px 6px 0; font-size:13.5px; color:var(--cta-h); font-weight:600; }
+  .scroll{ overflow-x:auto; }
+  @media print{ header img[src="cc-logo-light.png"]{ content:url(cc-logo.png); } }
+</style>
+</head>
+<body>
+<!--
+  RUNNING PAYROLL (2026-12-03, Samantha: "Create a manual for running payroll" / "exact instructions" / "put that in the hub
+  somewhere too and in admin / SOPs"). SOPs > Procedures > Office (PAGES in index.html), opened inside the Hub. A reading page,
+  nothing saved. The same manual is a Claude Doc: https://claude.ai/artifact/Y3XGF2cU1RCHExNDj6hQG5 (keep the two the same).
+  Screens checked 12-03 (read only): AxisCare Scheduling > Visit Verification, Financial > Payroll (New Payroll Batch, batch
+  view EXPORT > Download Viventium); Viventium Payroll > Dashboard (START / EDIT / REVIEW / SUBMIT / PROCESS PAYROLL), its
+  help article "Importing Payroll", Admin > Setup > Pay Codes.
+-->
+<header>
+  <img src="cc-logo-light.png" alt="Caring Companions">
+  <span class="ttl">Running <em>Payroll</em></span>
+  <a class="back" href="index.html#sops">Back to the Hub</a>
+</header>
+<main>
+  <h2>Every Friday's payroll, step by step</h2>
+  <p class="lead">Caregiver visits in AxisCare go to Viventium, get checked, and are submitted by the office. Do the steps in order each week. CDS payroll (WellSky and Empeon) is separate and not covered here.</p>
+  <div class="toc"><a href="#calendar">Calendar</a><a href="#start">Before you start</a><a href="#s1">1. Verify visits</a><a href="#s2">2. AxisCare batch</a><a href="#s3">3. Training hours</a><a href="#s4">4. Ride to Work</a><a href="#s5">5. Viventium</a><a href="#rules">Pay rules</a><a href="#wrong">When something looks wrong</a></div>
+
+  <div class="card rule" id="calendar">
+    <h3>The weekly payroll calendar</h3>
+    <p style="margin-bottom:10px">The pay week runs <b>Monday to Sunday</b>. Caregivers are paid the <b>Friday after</b> the week ends. Viventium must have the payroll by <b>Wednesday at 2:00 PM Central</b> (3:00 PM Eastern), or direct deposits can be late.</p>
+    <div class="scroll"><table>
+      <tr><th>Day</th><th>What to do</th><th>Where</th></tr>
+      <tr><td>Monday</td><td>Step 1: fix and verify every visit from last week</td><td>AxisCare</td></tr>
+      <tr><td>Tuesday</td><td>Step 2: payroll batch and Viventium file. Steps 3 and 4: training hours and Ride to Work rides</td><td>AxisCare, Training Platform</td></tr>
+      <tr><td>Wednesday by 12:00 PM Central</td><td>Step 5: review and submit</td><td>Viventium</td></tr>
+      <tr><td>Wednesday 2:00 PM Central</td><td>Viventium's deadline</td><td></td></tr>
+      <tr><td>Friday</td><td>Payday (check date)</td><td></td></tr>
+    </table></div>
+    <p class="muted" style="margin-top:10px">Example: Mon Nov 30 to Sun Dec 6, 2026 is submitted by Wed Dec 9 at 2:00 PM Central and paid Fri Dec 11. A holiday week can move the deadline: read the line "payroll must be submitted by" on Viventium's Payroll Dashboard every week.</p>
+  </div>
+
+  <div class="card" id="start">
+    <h3>Before you start</h3>
+    <ul>
+      <li><b>AxisCare:</b> https://16485.axiscare.com (your own login)</li>
+      <li><b>Viventium:</b> https://hcm.viventium.com (your own login)</li>
+      <li><b>Training Platform:</b> https://training.mo-care.com (first time, use Forgot password? to set yours)</li>
+      <li><b>Ride to Work notes:</b> the AxisCare notes on caregivers who used Ride to Work last week</li>
+    </ul>
+    <p class="muted">Use the same Monday to Sunday dates in every system.</p>
+  </div>
+
+  <div class="card go" id="s1">
+    <h3>Step 1: Fix and verify every visit (AxisCare)</h3>
+    <p style="margin-bottom:8px">Only <b>verified</b> visits can go into payroll. A visit left unverified is not paid this week.</p>
+    <ol>
+      <li>Go to https://16485.axiscare.com and sign in.</li>
+      <li>In the menu on the left, click <b>Scheduling</b>, then <b>Visit Verification</b>.</li>
+      <li>Click the <b>Visit Date</b> box, choose <b>Custom range</b>, then click last week's <b>Monday</b> and then its <b>Sunday</b>.</li>
+      <li>Click the <b>Verified Status</b> box and choose <b>Unverified</b>.</li>
+      <li>Click <b>LOAD VISITS</b> (top right).</li>
+      <li>Read the counts above the list: green shield = verified, grey shield = unverified, red = errors.</li>
+      <li>For each unverified visit, click it to open it. Fix what is wrong (missed clock-in or clock-out, wrong times) with the real times and a modification reason. Save.</li>
+      <li>Back on the list, click the <b>grey shield</b> in that visit's <b>Status</b> column to verify it. It turns green.</li>
+      <li>Leave these unverified, they are not paid: visits with no caregiver (Unassigned) and visits on <b>Canceled Shift</b>.</li>
+      <li>Clear the <b>Verified Status</b> filter, click <b>LOAD VISITS</b> again, and open each red error to fix it.</li>
+    </ol>
+    <p class="muted">Don't click <b>Verify All</b> unless you have checked every visit on the list.</p>
+  </div>
+
+  <div class="card go" id="s2">
+    <h3>Step 2: Create the payroll batch and download the Viventium file (AxisCare)</h3>
+    <ol>
+      <li>In the menu on the left, click <b>Financial</b>, then <b>Payroll</b>.</li>
+      <li>Click <b>New Payroll Batch</b>.</li>
+      <li>In the <b>Week</b> box, pick last week's <b>Monday</b>. Leave <b>Bi-Weekly</b> unticked.</li>
+      <li>Check the line <b>Payroll Period</b> reads Monday to Sunday.</li>
+      <li>Make sure <b>Show paid visits</b> is <b>not</b> ticked. Leave <b>Caregiver Class</b> and <b>Client Region</b> on <b>All</b>.</li>
+      <li>Click <b>UPDATE LIST</b>.</li>
+      <li>Look over the list, grouped by caregiver: <b>Hours</b>, <b>Overtime</b>, <b>Days</b> (live-in), <b>Mileage</b>. Total hours are on the top row.</li>
+      <li>Tick the box at the top left of the list to select every visit.</li>
+      <li>Click the arrow next to <b>CREATE PAYROLL BATCH</b>, choose <b>Create and add description</b>, and type the week (for example "Week of Nov 23 to 29, 2026"). Save.</li>
+      <li>The batch opens on the <b>Payroll Synchronization</b> page. Check <b>Status</b> says <b>Successful Sync</b>. Write down the <b>Payroll Set ID</b> and <b>Total Amount</b>.</li>
+      <li>Click <b>EXPORT</b> (top right), then <b>Download Viventium</b>. Save the file for Step 5.</li>
+    </ol>
+    <p class="muted">To find a batch later: <b>Financial</b>, <b>Payroll</b>, then <b>View</b> on its row. <b>Never delete or undo a batch.</b> A visit already in a batch never exports again.</p>
+  </div>
+
+  <div class="card go" id="s3">
+    <h3>Step 3: Training hours (Training Platform)</h3>
+    <p style="margin-bottom:8px">New caregivers are paid for orientation (usually 2.00 hours). These hours are not in AxisCare.</p>
+    <ol>
+      <li>Go to https://training.mo-care.com and sign in.</li>
+      <li>In the menu on the left, click <b>Payroll Export</b>.</li>
+      <li>In the pay period box at the top, pick the same Monday to Sunday week.</li>
+      <li>Check the list: caregiver, training, hours.</li>
+      <li>Click <b>Export for Viventium</b>. If it's greyed out, nobody finished training that week: go to Step 4.</li>
+      <li>Keep the list for Step 5. Until Viventium sets up the training upload (case 01755817), type these hours in by hand.</li>
+    </ol>
+    <p class="muted">The screen says "paid Thursday" next to each week. Ignore it: we pay on Friday.</p>
+  </div>
+
+  <div class="card go" id="s4">
+    <h3>Step 4: Ride to Work deductions</h3>
+    <p style="margin-bottom:8px">When the office books a Ride to Work Uber to or from work, the caregiver pays $10 from their next paycheck. They agreed by replying YES first.</p>
+    <ol>
+      <li>In AxisCare, look up last week's Ride to Work notes on caregivers (date, client, fare, the $10, the YES screenshot).</li>
+      <li>Make a list: caregiver, number of rides, total to take out ($10 per ride).</li>
+      <li>Check no one has more than 2 rides to or from work in the month unless Samantha or Zach approved it.</li>
+      <li>Keep the list for Step 5. Save each YES with the payroll record.</li>
+    </ol>
+    <p class="muted">Never take out more than the fare.</p>
+  </div>
+
+  <div class="card go" id="s5">
+    <h3>Step 5: Review and submit in Viventium</h3>
+    <p style="margin-bottom:8px">Do this by Wednesday at 12:00 PM Central, two hours before Viventium's deadline.</p>
+    <ol>
+      <li>Go to https://hcm.viventium.com and sign in.</li>
+      <li>In the menu on the left, under <b>PAYROLL</b>, click <b>Dashboard</b>.</li>
+      <li>On the <b>CURRENT</b> tab, check <b>Period Begin</b> (Monday), <b>Period End</b> (Sunday) and <b>Check Date</b> (Friday). Read the "payroll must be submitted by" line.</li>
+      <li>Click <b>START PAYROLL</b> (if it was already started, click <b>EDIT PAYROLL</b>).</li>
+      <li>Click <b>Import</b> (upper right), then <b>Import Payroll</b>. Pick the AxisCare import format, upload the Viventium file from Step 2, and click <b>IMPORT</b>. A green bar means it worked; a red bar means click <b>VIEW DETAILS</b> and fix what it says.</li>
+      <li>Add the training hours from Step 3: earning code <b>OR Orientation / Training</b>, the hours, at $15.00 an hour.</li>
+      <li>Add the Ride to Work deductions from Step 4: deduction <b>MISC Misc Deduction</b> (RIDE once Viventium sets it up), $10 per ride.</li>
+      <li>Check for the problems listed below: $10 or $0 rates, missing shifts, holiday and overtime lines.</li>
+      <li>Click <b>REVIEW PAYROLL</b>. Check total gross pay and each caregiver's hours against the AxisCare batch total.</li>
+      <li>Click <b>SUBMIT PAYROLL</b>. Viventium then does <b>PROCESS PAYROLL</b>.</li>
+      <li>Tell Samantha it's submitted, with the total.</li>
+    </ol>
+    <p class="muted">Viventium emails "Payroll Reports" after it processes. A problem after you submit: call Viventium Client Support at 718-522-2000 right away.</p>
+  </div>
+
+  <div class="card rule" id="rules">
+    <h3>Pay rules</h3>
+    <div class="scroll"><table>
+      <tr><th>What</th><th>Rule</th><th>Viventium code</th></tr>
+      <tr><td>Hourly rate</td><td>In AxisCare (Caregiver, Pay, Hourly box) and in Viventium. A raise goes in both, or the AxisCare export pays the old rate.</td><td>RG Regular</td></tr>
+      <tr><td>Overtime</td><td>1.5 times the rate over 40 hours in the Monday to Sunday week. Supervisor's OK first when possible. Families are not charged overtime.</td><td>OT Overtime</td></tr>
+      <tr><td>Holidays</td><td>1.5 times the rate on New Year's Day, Memorial Day, Juneteenth, Independence Day, Labor Day, Thanksgiving and Christmas. AxisCare tags the line [HOLIDAY].</td><td>HO Holiday</td></tr>
+      <tr><td>Mileage</td><td>$0.56 a mile between clients, driving a client, approved client errands. Not home to the first client or the last client home.</td><td>MIL Mileage</td></tr>
+      <tr><td>Training</td><td>$15.00 an hour for orientation hours.</td><td>OR Orientation / Training</td></tr>
+      <tr><td>Live-in</td><td>Daily rate (set up in August at $250 a day; confirm with Samantha before using).</td><td>Live in</td></tr>
+      <tr><td>Ride to Work</td><td>$10 per ride to or from work, only with the caregiver's YES.</td><td>MISC, until RIDE is set up</td></tr>
+      <tr><td>Minimum wage</td><td>No week may drop below $15.00 an hour after deductions: (gross pay minus Ride to Work deductions) divided by hours. If it would, take less.</td><td></td></tr>
+    </table></div>
+  </div>
+
+  <div class="card" id="wrong">
+    <h3>When something looks wrong</h3>
+    <div class="scroll"><table>
+      <tr><th>Problem</th><th>Why</th><th>Fix</th></tr>
+      <tr><td>A shift is missing in Viventium</td><td>It went out in an earlier batch. AxisCare never exports a visit twice.</td><td>Find it in the earlier batch. Pay it by hand in Viventium. Never undo or delete a batch.</td></tr>
+      <tr><td>A line pays $10.00 an hour</td><td>AxisCare sets $10 at clock-in on some schedules when the caregiver has no rate.</td><td>Fix it in Viventium to the real rate before you submit. Tell Samantha which shift.</td></tr>
+      <tr><td>A line pays $0.00</td><td>That caregiver has no rate in AxisCare.</td><td>Pay the real rate in Viventium, then add the rate in AxisCare (Hourly box).</td></tr>
+      <tr><td>Holiday at the regular rate</td><td>The AxisCare rate was $0 (1.5 times $0 is $0).</td><td>Pay 1.5 times their rate as HO Holiday in Viventium.</td></tr>
+      <tr><td>Week too short or too long</td><td>The batch dates were Sunday to Saturday.</td><td>Always pick Monday to Sunday.</td></tr>
+      <tr><td>Paid visits showing again</td><td>"Show paid visits" is ticked.</td><td>Untick it before you create the batch.</td></tr>
+      <tr><td>Over 40 hours but no overtime</td><td>AxisCare may still count overtime Sunday to Saturday.</td><td>Recount Monday to Sunday and fix the OT line in Viventium.</td></tr>
+      <tr><td>You'll miss Wednesday 2:00 PM Central</td><td></td><td>Call Viventium Client Support at 718-522-2000 right away, then tell Samantha.</td></tr>
+    </table></div>
+  </div>
+</main>
+<script src="times12.js?v=1"></script>
+</body>
+</html>
