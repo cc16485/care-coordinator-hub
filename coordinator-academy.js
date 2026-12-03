@@ -884,22 +884,22 @@ const TRACKS = [
     },
     { id: "team-leaving", title: "Someone leaving: the Separation form (same day, every time)",
       talk: [
-        "Why it matters: the day you learn a caregiver quit, walked off, or should be let go, you fill in the Separation form and Lock it. Same day, every time. Until it's locked, Samantha doesn't know. They can stay on the schedule, a family can be left with no caregiver, and final pay can go out wrong.",
+        "Why it matters: the day you learn a caregiver quit, walked off, or should be let go, you start the Separation form. Same day, every time. Until it's started, Samantha doesn't know. They can stay on the schedule, a family can be left with no caregiver, and final pay can go out wrong.",
         "How: AxisCare > the caregiver > Forms > New Form > Separation (employee leaving). Pick the type and the last day worked. In the big box, write how they told us and why: call, text, email, in person, or they never told us. Their words if they quit, the facts if not. Paste their text or email.",
-        "Sign it and press Lock. Locking emails a copy to Samantha. That email is how she knows.",
-        "A termination uses three forms, all on the caregiver's profile: (1) the Separation form, with the facts, locked first, before anyone tells the employee; (2) Write-up: Written warning and up, Level Termination, the disciplinary report, which Samantha or Zach approves by signing; (3) the Termination letter, with the last day, final paycheck date and items to return, which Samantha signs and locks so AxisCare emails it to the caregiver. You still complete the Separation form every time. You don't decide a termination and you don't tell them.",
-        "After it's locked, the follow-up jobs go into AxisCare Tasks with a name and a due date: change their status to inactive (Eligible or In-Eligible For Rehire), which turns their scheduled shifts into open shifts; fill every open shift after the last day; call each family about their new caregiver; final pay; turn off Ride to Work and message groups; get the badge and items back; exit interview if they're willing; save the proof (screenshots of texts, emails, call notes) in their Documents. Mark each Task Done."
+        "Starting the form emails Samantha and sends the owners a chat alert right away. Fill in the required boxes, sign it and press Save. There is no Lock button: Samantha presses Acknowledge when the offboarding is done, and that locks it. Taking someone off a shift they didn't show for? Pick the reason Caregiver No Show. That emails Samantha too.",
+        "A termination uses three forms, all on the caregiver's profile: (1) the Separation form, with the facts, started first, before anyone tells the employee; (2) Write-up: Written warning and up, Level Termination, the disciplinary report, which Samantha or Zach approves by signing; (3) the Termination letter, with the last day, final paycheck date and items to return, which only Samantha can sign. Her signature emails it to the caregiver and locks it. You still complete the Separation form every time. You don't decide a termination and you don't tell them.",
+        "After you start it, Samantha and Claude do the offboarding: AxisCare status, open shifts, final pay, Ride to Work, message groups, the termination letter, and proof saved in their Documents. Your part: call each family about their new caregiver, and get the badge and company items back."
       ],
-      steps: ["You find out", "Separation form, the same day", "How they told us and why", "Sign it, press Lock (emails Samantha)", "Termination: write-up (Level Termination) and Termination letter too", "Work your AxisCare Tasks, mark each Done"],
-      dos: ["Lock it the same day you find out", "Paste their exact text or email", "Save proof in their Documents", "Facts, dates and times"],
-      donts: ["Tell anyone they're terminated", "Lock or send the Termination letter yourself", "Wait for the Monday meeting", "Delete a caregiver in AxisCare"]
+      steps: ["You find out", "Separation form, the same day", "How they told us and why", "Start it: Samantha gets an email right away", "Termination: write-up (Level Termination) and Termination letter too", "Call the families, get the badge back"],
+      dos: ["Start it the same day you find out", "Paste their exact text or email", "Save proof in their Documents", "Facts, dates and times"],
+      donts: ["Tell anyone they're terminated", "Sign or send the Termination letter yourself", "Wait for the Monday meeting", "Delete a caregiver in AxisCare"]
     }
   ],
   drills: [
     { type: "mc", q: "Dana was 6 minutes late today. Is that a tardy?", opts: ["Yes", "No, late is 8 minutes or more"], a: 1, why: "Tardy is 8 minutes or more, though repeated lateness of any length may be reviewed." },
     { type: "mc", q: "Who approves a written warning before the caregiver sees it?", opts: ["Krystal", "Samantha or Zach", "Nobody"], a: 1, why: "Either owner approves written warnings and higher." },
-    { type: "mc", q: "At 7:00 PM a caregiver texts you: \"I'm done, I found another job.\" What do you do?", opts: ["Tell Samantha at the Monday meeting", "Fill in the Separation form, paste their text, sign and Lock it", "Take them off the schedule and say nothing"], a: 1, why: "Locking the form is how Samantha finds out. Do it the same day; the Tasks follow from there." },
-    { type: "mc", q: "You think a caregiver should be let go. When do you lock the Separation form?", opts: ["After you tell them", "Before anyone tells them, so Samantha or Zach can decide", "Never, Samantha fills it in"], a: 1, why: "Samantha or Zach decides a termination and writes it on the form before the employee is told." },
+    { type: "mc", q: "At 7:00 PM a caregiver texts you: \"I'm done, I found another job.\" What do you do?", opts: ["Tell Samantha at the Monday meeting", "Start the Separation form, paste their text, sign and Save it", "Take them off the schedule and say nothing"], a: 1, why: "Starting the form is how Samantha finds out. Do it the same day; the offboarding follows from there." },
+    { type: "mc", q: "You think a caregiver should be let go. When do you start the Separation form?", opts: ["After you tell them", "Before anyone tells them, so Samantha or Zach can decide", "Never, Samantha fills it in"], a: 1, why: "Samantha or Zach decides a termination and writes it on the form before the employee is told." },
     { type: "mc", q: "Samantha decided to terminate a caregiver. Which forms does the caregiver's profile need?", opts: ["Just the Termination letter", "Separation form, a write-up at Level Termination, and the Termination letter", "Just the Separation form"], a: 1, why: "A termination uses all three. You complete the Separation form and the write-up; Samantha approves the write-up and signs and sends the letter." },
     { type: "rewrite", bad: "Jordan is always late and has a bad attitude.",
       context: "For the 'what happened' box of a Corrective Action Notice. Jordan arrived at 9:40 AM for a 9:00 AM shift on 12/3, 9:22 AM for 9:00 AM on 12/8, and 2:15 PM for 2:00 PM on 12/10, with no call to the office.",
@@ -1109,7 +1109,7 @@ const SKILLS = [
   ["team", "Moves a new hire from interview to first shift, by our hiring rules"],
   ["safety", "Knows what to do with suspected abuse, neglect or a complaint"],
   ["hub", "Uses the everyday buttons and posts a handoff with End my shift every day"],
-  ["team", "Files the Separation form the same day someone leaves, and locks it"]
+  ["team", "Starts the Separation form the same day someone leaves"]
 ];
 
 /* ---------------- THE 4-WEEK CALENDAR ---------------- */
