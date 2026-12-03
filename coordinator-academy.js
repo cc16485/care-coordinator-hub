@@ -863,15 +863,29 @@ const TRACKS = [
       talk: [
         "Corrective Action Notice: write it down the same day, get the facts within 2 business days, then AxisCare > employee > Forms > New Form > Corrective Action Notice. Facts only.",
         "Written warning or higher: Samantha or Zach approves it before the employee sees it. Talk with them privately within 5 business days and write their comments in their own words. Signing means they got it, not that they agree.",
-        "Separation: Samantha or Zach decides a termination, written on the form before the employee is told. Work the checklist, set Eligible or In-Eligible For Rehire. Never delete an employee."
+        "Someone leaving has its own lesson next: Someone leaving, the Separation form."
       ],
       dos: ["Facts, dates and times", "Tell them when it gets better"],
       donts: ["Show an unapproved written warning", "Delete an employee in AxisCare"]
+    },
+    { id: "team-leaving", title: "Someone leaving: the Separation form (same day, every time)",
+      talk: [
+        "Why it matters: the day you learn a caregiver quit, walked off, or should be let go, you fill in the Separation form and Lock it. Same day, every time. Until it's locked, Samantha doesn't know. They can stay on the schedule, a family can be left with no caregiver, and final pay can go out wrong.",
+        "How: AxisCare > the caregiver > Forms > New Form > Separation (employee leaving). Pick the type and the last day worked. In the big box, write how they told us and why: call, text, email, in person, or they never told us. Their words if they quit, the facts if not. Paste their text or email.",
+        "Sign it and press Lock. Locking emails a copy to Samantha. That email is how she knows.",
+        "Termination: you don't decide it and you don't tell them. Fill in the facts and lock it before anyone says a word to the employee. Samantha or Zach decides and writes the decision on the form. If anything under \"Talk to Samantha first\" applies (leave, an injury, pregnancy, a complaint), call her too.",
+        "What Samantha does next: she puts every follow-up job in AxisCare Tasks with a name and a due date. Yours: take them off every visit after the last day and fill the shifts, call each family about their new caregiver, turn off Ride to Work and AxisCare message groups, get the badge and items back, and the exit interview if they're willing. Samantha does final pay and the rehire status (Eligible or In-Eligible For Rehire). Mark each Task Done when it's finished."
+      ],
+      steps: ["You find out", "Separation form, the same day", "How they told us and why", "Sign it, press Lock (emails Samantha)", "Work your AxisCare Tasks, mark each Done"],
+      dos: ["Lock it the same day you find out", "Paste their exact text or email", "Facts, dates and times"],
+      donts: ["Tell anyone they're terminated", "Wait for the Monday meeting", "Delete a caregiver in AxisCare"]
     }
   ],
   drills: [
     { type: "mc", q: "Dana was 6 minutes late today. Is that a tardy?", opts: ["Yes", "No, late is 8 minutes or more"], a: 1, why: "Tardy is 8 minutes or more, though repeated lateness of any length may be reviewed." },
     { type: "mc", q: "Who approves a written warning before the caregiver sees it?", opts: ["Krystal", "Samantha or Zach", "Nobody"], a: 1, why: "Either owner approves written warnings and higher." },
+    { type: "mc", q: "At 7:00 PM a caregiver texts you: \"I'm done, I found another job.\" What do you do?", opts: ["Tell Samantha at the Monday meeting", "Fill in the Separation form, paste their text, sign and Lock it", "Take them off the schedule and say nothing"], a: 1, why: "Locking the form is how Samantha finds out. Do it the same day; the Tasks follow from there." },
+    { type: "mc", q: "You think a caregiver should be let go. When do you lock the Separation form?", opts: ["After you tell them", "Before anyone tells them, so Samantha or Zach can decide", "Never, Samantha fills it in"], a: 1, why: "Samantha or Zach decides a termination and writes it on the form before the employee is told." },
     { type: "rewrite", bad: "Jordan is always late and has a bad attitude.",
       context: "For the 'what happened' box of a Corrective Action Notice. Jordan arrived at 9:40 AM for a 9:00 AM shift on 12/3, 9:22 AM for 9:00 AM on 12/8, and 2:15 PM for 2:00 PM on 12/10, with no call to the office.",
       model: "Arrived 9:40 AM for a 9:00 AM shift on 12/3, 9:22 AM for a 9:00 AM shift on 12/8, and 2:15 PM for a 2:00 PM shift on 12/10. No call to the office before any of the three. This is the 3rd tardy in 90 days under the Attendance Standard." }
@@ -1079,7 +1093,8 @@ const SKILLS = [
   ["pay", "Explains each program without promising approval, hours or a start date"],
   ["team", "Moves a new hire from interview to first shift, by our hiring rules"],
   ["safety", "Knows what to do with suspected abuse, neglect or a complaint"],
-  ["hub", "Uses the everyday buttons and posts a handoff with End my shift every day"]
+  ["hub", "Uses the everyday buttons and posts a handoff with End my shift every day"],
+  ["team", "Files the Separation form the same day someone leaves, and locks it"]
 ];
 
 /* ---------------- THE 4-WEEK CALENDAR ---------------- */
@@ -1242,13 +1257,13 @@ const DAYS = [
   { w: 2, title: "The caregiver team", prep: ["Admin > Notifications for a caregiver", "A past Corrective Action Notice as a facts-only example"],
     blocks: [
       { at: "12:00 to 1:00 PM", k: "teach", who: "Krystal", t: "The Notification Dashboard, and a facts-only Corrective Action Notice." },
-      { at: "1:00 to 1:45 PM", k: "academy", t: "AxisCare Academy: Caregiver Management Basics. Then lessons: Chat and messaging, Write-ups.", courses: ["cg"], lesson: "team-writeup" },
+      { at: "1:00 to 1:45 PM", k: "academy", t: "AxisCare Academy: Caregiver Management Basics. Then lessons: Chat and messaging, Write-ups, Someone leaving (the Separation form).", courses: ["cg"], lesson: "team-writeup" },
       { at: "1:45 to 2:15 PM", k: "academy", t: "Drill: Caregiver team and HR.", track: "team" },
       { at: "2:15 to 3:00 PM", k: "do", who: "Samantha", t: "Answer the day's chat team messages. Trainer reviews." },
       { at: "3:00 to 3:30 PM", k: "academy", t: "Lesson: Hiring, from applicant to first shift. Sit in on an interview if one is booked this week.", lesson: "team-hiring" },
       { at: "3:30 to 4:30 PM", k: "do", t: "Phones, leads and Today's 100." },
       { at: "4:30 to 5:00 PM", k: "check", who: "Samantha", t: "Week 3 sign-offs and talk. Then press End my shift and post your handoff." }
-    ], skills: [10, 17, 18, 22, 34] },
+    ], skills: [10, 17, 18, 22, 34, 37] },
   // ---------- WEEK 4 ----------
   { w: 3, title: "The weekly meeting", prep: ["Make sure she has the Weekly meeting bookmarks"],
     blocks: [
@@ -1303,6 +1318,7 @@ const QUICK = [
   ["Note format", "Date, initials, who, what was said, what's next"],
   ["Times", "12-hour Central, like 1:00 PM"],
   ["Who approves write-ups", "Samantha or Zach"],
+  ["Someone quit or should go", "Separation form the same day, sign, Lock (emails Samantha)"],
   ["WellSky vs AxisCare", "WellSky = CDS only; AxisCare = everyone else"]
 ];
 
@@ -1341,6 +1357,7 @@ const RES = {
   "docs-where": [hcs("call log"), hcs("notes"), hcs("incidents")],
   "team-msg": [hcs("chat bots"), hcs("chat teams"), hcs("notification dashboard")],
   "team-writeup": [hcs("forms")],
+  "team-leaving": [hcs("forms workflow")],
   "rhythm-day": [hcs("visit verification"), hcs("care analytics")],
   "rhythm-week": [hcs("auto-run"), hcs("bookmarks")],
   "rhythm-systems": [HUB, ACADEMY]
@@ -1387,6 +1404,7 @@ const ACAD_ADD = {
   "docs-where": ["client"],
   "team-msg": ["ops","adminapp"],
   "team-writeup": ["forms"],
+  "team-leaving": ["forms"],
   "rhythm-day": ["ops"],
   "rhythm-week": ["reports"],
   "refer-why": ["mktbest","m2mkt"],
@@ -1416,7 +1434,7 @@ const SOPS = {
   "safety-fall": ["sop_fall"], "safety-abuse": ["sop_abuse", "sop_complaint"], "safety-serious": ["sop_oncall", "sop_weather"], "safety-analytics": ["sop_flags", "sop_supervisory"],
   "docs-rule": ["sop_records", "sop_missed_notes"],
   "team-hiring": ["sop_hiring", "sop_checks", "sop_bgflag", "sop_approve_work", "sop_training", "sop_new_hires", "sop_profiles"],
-  "team-msg": ["sop_talk"], "team-attendance": ["sop_corrective"], "team-writeup": ["sop_corrective", "sop_separation", "sop_dnr"],
+  "team-msg": ["sop_talk"], "team-attendance": ["sop_corrective"], "team-writeup": ["sop_corrective", "sop_dnr"], "team-leaving": ["sop_separation"],
   "rhythm-day": ["sop_open_day", "sop_handoff"], "rhythm-week": ["sop_talk"]
 };
 const HUBL = {
