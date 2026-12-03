@@ -359,12 +359,25 @@ const TRACKS = [
       steps: ["Open the person in the Hub", "Tap Call", "Answer your phone when it rings", "You're connected from the office number", "After the call, check the summary and add anything it missed"],
       dos: ["Use Call in the Hub", "Read the call summary afterward"],
       donts: ["Call from your cell's dialer", "Give out your personal number"]
+    },
+    { id: "hub-office-email", title: "The office email: office@mo-care.com",
+      talk: [
+        "office@mo-care.com is the office's shared email. Every email sent to it lands in your own Gmail inbox, and in Samantha's and the other coordinator's too. You don't check a second inbox.",
+        "Because all of us get the same email, always press Reply All when you answer one. That keeps office@mo-care.com on your reply, so everyone sees it's been answered and nobody answers it twice.",
+        "Before you answer, look in the thread for a reply from Samantha or another coordinator. If one is there, it's handled. Don't send a second answer.",
+        "Send from office@mo-care.com, not your own address, so the caregiver, family or partner writes back to the office. Set it up once in Gmail: Settings > Accounts > Send mail as > Add another email address > office@mo-care.com.",
+        "To see every office email in one list, search to:office@mo-care.com in Gmail."
+      ],
+      steps: ["Open the office@ email in your Gmail", "Check the thread for a reply from Samantha or another coordinator", "No one has answered: press Reply All", "Check From says office@mo-care.com and office@mo-care.com is still on the email", "Send"],
+      dos: ["Reply All on every office@ email", "Send from office@mo-care.com"],
+      donts: ["Press plain Reply (it leaves the rest of the office out)", "Answer an email someone already answered"]
     }
   ],
   drills: [
     { type: "mc", q: "A new family calls. Where do you make the lead?", opts: ["AxisCare > Marketing > Leads", "The Hub", "A sticky note until they book"], a: 1, why: "Leads are made in the Hub. The Hub copies them into AxisCare with all their history every 10 minutes." },
     { type: "mc", q: "You need to call a caregiver back. How?", opts: ["From your cell", "Tap Call on their record in the Hub", "Ask them to call the office"], a: 1, why: "Call rings you, then connects from the office number, and the call is saved." },
-    { type: "mc", q: "Recording care or reaching a person: where does a fall Incident go?", opts: ["The Hub", "AxisCare"], a: 1, why: "Recording care is AxisCare. Incidents live on the client in AxisCare." }
+    { type: "mc", q: "Recording care or reaching a person: where does a fall Incident go?", opts: ["The Hub", "AxisCare"], a: 1, why: "Recording care is AxisCare. Incidents live on the client in AxisCare." },
+    { type: "mc", q: "A caregiver emails office@mo-care.com asking about Friday's shift. How do you answer?", opts: ["Reply, so only the caregiver gets it", "Reply All, so office@mo-care.com stays on it", "Text them and leave the email"], a: 1, why: "Reply All keeps office@ on the email, so Samantha and the other coordinator see it's answered and nobody answers it twice." }
   ]
 },
 {
