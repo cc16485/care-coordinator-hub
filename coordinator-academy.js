@@ -650,7 +650,7 @@ const TRACKS = [
         "Goal: nothing from last week unverified by Monday at noon."
       ],
       steps: ["Scheduling > Visit Verification", "Yesterday (Monday: Fri to Sun), Unverified, LOAD VISITS", "Read each Verification Error", "Call the caregiver if you need facts", "Fix with the right modification reason", "Tick and Verify"],
-      dos: ["Only fix times with what the caregiver tells you"],
+      dos: ["Call the caregiver first, then confirm with the client or family when the times look off", "Only fix times with confirmed facts"],
       donts: ["Guess a clock-out time", "Pay an overnight with no clock-out before it's sorted"]
     },
     { id: "axis-records", title: "Clients: notes, tasks, incidents, care plans",
@@ -754,7 +754,7 @@ const TRACKS = [
     { id: "safety-abuse", title: "Abuse, neglect, exploitation and complaints",
       talk: [
         "If anyone tells you, or you see, something that could be abuse, neglect or someone taking a client's money or belongings, it goes to Samantha right away, the same hour. You don't investigate it yourself and you don't promise anyone it will stay secret.",
-        "In Missouri, suspected abuse, neglect or exploitation of an adult is reported to the Adult Abuse and Neglect Hotline, 1-800-392-0210. Samantha decides who calls and when, and our written procedure has every step. If someone is in danger right now, call 911 first.",
+        "In Missouri, suspected abuse, neglect or exploitation of an adult is reported to the Adult Abuse and Neglect Hotline, 1-800-392-0210. Whoever suspects it calls the hotline themselves, right away (7:00 AM to 8:00 PM; any other time report online at moapss.health.mo.gov), then tells Samantha the same day. You don't need anyone's OK to report, and our written procedure has every step. If someone is in danger right now, call 911 first.",
         "A complaint from a client or family is a gift: it's how we keep them. Listen all the way through, thank them, write down their words, and tell them when you'll call back. Then tell Samantha the same day and follow the complaint procedure.",
         "Write down only facts in AxisCare: who said what, when, and what you did next."
       ],
@@ -1711,7 +1711,7 @@ const STAFF_TRACKS = [
     },
     { id: "sc-level", title: "Experience and care level",
       talk: [
-        "Everyone starts at Level 1. Level 2 or 3 needs one believable outside source that names the duties and dates (a reference, an employer, a license).",
+        "They start at the level from their interview and offer; the Hub sets it when you press Activate New Employee. The experience they described is confirmed in Step 1 by one believable outside source that names the duties and dates (a reference, an employer, a license).",
         "Care level never slows down hiring. It decides which clients we can match them with."
       ]
     }
@@ -1719,7 +1719,7 @@ const STAFF_TRACKS = [
   drills: [
     { type: "mc", q: "The FCSR comes back with something you don't understand. You:", opts: ["Clear them anyway", "Send it to Samantha the same day", "Ask the applicant about it"], a: 1, why: "You don't decide a background result on your own." },
     { type: "order", q: "Reference follow-up, first to last.", items: ["Texts and emails go out", "Day 2 reminder", "Day 5 applicant nudge", "Day 9 you call"] },
-    { type: "mc", q: "A new hire says they were a CNA for 3 years. Their level today is:", opts: ["Level 3", "Level 1 until an outside source confirms more", "No level until it's confirmed"], a: 1, why: "Level 1 to start; Level 2 or 3 needs an outside source. It never slows hiring." }
+    { type: "mc", q: "A new hire says they were a CNA for 3 years. What level do they start at?", opts: ["Level 3 because they said so", "The level from their interview and offer", "Always Level 1"], a: 1, why: "When you press Activate New Employee, the Hub sets the level from their interview and offer. Experience is confirmed after Step 1." }
   ]
 },
 {
@@ -1741,17 +1741,17 @@ const STAFF_TRACKS = [
     { id: "sc-first-shift", title: "Approved to work and the first shift",
       talk: [
         "New hires stay Applicants in AxisCare until they are cleared, so they can't take open shifts early.",
-        "Cleared means background checks clear, Step 2 checked, orientation done and the profile sent in. Then Activate New Employee in the Hub, and Samantha or Zach approves them to work.",
+        "Cleared means background checks clear, Step 2 checked, orientation done and the profile sent in. Then the coordinator who saw their ID presses Activate New Employee in the Hub. That is the approval to work, saved in their name.",
         "The badge is ordered when their photo is in. A badge never holds up a first shift.",
         "Tell the care coordinator who the client's new caregiver is, so the family hears it from us with the profile before the first visit."
       ],
-      steps: ["Checks clear", "Step 2 checked", "Orientation done", "Profile sent in", "Activate New Employee", "Samantha or Zach approves to work", "First shift"],
+      steps: ["Checks clear", "Step 2 checked", "Orientation done", "Profile sent in", "Activate New Employee (approved to work)", "First shift"],
       dos: ["Look at the Onboarding card's one next step every day"],
       donts: ["Make someone Active in AxisCare before they're cleared"]
     }
   ],
   drills: [
-    { type: "order", q: "From cleared to first shift.", items: ["Checks clear", "Step 2 checked", "Orientation done", "Profile sent in", "Activate New Employee", "Approved to work", "First shift"] },
+    { type: "order", q: "From cleared to first shift.", items: ["Checks clear", "Step 2 checked", "Orientation done", "Profile sent in", "Activate New Employee (approved to work)", "First shift"] },
     { type: "mc", q: "Which training is required for every new caregiver?", opts: ["Dementia course", "The 2-hour Agency Orientation", "5 hours a year"], a: 1, why: "Only the Agency Orientation is required now." },
     { type: "mc", q: "The badge isn't printed yet and the first shift is tomorrow. You:", opts: ["Move the shift", "Let the shift go ahead; the badge follows", "Cancel the hire"], a: 1, why: "A badge never holds up a first shift." }
   ]
@@ -2018,7 +2018,7 @@ const STAFF_DAYS = [
     [
       { at: "8:00 to 9:00 AM", k: "solo", t: "Morning routine." },
       { at: "9:00 to 10:00 AM", k: "academy", t: "Lessons: Orientation, Approved to work and the first shift.", lesson: "sc-orient" },
-      { at: "10:00 to 11:00 AM", k: "do", who: "Krystal", t: "Call anyone stuck in orientation. Walk one person to Activate New Employee and ask Samantha or Zach to approve.", lesson: "sc-first-shift" },
+      { at: "10:00 to 11:00 AM", k: "do", who: "Krystal", t: "Call anyone stuck in orientation. Walk one person through Activate New Employee.", lesson: "sc-first-shift" },
       { at: "11:00 to 11:45 AM", k: "academy", t: "Drills: Step 2, orientation and the first shift.", track: "sc-onboard" },
       { at: "11:45 AM to 1:00 PM", k: "solo", t: "Hiring row on your own, then End my shift." }
     ], ["Gets stuck people through orientation", "Moves a new hire from cleared to Approved to Work and the first shift", "Follows up until the profile is sent in"]),
