@@ -5932,6 +5932,7 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
     <button class="primary" id="sop-add-btn" style="display:none" onclick="sopNewDoc()">+ Add a procedure</button>
   </div>
   <div id="sop-state-filter" style="display:flex;gap:6px;margin-bottom:.9rem;flex-wrap:wrap"></div>
+  <div id="sop-videos"></div>
   <div id="sop-starters"></div>
   <div id="sop-doc-list" style="margin-bottom:1.5rem"></div>
 
@@ -44534,6 +44535,39 @@ function ccOpenRef(sub){
     { id:'page_payroll', moment:'office', state:'MO', title:'Running payroll: AxisCare to Viventium', page:'payroll.html',
       when:'Every week, Monday to Wednesday: verify visits, make the AxisCare batch, add training hours and Ride to Work, then submit in Viventium by Wednesday 2:00 PM Central.' }
   ];
+  /* 2026-12-03 (her ask "rework the SOPs to add the videos in whenever we can"): how-to videos, narrated by Samantha,
+     shown at the top of the procedures they belong to and in a "How-to videos" row above the list. Files live in
+     academy-media/ (the same videos the Coordinator Training uses), plus the PRN welcome and Ride to Work videos. */
+  const VID={
+    separation:{ src:'academy-media/video-separation.mp4', poster:'academy-media/video-separation-poster.webp', title:'Someone leaving: the Separation form', len:'3:15', open:['sop','sop_separation'] },
+    verify:{ src:'academy-media/video-verify.mp4', poster:'academy-media/video-verify-poster.webp', title:'Visit Verification, every weekday morning', len:'1:30', open:['sop','sop_no_clock'] },
+    calloff:{ src:'academy-media/video-calloff.mp4', poster:'academy-media/video-calloff-poster.webp', title:'A last-minute call-off', len:'1:35', open:['sop','sop_calloff'] },
+    payroll:{ src:'academy-media/video-payroll.mp4', poster:'academy-media/video-payroll-poster.webp', title:'Running payroll: AxisCare to Viventium', len:'3:44', open:['sop','page_payroll'] },
+    prn:{ src:'prn-welcome.mp4', poster:'prn-welcome.jpg', title:'The PRN CNA Team welcome (what caregivers see)', len:'1:46', open:['sop','sop_prn'] },
+    ride:{ src:'ride-video/booking-ride-to-work.mp4', poster:'ride-video/booking-ride-to-work-poster.jpg', title:'Booking a Ride to Work', len:'2:45', open:['tab','ridehelp'] }
+  };
+  const SOP_VIDEOS={
+    sop_separation:['separation'], sop_corrective:['separation'],
+    sop_calloff:['calloff'], sop_late:['calloff'],
+    sop_no_clock:['verify'], sop_payroll:['payroll','verify'],
+    sop_prn:['prn']
+  };
+  const vidsFor=d=>(SOP_VIDEOS[d&&d.id]||[]).map(k=>VID[k]).filter(Boolean);
+  function videoHtml(v){
+    return '<figure style="margin:0 0 12px;max-width:760px;background:#0D365F;border-radius:12px;overflow:hidden">'
+      +'<div style="color:#fff;font-size:.86rem;font-weight:700;padding:8px 12px;display:flex;gap:8px;align-items:center"><span style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#F0A63A;color:#0D365F;font-size:10px">▶</span>'+E(v.title)+(v.len?' <span style="font-weight:400;opacity:.8">('+E(v.len)+')</span>':'')+'</div>'
+      +'<video controls preload="none" playsinline poster="'+E(v.poster)+'" style="display:block;width:100%;aspect-ratio:16/9;background:#0D365F" aria-label="'+E(v.title)+', narrated by Samantha"><source src="'+E(v.src)+'" type="video/mp4"></video></figure>';
+  }
+  function renderVideos(){
+    const box=document.getElementById('sop-videos'); if(!box) return;
+    box.innerHTML='<div style="font-size:.78rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted);margin:0 0 .4rem">🎬 How-to videos</div>'
+      +'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.6rem;margin-bottom:1.1rem">'
+      +Object.keys(VID).map(k=>{ const v=VID[k], go=v.open[0]==='tab'?"switchTab('"+v.open[1]+"')":"sopOpenDoc('"+v.open[1]+"')";
+        return '<button type="button" class="sop-vid" data-vid="'+k+'" onclick="'+go+'" style="text-align:left;padding:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#fff;cursor:pointer;margin:0;width:auto;min-height:0;box-shadow:none;text-transform:none;letter-spacing:normal">'
+          +'<img src="'+E(v.poster)+'" alt="" loading="lazy" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#0D365F">'
+          +'<div style="padding:7px 9px;font-size:.78rem;font-weight:700;color:var(--navy);line-height:1.3">▶ '+E(v.title)+(v.len?' <span style="font-weight:400;color:var(--text-muted)">'+E(v.len)+'</span>':'')+'</div></button>'; }).join('')
+      +'</div>';
+  }
   /* Two first drafts written by Claude from what she has decided (2026-10-17). Added to the library as DRAFTS only when
      an owner presses the button; nobody else sees them until she publishes. */
   const STARTERS=[
@@ -44677,7 +44711,7 @@ function ccOpenRef(sub){
     const draft=d.status==='draft';
     return '<div class="card" style="padding:.7rem 1.05rem;margin-bottom:.45rem;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;cursor:pointer" onclick="sopOpenDoc(\''+E(d.id)+'\')">'
       +'<div style="flex:1;min-width:220px"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b style="font-size:.9rem;color:var(--navy)">'+E(d.title||'(untitled)')+'</b>'
-      +(draft?tag('Draft','#9C6410','#FFF4E0'):'')+(d.state&&d.state!=='MO'?tag(STATE_LABEL[d.state]||d.state,'#155A68','#EAF4F6'):'')+'</div>'
+      +(draft?tag('Draft','#9C6410','#FFF4E0'):'')+(vidsFor(d).length?tag('▶ Video','#0D365F','#E8EEF5'):'')+(d.state&&d.state!=='MO'?tag(STATE_LABEL[d.state]||d.state,'#155A68','#EAF4F6'):'')+'</div>'
       +(d.when?'<div style="font-size:.76rem;color:var(--text-muted);margin-top:2px">'+E(d.when)+'</div>':'')+'</div>'
       +(d.owner?'<div style="font-size:.72rem;color:var(--text-muted);max-width:220px">'+E(d.owner)+'</div>':'')
       +'</div>';
@@ -44725,6 +44759,7 @@ function ccOpenRef(sub){
     return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px"><div style="font-size:1.15rem;font-weight:800;color:var(--navy)">'+E(d.title||'')+'</div>'
       +(d.status==='draft'?tag('Draft: only owners see this','#9C6410','#FFF4E0'):'')+(d.state?tag(STATE_LABEL[d.state]||d.state,'#155A68','#EAF4F6'):'')+'</div>'
       +(d.when?'<div style="font-size:.95rem;margin:0 0 14px"><b>When this happens:</b> '+E(d.when)+'</div>':'')
+      +(vidsFor(d).length?'<div style="margin:0 0 14px">'+vidsFor(d).map(videoHtml).join('')+'</div>':'')
       +sec('Who',(d.owner||d.backup)?p((d.owner?'Owner: '+d.owner:'')+(d.backup?(d.owner?' · ':'')+'Backup: '+d.backup:'')):'')
       +sec('Steps',steps.length?'<ol style="margin:0;padding-left:22px;font-size:.9rem;line-height:1.6">'+steps.map(s=>'<li style="margin:3px 0">'+E(s)+'</li>').join('')+'</ol>':'')
       +sec('Where you do it',where.length?'<div style="font-size:.9rem;line-height:1.8">'+where.map(linkHtml).join('<br>')+'</div>':'')
@@ -44748,7 +44783,7 @@ function ccOpenRef(sub){
     const escTxt=(CONFIG.escalation_protocol||'').trim();
     document.getElementById('sop-escalation').textContent=escTxt;
     document.getElementById('sop-esc-wrap').style.display=escTxt?'':'none';
-    renderFilter(); renderStarters(); renderList(); renderStaffingLinks();
+    renderFilter(); renderVideos(); renderStarters(); renderList(); renderStaffingLinks();
   };
   window.sopOpenDoc=function(id){
     const pg=PAGES.find(x=>x.id===id);
