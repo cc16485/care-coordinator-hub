@@ -123,7 +123,7 @@ async()=>{
   as('pat@mo-care.com','Pat Test');
   switchTab('mywork'); await sleep(80); switchTab('cctraining'); await sleep(300);
   ACADEMY.nav('skills'); await sleep(150);
-  ok('the trainee sees it signed off, and their own first day', /1 of 37 signed off/.test($('ac-v-skills').textContent));
+  ok('the trainee sees it signed off, and their own first day', /1 of 38 signed off/.test($('ac-v-skills').textContent));
   ACADEMY.nav('plan'); await sleep(150);
   ok('...and their own first day (Mon, Jan 4)', /Day 1 · Mon, Jan 4/.test(txt()));
 
