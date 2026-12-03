@@ -103,7 +103,9 @@
     const ev = (D.attendance_events || []).filter(e => inWin(e.shift_date, w.week));
     const ops = (D.ops_items || []).filter(i => i && i.status === 'open' && (typeof opsCanSee !== 'function' || opsCanSee(i)));
     let ciDue = null;
-    try{ if(typeof ciLatestByClient === 'function') ciDue = ciLatestByClient().filter(c => c.next_checkin_due && c.next_checkin_due <= add(chiToday(), 7)).length; }catch(e){}
+    /* the Hub stopped recording client check-ins (latest 2026-09-18; they are kept in AxisCare now): unknown, not 0 */
+    const ciKept = (D.client_checkins || []).some(c => String(c.checkin_date || c.at || '').slice(0, 10) >= add(chiToday(), -60));
+    try{ if(ciKept && typeof ciLatestByClient === 'function') ciDue = ciLatestByClient().filter(c => c.next_checkin_due && c.next_checkin_due <= add(chiToday(), 7)).length; }catch(e){}
     return {
       leads_active: active.length,
       leads_new: leads.filter(l => inWin(l.created_at, w.week)).length,
@@ -314,7 +316,7 @@
       html += sec('5 · What we need to hire for', 8) + gapsHtml(gaps(n, a), r)
         + (r.ok ? row(pill('nt', String(r.applied)), 'Applications last week · ' + r.offers + ' offers · ' + r.hired + ' hired', readyWords(), '',
             '<button class="secondary" style="padding:4px 10px;font-size:12.5px;" onclick="MH.go(\'applicants\')">Open applicants</button>') : row(pill('nt', '?'), 'Recruiting', UNK));
-      html += sec('6 · Concerns', 5) + row(pill(h.concerns ? 'partly' : 'done', String(h.concerns)), 'Open client concerns · ' + (h.checkins_due == null ? 'check-ins due ' + UNK : h.checkins_due + ' check-ins due this week'),
+      html += sec('6 · Concerns', 5) + row(pill(h.concerns ? 'partly' : 'done', String(h.concerns)), 'Open client concerns · ' + (h.checkins_due == null ? 'check-ins: kept in AxisCare now' : h.checkins_due + ' check-ins due this week'),
         'each opens its own Hub card', '', '<button class="secondary" style="padding:4px 10px;font-size:12.5px;" onclick="MH.go(\'mywork\')">Open My Work</button>');
       if(+chiToday().slice(8, 10) <= 7 && window.TMO) html += '<div class="mh-sec">First huddle of the month</div>' + row(pill('nt', 'Monthly'), 'Look at the team scorecard together', 'the same numbers every month, no names', '',
         '<button class="secondary" style="padding:4px 10px;font-size:12.5px;" onclick="TMO.scorecard()">Open the scorecard</button>');
