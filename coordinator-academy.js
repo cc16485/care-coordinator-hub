@@ -618,10 +618,11 @@ const TRACKS = [
     { id: "axis-setup", title: "Getting set up and finding your way",
       talk: [
         "You have an AxisCare office login. Sign in on the web, and put the AxisCare Admin app on your phone (Sign In with your web login, not Activate).",
+        "Then one more spot your login doesn't fill: click your name at the bottom left > My Profile > Alert Notifications, and put your work email in the Email box. Save. Your login email is not enough. Without this one, AxisCare can't send you reports (like the Monday Scheduled Visits report) or email alerts, and Samantha can't add you to them.",
         "Watch the caregiver app video first. You'll be helping caregivers with it every day, so know what they see: clock in and out, tasks, care notes, the care plan they sign, and open shifts.",
         "AxisCare Academy has the official training courses. The Help Center has an article for almost every screen. Both need you signed in to AxisCare first. When this Academy and AxisCare's own help differ, do it the Caring Companions way and tell Samantha."
       ],
-      steps: ["Sign in to AxisCare on the web", "Install the AxisCare Admin app and Sign In", "Watch: AxisCare Caregiver App (1 minute)", "Open AxisCare Academy and find the office user courses", "Open the Help Center and search for one thing you did today"],
+      steps: ["Sign in to AxisCare on the web", "Your name (bottom left) > My Profile > Alert Notifications: add your work email and save", "Install the AxisCare Admin app and Sign In", "Watch: AxisCare Caregiver App (1 minute)", "Open AxisCare Academy and find the office user courses", "Open the Help Center and search for one thing you did today"],
       dos: ["Look it up in the Help Center before guessing", "Do it our way when the two differ"],
       donts: ["Change Admin > System Preferences (Samantha only)"]
     },
@@ -824,6 +825,7 @@ const TRACKS = [
       talk: [
         "Chat teams: Scheduling (days off, more hours, swaps; call-ins still go to the phone), Client Care & Updates (non-emergency client things), Speak to Owners. Join your teams in your own login: Chat > Teams > Other teams > Join. Answer the same day during office hours. Whoever answers first owns it.",
         "Bots: Chat > Bots > Settings. Turn on Missed Clock In/Out, Open Visits, Forms and Tasks. Leave the rest off. Install the AxisCare Admin app and Sign In with your web login.",
+        "Reports by email: AxisCare only emails reports to people who added an email under My Profile > Alert Notifications (not the login email). Do it on day 1, then tell Samantha so she can add you to the Monday Scheduled Visits report.",
         "Messaging to caregivers: 8 AM to 6 PM only, short, with names. Family texts stay with the Hub and the office line.",
         "\"I never got it\": Admin > Notifications, pick the caregiver, and see what AxisCare sent them and whether their phone and email are set up."
       ],
@@ -1087,10 +1089,10 @@ const DAY_HOURS = "12:00 to 5:00 PM";
 const DAYS = [
   // ---------- WEEK 1 ----------
   { w: 0, hours: DAY1_HOURS, title: "First day: the big picture", light: true,
-    prep: ["AxisCare office login, Hub login and the office phone ready before 10:00 AM", "A desk with the Quick card open", "One real call you can let her listen to between 12:15 and 12:45", "Tell her: today is a tour, not a test. Nobody expects her to remember it all."],
+    prep: ["AxisCare office login, Hub login and the office phone ready before 10:00 AM", "A desk with the Quick card open", "One real call you can let her listen to between 12:15 and 12:45", "Tell her: today is a tour, not a test. Nobody expects her to remember it all.", "After she adds her My Profile alert email: Samantha adds her to the Monday Scheduled Visits report (Reports > Scheduled Visit Report > Auto-run)."],
     blocks: [
       { at: "10:00 to 10:20 AM", k: "teach", who: "Samantha", t: "Welcome. Why Caring Companions exists, who's who (Samantha, Zach, Krystal, Katlin for CDS), what a care coordinator does all day, and how the next 4 weeks go.", lesson: "who-mission" },
-      { at: "10:20 to 10:45 AM", k: "do", who: "Krystal", t: "Sign in to AxisCare and the Hub. Put the AxisCare Admin app on your phone (Sign In, not Activate). Turn on your 4 bots and join the 2 chat teams.", lesson: "team-msg" },
+      { at: "10:20 to 10:45 AM", k: "do", who: "Krystal", t: "Sign in to AxisCare and the Hub. In AxisCare: your name > My Profile > Alert Notifications, add your work email and save (so you can get reports). Put the AxisCare Admin app on your phone (Sign In, not Activate). Turn on your 4 bots and join the 2 chat teams.", lesson: "team-msg" },
       { at: "10:45 to 11:15 AM", k: "teach", who: "Krystal", t: "Tour the Hub: My Work, My Week, Leads, one family's page, Referral Partners, How-to. Just look around.", lesson: "hub-tour" },
       { at: "11:15 to 11:45 AM", k: "teach", who: "Krystal", t: "Tour AxisCare: one client (notes, care plan, schedule), Care Analytics, the Automated Scheduling Center. Watch the caregiver app video together.", lesson: "axis-setup" },
       { at: "11:45 AM to 12:00 PM", k: "check", t: "Break" },
