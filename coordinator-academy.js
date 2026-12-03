@@ -383,10 +383,10 @@ const TRACKS = [
     },
     { id: "family-price", title: "What care costs (private pay)",
       talk: [
-        "Wellness Care $30 an hour, Personal Care $32, Advanced Care $34. These are based on 8 or more hours a week. Advanced Care is still non-medical.",
-        "Under 8 hours a week is $5 more an hour. A visit under 4 hours is $5 more an hour (the office approves it, staffing permitting). Both at once is $10 more.",
-        "Early Support Visits (once a month or every other week) are the regular rate plus $5 an hour, plus a one-time $99 assessment and setup.",
-        "Couples: one and a half times the rate only if both people need personal care. Otherwise the regular rate, and the other person still benefits from the cooking, cleaning and errands.",
+        "Wellness Care $30 an hour, Personal Care $32, Advanced Care $34. Every visit is at least 4 hours, at least once a week. Any weekly schedule of 4 hours or more is the regular rate, with nothing added. Advanced Care is still non-medical.",
+        "There are no visits under 4 hours. Say it like this: \"Every visit is at least four hours, at least once a week. If once a week is more than you need, our Early Support Visits are a four-hour visit once a month or every other week, at our hourly rate plus five dollars.\"",
+        "Early Support Visits (one 4-hour visit once a month or every other week) are the care level's rate plus $5 an hour, plus a one-time $99 assessment and setup.",
+        "Couples (two people in the same home): one and a half times the care level's rate, only if both people need personal care. Otherwise the regular rate, and the other person still benefits from the cooking, cleaning and errands.",
         "Visits in assisted living, rehab or the hospital use the same rates and minimums. No deposit and no long contract. The Best Price Guarantee beats a comparable written rate from a professional home care agency for a new private-pay client's first six months. Additional eligibility terms may apply."
       ],
       dos: ["Give price after their story, tied to what they need", "Mention the Best Price Guarantee when they compare"],
@@ -439,13 +439,13 @@ const TRACKS = [
     { type: "mc", q: "Two minutes into the call, Carol asks \"How much is it?\" before telling you anything. Best move?",
       opts: ["Read the rate sheet", "\"Happy to go over that. So I give you the right number, tell me a little about your mom and what's been going on.\"", "\"It depends.\""],
       a: 1, why: "Story first, price with a plan. Acknowledge the question, then earn the context." },
-    { type: "mc", q: "Mom needs 6 hours a week of personal care, in two 3-hour visits. What rate?",
-      opts: ["$32", "$37", "$42"], a: 2, why: "Personal Care $32, plus $5 for under 8 hours a week, plus $5 for visits under 4 hours = $42 (the short visits need office approval)." },
+    { type: "mc", q: "Mom needs personal care, but once a week is more than she needs. The family picks one 4-hour visit every other week. What rate?",
+      opts: ["$32", "$37", "$42"], a: 1, why: "That is an Early Support Visit: Personal Care $32 plus $5 = $37 an hour, plus a one-time $99 assessment and setup. A weekly 4-hour visit would be the plain $32." },
     { type: "mc", q: "Mr. Davis has active Medicaid and wants his niece to care for him. You say:",
       opts: ["\"Sorry, we don't take Medicaid.\"", "\"Our sister company, Caring Companions Consumer Directed Services, can help. With CDS he can hire his niece. Their number is " + CDS + ".\"", "\"Medicaid will pay us, let's book the visit.\""],
       a: 1, why: "Every Medicaid mention points to CDS." },
     { type: "order", q: "Lead follow-up timing, first to last.", items: ["Within 5 minutes", "Next day", "2 days later", "4 days later", "7 days later", "Mark Unable to reach"] },
-    { type: "rewrite", bad: "Our rates are $30-34/hr with an 8 hour minimum. Let us know if you want to move forward.",
+    { type: "rewrite", bad: "Our rates are $30-34/hr with a 4 hour minimum. Let us know if you want to move forward.",
       context: "End of a call with Tom, whose wife Jean (79, early memory loss) needs someone with her Tuesday and Thursday afternoons while he goes to dialysis. His son lives in Kansas City and helps decide.",
       model: "Tom, from what you've told me, Jean would do best with the same steady afternoons on Tuesdays and Thursdays while you're at dialysis. That's Wellness Care at $30 an hour, so two 4-hour afternoons is about $240 a week, with no deposit and no contract. I'd love to come meet you both and set it up. Would Monday at 10:00 AM or Tuesday at 1:00 PM work, and should we get your son on speaker?" }
   ]
@@ -983,7 +983,7 @@ const CALLS = [
     brief: "A caller who has already phoned other agencies.",
     persona: "You are Carol Jennings, 60, calling about your mom June (88) in Ozark, Missouri. You've already called two agencies and one quoted $28 an hour. You want 'just a few hours a week' to start, maybe one 3-hour visit on Wednesdays for housekeeping and company. You lead with price and are a bit brisk. Hidden facts: June has been lonely since her husband died in spring and stopped cooking; you are the only child and decide alone; you'd be willing to do more hours if your mom likes the caregiver. If the coordinator asks good questions, soften. If they mention the Best Price Guarantee accurately, ask how it works. Push back once: 'Why are you more than the other place?'",
     opener: "Hi, yes, I'm just calling around for prices. What's your hourly rate for a few hours a week?",
-    checks: FAMILY_CHECKS.concat(["Explained the under-8-hours and short-visit pricing honestly or offered Early Support Visits", "Mentioned the Best Price Guarantee without overpromising"]) },
+    checks: FAMILY_CHECKS.concat(["Explained honestly that every visit is at least 4 hours, at least once a week, and offered Early Support Visits if weekly is more than they need", "Mentioned the Best Price Guarantee without overpromising"]) },
   { id: "c-davis", track: "family", title: "Medicaid caller wants his niece", who: "Mr. Davis", level: "Start here",
     brief: "An older man calling about help at home.",
     persona: "You are Ray Davis, 71, in Springfield, Missouri. You have active Medicaid. You use a walker and need help with bathing and cleaning. Your niece Tasha already helps you and you want her to get paid for it. You are polite, slow-talking and a little hard of hearing; ask the coordinator to repeat once. You ask: 'Do you take Medicaid?'",
@@ -1293,11 +1293,10 @@ const DAYS = [
 const QUICK = [
   ["Office line, 24/7", OFFICE],
   ["CDS (Medicaid, self-directed)", CDS + " · caringcds.com"],
-  ["Wellness / Personal / Advanced", "$30 / $32 / $34 an hour, 8+ hours a week"],
-  ["Under 8 hours a week", "+$5 an hour"],
-  ["Visit under 4 hours", "+$5 an hour (office approves)"],
-  ["Early Support Visits", "Rate +$5 an hour, plus $99 assessment and setup"],
-  ["Couples", "1.5x only if both need personal care"],
+  ["Wellness / Personal / Advanced", "$30 / $32 / $34 an hour; every visit 4+ hours, at least once a week"],
+  ["Visits under 4 hours", "Not offered"],
+  ["Early Support Visits", "One 4-hour visit monthly or every other week: rate +$5 an hour, plus $99 assessment and setup"],
+  ["Couples", "1.5x the rate, only if both need personal care"],
   ["Call-off notice", "4 hours; 7 to 9 AM shifts by 5:00 PM the day before"],
   ["Tardy", "8 minutes or more"],
   ["Falls", "Never lift. 911 if hurt or unsure. Call the office. Incident same day."],
@@ -2334,7 +2333,7 @@ const HOUSE = [
   "Veterans may choose their caregiver; a family member or friend can apply, becomes a Caring Companions employee, and must pass background checks.",
   "Falls: caregivers never lift, even if asked; 911 if hurt or unsure; stay, keep warm; call the office; Incident in AxisCare the same day.",
   "Notes: date, initials, who, what was said, what's next. Facts, not opinions.",
-  "Rates: Wellness $30, Personal $32, Advanced $34 an hour at 8+ hours a week; under 8 hours +$5; visits under 4 hours +$5 (office approves); Early Support Visits rate +$5 plus $99 assessment and setup."
+  "Rates: Wellness $30, Personal $32, Advanced $34 an hour; every visit is at least 4 hours, at least once a week, with nothing added for any weekly schedule; no visits under 4 hours; Early Support Visits (one 4-hour visit once a month or every other week) are the rate +$5 an hour plus a one-time $99 assessment and setup; couples who both need personal care are 1.5 times the rate."
 ].join("\n");
 
 let KB = null;

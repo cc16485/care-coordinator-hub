@@ -1,9 +1,11 @@
-"""Couple care and short visits on Schedule and level (2026-10-30, Samantha: "1.5x if its for a couple who both need personal
-care, $5 additional per hour for shorter than 4 hour shift"; her answer: a flat $5 an hour on any approved visit under 4 hours).
-Proves: one client shows the plain rate; a couple who both need hands-on care shows 1.5 x the rate; a day under 4 hours shows
-$5 more an hour and says the office approves it first; the week line says so instead of a hard warning; the agreement card
-carries the couple and short-visit rates; the care plan facts say it is a couple; owners change 1.5 and $5 in Settings.
-(python3 tests/browser/visit_price_look.py)"""
+"""Couple care and Early Support Visits on Schedule and level (2026-10-30, Samantha: "1.5x if its for a couple who both need
+personal care"; 2026-12-03 her new rule: every visit is at least 4 hours, at least once a week, at the care level's rate with
+no extra for any weekly schedule; no visits under 4 hours any more; less often than weekly is Early Support Visits, a 4-hour
+visit at the rate plus $5 an hour and a one-time $99 assessment and setup).
+Proves: one client shows the plain rate; a couple who both need hands-on care shows 1.5 x the rate; one 4-hour visit a week is
+the plain rate; a day under 4 hours is not priced, it says every visit is at least 4 hours; every other week is the rate plus
+$5 and the $99 setup; the agreement card carries the couple and Early Support Visits rates; owners change 1.5, $5 and $99 in
+Settings. (python3 tests/browser/visit_price_look.py)"""
 import os, sys, json, pathlib, threading, http.server, functools
 from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -50,41 +52,44 @@ async()=>{
   ok('the couple question and the agreement\'s rule are on the screen', /Who is getting care\?/.test(q('.hv-sec[data-sec="8"]').innerText) && /1.5 × the rate/.test(q('.hv-sec[data-sec="8"]').innerText) && /sharing only household help pays the regular rate/.test(q('.hv-sec[data-sec="8"]').innerText));
   tap('visit.couple','both'); await sleep(40);
   ok('a couple who both need hands-on care: 1.5 × $32 = $48 an hour', v.couple==='both' && /Couple care rate \(1.5 × \$32\) \$48 an hour/.test(price()), price());
-  await type('visit.week.mon.from','09:00'); await type('visit.week.mon.to','13:00'); await type('visit.week.wed.from','09:00'); await type('visit.week.wed.to','12:00'); await type('visit.week.fri.from','09:00'); await type('visit.week.fri.to','13:00'); await sleep(40);
-  ok('a 3-hour Wednesday: $5 more an hour on top ($53), the office approves it first', /Wed, 3 hours \(under 4\): \+\$5 an hour \$53 an hour/.test(price()) && /only when the office approves it/.test(price()) && !/Mon,/.test(price()), price());
-  const wk=document.getElementById('hvWeekSum').innerText;
-  ok('the week line says what a short visit costs, not just "below the minimum"', /A visit under 4 hours: \$5 more an hour, with the office's OK/.test(wk) && !/Below the 4 hours a visit/.test(wk), wk);
   tap('visit.couple','no'); await sleep(40);
-  ok('one client with a short day: $37 an hour that day', /Hourly rate \$32 an hour/.test(price()) && /\$37 an hour/.test(price()), price());
-  /* 2026-11-19 (Samantha): rates are based on 8 or more hours a week; under 8 is $5 more an hour, a short visit on top makes $10,
-     and visits less often than weekly are the rate plus $5 and a one-time $99 setup */
-  ok('11 hours a week: no under-8 line', !/Under 8 hours a week/.test(price()) && !/assessment and setup/.test(price()), price());
-  await type('visit.week.fri.from',''); await type('visit.week.fri.to',''); await sleep(40);
-  ok('7 hours a week: $5 more an hour ($37), and the short day is $10 more ($42)', /Under 8 hours a week: \+\$5 an hour \$37 an hour/.test(price()) && /Wed, 3 hours \(under 4\): \+\$5 an hour \$42 an hour/.test(price()), price());
-  const wk2=document.getElementById('hvWeekSum').innerText;
-  ok('the week line says under 8 costs $5 more, not "below the minimum"', /Under 8 hours a week: \$5 more an hour/.test(wk2) && !/minimum/i.test(wk2), wk2);
-  ok('the How often question is on the screen', /How often\?/.test(q('.hv-sec[data-sec="8"]').innerText) && /based on 8 or more hours a week/.test(q('.hv-sec[data-sec="8"]').innerText));
+  await type('visit.week.mon.from','09:00'); await type('visit.week.mon.to','13:00'); await sleep(40);
+  ok('one 4-hour visit a week: the plain rate, no extra', /Hourly rate \$32 an hour/.test(price()) && !/\+\$5/.test(price()) && !/setup/.test(price()) && !/Under 8/.test(price()), price());
+  const wk1=document.getElementById('hvWeekSum').innerText;
+  ok('the week line: 4 hours a week is regular rates', /4 hours a week/.test(wk1) && /Regular rates: every visit 4 hours or more, at least once a week/.test(wk1) && !/Under 8/.test(wk1), wk1);
+  await type('visit.week.wed.from','09:00'); await type('visit.week.wed.to','12:00'); await sleep(40);
+  ok('a 3-hour Wednesday is not priced: every visit is at least 4 hours', /Hourly rate \$32 an hour/.test(price()) && !/\$37/.test(price()) && /Every visit is at least 4 hours\. Wed is shorter: make it 4 hours or more/.test(price()), price());
+  const wk=document.getElementById('hvWeekSum').innerText;
+  ok('the week line says every visit is at least 4 hours, no short-visit price', /Every visit is at least 4 hours: Wed is shorter/.test(wk) && !/office's OK/.test(wk) && !/more an hour/.test(wk), wk);
+  ok('the How often question and the new rule are on the screen', /How often\?/.test(q('.hv-sec[data-sec="8"]').innerText) && /Every visit is at least 4 hours, at least once a week/.test(q('.hv-sec[data-sec="8"]').innerText) && !/8 or more hours/.test(q('.hv-sec[data-sec="8"]').innerText));
   await type('visit.week.wed.from',''); await type('visit.week.wed.to',''); tap('visit.often','biweekly'); await sleep(40);
-  ok('every other week: the rate plus $5, and the one-time $99 setup', v.often==='biweekly' && /Every other week: \+\$5 an hour \$37 an hour/.test(price()) && /One-time assessment and setup \(visits less often than weekly\) \$99, billed with the first visit/.test(price()), price());
+  ok('every other week: Early Support Visits, the rate plus $5 ($37), and the one-time $99 setup', v.often==='biweekly' && /Early Support Visits, every other week: \+\$5 an hour \$37 an hour/.test(price()) && /One-time assessment and setup \(Early Support Visits\) \$99, billed with the first visit/.test(price()), price());
   const wk3=document.getElementById('hvWeekSum').innerText;
-  ok('the week line says less often than weekly', /4 hours, every other week/.test(wk3) && /Less often than weekly: \$5 more an hour, and a one-time \$99 setup/.test(wk3), wk3);
+  ok('the week line says Early Support Visits', /4 hours, every other week/.test(wk3) && /Early Support Visits: \$5 more an hour, and a one-time \$99 assessment and setup/.test(wk3) && !/one 4-hour visit; for more/.test(wk3), wk3);
+  await type('visit.week.fri.from','09:00'); await type('visit.week.fri.to','13:00'); await sleep(40);
+  ok('two visits every other week: says Early Support Visits are one 4-hour visit', /Early Support Visits are one 4-hour visit; for more, pick Every week/.test(document.getElementById('hvWeekSum').innerText), document.getElementById('hvWeekSum').innerText);
+  await type('visit.week.fri.from',''); await type('visit.week.fri.to',''); await sleep(40);
   q('[data-hvs="10"]').click(); await sleep(60);
   const ag0=document.getElementById('hvAgree').innerText.replace(/\s+/g,' ');
-  ok('the agreement card carries the plus $5 and the setup', /Every other week \$37 an hour \(\$5 more an hour\)/.test(ag0) && /One-time assessment and setup \$99, billed with the first visit/.test(ag0) && /every other week/.test(ag0), ag0);
+  ok('the agreement card carries the plus $5 and the setup', /Early Support Visits, every other week \$37 an hour \(\$5 more an hour\)/.test(ag0) && /One-time assessment and setup \$99, billed with the first visit/.test(ag0) && /every other week/.test(ag0), ag0);
   q('[data-hvs="8"]').click(); await sleep(60);
   tap('visit.often','weekly'); await type('visit.week.wed.from','09:00'); await type('visit.week.wed.to','12:00'); await type('visit.week.fri.from','09:00'); await type('visit.week.fri.to','13:00'); await sleep(40);
-  ok('back to every week and 11 hours: the plain rate again', /Hourly rate \$32 an hour/.test(price()) && !/Under 8/.test(price()) && !/setup/.test(price()), price());
+  ok('back to every week: the plain rate again', /Hourly rate \$32 an hour/.test(price()) && !/Early Support/.test(price()) && !/setup/.test(price()), price());
   tap('visit.couple','both'); await sleep(40);
   q('[data-hvs="10"]').click(); await sleep(60);
   const ag=document.getElementById('hvAgree').innerText.replace(/\s+/g,' ');
-  ok('the agreement card carries the couple rate and the short visits', /Couple care rate \$48 an hour \(1.5 × the rate\)/.test(ag) && /Short visits \(Wed\) \$53 an hour, with the office's OK/.test(ag), ag);
+  ok('the agreement card carries the couple rate and says a visit under 4 hours is not offered', /Couple care rate \$48 an hour \(1.5 × the rate\)/.test(ag) && /Visits under 4 hours \(Wed\) Not offered/.test(ag) && !/Short visits/.test(ag) && !/Under 8/.test(ag), ag);
   ok('the care plan facts say it is a couple', HV.factsFor(a).some(f=>f.path==='visit.couple' && f.value==='Yes'));
   await HV.close(); await sleep(50);
-  HV.settingsFill(); document.getElementById('hvSet_couple').value='1.6'; document.getElementById('hvSet_short').value='6'; document.getElementById('hvSet_few').value='7'; document.getElementById('hvSet_setup').value='120'; await HV.settingsSave(); await sleep(20);
-  ok('Settings: owners change the fewer-hours amount and the setup fee', DATA.ops_settings.visit_extras.few_fee===7 && DATA.ops_settings.visit_extras.setup_fee===120, DATA.ops_settings.visit_extras);
-  ok('Settings: owners change the couple rate and the short-visit amount', DATA.ops_settings.visit_extras.couple_x===1.6 && DATA.ops_settings.visit_extras.short_fee===6, DATA.ops_settings.visit_extras);
+  HV.settingsFill();
+  ok('Settings: no short-visit box and no hours-a-week box', !document.getElementById('hvSet_short') && !document.getElementById('hvSet_week') && /Early Support Visits \(\$ more an hour\)/.test(document.getElementById('hvSet').innerText));
+  document.getElementById('hvSet_couple').value='1.6'; document.getElementById('hvSet_few').value='7'; document.getElementById('hvSet_setup').value='120'; await HV.settingsSave(); await sleep(20);
+  ok('Settings: owners change the Early Support Visits amount and the setup fee', DATA.ops_settings.visit_extras.few_fee===7 && DATA.ops_settings.visit_extras.setup_fee===120 && !('short_fee' in DATA.ops_settings.visit_extras), DATA.ops_settings.visit_extras);
+  ok('Settings: owners change the couple rate', DATA.ops_settings.visit_extras.couple_x===1.6, DATA.ops_settings.visit_extras);
   await HV.open({ leadId:'lead_betty' }); await sleep(150); q('[data-hvs="8"]').click(); await sleep(60);
-  ok('and the visit uses them: 1.6 × $32 = $51.20, short day $57.20', /\$51.20 an hour/.test(price()) && /\$57.20 an hour/.test(price()), price());
+  ok('and the visit uses them: 1.6 × $32 = $51.20, with no short-day price', /\$51.20 an hour/.test(price()) && !/\$57.20/.test(price()), price());
+  tap('visit.often','monthly'); await sleep(40);
+  ok('once a month with the new amounts: $51.20 + $7 = $58.20 and $120 setup', /Early Support Visits, once a month: \+\$7 an hour \$58.20 an hour/.test(price()) && /\$120, billed with the first visit/.test(price()), price());
   const txt=document.getElementById('hvRoot').innerText;
   ok('no em dashes on the screens', !/—/.test(txt));
   return R;
