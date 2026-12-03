@@ -60,11 +60,11 @@
   <h2>Every Friday's payroll, step by step</h2>
   <p class="lead">Caregiver visits in AxisCare go to Viventium, get checked, and are submitted by the office. Do the steps in order each week. CDS payroll (WellSky and Empeon) is separate and not covered here.</p>
   <div class="card go" id="video">
-    <h3>Watch it first (3 minutes)</h3>
+    <h3>Watch it first (4 minutes)</h3>
     <video controls preload="metadata" playsinline poster="payroll-shots/running-payroll-poster.jpg" style="display:block;width:100%;max-width:800px;border-radius:10px;border:1px solid var(--border);background:#0D365F"><source src="payroll-shots/running-payroll.mp4" type="video/mp4"></video>
     <p class="muted" style="margin-top:6px">Samantha walks through all five steps with the real screens. The steps below say the same thing in writing.</p>
   </div>
-  <div class="toc"><a href="#video">Video</a><a href="#calendar">Calendar</a><a href="#start">Before you start</a><a href="#s1">1. Verify visits</a><a href="#s2">2. AxisCare batch</a><a href="#s3">3. Training hours</a><a href="#s4">4. Ride to Work</a><a href="#s5">5. Viventium</a><a href="#rules">Pay rules</a><a href="#wrong">When something looks wrong</a></div>
+  <div class="toc"><a href="#video">Video</a><a href="#calendar">Calendar</a><a href="#start">Before you start</a><a href="#s1">1. Verify visits</a><a href="#s2">2. AxisCare batch</a><a href="#s3">3. Training hours</a><a href="#s4">4. Deductions</a><a href="#s5">5. Viventium</a><a href="#rules">Pay rules</a><a href="#wrong">When something looks wrong</a></div>
 
   <div class="card rule" id="calendar">
     <h3>The weekly payroll calendar</h3>
@@ -72,7 +72,7 @@
     <div class="scroll"><table>
       <tr><th>Day</th><th>What to do</th><th>Where</th></tr>
       <tr><td>Monday</td><td>Step 1: fix and verify every visit from last week</td><td>AxisCare</td></tr>
-      <tr><td>Tuesday</td><td>Step 2: payroll batch and Viventium file. Steps 3 and 4: training hours and Ride to Work rides</td><td>AxisCare, Training Platform</td></tr>
+      <tr><td>Tuesday</td><td>Step 2: payroll batch and Viventium file. Steps 3 and 4: training hours, Ride to Work rides and Tapcheck repayments</td><td>AxisCare, Training Platform</td></tr>
       <tr><td>Wednesday by 12:00 PM Central</td><td>Step 5: review and submit</td><td>Viventium</td></tr>
       <tr><td>Wednesday 2:00 PM Central</td><td>Viventium's deadline</td><td></td></tr>
       <tr><td>Friday</td><td>Payday (check date)</td><td></td></tr>
@@ -146,7 +146,7 @@
   </div>
 
   <div class="card go" id="s4">
-    <h3>Step 4: Ride to Work deductions</h3>
+    <h3>Step 4: Deductions (Ride to Work and Tapcheck)</h3>
     <p style="margin-bottom:8px">When the office books a Ride to Work Uber to or from work, the caregiver pays $10 from their next paycheck. They agreed by replying YES first.</p>
     <ol>
       <li>In AxisCare, look up last week's Ride to Work notes on caregivers (date, client, fare, the $10, the YES screenshot).</li>
@@ -155,6 +155,17 @@
       <li>Keep the list for Step 5. Save each YES with the payroll record.</li>
     </ol>
     <p class="muted">Never take out more than the fare.</p>
+    <h3 style="margin-top:16px">Tapcheck repayments</h3>
+    <p style="margin-bottom:8px">Caregivers who took early pay through Tapcheck pay it back on their next paycheck. Tapcheck tells us the amounts every week.</p>
+    <ol>
+      <li>Look for the email from <b>alerts@tapcheck.com</b> (it comes Monday morning).
+        <ul>
+          <li>"No Tapcheck Deductions for Upcoming Check Date": nothing to take out this week.</li>
+          <li>"Tapcheck Deduction Export Processed": open the attached CSV (Employee ID, First Name, Last Name, Check Date, Amount). The same list is in the Tapcheck Admin portal, https://appemployer.tapcheck.com, under the Deduction Report.</li>
+        </ul></li>
+      <li>Write down each caregiver and amount for Step 5.</li>
+      <li>Never skip or change a Tapcheck amount. It's money the caregiver already received.</li>
+    </ol>
   </div>
 
   <div class="card go" id="s5">
@@ -168,7 +179,7 @@
       <li>Click <b>START PAYROLL</b> (if it was already started, click <b>EDIT PAYROLL</b>).</li>
       <li>Click <b>Import</b> (upper right), then <b>Import Payroll</b>. Pick the AxisCare import format, upload the Viventium file from Step 2, and click <b>IMPORT</b>. A green bar means it worked; a red bar means click <b>VIEW DETAILS</b> and fix what it says.</li>
       <li>Add the training hours from Step 3: earning code <b>OR Orientation / Training</b>, the hours, at $15.00 an hour.</li>
-      <li>Add the Ride to Work deductions from Step 4: deduction <b>MISC Misc Deduction</b> (RIDE once Viventium sets it up), $10 per ride.</li>
+      <li>Add the deductions from Step 4. Ride to Work: deduction <b>MISC Misc Deduction</b> (RIDE once Viventium sets it up), $10 per ride. Tapcheck: deduction <b>INSTPAY On Demand Pay Reimbursement</b>, the exact amount from Tapcheck's CSV. If a Tapcheck amount is already on the caregiver's row, check it matches and don't add it twice.</li>
       <li>Check for the problems listed below: $10 or $0 rates, missing shifts, holiday and overtime lines.</li>
       <li>Click <b>REVIEW PAYROLL</b>. Check total gross pay and each caregiver's hours against the AxisCare batch total.</li>
       <li>Click <b>SUBMIT PAYROLL</b>. Viventium then does <b>PROCESS PAYROLL</b>.</li>
@@ -188,6 +199,7 @@
       <tr><td>Training</td><td>$15.00 an hour for orientation hours.</td><td>OR Orientation / Training</td></tr>
       <tr><td>Live-in</td><td>Daily rate (set up in August at $250 a day; confirm with Samantha before using).</td><td>Live in</td></tr>
       <tr><td>Ride to Work</td><td>$10 per ride to or from work, only with the caregiver's YES.</td><td>MISC, until RIDE is set up</td></tr>
+      <tr><td>Tapcheck</td><td>Take back exactly what Tapcheck's weekly CSV says (early pay the caregiver already received). Never skip or change it.</td><td>INSTPAY On Demand Pay Reimbursement</td></tr>
       <tr><td>Minimum wage</td><td>No week may drop below $15.00 an hour after deductions: (gross pay minus Ride to Work deductions) divided by hours. If it would, take less.</td><td></td></tr>
     </table></div>
   </div>

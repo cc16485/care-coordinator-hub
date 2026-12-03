@@ -17,7 +17,7 @@ idx = open(os.path.join(ROOT, 'index.html')).read()
 ck('hub: SOPs Procedures lists the payroll page under Office', "id:'page_payroll', moment:'office'" in idx and "page:'payroll.html'" in idx)
 NEED = ['Visit Verification', 'LOAD VISITS', 'New Payroll Batch', 'All paid', 'CREATE PAYROLL BATCH', 'Download Viventium',
         'Payroll Export', 'Export for Viventium', 'START PAYROLL', 'Import Payroll', 'REVIEW PAYROLL', 'SUBMIT PAYROLL',
-        'Monday to Sunday', 'Wednesday at 2:00 PM Central', 'Never delete or undo a batch', 'OR Orientation / Training', '$15.00']
+        'Monday to Sunday', 'Wednesday at 2:00 PM Central', 'Never delete or undo a batch', 'OR Orientation / Training', '$15.00', 'Tapcheck repayments', 'INSTPAY On Demand Pay Reimbursement', 'alerts@tapcheck.com']
 with sync_playwright() as p:
     for eng in ('chromium', 'webkit'):
         b = getattr(p, eng).launch()
