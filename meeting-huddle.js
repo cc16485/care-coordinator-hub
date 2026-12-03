@@ -41,7 +41,11 @@
   }
   const dayWord = d => d ? new Date(d.slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }) : '';
   const clock = s => { const m = /(\d{1,2}):(\d{2})/.exec(String(s || '').slice(11)); if(!m) return ''; let h = +m[1]; const ap = h < 12 ? 'AM' : 'PM'; h = h % 12 || 12; return h + ':' + m[2] + ' ' + ap; };
-  const inWin = (d, w) => !!d && String(d).slice(0, 10) >= w[0] && String(d).slice(0, 10) <= w[1];
+  /* a date as YYYY-MM-DD: ISO strings as they are; dates written in words ("Wednesday, October 28, 2026 3:30 PM", how the
+     Hub stores assessment times) are read as Central dates. Anything unreadable is no date. */
+  const ymd = d => { const s = String(d || '').trim(); if(!s) return ''; if(/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+    const t = Date.parse(s.replace(/^[A-Za-z]+,\s*/, '').replace(/\s+at\s+/i, ' ')); return isNaN(t) ? '' : new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }); };
+  const inWin = (d, w) => { const x = ymd(d); return !!x && x >= w[0] && x <= w[1]; };
 
   /* ---------------------------------------------- the server call ---------------------------------------------- */
   async function week(from, to, ask){
@@ -65,6 +69,9 @@
     tick: 'Something else (the owner ticks Done)',
   };
   const isCommit = i => i && !i.archived_at && i.category === 'Meeting action' && i.measure;
+  /* the people at these meetings: My Team minus the CDS evening desk (her CDS work stays separate, 2026-12-02) */
+  const team = () => { const all = (window.SUB && SUB.people()) || [];
+    try{ const ev = new Set((roleEveryone() || []).filter(s => s && s.shift === 'evening').map(s => String(s.email || '').toLowerCase())); return all.filter(p => !ev.has(p.email)); }catch(e){ return all; } };
   /** What the Hub can tell about one commitment. now = {caregivers, clients} checks from huddle-week since it was made,
       next = this 14 days' open list, ops = DATA.ops_items. Returns {state: done|partly|open|tick, now: words} */
   function judge(c, now, next, ops){
@@ -100,7 +107,7 @@
     return {
       leads_active: active.length,
       leads_new: leads.filter(l => inWin(l.created_at, w.week)).length,
-      assessments: leads.filter(l => inWin(l.assessment_at, ahead)).length,
+      assessments: leads.filter(l => inWin(l.assessment_at, ahead)).length + (D.care_assessments || []).filter(a => a && !a.lead_id && inWin(a.visit_date, ahead)).length,
       starts_ahead: leads.filter(l => inWin(l.desired_start, ahead) && l.status !== 'Lost').length,
       callins: ev.filter(e => e.type === 'callin').length, tardies: ev.filter(e => e.type === 'tardy').length, ncns: ev.filter(e => e.type === 'ncns').length,
       concerns: ops.filter(i => i.kind === 'client_issue').length,
@@ -114,9 +121,11 @@
         .gte('created_at', add(w.week[0], -60) + 'T00:00:00');
       if(error) throw error;
       const rows = data || [];
-      return { ok: true, applied: rows.filter(r => inWin(r.created_at, w.week)).length, offers: rows.filter(r => inWin(r.offer_sent_at, w.week)).length,
+      return { ok: true, pipeline_new: rows.filter(r => r.status === 'new' || r.status === 'partial').length, pipeline_offer: rows.filter(r => r.status === 'offer').length,
+        applied: rows.filter(r => inWin(r.created_at, w.week)).length, offers: rows.filter(r => inWin(r.offer_sent_at, w.week)).length,
         hired: rows.filter(r => inWin(r.hired_at, w.week)).length,
-        recent_hires: rows.filter(r => r.hired_at && r.axiscare_id && String(r.hired_at).slice(0, 10) >= add(chiToday(), -45)).map(r => ({ ax: String(r.axiscare_id), name: r.first_name || '' })) };
+        recent_hires: rows.filter(r => r.hired_at && r.axiscare_id && String(r.hired_at).slice(0, 10) >= add(chiToday(), -45)).map(r => ({ ax: String(r.axiscare_id), name: r.first_name || '' })),
+        no_ax: rows.filter(r => r.hired_at && !r.axiscare_id && String(r.hired_at).slice(0, 10) >= add(chiToday(), -45)).map(r => r.first_name || '').filter(Boolean) };
     }catch(e){ return { ok: false }; }
   }
 
@@ -194,6 +203,90 @@
       return row(p, c.summary || '', who + (c.due ? ' · due ' + dayWord(c.due) : '') + ' · ' + (MEASURES[c.measure.kind] || ''), j.now, act);
     }).join('');
   }
+  /* ---------------- NEW FAMILIES AND NEW STARTS (her word 2026-12-03: "I want leads and new starts to be a big thing") ----------------
+     Every active lead that needs a move, most urgent first: a follow-up that is late, then hot, then newest. Families who said yes and
+     haven't started, and who started or was lost last week. Each row opens the lead. */
+  const days = d => { const x = ymd(d); return x ? Math.round((Date.parse(chiToday() + 'T12:00:00Z') - Date.parse(x + 'T12:00:00Z')) / 864e5) : null; };
+  /* lead_temp is a record {v: 'hot'|'warm'|'cold', by, at, why} since 2026-11-27, a plain word on older leads */
+  const leadTemp = l => { const t = l && l.lead_temp; return String(t && typeof t === 'object' ? (t.v || '') : (t || '')).toLowerCase(); };
+  const tries = l => Math.max(Array.isArray(l.contact_events) ? l.contact_events.length : 0, Number(l.contact_attempts) || 0);
+  const leadName = l => l.client_name || [l.client_first_name, l.client_last_name].filter(Boolean).join(' ') || [l.first_name, l.last_name].filter(Boolean).join(' ') || 'A family';
+  function growth(w){
+    const D = (typeof DATA !== 'undefined' && DATA) || {};
+    const leads = (typeof leadsCounted === 'function' ? leadsCounted() : (D.leads || [])).filter(l => l && !l.archived);
+    const active = leads.filter(l => l.status !== 'Converted' && l.status !== 'Lost');
+    const late = l => { const f = ymd(l.follow_up_due); return !!f && f < chiToday(); };
+    const temp = l => leadTemp(l);
+    const rank = l => (late(l) ? 0 : 3) + (temp(l) === 'hot' ? 0 : temp(l) === 'warm' ? 1 : 2);
+    const list = active.slice().sort((a, b) => rank(a) - rank(b) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
+    const yes = active.filter(l => l.said_yes_at);
+    /* HOW FAST AND HOW OFTEN (her word 2026-12-03: "a big issue is us not being aggressive enough with initial contact and
+       following up on leads"). Team numbers only, never a ranking. First try = first_human_attempt_at vs created_at; a lead the
+       office made from a call the family placed has its call before the lead, so it counts as within 5 minutes. */
+    const fresh = leads.filter(l => inWin(l.created_at, [add(chiToday(), -30), chiToday()]));
+    const tried = fresh.filter(l => l.first_human_attempt_at);
+    const mins = l => (Date.parse(l.first_human_attempt_at) - Date.parse(l.created_at)) / 6e4;
+    const speed = { n: fresh.length, within5: tried.filter(l => mins(l) <= 5).length, over60: tried.filter(l => mins(l) > 60).length, never: fresh.filter(l => !l.first_human_attempt_at && l.status !== 'Lost').length,
+      reached24: fresh.filter(l => l.first_human_contact_at && (Date.parse(l.first_human_contact_at) - Date.parse(l.created_at)) <= 864e5).length,
+      noNext: active.filter(l => !ymd(l.follow_up_due)).length, notReached: active.filter(l => !l.first_human_contact_at && !l.last_contacted_at).length,
+      quiet3: active.filter(l => { const d = days(l.last_contacted_at); return d == null || d >= 3; }).length };
+    return { active, list, speed, late: active.filter(late).length, hot: active.filter(l => temp(l) === 'hot').length, yes,
+      new_week: leads.filter(l => inWin(l.created_at, w.week)), started: leads.filter(l => inWin(l.converted_at, w.week)), lost: leads.filter(l => inWin(l.lost_at, w.week)) };
+  }
+  function growthHtml(g){
+    const btn = (t, js) => '<button class="secondary" style="padding:4px 10px;font-size:12.5px;" onclick="' + js + '">' + esc(t) + '</button>';
+    let h = '<div class="mh-tiles">' + tile('Active leads', g.active.length, g.hot + ' hot') + tile('New last week', g.new_week.length, '')
+      + tile('Said yes, not started', g.yes.length, 'start these first') + tile('Started last week', g.started.length, g.lost.length + ' lost') + tile('Follow-ups late', g.late, g.late ? 'call today' : 'none late') + '</div>';
+    const sp = g.speed, pct = (a, b) => b ? Math.round(a / b * 100) + '%' : null;
+    h += '<div class="mh-w" style="margin:12px 0 4px;font-weight:700;">How fast and how often we reach them (last 30 days, the whole team)</div><div class="mh-tiles">'
+      + tile('First try within 5 minutes', pct(sp.within5, sp.n), sp.within5 + ' of ' + sp.n + ' new families · goal 100%')
+      + tile('Waited over an hour', sp.over60, sp.never ? sp.never + ' never tried yet' : '')
+      + tile('Talked with them within a day', pct(sp.reached24, sp.n), sp.reached24 + ' of ' + sp.n)
+      + tile('Open, no word in 3+ days', sp.quiet3, sp.notReached + ' never reached · ' + sp.noNext + ' with no next step') + '</div>';
+    if(g.yes.length) h += '<div class="mh-w" style="margin:10px 0 4px;font-weight:700;">Said yes: get them started</div>' + g.yes.slice(0, 6).map(l =>
+      row(pill('partly', 'Yes'), leadName(l), [l.assigned_coordinator || 'no owner', l.desired_start ? 'wants to start ' + (dayWord(ymd(l.desired_start)) || l.desired_start) : 'start date not set', days(l.said_yes_at) != null ? 'said yes ' + days(l.said_yes_at) + ' days ago' : ''].filter(Boolean).join(' · '), '',
+        btn('Open lead', "MH.lead('" + esc(l.id) + "')"))).join('');
+    h += '<div class="mh-w" style="margin:10px 0 4px;font-weight:700;">Next moves, most urgent first</div>' + (g.list.filter(l => !l.said_yes_at).slice(0, 8).map(l => {
+      const f = ymd(l.follow_up_due), lt = f && f < chiToday(), t = leadTemp(l);
+      const p = lt ? pill('open', 'Late') : t === 'hot' ? pill('partly', 'Hot') : !l.last_contacted_at && !l.first_human_contact_at ? pill('open', 'Not reached') : pill('nt', t ? t[0].toUpperCase() + t.slice(1) : 'New');
+      const lc = days(l.last_contacted_at);
+      return row(p, leadName(l), [l.status || 'New', l.assigned_coordinator || 'no owner', lc != null ? 'last talked ' + (lc === 0 ? 'today' : lc + ' days ago') : 'not reached yet', tries(l) + ' tries', f ? 'follow-up ' + dayWord(f) + (lt ? ' (late)' : '') : 'no next step set'].join(' · '), '',
+        btn('Open lead', "MH.lead('" + esc(l.id) + "')"));
+    }).join('') || '<div class="mh-w">No active leads.</div>');
+    if(g.lost.length) h += '<div class="mh-w" style="margin:6px 0;">Lost last week: ' + g.lost.map(l => esc(leadName(l)) + (l.lost_reason ? ' (' + esc(l.lost_reason) + ')' : '')).join(', ') + '</div>';
+    return h;
+  }
+  /* ---------------- WHAT WE NEED TO HIRE FOR (her word 2026-12-03: "what we need to be hiring for, find the gaps, be proactive") ----------------
+     From AxisCare: the open visits in the next 14 days by time of day and weekend, clients who keep coming up open (they need a
+     regular caregiver), and the hours above 40 this week (overtime is a hiring gap too). Then the applicant pipeline against it. */
+  const hrsOf = v => { const a = Date.parse(String(v.start).replace(' ', 'T')), b = Date.parse(String(v.end).replace(' ', 'T')); return isFinite(a) && isFinite(b) && b > a ? (b - a) / 36e5 : 0; };
+  function bucket(v){ const hh = +String(v.start).slice(11, 13), wk = [0, 6].includes(dow(v.date));
+    return (wk ? 'Weekend ' : 'Weekday ') + (hh >= 21 || hh < 5 ? 'overnights' : hh < 12 ? 'mornings' : hh < 17 ? 'afternoons' : 'evenings'); }
+  function gaps(n, a){
+    if(!n) return null;
+    const by = {}; let open = 0;
+    n.open_list.forEach(v => { const h = hrsOf(v); open += h; const b = bucket(v); by[b] = (by[b] || 0) + h; });
+    const per = {}; n.open_list.forEach(v => { if(v.client_id) per[v.client_id] = per[v.client_id] || { name: v.client, n: 0, hrs: 0 }; if(v.client_id){ per[v.client_id].n++; per[v.client_id].hrs += hrsOf(v); } });
+    const regular = Object.values(per).filter(c => c.n >= 2).sort((x, y) => y.hrs - x.hrs);
+    const ot = a ? a.over_40.reduce((s, c) => s + (c.hours - 40), 0) : null;
+    const weekly = Math.round(open / 2 + (ot || 0));
+    return { open: Math.round(open), by: Object.entries(by).sort((x, y) => y[1] - x[1]), regular, ot: ot == null ? null : Math.round(ot), weekly };
+  }
+  function gapsHtml(gp, r){
+    if(!gp) return row(pill('nt', '?'), 'Hiring gaps', UNK);
+    const top = gp.by.slice(0, 2).map(([b]) => b.toLowerCase());
+    let h = '<div class="mh-tiles">' + tile('Open hours, next 14 days', gp.open, gp.by.length ? 'most: ' + top.join(', ') : 'none open')
+      + tile('Hours over 40 this week', gp.ot, 'overtime is a hiring gap too') + tile('Hire for about', gp.weekly + ' h a week', 'open hours a week plus overtime')
+      + tile('In the pipeline', r.ok ? r.pipeline_new + ' new · ' + r.pipeline_offer + ' offers' : null, 'applicants, last 60 days') + '</div>';
+    if(gp.by.length) h += '<div class="mh-w" style="margin:10px 0 4px;font-weight:700;">Where the open hours are</div>' + gp.by.map(([b, hr]) =>
+      row(pill(hr >= 8 ? 'open' : 'partly', Math.round(hr) + ' h'), b, '')).join('');
+    if(gp.regular.length) h += '<div class="mh-w" style="margin:10px 0 4px;font-weight:700;">Clients who need a regular caregiver</div>' + gp.regular.slice(0, 6).map(c =>
+      row(pill('open', c.n + ' open'), c.name || 'Client', Math.round(c.hrs) + ' hours open in the next 14 days')).join('');
+    const say = gp.weekly <= 0 ? 'No gap right now: keep the pipeline warm.'
+      : 'Hire for about ' + gp.weekly + ' hours a week' + (top.length ? ', mostly ' + top.join(' and ') : '') + (r.ok && r.pipeline_new + r.pipeline_offer < 3 ? '. The pipeline is thin: post for those shifts this week.' : '.');
+    return h + '<div style="margin:8px 0 2px;font-size:14px;"><b>' + esc(say) + '</b></div>';
+  }
+
   function render(){
     if(!S.kind) return;
     const d = S.data, w = S.w; if(!d){ return; }
@@ -206,7 +299,7 @@
     if(S.kind === 'monday'){
       html += sec("1 · Last week's commitments", 5) + commitRows(openCommits);
       html += sec('2 · Last week at a glance') + '<div class="mh-tiles">'
-        + tile('Hours of care', m ? m.hours : null, [p && m ? diff(m.hours, p.hours, ' hours') : '', m && m.live_in_hours ? m.live_in_hours + ' of them live-in' : ''].filter(Boolean).join(' · '))
+        + tile('Hours of care', m ? Math.round(m.hours) : null, [p && m ? diff(Math.round(m.hours), Math.round(p.hours), ' hours') : '', m && m.live_in_hours ? Math.round(m.live_in_hours) + ' of them live-in' : ''].filter(Boolean).join(' · '))
         + tile('Active clients', m ? m.active_clients : null, p && m ? diff(m.active_clients, p.active_clients, '') : '')
         + tile('Visits covered', m && m.covered_pct != null ? m.covered_pct + '%' : null, m ? m.open + ' open' : '')
         + tile('Call-offs · late', h.callins + ' · ' + h.tardies, 'no call no shows: ' + h.ncns) + '</div>';
@@ -216,36 +309,47 @@
             '<button class="secondary" style="padding:4px 10px;font-size:12.5px;" onclick="MH.go(\'coverage\')">Open coverage</button>') : row(pill('nt', '?'), 'Unfilled visits', UNK))
         + (a ? row(pill(a.over_40.length ? 'partly' : 'done', String(a.over_40.length)), 'Caregivers headed past 40 hours this week',
             a.over_40.map(c => c.name + ' ' + Math.round(c.hours) + ' h').join(' · ') || 'nobody') : row(pill('nt', '?'), 'Caregivers headed past 40 hours', UNK));
-      html += sec('4 · New families and recruiting', 10)
-        + row(pill('nt', String(h.leads_active)), 'Active leads · ' + h.leads_new + ' new last week · ' + h.assessments + ' assessments in the next 14 days',
-            h.starts_ahead + ' families hoping to start in the next 14 days', '', '<button class="secondary" style="padding:4px 10px;font-size:12.5px;" onclick="MH.go(\'leadsstarts\')">Open leads</button>')
-        + (r.ok ? row(pill('nt', String(r.applied)), 'Applications last week · ' + r.offers + ' offers · ' + r.hired + ' hired',
-            readyWords(), '', '<button class="secondary" style="padding:4px 10px;font-size:12.5px;" onclick="MH.go(\'applicants\')">Open applicants</button>') : row(pill('nt', '?'), 'Recruiting', UNK));
-      html += sec('5 · Concerns', 5) + row(pill(h.concerns ? 'partly' : 'done', String(h.concerns)), 'Open client concerns · ' + (h.checkins_due == null ? 'check-ins due ' + UNK : h.checkins_due + ' check-ins due this week'),
+      html += sec('4 · New families and new starts', 12) + growthHtml(growth(w))
+        + (h.assessments ? row(pill('nt', String(h.assessments)), h.assessments + ' assessments booked in the Hub for the next 14 days', '') : row(pill('nt', 'AxisCare'), 'Assessments', 'Home Visits are booked in AxisCare; none are booked in the Hub'));
+      html += sec('5 · What we need to hire for', 8) + gapsHtml(gaps(n, a), r)
+        + (r.ok ? row(pill('nt', String(r.applied)), 'Applications last week · ' + r.offers + ' offers · ' + r.hired + ' hired', readyWords(), '',
+            '<button class="secondary" style="padding:4px 10px;font-size:12.5px;" onclick="MH.go(\'applicants\')">Open applicants</button>') : row(pill('nt', '?'), 'Recruiting', UNK));
+      html += sec('6 · Concerns', 5) + row(pill(h.concerns ? 'partly' : 'done', String(h.concerns)), 'Open client concerns · ' + (h.checkins_due == null ? 'check-ins due ' + UNK : h.checkins_due + ' check-ins due this week'),
         'each opens its own Hub card', '', '<button class="secondary" style="padding:4px 10px;font-size:12.5px;" onclick="MH.go(\'mywork\')">Open My Work</button>');
-      html += sec("6 · This week's commitments", 5) + addForm();
+      html += sec("7 · This week's commitments", 5) + addForm();
     } else {
       html += sec("1 · Monday's commitments so far", 5) + commitRows(openCommits);
       html += sec('2 · Weekend ready, ' + dayWord(w.weekend[0]) + ' to ' + dayWord(w.weekend[1]), 5) + '<div class="mh-tiles">'
         + tile('Weekend visits', we ? we.visits : null, we ? we.covered + ' covered' : '')
         + tile('Still open', we ? we.open : null, we && we.open ? 'see the list below' : '')
-        + tile('Hours this week so far', m ? m.hours : null, m ? m.active_clients + ' clients' : '') + '</div>';
+        + tile('Hours this week so far', m ? Math.round(m.hours) : null, m ? m.active_clients + ' clients' : '') + '</div>';
       html += sec('3 · Where Samantha may need to jump in', 5) + jumpRows(we);
       html += '<div class="mh-w" style="margin:2px 0 8px;">This list is also on Samantha\'s Start My Day page all weekend.</div>';
-      html += sec('4 · Handoff', 5) + addForm('Unfinished work: what, who owns it next, by when');
+      { const g = growth(w);
+        html += sec('4 · New starts coming up', 5) + (g.yes.length ? g.yes.slice(0, 6).map(l => row(pill('partly', 'Yes'), leadName(l),
+            [l.assigned_coordinator || 'no owner', l.desired_start ? 'wants to start ' + (dayWord(ymd(l.desired_start)) || l.desired_start) : 'start date not set'].join(' · '), '',
+            '<button class="secondary" style="padding:4px 10px;font-size:12.5px;" onclick="MH.lead(\'' + esc(l.id) + '\')">Open lead</button>')).join('')
+          : row(pill('nt', '0'), 'No family has said yes and is waiting to start', g.late ? g.late + ' lead follow-ups are late: call them before the weekend' : ''))
+          + (g.late && g.yes.length ? row(pill('open', String(g.late)), 'Lead follow-ups late', 'call them before the weekend', '', '<button class="secondary" style="padding:4px 10px;font-size:12.5px;" onclick="MH.go(\'leadsstarts\')">Open leads</button>') : ''); }
+      html += sec('5 · Handoff', 5) + addForm('Unfinished work: what, who owns it next, by when');
     }
     html += '<div class="mh-sec">Who was here</div><div style="display:flex;gap:12px;flex-wrap:wrap;">'
-      + ((window.SUB && SUB.people()) || []).map(pp => '<label style="display:flex;gap:5px;align-items:center;font-size:13.5px;"><input type="checkbox" class="mhAtt" value="' + esc(pp.email) + '" style="width:auto;margin:0;">' + esc(pp.name) + '</label>').join('')
+      + team().map(pp => '<label style="display:flex;gap:5px;align-items:center;font-size:13.5px;"><input type="checkbox" class="mhAtt" value="' + esc(pp.email) + '" style="width:auto;margin:0;">' + esc(pp.name) + '</label>').join('')
       + '</div><textarea id="mhNotes" rows="3" placeholder="Notes and decisions" style="width:100%;margin-top:10px;"></textarea>'
       + '<div style="display:flex;gap:8px;margin-top:12px;"><button class="primary" onclick="MH.log()">Log this ' + (S.kind === 'friday' ? 'wrap-up' : 'huddle') + '</button><button class="secondary" onclick="MH.close()">Close without logging</button></div>';
     shell(html);
   }
   function readyWords(){
     const d = S.data, r = d.rec, t = W(d.checks);
-    if(!r.ok || !r.recent_hires.length) return 'no one hired in the last 45 days is waiting';
-    if(!t) return 'hired in the last 45 days: ' + r.recent_hires.length + ' (first shifts ' + UNK + ')';
-    const waiting = r.recent_hires.filter(x => !(t.checks.caregivers[x.ax] && t.checks.caregivers[x.ax].visits > 0));
-    return waiting.length ? waiting.length + ' hired, no visit in the last 16 days: ' + waiting.map(x => x.name).filter(Boolean).join(', ') : 'everyone hired in the last 45 days has worked';
+    if(!r.ok) return 'first shifts ' + UNK;
+    const parts = [], noAx = r.no_ax || [];
+    if(r.recent_hires.length){
+      if(!t) parts.push(r.recent_hires.length + ' hired in the last 45 days (first shifts ' + UNK + ')');
+      else { const waiting = r.recent_hires.filter(x => !(t.checks.caregivers[x.ax] && t.checks.caregivers[x.ax].visits > 0));
+        parts.push(waiting.length ? waiting.length + ' hired, no visit in the last 16 days: ' + waiting.map(x => x.name).filter(Boolean).join(', ') : 'everyone hired in the last 45 days with an AxisCare number has a visit'); }
+    }
+    if(noAx.length) parts.push(noAx.length + ' hired with no AxisCare number yet, so first shifts can\'t be checked: ' + noAx.join(', '));
+    return parts.join(' · ') || 'no one hired in the last 45 days';
   }
   function jumpRows(we){
     const d = S.data, out = [];
@@ -258,7 +362,7 @@
     return out.length ? out.join('') : row(pill('done', 'Clear'), 'Nothing needs Samantha this weekend', 'every weekend visit has a caregiver');
   }
   function addForm(ph){
-    const ppl = (window.SUB && SUB.people()) || [];
+    const ppl = team();
     const n = W(S.data.next);
     const clients = n ? [...new Map(n.open_list.map(v => [v.client_id, v.client])).entries()] : [];
     const hires = S.data.rec.ok ? S.data.rec.recent_hires : [];
@@ -320,8 +424,9 @@
     try{ if(typeof tmOpen === 'function') tmOpen(); }catch(e){}
   }
   function go(tab){ close(); try{ switchTab(tab); }catch(e){} }
+  function lead(id){ close(); try{ if(typeof openLeadProfile === 'function') openLeadProfile(id); else if(typeof openLeadModal === 'function') openLeadModal(id); else switchTab('leadsstarts'); }catch(e){ try{ switchTab('leadsstarts'); }catch(x){} } }
 
   window.MH = { open, close, refresh: async () => { if(!S.kind) return; S.data = null; shell(head() + '<div class="field-note" style="padding:20px 0;">Refreshing…</div>'); await load(); render(); },
-    addCommit, done, log, go, kindChange,
-    T: { windows, judge, mondayOf, add, MEASURES, isCommit, clock } };
+    addCommit, done, log, go, lead, kindChange,
+    T: { windows, judge, mondayOf, add, MEASURES, isCommit, clock, ymd, gaps, bucket, growth } };
 })();
