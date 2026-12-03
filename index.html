@@ -7977,7 +7977,9 @@ async function resolveMe(){
      always answer no. Applied once now and again when the answer is known. */
   ccApplyRoleUi();
   // The evening coordinator's work lives in Start of Care — land them there.
-  if(ME.shift==='evening' && !window._landedOnce){ window._landedOnce=true; switchTab('soc'); }
+  /* 2026-12-03 (Katlin: Recruit & Onboard jumped to Clients by itself): the Hub loads for a while, and if she had
+     already clicked somewhere this landing pulled her away. Only land when she is still on the first screen. */
+  if(ME.shift==='evening' && !window._landedOnce){ window._landedOnce=true; if(activeTab==='mywork') switchTab('soc'); }
 
   /* ---- Operating layer, build 4. Additive only. ------------------------
      ME.shift above is still set by the exact expression it always was, and
