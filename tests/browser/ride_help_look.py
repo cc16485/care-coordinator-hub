@@ -1,6 +1,6 @@
 """ride-help.html, SOPs > Ride to Work (2026-12-02, her ask: set up Uber for Business and link it in the Hub with instructions).
 A reading page, nothing saved. Chromium AND WebKit at 360px and 1024px: the Uber link opens business.uber.com in a new tab;
-to/from work says $10 and YES first, for work says free; the $15.00 payroll check shows; the YES text copies; no em dashes;
+to/from work says $10 and YES first, no Uber between clients or for errands; the $15.00 payroll check shows; the YES text copies; no em dashes;
 no "pick up another caregiver" (her word 12-02: we don't offer it); nothing wider than the screen; no page errors.
 Hub wiring: index.html has the SOPs pill, the frame loads ride-help.html?in=hub, and #ride-to-work is an alias.
 python3 tests/browser/ride_help_look.py"""
@@ -34,7 +34,7 @@ with sync_playwright() as p:
             ck(tag + ': the Uber link opens business.uber.com in a new tab', a.get_attribute('href') == 'https://business.uber.com' and a.get_attribute('target') == '_blank')
             t = pg.inner_text('main')
             ck(tag + ': to or from work is $10 and YES first', '$10 from pay' in t and 'before' in t and 'YES' in t)
-            ck(tag + ': for work is free', 'Free' in t and 'Between two clients' in t)
+            ck(tag + ': no Uber between clients or for errands', "We don't book Uber between clients" in t and 'Free' not in t)
             ck(tag + ': the $15.00 payroll check shows', '$15.00 an hour' in t and 'never from overtime pay' in t)
             ck(tag + ': it says ride help is our call, about 10 miles, $30 cap', "office's discretion" in t and 'about 10 miles' in t and '$30' in t and 'Samantha or Zach decides' in t)
             ck(tag + ': no em dashes', '—' not in t)
