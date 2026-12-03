@@ -57,9 +57,9 @@ STUB = r"""
     else week=wk({ visits:120, covered:118, open:2, covered_pct:98.3, hours: body.from<ymd(-13)?520.4:532.37, live_in_hours: body.from<ymd(-13)?0:144.2, active_clients:24, over_40:[{ id:'619', name:'Ada Test', hours:46 }] });
     return new Response(JSON.stringify({ ok:true, from:body.from, to:body.to, week }),{status:200});
   };
-  W.__DATA_FAKE=({ leads:[ { id:'l1', status:'New', created_at:ymd(-4)+'T09:00:00', client_name:'Late Lead', follow_up_due:ymd(-2), lead_temp:'warm', assessment_at:new Date(Date.now()+2*864e5).toLocaleString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Chicago'}) },
+  W.__DATA_FAKE=({ leads:[ { id:'l1', status:'New', created_at:ymd(-4)+'T09:00:00', first_human_attempt_at:ymd(-4)+'T11:00:00', client_name:'Late Lead', follow_up_due:ymd(-2), lead_temp:'warm', assessment_at:new Date(Date.now()+2*864e5).toLocaleString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Chicago'}) },
       { id:'l2', status:'Lost', lost_at:ymd(-8)+'T10:00:00', client_name:'Gone Family', lost_reason:'price' }, { id:'l3', status:'Contacted', desired_start:ymd(4), axiscare_client_id:301, client_name:'Family Test', said_yes_at:ymd(-3)+'T10:00:00', assigned_coordinator:'Kim' },
-      { id:'l4', status:'Contacted', client_name:'Hot Lead', lead_temp:'hot', created_at:ymd(-1)+'T09:00:00', last_contacted_at:ymd(-1)+'T09:00:00' }, { id:'l5', status:'Converted', converted_at:ymd(-9)+'T09:00:00', client_name:'Started Family' } ],
+      { id:'l4', status:'Contacted', client_name:'Hot Lead', lead_temp:{ v:'hot', by:'kim@office.test' }, created_at:ymd(-1)+'T09:00:00', first_human_attempt_at:ymd(-1)+'T09:03:00', first_human_contact_at:ymd(-1)+'T09:03:00', last_contacted_at:ymd(-1)+'T09:00:00', contact_events:[1,2] }, { id:'l5', status:'Converted', converted_at:ymd(-9)+'T09:00:00', client_name:'Started Family' } ],
     attendance_events:[ { type:'callin', shift_date:ymd(-6), axiscare_caregiver_id:'55' }, { type:'callin', shift_date:ymd(-12), axiscare_caregiver_id:'55' }, { type:'tardy', shift_date:ymd(-5) } ],
     ops_items:[ { id:'o1', status:'open', kind:'client_issue', about:'Family worried about meals' } ] });
   (0,eval)('Object.assign(DATA, window.__DATA_FAKE)');
@@ -88,6 +88,9 @@ async(kind)=>{
     ok('new families: tiles for active, new, said yes, started, late', /Active leads\s*3/.test(txt()) && /Said yes, not started\s*1/.test(txt()) && /Started last week\s*1/.test(txt()) && /Follow-ups late\s*1/.test(txt()), txt().slice(txt().indexOf('4 ·'), txt().indexOf('4 ·')+700));
     ok('said yes: get them started, with owner and start date', /Said yes: get them started[\s\S]{0,80}Family Test[\s\S]{0,40}Kim · wants to start/.test(txt()), txt().slice(txt().indexOf('Said yes'), txt().indexOf('Said yes')+300));
     ok('next moves: the late follow-up comes first, then the hot lead', txt().indexOf('Late Lead') > 0 && txt().indexOf('Late Lead') < txt().indexOf('Hot Lead'));
+    ok('a hot lead stored as a record {v} shows Hot', /Hot\s*Hot Lead/.test(txt()) && /Active leads\s*3\s*1 hot/.test(txt()), txt().slice(txt().indexOf('Next moves'), txt().indexOf('Next moves')+500));
+    ok('speed scorecard: within 5 minutes, over an hour, reached within a day, quiet 3+ days (team only)', /First try within 5 minutes\s*50%\s*1 of 2 new families · goal 100%/.test(txt()) && /Waited over an hour\s*1/.test(txt()) && /Talked with them within a day\s*50%/.test(txt()) && /Open, no word in 3\+ days\s*2\s*2 never reached · 2 with no next step/.test(txt()), txt().slice(txt().indexOf('How fast'), txt().indexOf('How fast')+500));
+    ok('each lead shows its tries and whether its follow-up is late', /Late Lead[\s\S]{0,120}0 tries · follow-up [A-Z][a-z]{2}, [A-Z][a-z]{2} \d+ \(late\)/.test(txt()) && /Hot Lead[\s\S]{0,120}2 tries · no next step set/.test(txt()));
     ok('lost last week with the reason', /Lost last week: Gone Family \(price\)/.test(txt()));
     ok('assessment dates written in words are read', /1 assessments booked in the Hub/.test(txt()), txt().slice(txt().indexOf('Next moves'), txt().indexOf('5 ·')));
     ok('hiring gaps: open hours, overtime, hire for, pipeline', /Open hours, next 14 days\s*12/.test(txt()) && /Hours over 40 this week\s*6/.test(txt()) && /Hire for about\s*12 h a week/.test(txt()) && /In the pipeline\s*1 new · 1 offers/.test(txt()), txt().slice(txt().indexOf('5 ·'), txt().indexOf('5 ·')+900));
@@ -130,7 +133,7 @@ async(kind)=>{
 
 R = []
 def static(n, c): R.append(['PASS' if c else 'FAIL', 'static: ' + n, ''])
-static('meeting-huddle.js is loaded right after standup-board.js', '<script src="standup-board.js?v=16"></script>\n<script src="meeting-huddle.js?v=3"></script>' in HUB)
+static('meeting-huddle.js is loaded right after standup-board.js', '<script src="standup-board.js?v=16"></script>\n<script src="meeting-huddle.js?v=4"></script>' in HUB)
 static('Team Meetings shows Monday huddle, Friday wrap-up and Join video', "MH.open(\\'monday\\')" in SB and "MH.open(\\'friday\\')" in SB and 'onclick="tmVideo()">Join video' in SB)
 static('nothing in the meeting view sends a text or an email', not any(w in MH for w in ('ghl', 'send_message', 'sendSms', 'mailto:')))
 static('the meeting numbers come only from huddle-week', MH.count('functions/v1/') == 1 and 'functions/v1/huddle-week' in MH)

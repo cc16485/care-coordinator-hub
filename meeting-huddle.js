@@ -207,31 +207,50 @@
      Every active lead that needs a move, most urgent first: a follow-up that is late, then hot, then newest. Families who said yes and
      haven't started, and who started or was lost last week. Each row opens the lead. */
   const days = d => { const x = ymd(d); return x ? Math.round((Date.parse(chiToday() + 'T12:00:00Z') - Date.parse(x + 'T12:00:00Z')) / 864e5) : null; };
+  /* lead_temp is a record {v: 'hot'|'warm'|'cold', by, at, why} since 2026-11-27, a plain word on older leads */
+  const leadTemp = l => { const t = l && l.lead_temp; return String(t && typeof t === 'object' ? (t.v || '') : (t || '')).toLowerCase(); };
+  const tries = l => Math.max(Array.isArray(l.contact_events) ? l.contact_events.length : 0, Number(l.contact_attempts) || 0);
   const leadName = l => l.client_name || [l.client_first_name, l.client_last_name].filter(Boolean).join(' ') || [l.first_name, l.last_name].filter(Boolean).join(' ') || 'A family';
   function growth(w){
     const D = (typeof DATA !== 'undefined' && DATA) || {};
     const leads = (typeof leadsCounted === 'function' ? leadsCounted() : (D.leads || [])).filter(l => l && !l.archived);
     const active = leads.filter(l => l.status !== 'Converted' && l.status !== 'Lost');
     const late = l => { const f = ymd(l.follow_up_due); return !!f && f < chiToday(); };
-    const temp = l => String(l.lead_temp || '').toLowerCase();
+    const temp = l => leadTemp(l);
     const rank = l => (late(l) ? 0 : 3) + (temp(l) === 'hot' ? 0 : temp(l) === 'warm' ? 1 : 2);
     const list = active.slice().sort((a, b) => rank(a) - rank(b) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
     const yes = active.filter(l => l.said_yes_at);
-    return { active, list, late: active.filter(late).length, hot: active.filter(l => temp(l) === 'hot').length, yes,
+    /* HOW FAST AND HOW OFTEN (her word 2026-12-03: "a big issue is us not being aggressive enough with initial contact and
+       following up on leads"). Team numbers only, never a ranking. First try = first_human_attempt_at vs created_at; a lead the
+       office made from a call the family placed has its call before the lead, so it counts as within 5 minutes. */
+    const fresh = leads.filter(l => inWin(l.created_at, [add(chiToday(), -30), chiToday()]));
+    const tried = fresh.filter(l => l.first_human_attempt_at);
+    const mins = l => (Date.parse(l.first_human_attempt_at) - Date.parse(l.created_at)) / 6e4;
+    const speed = { n: fresh.length, within5: tried.filter(l => mins(l) <= 5).length, over60: tried.filter(l => mins(l) > 60).length, never: fresh.filter(l => !l.first_human_attempt_at && l.status !== 'Lost').length,
+      reached24: fresh.filter(l => l.first_human_contact_at && (Date.parse(l.first_human_contact_at) - Date.parse(l.created_at)) <= 864e5).length,
+      noNext: active.filter(l => !ymd(l.follow_up_due)).length, notReached: active.filter(l => !l.first_human_contact_at && !l.last_contacted_at).length,
+      quiet3: active.filter(l => { const d = days(l.last_contacted_at); return d == null || d >= 3; }).length };
+    return { active, list, speed, late: active.filter(late).length, hot: active.filter(l => temp(l) === 'hot').length, yes,
       new_week: leads.filter(l => inWin(l.created_at, w.week)), started: leads.filter(l => inWin(l.converted_at, w.week)), lost: leads.filter(l => inWin(l.lost_at, w.week)) };
   }
   function growthHtml(g){
     const btn = (t, js) => '<button class="secondary" style="padding:4px 10px;font-size:12.5px;" onclick="' + js + '">' + esc(t) + '</button>';
     let h = '<div class="mh-tiles">' + tile('Active leads', g.active.length, g.hot + ' hot') + tile('New last week', g.new_week.length, '')
       + tile('Said yes, not started', g.yes.length, 'start these first') + tile('Started last week', g.started.length, g.lost.length + ' lost') + tile('Follow-ups late', g.late, g.late ? 'call today' : 'none late') + '</div>';
+    const sp = g.speed, pct = (a, b) => b ? Math.round(a / b * 100) + '%' : null;
+    h += '<div class="mh-w" style="margin:12px 0 4px;font-weight:700;">How fast and how often we reach them (last 30 days, the whole team)</div><div class="mh-tiles">'
+      + tile('First try within 5 minutes', pct(sp.within5, sp.n), sp.within5 + ' of ' + sp.n + ' new families · goal 100%')
+      + tile('Waited over an hour', sp.over60, sp.never ? sp.never + ' never tried yet' : '')
+      + tile('Talked with them within a day', pct(sp.reached24, sp.n), sp.reached24 + ' of ' + sp.n)
+      + tile('Open, no word in 3+ days', sp.quiet3, sp.notReached + ' never reached · ' + sp.noNext + ' with no next step') + '</div>';
     if(g.yes.length) h += '<div class="mh-w" style="margin:10px 0 4px;font-weight:700;">Said yes: get them started</div>' + g.yes.slice(0, 6).map(l =>
       row(pill('partly', 'Yes'), leadName(l), [l.assigned_coordinator || 'no owner', l.desired_start ? 'wants to start ' + (dayWord(ymd(l.desired_start)) || l.desired_start) : 'start date not set', days(l.said_yes_at) != null ? 'said yes ' + days(l.said_yes_at) + ' days ago' : ''].filter(Boolean).join(' · '), '',
         btn('Open lead', "MH.lead('" + esc(l.id) + "')"))).join('');
     h += '<div class="mh-w" style="margin:10px 0 4px;font-weight:700;">Next moves, most urgent first</div>' + (g.list.filter(l => !l.said_yes_at).slice(0, 8).map(l => {
-      const f = ymd(l.follow_up_due), lt = f && f < chiToday(), t = String(l.lead_temp || '');
-      const p = lt ? pill('open', 'Late') : /hot/i.test(t) ? pill('partly', 'Hot') : pill('nt', t || 'New');
+      const f = ymd(l.follow_up_due), lt = f && f < chiToday(), t = leadTemp(l);
+      const p = lt ? pill('open', 'Late') : t === 'hot' ? pill('partly', 'Hot') : !l.last_contacted_at && !l.first_human_contact_at ? pill('open', 'Not reached') : pill('nt', t ? t[0].toUpperCase() + t.slice(1) : 'New');
       const lc = days(l.last_contacted_at);
-      return row(p, leadName(l), [l.status || 'New', l.assigned_coordinator || 'no owner', lc != null ? 'last talked ' + (lc === 0 ? 'today' : lc + ' days ago') : 'not reached yet', f ? 'follow-up ' + dayWord(f) : 'no follow-up set'].join(' · '), '',
+      return row(p, leadName(l), [l.status || 'New', l.assigned_coordinator || 'no owner', lc != null ? 'last talked ' + (lc === 0 ? 'today' : lc + ' days ago') : 'not reached yet', tries(l) + ' tries', f ? 'follow-up ' + dayWord(f) + (lt ? ' (late)' : '') : 'no next step set'].join(' · '), '',
         btn('Open lead', "MH.lead('" + esc(l.id) + "')"));
     }).join('') || '<div class="mh-w">No active leads.</div>');
     if(g.lost.length) h += '<div class="mh-w" style="margin:6px 0;">Lost last week: ' + g.lost.map(l => esc(leadName(l)) + (l.lost_reason ? ' (' + esc(l.lost_reason) + ')' : '')).join(', ') + '</div>';
