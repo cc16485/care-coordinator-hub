@@ -71,7 +71,7 @@ async()=>{
   /* Sam, the new Staffing Coordinator */
   as('staff@mo-care.com','Sam Staff'); await open();
   ok('Sam sees the Staffing Coordinator plan', /Staffing Coordinator onboarding/.test($('ac-kick').textContent) && /Day 1 · Mon, Jan 4/.test(txt()) && /9:00 AM to 1:00 PM Central/.test(txt()), [$('ac-kick').textContent]);
-  ok('the hours are labeled an example, on the plan and on every day', /times in this plan are an example/.test(txt()) && [...document.querySelectorAll('#ac-v-plan .hours')].every(x=>/\(example hours\)/.test(x.textContent)), [...document.querySelectorAll('#ac-v-plan .hours')].map(x=>x.textContent));
+  ok('the hours are labeled an example, on the plan and on every day', /times in this plan are an example/.test(txt()) && /This job is remote, and interviews are by video/.test(txt()) && [...document.querySelectorAll('#ac-v-plan .hours')].every(x=>/\(example hours\)/.test(x.textContent)), [...document.querySelectorAll('#ac-v-plan .hours')].map(x=>x.textContent));
   ok('...and the care plan hours are not labeled', !ACAD.ROLES.care.hoursNote);
   ok('no trainer-only role switch for the trainee', !$('ac-roles') && $('ac-trainertab').hidden===true);
   L.writes.length=0; document.querySelector('#ac-v-plan .blk input').click(); await sleep(1200);

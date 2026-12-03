@@ -1449,8 +1449,8 @@ return { TRACKS, CALLS, SKILLS, WEEKS, DAYS, QUICK, OFFICE, CDS, LEARN, DAY_HOUR
    Adds window.ACAD.ROLES = { care, staffing }. The care role is exactly the Academy as it was. The staffing role shares
    the foundations (who we are, phones, the Hub, AxisCare, scheduling basics, safety, documentation, the caregiver team,
    the daily tech and soft skills) and adds the staffing tracks below.
-   Assumptions (her suggested defaults, hers to change): the job is remote, interviews by video, payroll is not part of it
-   (Krystal does payroll), Krystal trains, mornings 8:00 AM to 1:00 PM while Krystal is working. */
+   HER WORDS 12-02: the job is remote ("Yes remote"), Krystal keeps payroll, hours set when we hire (the times here are an
+   example). Interviews by video and Krystal as trainer are my defaults. */
 (function (A) {
 if (!A) return;
 const OFFICE = A.OFFICE;
@@ -2028,7 +2028,7 @@ A.ROLES = {
     CALLS: STAFF_CALLS.concat(["c-brianna", "c-tasha", "c-jen", "c-marcus"].map(callById).filter(Boolean)),
     SKILLS: STAFF_SKILLS, WEEKS: STAFF_WEEKS, DAYS: STAFF_DAYS, QUICK: STAFF_QUICK, DAY_HOURS: S_DAYS_HOURS,
     hoursNote: "example hours",
-    lede: "The times in this plan are an example. The real hours are set when we hire for this job, and the order of the days stays the same. Day 1 is a light tour of everything; every day after starts with the morning routine. The job is remote and interviews are by video. Each block says the time, who teaches, and what to open. Tick blocks as you go; trainers see it in Trainer view." }
+    lede: "This job is remote, and interviews are by video. The times in this plan are an example. The real hours are set when we hire for this job, and the order of the days stays the same. Day 1 is a light tour of everything; every day after starts with the morning routine. The job is remote and interviews are by video. Each block says the time, who teaches, and what to open. Tick blocks as you go; trainers see it in Trainer view." }
 };
 })(window.ACAD);
 
