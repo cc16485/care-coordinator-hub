@@ -67,10 +67,14 @@ async()=>{
   /* the scorecard */
   const rows=await TMO.scorecard(); await sleep(80);
   ok('scorecard: nine numbers, three months, goals blank but first try 100%', /Care hours a week/.test(txt()) && /Hires who worked a visit/.test(txt()) && /First try within 5 minutes[\s\S]{0,80}100%/.test(txt()) && (txt().match(/set after 3 months/g)||[]).length===7, txt().slice(0,900));
-  ok('scorecard: one huddle-week call per week', window.__calls>=9 && window.__calls<=12, window.__calls);
+  ok('scorecard: one huddle-week call per FINISHED week only (none for the week still going)', window.__calls>=8 && window.__calls<=10, window.__calls);
   ok('scorecard: hires matched by name to visits (Ada worked, Gil did not)', /1 of 2/.test(txt()), txt());
+  ok('scorecard: check-ins counted while the Hub keeps them', /Client check-ins done[\s\S]{0,40}1/.test(txt()), txt());
   ok('scorecard: no names, no dollars', !/\$/.test(txt()) && !/Kim|Mia|Quiet Family/.test(txt()));
   TMO.close();
+  (0,eval)('DATA.client_checkins=[{ at:"2026-09-18T10:00:00Z", by:"Kim" }]'); await TMO.scorecard(); await sleep(60);
+  ok('check-ins the Hub stopped recording: not known yet (kept in AxisCare now), never 0', /Client check-ins done\s*not known yet \(kept in AxisCare now\)/.test(txt()), txt().slice(0,900));
+  TMO.close(); (0,eval)('DATA.client_checkins=window.__F.client_checkins');
   /* one-on-one as a coordinator: her own page only */
   window.__owner=false; await TMO.one('mia@office.test'); await sleep(80);
   ok('a coordinator asking for someone else gets her own page', /One-on-one · Kim Office/.test(txt()) && !/Mia Family|MIA STRENGTH|Mia private note/.test(txt()), txt().slice(0,400));
@@ -97,7 +101,7 @@ async()=>{
 
 R = []
 def static(n, c): R.append(['PASS' if c else 'FAIL', 'static: ' + n, ''])
-static('team-month.js loads right after meeting-huddle.js', '<script src="meeting-huddle.js?v=6"></script>\n<script src="team-month.js?v=1"></script>' in HUB)
+static('team-month.js loads right after meeting-huddle.js', '<script src="meeting-huddle.js?v=7"></script>\n<script src="team-month.js?v=2"></script>' in HUB)
 static('Team Meetings shows Team scorecard and One-on-ones', 'TMO.scorecard()' in SB and 'TMO.one()' in SB)
 static('nothing here texts or emails anyone', not any(w in TM for w in ('send_message', 'ghl', 'mailto:', 'sendSms')))
 static('notes go through the one_on_one_note_add function, never a direct insert', "rpc('one_on_one_note_add'" in TM and '.insert(' not in TM)

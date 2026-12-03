@@ -64,7 +64,7 @@
       ot_share: all && hours - live > 0 ? Math.round(excess / (hours - live) * 1000) / 10 : null,
       first5: newL.length ? Math.round(newL.filter(within5).length / newL.length * 100) : null, first5_n: newL.length,
       started: L.filter(l => ym(ymd(l.converted_at)) === m).length,
-      checkins: ctx.checkins.filter(c => ym(c.checkin_date) === m).length,
+      checkins: ctx.checkinsKept ? ctx.checkins.filter(c => ym(c.checkin_date || c.at) === m).length : null,
       hires_worked: hires.length ? hires.filter(h => names.has((String(h.first_name || '') + ' ' + String(h.last_name || '')).toLowerCase().replace(/\s+/g, ' ').trim())).length : 0, hires: hires.length,
       callins_wk: weeks.length ? Math.round(callins / weeks.length * 10) / 10 : null,
     };
@@ -100,12 +100,15 @@
   async function scorecard(){
     shell('Team scorecard', 'The whole team, the same numbers every month. No dollars, no names.', '<div class="w" style="padding:16px 0;">Gathering three months from AxisCare and the Hub…</div>');
     const months = lastMonths(3), t = chiToday();
-    const weeks = months.map(m => weeksOf(m, t));
+    /* only FINISHED weeks (their Sunday is before today): a week still going would look like a drop (12-03 live check) */
+    const weeks = months.map(m => weeksOf(m, t).filter(w => dow(w[1]) === 0 && w[1] < t));
     const flat = weeks.flat(), got = await Promise.all(flat.map(([a, b]) => hw(a, b)));
     let k = 0; const byMonth = weeks.map(ws => ws.map(() => got[k++]));
     const hires = await hiresRecent(months[0]);
     const D = (typeof DATA !== 'undefined' && DATA) || {};
-    const ctx = { leads: leadsAll(), events: D.attendance_events || [], checkins: D.client_checkins || [], hires: hires || [],
+    const ci = D.client_checkins || [];
+    const ctx = { leads: leadsAll(), events: D.attendance_events || [], checkins: ci, hires: hires || [],
+      checkinsKept: ci.some(c => String(c.checkin_date || c.at || '').slice(0, 10) >= add(t, -60)),
       namesAfter: m => flat.map((w, i) => w[0] >= m + '-01' && got[i] ? got[i].by_caregiver.map(c => String(c.name).toLowerCase().replace(/\s+/g, ' ').trim()) : []).flat() };
     const rows = months.map((m, i) => monthRow(m, byMonth[i], ctx));
     const cell = (v, unit) => v == null ? '<span class="w">' + UNK + '</span>' : esc(v) + (unit || '');
@@ -117,11 +120,11 @@
       + line('Overtime share of hourly care', r => cell(r.ot_share, '%'))
       + line('First try within 5 minutes', r => r.first5 == null ? cell(null) : esc(r.first5) + '% <span class="w">(' + r.first5_n + ')</span>', '100%')
       + line('New families started', r => cell(r.started))
-      + line('Client check-ins done', r => cell(r.checkins))
+      + line('Client check-ins done', r => r.checkins == null ? '<span class="w">' + UNK + ' (kept in AxisCare now)</span>' : cell(r.checkins))
       + line('Hires who worked a visit', r => hires == null ? cell(null) : r.hires ? esc(r.hires_worked) + ' of ' + esc(r.hires) : '0')
       + line('Call-offs a week', r => cell(r.callins_wk))
       + '<tr><td>Required records complete</td><td colspan="' + rows.length + '" style="text-align:center"><span class="w">' + UNK + ' (AxisCare certifications are blank)</span></td><td>100%</td></tr>'
-      + '</table></div><div class="w" style="margin-top:8px;">A month with any week AxisCare could not read shows "not known yet" for its AxisCare numbers. Goals are set by Samantha.</div>';
+      + '</table></div><div class="w" style="margin-top:8px;">AxisCare numbers use finished Monday to Sunday weeks only; a month with none yet, or with a week AxisCare could not read, shows "not known yet". Goals are set by Samantha.</div>';
     shell('Team scorecard', 'The whole team, the same numbers every month. No dollars, no names.', html);
     return rows;
   }
@@ -151,7 +154,8 @@
     const quiet = active.filter(l => { const q = days(l.last_contacted_at); return q == null || q >= 3; });
     const now = Date.now();
     const cards = (D.ops_items || []).filter(i => i && i.status === 'open' && String(i.owner || '').toLowerCase() === p.email && i.due && Date.parse(i.due) < now && (typeof opsCanSee !== 'function' || opsCanSee(i)));
-    const checkins = (D.client_checkins || []).filter(c => ym(c.checkin_date) === m && first(c.coordinator) === fn).length;
+    const ci = D.client_checkins || [], kept = ci.some(c => String(c.checkin_date || c.at || '').slice(0, 10) >= add(chiToday(), -60));
+    const checkins = kept ? ci.filter(c => ym(c.checkin_date || c.at) === m && first(c.coordinator || c.by) === fn).length : null;
     const commits = ((window.SUB && SUB.SU && SUB.SU.items) || []).filter(i => i && i.category === 'Meeting action' && i.measure && String(i.assigned_to_email || '').toLowerCase() === p.email && ym(i.created_at) === m);
     let grades = null, notes = null, notesErr = '';
     try{ const { data, error } = await sb.from('call_grades').select('msg_at,strength,tip,yes,partly,missed,status').eq('staff', p.email).eq('status', 'graded')
@@ -175,7 +179,7 @@
       h += (g.strength ? '<div class="row"><span class="pill ok">Strength</span><div class="g">' + esc(g.strength) + '</div></div>' : '')
         + (tip ? '<div class="row"><span class="pill warn">Try next</span><div class="g">' + esc(tip) + '</div></div>' : '')
         + '<div class="w">' + d.grades.length + ' graded calls this month; the strength and tip are from the newest.</div>'; }
-    h += '<div class="sec">Follow-through</div><div class="row"><span class="pill nt">This month</span><div class="g">' + esc(d.cards.length + ' overdue My Work cards · ' + d.checkins + ' check-ins done · ' + (d.commits.length ? d.kept + ' of ' + d.commits.length + ' meeting commitments kept' : 'no meeting commitments yet')) + '</div></div>';
+    h += '<div class="sec">Follow-through</div><div class="row"><span class="pill nt">This month</span><div class="g">' + esc(d.cards.length + ' overdue My Work cards · ' + (d.checkins == null ? '' : d.checkins + ' check-ins done · ') + (d.commits.length ? d.kept + ' of ' + d.commits.length + ' meeting commitments kept' : 'no meeting commitments yet')) + '</div></div>';
     h += '<div class="sec">Notes from this one-on-one</div>';
     if(d.notes == null) h += '<div class="w">' + esc(d.notesErr) + '</div>';
     else h += (d.notes.map(n => '<div class="row"><div class="g">' + esc(n.body) + '<div class="w">' + esc((n.by_name || n.by_email) + ' · ' + new Date(n.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) + '</div></div></div>').join('') || '<div class="w">No notes yet.</div>')
