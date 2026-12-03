@@ -206,7 +206,7 @@
     if(S.kind === 'monday'){
       html += sec("1 · Last week's commitments", 5) + commitRows(openCommits);
       html += sec('2 · Last week at a glance') + '<div class="mh-tiles">'
-        + tile('Hours of care', m ? m.hours : null, p && m ? diff(m.hours, p.hours, ' hours') : '')
+        + tile('Hours of care', m ? m.hours : null, [p && m ? diff(m.hours, p.hours, ' hours') : '', m && m.live_in_hours ? m.live_in_hours + ' of them live-in' : ''].filter(Boolean).join(' · '))
         + tile('Active clients', m ? m.active_clients : null, p && m ? diff(m.active_clients, p.active_clients, '') : '')
         + tile('Visits covered', m && m.covered_pct != null ? m.covered_pct + '%' : null, m ? m.open + ' open' : '')
         + tile('Call-offs · late', h.callins + ' · ' + h.tardies, 'no call no shows: ' + h.ncns) + '</div>';
