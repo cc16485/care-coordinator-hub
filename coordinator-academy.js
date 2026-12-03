@@ -1802,7 +1802,8 @@ const STAFF_SKILLS = SHARED_SKILLS.concat([
 const SI = (txt) => STAFF_SKILLS.findIndex((s) => s[1] === txt);
 
 /* ---------------- THE 4-WEEK STAFFING CALENDAR ---------------- */
-/* Hours are a suggestion (mornings while Krystal works); change them here. */
+/* Hours are an EXAMPLE (Samantha 12-02: "the time will be flexible not sure yet will know more when we are ready to hire");
+   the plan says so on every day. Set the real hours here when she knows. */
 const S_DAY1 = "9:00 AM to 1:00 PM";
 const S_DAYS_HOURS = "8:00 AM to 1:00 PM";
 const STAFF_WEEKS = [
@@ -2026,7 +2027,8 @@ A.ROLES = {
     TRACKS: SHARED_TRACK_IDS.slice(0, 1).map(byId).concat(STAFF_TRACKS, SHARED_TRACK_IDS.slice(1).map(byId)).filter(Boolean),
     CALLS: STAFF_CALLS.concat(["c-brianna", "c-tasha", "c-jen", "c-marcus"].map(callById).filter(Boolean)),
     SKILLS: STAFF_SKILLS, WEEKS: STAFF_WEEKS, DAYS: STAFF_DAYS, QUICK: STAFF_QUICK, DAY_HOURS: S_DAYS_HOURS,
-    lede: "Day 1 is 9:00 AM to 1:00 PM: a light tour of everything. Every day after runs 8:00 AM to 1:00 PM, while Krystal is working, starting with the morning routine. The job is remote and interviews are by video. Each block says the time, who teaches, and what to open. Tick blocks as you go; trainers see it in Trainer view." }
+    hoursNote: "example hours",
+    lede: "The times in this plan are an example. The real hours are set when we hire for this job, and the order of the days stays the same. Day 1 is a light tour of everything; every day after starts with the morning routine. The job is remote and interviews are by video. Each block says the time, who teaches, and what to open. Tick blocks as you go; trainers see it in Trainer view." }
 };
 })(window.ACAD);
 
@@ -2176,7 +2178,7 @@ render.plan = function(){
       d.skills.length ? h("div", {class:"signs"}, d.skills.map(si=>h("span", {class:"sign" + (signoffs[si] ? " on" : ""), text:(signoffs[si] ? "✓ " : "") + A.SKILLS[si][1]}))) : null
     );
     list.append(h("article", {class:"day" + (i===ti ? " today" : "")},
-      h("div", {class:"dayhead"}, h("span", {class:"dnum", text:"Day " + (i+1) + (dt ? " · " + fmt(dt) : "")}), h("div", {class:"dtitle"}, h("h3", {text:d.title}), h("span", {class:"hours", text:(d.hours || A.DAY_HOURS) + " Central" + (d.light ? " · a light overview, not a test" : "")})), i===ti ? h("span", {class:"todaytag", text:"Today"}) : null, h("span", {class:"dprog", text: done + " of " + d.blocks.length + " done"})),
+      h("div", {class:"dayhead"}, h("span", {class:"dnum", text:"Day " + (i+1) + (dt ? " · " + fmt(dt) : "")}), h("div", {class:"dtitle"}, h("h3", {text:d.title}), h("span", {class:"hours", text:(d.hours || A.DAY_HOURS) + " Central" + (A.hoursNote ? " (" + A.hoursNote + ")" : "") + (d.light ? " · a light overview, not a test" : "")})), i===ti ? h("span", {class:"todaytag", text:"Today"}) : null, h("span", {class:"dprog", text: done + " of " + d.blocks.length + " done"})),
       h("div", {class:"daybody"}, ul, prep)
     ));
   });
