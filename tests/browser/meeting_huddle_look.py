@@ -134,7 +134,7 @@ async(kind)=>{
 
 R = []
 def static(n, c): R.append(['PASS' if c else 'FAIL', 'static: ' + n, ''])
-static('meeting-huddle.js is loaded right after standup-board.js', '<script src="standup-board.js?v=16"></script>\n<script src="meeting-huddle.js?v=5"></script>' in HUB)
+static('meeting-huddle.js is loaded right after standup-board.js', '<script src="standup-board.js?v=17"></script>\n<script src="meeting-huddle.js?v=6"></script>' in HUB)
 static('Team Meetings shows Monday huddle, Friday wrap-up and Join video', "MH.open(\\'monday\\')" in SB and "MH.open(\\'friday\\')" in SB and 'onclick="tmVideo()">Join video' in SB)
 static('nothing in the meeting view sends a text or an email', not any(w in MH for w in ('ghl', 'send_message', 'sendSms', 'mailto:')))
 static('the meeting numbers come only from huddle-week', MH.count('functions/v1/') == 1 and 'functions/v1/huddle-week' in MH)

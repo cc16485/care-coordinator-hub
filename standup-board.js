@@ -656,6 +656,7 @@
     const keys = Object.keys(months).sort().reverse();
     box.innerHTML = '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">'
       + (window.MH ? '<button class="primary" onclick="MH.open(\'monday\')">Monday huddle</button><button class="primary" onclick="MH.open(\'friday\')">Friday wrap-up</button><button class="secondary" onclick="tmVideo()">Join video</button>' : '')
+      + (window.TMO ? '<button class="secondary" onclick="TMO.scorecard()">Team scorecard</button><button class="secondary" onclick="TMO.one()">One-on-ones</button>' : '')
       + '<button class="' + (window.MH ? 'secondary' : 'primary') + '" onclick="tmPrepare()">Prepare a meeting</button>'
       + '<button class="secondary" onclick="tmEdit()">＋ Log a meeting</button>'
       + '<input placeholder="Search notes and action items" value="' + esc(TM.q) + '" oninput="tmSearch(this.value)" style="width:240px;font-size:12.5px;padding:5px 8px;">'

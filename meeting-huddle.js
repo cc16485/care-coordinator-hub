@@ -316,6 +316,8 @@
             '<button class="secondary" style="padding:4px 10px;font-size:12.5px;" onclick="MH.go(\'applicants\')">Open applicants</button>') : row(pill('nt', '?'), 'Recruiting', UNK));
       html += sec('6 · Concerns', 5) + row(pill(h.concerns ? 'partly' : 'done', String(h.concerns)), 'Open client concerns · ' + (h.checkins_due == null ? 'check-ins due ' + UNK : h.checkins_due + ' check-ins due this week'),
         'each opens its own Hub card', '', '<button class="secondary" style="padding:4px 10px;font-size:12.5px;" onclick="MH.go(\'mywork\')">Open My Work</button>');
+      if(+chiToday().slice(8, 10) <= 7 && window.TMO) html += '<div class="mh-sec">First huddle of the month</div>' + row(pill('nt', 'Monthly'), 'Look at the team scorecard together', 'the same numbers every month, no names', '',
+        '<button class="secondary" style="padding:4px 10px;font-size:12.5px;" onclick="TMO.scorecard()">Open the scorecard</button>');
       html += sec("7 · This week's commitments", 5) + addForm();
     } else {
       html += sec("1 · Monday's commitments so far", 5) + commitRows(openCommits);
