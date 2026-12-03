@@ -1216,6 +1216,8 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
     <div class="fpill" data-tab="cgbackground" onclick="switchTab('cgbackground')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-search"/></svg> Onboarding<span class="subtab-badge red" id="bgrPillBadge" style="display:none;"></span><span class="subtab-badge red" id="orpOnbBadge" style="display:none;margin-left:3px"></span></div>
     <!-- 2026-11-01 (Samantha): who was invited to orientation and when, the unit they are on, who is stuck, who finished (orient-progress.js) -->
     <div class="fpill" data-tab="orientprog" onclick="switchTab('orientprog')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-grad"/></svg> Orientation<span class="subtab-badge red" id="orpPillBadge" style="display:none;"></span></div>
+    <!-- 2026-12-02 (her ask "start building for the recruit, onboarding, scheduling assistant - inside the recruit/onboarding hub area"): Cara's jobs, each with its own switch; Practice only, nothing sends (cara-jobs.js) -->
+    <div class="fpill" data-tab="carajobs" onclick="switchTab('carajobs')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-star"/></svg> Cara</div>
     <div class="fpill" data-tab="cgorient" onclick="switchTab('cgorient')" style="display:none" title="Folded into Onboarding (2026-10-21); open it from Onboarding, More"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-calendar"/></svg> Orientations</div>
     <!-- 2026-10-01 (Samantha): the reference page sits at the far right, apart from the working tabs -->
     <span style="flex:1 1 auto;"></span>
@@ -1637,6 +1639,7 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
     <section class="tabpanel" id="tab-myweek"><div id="t100Week"></div><div id="mwWrap"></div></section><!-- 2026-11-17: My Week (my-week.js) -->
     <section class="tabpanel" id="tab-howto"><div id="htWrap"></div></section><!-- 2026-11-13: How-to for care coordinators (howto.js) -->
     <section class="tabpanel" id="tab-myinterviews"><div id="mivWrap"></div></section><!-- 2026-11-23: My interviews, each interviewer's own interview calendar (my-interviews.js) -->
+    <section class="tabpanel" id="tab-carajobs"><div id="cjWrap"></div></section><!-- 2026-12-02: Cara's jobs (cara-jobs.js) -->
     <section class="tabpanel" id="tab-cctraining"><div id="ctWrap"></div></section><!-- 2026-12-02: Coordinator Training is now the Coordinator Academy (coordinator-academy.js; replaced the 2026-11-14 eight-week program) -->
 
     <!-- ===================== TAB: TEAM MEETINGS (Today, 2026-10-05) =====================
@@ -7678,7 +7681,7 @@ The HomeTogether team</pre>
 <script src="client-goals.js?v=4"></script><!-- 2026-10-18: Client Goals on My Work -->
 <script src="howto.js?v=3"></script>
 <script src="my-week.js?v=20261117n"></script><script src="todays-100.js?v=20261125a"></script><script src="office-lists.js?v=2"></script><!-- 2026-12-02: Office lists --><!-- 2026-11-25: Today's 100 --><!-- 2026-11-17: My Week, Samantha only --><!-- 2026-11-13: How-to for care coordinators, a pill on the Operations Board row -->
-<script src="coordinator-academy.js?v=1"></script><!-- 2026-12-02 (her ask): the Coordinator Academy on the Coordinator Training pill: 4-week plan, lessons and drills, practice calls, Ask the coach, skills, trainer sign-offs. Built from ~/Claude/Coordinator Academy (build.py). -->
+<script src="coordinator-academy.js?v=1"></script><script src="cara-jobs.js?v=1"></script><!-- 2026-12-02 Cara's jobs in Recruiting (Practice only, sends nothing) --><!-- 2026-12-02 (her ask): the Coordinator Academy on the Coordinator Training pill: 4-week plan, lessons and drills, practice calls, Ask the coach, skills, trainer sign-offs. Built from ~/Claude/Coordinator Academy (build.py). -->
 <script src="send-to-cds.js?v=1"></script><!-- Send to Caring CDS (2026-11-01): behind ops_settings.send_to_cds_live -->
 <script src="call-lead.js?v=11"></script><!-- Make this a lead (2026-10-14); v4 the New family? card on Today (2026-10-18); v8 one card per family, v9 leads made by themselves (2026-11-23); v10 no name heard still makes the lead (2026-12-01); v11 a call with no next step with us is never made a lead by itself (2026-12-02) -->
 <script src="call-coach.js?v=1"></script><!-- Taking a call + call coaching (2026-10-18) -->
@@ -8356,7 +8359,7 @@ document.addEventListener('click', e=>{ const m=document.getElementById('moreMen
 /* ---------------- TABS ---------------- */
 /* The old "Grow" section is gone; everything it held now lives under Care
    Coordinator, nested one level deeper. Order here is the order of the pills. */
-const CC_GROUPS={today:['myweek','owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','clientgoals','howto','cctraining','myinterviews','teammeetings','ops','calls','calendar'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','cgorient','offers','apjourney'],cgdir:['cgdir','cgcheckins','hr','cgcompliance','cgtraining','trainhub'],scheduling:['coverage','teambuilder','schedguide'],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch','carelibrary'],partners:['referrers','friendsfamily','campaigns','feedback','materials','videos','docfolders'],team:['inbox','comms','callfollowups'],htorders:['htorders','htsupport','htlocal'],sops:['sops','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
+const CC_GROUPS={today:['myweek','owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','clientgoals','howto','cctraining','myinterviews','teammeetings','ops','calls','calendar'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','carajobs','cgorient','offers','apjourney'],cgdir:['cgdir','cgcheckins','hr','cgcompliance','cgtraining','trainhub'],scheduling:['coverage','teambuilder','schedguide'],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch','carelibrary'],partners:['referrers','friendsfamily','campaigns','feedback','materials','videos','docfolders'],team:['inbox','comms','callfollowups'],htorders:['htorders','htsupport','htlocal'],sops:['sops','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
 
 /* ---------- Third navigation level ----------
    A pill listed here is a parent rather than a page: clicking it opens its
@@ -8785,7 +8788,7 @@ const CC_SECTION_TITLES = {
   today:'Today', leads:'Leads', bookings:'Consultations',
   soc:'Getting ready · Before staffing', referrers:'Referral Sources', playbook:'Scripts',
   ltcpolicy:'LTC Policies', clients:'Care Coordinator', checkins:'Client Check-ins',
-  carematch:'Care Match', sops:'Procedures', sopref:'Payors &amp; Programs', docs:'Forms &amp; Templates', supplies:'Order Supplies', ridehelp:'Ride to Work', docfolders:'Client Folders', videos:'Videos &amp; Photos', routing:'Who Handles What',
+  carematch:'Care Match', sops:'Procedures', sopref:'Payors &amp; Programs', docs:'Forms &amp; Templates', supplies:'Order Supplies', ridehelp:'Ride to Work', carajobs:'Cara', docfolders:'Client Folders', videos:'Videos &amp; Photos', routing:'Who Handles What',
   clientqueue:'Getting ready · First shift', cgdir:'Caregivers',
   statesubs:'State Submissions: Medicaid IHS', careplans:'Care Plan Reviews', leadsstarts:'Leads', clientsboard:'Clients',
   inbox:'Inbox', comms:'Communication',
@@ -9065,6 +9068,7 @@ function renderActiveTab(){
   if(activeTab==='applicants') apLoad();
   if(activeTab==='apjourney') apjOpen();
   if(activeTab==='orientprog' && window.OPR) OPR.mount();
+  if(activeTab==='carajobs' && window.CJOBS) CJOBS.render();
   if(activeTab==='schedguide'&&typeof SG!=='undefined') SG.render();
   if(activeTab==='interviews') ivqLoad();
   if(activeTab==='coverage'){ renderCoverage(); }
@@ -45126,7 +45130,7 @@ function ccOpenRef(sub){
      NOT have one: an alias is checked first and would shadow the real thing.
      That is what happened to 'scheduling' and 'caregivers' when those became
      sections in their own right. */
-  var CC_HASH_ALIAS = { /* 2026-11-25: Katlin's page is gone; her old links open the interviews */ 'my-page':'interviews', 'my-calendar':'interviews', katlin:'interviews', katlinpage:'interviews', programs:'sopref', payors:'sopref', documents:'docs', forms:'docs', templates:'docs', 'client-folders':'docfolders', 'order-supplies':'supplies', 'ride-to-work':'ridehelp', 'ride-help':'ridehelp', uber:'ridehelp', photos:'videos', grow:'clients', phone:'calls', 'clients-care':'clients',
+  var CC_HASH_ALIAS = { /* 2026-11-25: Katlin's page is gone; her old links open the interviews */ 'my-page':'interviews', 'my-calendar':'interviews', katlin:'interviews', katlinpage:'interviews', programs:'sopref', payors:'sopref', documents:'docs', forms:'docs', templates:'docs', 'client-folders':'docfolders', 'order-supplies':'supplies', 'ride-to-work':'ridehelp', cara:'carajobs', 'cara-jobs':'carajobs', 'ride-help':'ridehelp', uber:'ridehelp', photos:'videos', grow:'clients', phone:'calls', 'clients-care':'clients',
                         carecoordinator:'clients', 'care-coordinator':'clients',
                         growth:'campaigns', marketing:'campaigns', 'marketing-materials':'materials', 'referrals-marketing':'partners', referrals:'partners', 'friends-family':'friendsfamily', friends:'friendsfamily',
                         /* 'leads' stopped being an alias 2026-09-19: it is a
