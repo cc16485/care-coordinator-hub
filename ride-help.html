@@ -38,7 +38,6 @@
   .two{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
   .pill{ font-size:12px; font-weight:700; border-radius:999px; padding:2px 10px; display:inline-block; }
   .pill.pay{ background:#fff4dd; color:#8a5a00; }
-  .pill.free{ background:var(--green-bg); color:var(--green); }
   .copy{ background:var(--cream); border:1px solid var(--border); border-radius:10px; padding:12px 14px; font-size:14.5px; margin:8px 0 10px; white-space:pre-wrap; }
   .muted{ color:var(--muted); font-size:13.5px; }
   .ok{ color:var(--green); font-size:13px; font-weight:600; margin-left:8px; }
@@ -53,8 +52,8 @@
   RIDE TO WORK HELP (2026-12-02, Samantha: "help me set up the uber account and link it somewhere in the hub as well with
   instructions"). SOPs > Ride to Work, opened inside the Hub like Order Supplies. A reading page only: nothing is saved here.
   The office books a ride in Uber for Business when a caregiver's car breaks down. Commute rides (home to the first client,
-  last client to home): the caregiver replies YES to a $10 payroll deduction (or the fare if less), up to 2 a month.
-  Rides between clients and client errands are free to the caregiver. No caregiver drives another caregiver (her word 12-02).
+  last client to home): the caregiver replies YES to a flat $10 payroll deduction (her word 12-02: an Uber never costs less than $10), up to 2 a month.
+  No Uber between clients or for client errands (her word 12-02). No caregiver drives another caregiver (her word 12-02).
   12-02 HER YES: at the office's discretion; up to ~10 miles / ~$25 one way the office books, farther needs Samantha or Zach; Uber Ride to Work program has a $30 per-trip limit (Central only WARNS above it; coordinators can still book).
   Missouri check (12-02): no deduction may take a week below $15.00 an hour (Missouri 2026 minimum), never out of overtime pay,
   never more than the fare. Draft: ~/Claude/Hiring and caregivers/Ride to Work Help.
@@ -87,24 +86,15 @@
     <a class="btn" id="uberLink" href="https://business.uber.com" target="_blank" rel="noopener">Open Uber for Business</a>
   </div>
 
-  <div class="two">
-    <div class="card">
-      <h3>Ride to or from work <span class="pill pay">$10 from pay</span></h3>
-      <ul>
-        <li>Home to their first client, or last client back home.</li>
-        <li>$10 comes out of their next paycheck, or the fare if it was less. We pay the rest.</li>
-        <li>They must reply <b>YES</b> to the text below <b>before</b> you book.</li>
-        <li>Up to 2 a month. A third needs Samantha or Zach.</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>Ride for work <span class="pill free">Free</span></h3>
-      <ul>
-        <li>Between two clients, or a client errand.</li>
-        <li>That's agency work, so we pay all of it.</li>
-        <li>No YES text needed. Book it right away and text them the driver's details.</li>
-      </ul>
-    </div>
+  <div class="card">
+    <h3>Ride to or from work <span class="pill pay">$10 from pay</span></h3>
+    <ul>
+      <li>Home to their first client, or last client back home.</li>
+      <li>$10 comes out of their next paycheck. We pay the rest.</li>
+      <li>They must reply <b>YES</b> to the text below <b>before</b> you book.</li>
+      <li>Up to 2 a month. A third needs Samantha or Zach.</li>
+      <li>We don't book Uber between clients or for client errands.</li>
+    </ul>
   </div>
 
   <div class="card">
@@ -112,18 +102,17 @@
     <ol>
       <li>The caregiver calls (417) 234-8494. Ask where they are and which client they're going to.</li>
       <li>Check the distance. Over about 10 miles, or over $25 one way, ask Samantha or Zach before you book.</li>
-      <li>Decide: <b>to or from work</b> ($10), or <b>for work</b> (free).</li>
-      <li>To or from work: send the text below and wait for <b>YES</b>. Anything else, call them first.</li>
+      <li>Send the YES text below and wait for <b>YES</b>. Anything else, call them first.</li>
       <li>Book the ride in Uber for Business and text them the driver's details.</li>
       <li>Tell the client or family if the caregiver will be late.</li>
-      <li>Write a note on the caregiver in AxisCare: date, client, fare, to/from work or for work, the $ amount to take out, and a screenshot of their YES.</li>
+      <li>Write a note on the caregiver in AxisCare: date, client, fare, the $10 to take out, and a screenshot of their YES.</li>
       <li>Count their rides this month. A third ride to or from work needs Samantha or Zach first.</li>
     </ol>
   </div>
 
   <div class="card">
     <h3>The YES text (rides to or from work)</h3>
-    <div class="copy" id="yesText">Hi [first name], we're booking your Uber to [client first name]'s home for your [time] shift today. The ride costs [$fare]. You pay $[10.00 or the fare if less] from your next paycheck, and Caring Companions pays the rest. Reply YES to agree, and we'll send your driver's details.</div>
+    <div class="copy" id="yesText">Hi [first name], we're booking your Uber to [client first name]'s home for your [time] shift today. The ride costs [$fare]. You pay $10 from your next paycheck, and Caring Companions pays the rest. Reply YES to agree, and we'll send your driver's details.</div>
     <button class="btn ghost sm" id="copyYes" type="button">Copy the text</button><span class="ok" id="copied" hidden>Copied</span>
   </div>
 
