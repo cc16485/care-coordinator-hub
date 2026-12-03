@@ -37,6 +37,7 @@ with sync_playwright() as p:
             ck(tag + ': no Uber between clients or for errands', "We don't book Uber between clients" in t and 'Free' not in t)
             ck(tag + ': the $15.00 payroll check shows', '$15.00 an hour' in t and 'never from overtime pay' in t)
             ck(tag + ': it says ride help is our call, about 10 miles, $30 cap', "office's discretion" in t and 'about 10 miles' in t and '$30' in t and 'Samantha or Zach decides' in t)
+            ck(tag + ': says car trouble is never a reason to miss a shift', 'Car trouble is never a reason to miss a shift.' in t and 'company program with Uber' in t)
             ck(tag + ': no em dashes', '—' not in t)
             ck(tag + ': caregiver pickups are not offered', 'drive other caregivers' in t and 'pick up another caregiver' not in t.lower())
             ck(tag + ': nothing wider than the screen', pg.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'), pg.evaluate('document.documentElement.scrollWidth'))
