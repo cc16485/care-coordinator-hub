@@ -191,9 +191,38 @@
       (cgIds.length || clIds.length || hireIds.length) ? week(checkFrom, chiToday(), { caregiver_ids: cgIds.concat(hireIds), client_ids: clIds }) : Promise.resolve(null),
       w.weekend ? week(w.weekend[0], w.weekend[1]) : Promise.resolve(null),
     ]);
-    S.data = { items, main, prior, next, ahead, checks, weekend, rec, hub: hubNumbers(w) };
+    let kind = null;
+    try{ const { data, error } = await sb.from('kind_words').select('quote,who,about,status,said_on,created_at').gte('created_at', w.week[0] + 'T00:00:00').order('created_at', { ascending: false }).limit(30);
+      if(error) throw error; kind = data || []; }catch(e){ kind = null; }
+    S.data = { items, main, prior, next, ahead, checks, weekend, rec, kind, hub: hubNumbers(w) };
   }
   const W = r => r && r.ok ? r.week : null;
+
+  /* ---------------- WINS TO CELEBRATE (her word 2026-12-03: "meetings should also feed me 'wins' and things to praise the team
+     for"). Found, never typed: families who started care, open shifts the team covered (and the caregiver who said yes), new
+     families reached within 5 minutes, commitments kept, kind words families said (the Kind Words jar). Praise names the
+     person; nothing is ranked and nothing becomes a work card (her rule: praise goes to Kind Words). Pure: the test calls it. */
+  function wins(w, items, kind){
+    const D = (typeof DATA !== 'undefined' && DATA) || {}, out = [];
+    const nm = e => { const p = (window.SUB && SUB.people && SUB.people()) || []; const f = p.find(x => x.email === String(e || '').toLowerCase()); return f ? f.name.split(' ')[0] : (String(e || '').split('@')[0] || ''); };
+    const leads = (typeof leadsCounted === 'function' ? leadsCounted() : (D.leads || [])).filter(l => l && !l.archived);
+    leads.filter(l => inWin(l.converted_at, w.week)).forEach(l => out.push({ kind: 'start', who: String(l.assigned_coordinator || '').split(' ')[0], text: 'Started care: ' + leadName(l) }));
+    const cov = (D.coverage_cases || []).filter(c => c && c.status === 'resolved' && c.covered_by && inWin(c.resolved_at, w.week));
+    if(cov.length){ const cg = {}; cov.forEach(c => { const n = String(c.covered_by).split(' ')[0]; cg[n] = (cg[n] || 0) + 1; });
+      out.push({ kind: 'cover', who: '', text: cov.length + ' open shift' + (cov.length > 1 ? 's' : '') + ' covered · thank ' + Object.entries(cg).map(([n, k]) => n + (k > 1 ? ' (' + k + ')' : '')).join(', ') }); }
+    const fast = {}; leads.filter(l => inWin(l.created_at, w.week) && l.first_human_attempt_at && (Date.parse(l.first_human_attempt_at) - Date.parse(l.created_at)) / 6e4 <= 5)
+      .forEach(l => { const o = String(l.assigned_coordinator || '').split(' ')[0] || 'The team'; fast[o] = (fast[o] || 0) + 1; });
+    Object.entries(fast).forEach(([o, k]) => out.push({ kind: 'fast', who: o, text: o + ' called ' + k + ' new famil' + (k > 1 ? 'ies' : 'y') + ' within 5 minutes' }));
+    (items || []).filter(c => c.status === 'done' && inWin(c.updated_at, w.week)).forEach(c => out.push({ kind: 'kept', who: nm(c.assigned_to_email), text: 'Kept: ' + c.summary }));
+    (kind || []).slice(0, 4).forEach(k => out.push({ kind: 'kind', who: String(k.about || ''), text: '"' + String(k.quote || '').slice(0, 160) + '"' + (k.who ? ' (' + k.who + ')' : '') + (k.about ? ' about ' + k.about : '') }));
+    return out;
+  }
+  function winsHtml(list){
+    if(!list || !list.length) return '<div class="mh-w" style="padding:4px 0 8px;">No wins found in the records yet. Ask the team: what went well?</div>';
+    const tag = { start: 'Started', cover: 'Covered', fast: 'Fast', kept: 'Kept', kind: 'Kind words' };
+    return list.map(x => row(pill('done', tag[x.kind] || 'Win'), x.text, x.who && x.kind !== 'kind' && x.kind !== 'fast' ? 'thank ' + x.who : '')).join('')
+      + '<div class="mh-w" style="margin:4px 0 6px;">Say thank you in the meeting. A kind word for a caregiver goes in the Kind Words jar on My Desk.</div>';
+  }
 
   function commitRows(list){
     const d = S.data, now = W(d.checks) ? W(d.checks).checks : null, next = W(d.next) ? W(d.next).open_list : null;
@@ -299,6 +328,7 @@
     let html = head() + why;
 
     if(S.kind === 'monday'){
+      html += sec('Wins to celebrate', 3) + winsHtml(wins(w, d.items, d.kind));
       html += sec("1 · Last week's commitments", 5) + commitRows(openCommits);
       html += sec('2 · Last week at a glance') + '<div class="mh-tiles">'
         + tile('Hours of care', m ? Math.round(m.hours) : null, [p && m ? diff(Math.round(m.hours), Math.round(p.hours), ' hours') : '', m && m.live_in_hours ? Math.round(m.live_in_hours) + ' of them live-in' : ''].filter(Boolean).join(' · '))
@@ -322,6 +352,7 @@
         '<button class="secondary" style="padding:4px 10px;font-size:12.5px;" onclick="TMO.scorecard()">Open the scorecard</button>');
       html += sec("7 · This week's commitments", 5) + addForm();
     } else {
+      html += sec('Wins this week', 3) + winsHtml(wins(w, d.items, d.kind));
       html += sec("1 · Monday's commitments so far", 5) + commitRows(openCommits);
       html += sec('2 · Weekend ready, ' + dayWord(w.weekend[0]) + ' to ' + dayWord(w.weekend[1]), 5) + '<div class="mh-tiles">'
         + tile('Weekend visits', we ? we.visits : null, we ? we.covered + ' covered' : '')
@@ -436,5 +467,5 @@
 
   window.MH = { open, close, refresh: async () => { if(!S.kind) return; S.data = null; shell(head() + '<div class="field-note" style="padding:20px 0;">Refreshing…</div>'); await load(); render(); },
     addCommit, done, log, go, lead, kindChange,
-    T: { windows, judge, mondayOf, add, MEASURES, isCommit, clock, ymd, gaps, bucket, growth } };
+    T: { windows, judge, mondayOf, add, MEASURES, isCommit, clock, ymd, gaps, bucket, growth, wins } };
 })();
