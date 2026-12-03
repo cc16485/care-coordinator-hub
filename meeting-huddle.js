@@ -117,7 +117,7 @@
   }
   async function recruiting(w){
     try{
-      const { data, error } = await sb.from('job_applicants').select('status,created_at,offer_sent_at,hired_at,axiscare_id,first_name')
+      const { data, error } = await sb.from('job_applicants').select('status,created_at,offer_sent_at,hired_at,axiscare_id,first_name,last_name')
         .gte('created_at', add(w.week[0], -60) + 'T00:00:00');
       if(error) throw error;
       const rows = data || [];
@@ -125,7 +125,7 @@
         applied: rows.filter(r => inWin(r.created_at, w.week)).length, offers: rows.filter(r => inWin(r.offer_sent_at, w.week)).length,
         hired: rows.filter(r => inWin(r.hired_at, w.week)).length,
         recent_hires: rows.filter(r => r.hired_at && r.axiscare_id && String(r.hired_at).slice(0, 10) >= add(chiToday(), -45)).map(r => ({ ax: String(r.axiscare_id), name: r.first_name || '' })),
-        no_ax: rows.filter(r => r.hired_at && !r.axiscare_id && String(r.hired_at).slice(0, 10) >= add(chiToday(), -45)).map(r => r.first_name || '').filter(Boolean) };
+        no_ax: rows.filter(r => r.hired_at && !r.axiscare_id && String(r.hired_at).slice(0, 10) >= add(chiToday(), -45)).map(r => ({ first: String(r.first_name || '').trim(), last: String(r.last_name || '').trim() })).filter(r => r.first) };
     }catch(e){ return { ok: false }; }
   }
 
@@ -348,7 +348,11 @@
       else { const waiting = r.recent_hires.filter(x => !(t.checks.caregivers[x.ax] && t.checks.caregivers[x.ax].visits > 0));
         parts.push(waiting.length ? waiting.length + ' hired, no visit in the last 16 days: ' + waiting.map(x => x.name).filter(Boolean).join(', ') : 'everyone hired in the last 45 days with an AxisCare number has a visit'); }
     }
-    if(noAx.length) parts.push(noAx.length + ' hired with no AxisCare number yet, so first shifts can\'t be checked: ' + noAx.join(', '));
+    /* a hire whose applicant record has no AxisCare number may still be working: match their name against everyone with a
+       visit last week, this week or the next 14 days (2026-12-03: Kyra and Tina were listed though they work every week) */
+    const worked = new Set([d.main, d.ahead, d.next, d.prior].map(W).filter(Boolean).flatMap(x => x.by_caregiver).map(c => String(c.name || '').toLowerCase().replace(/\s+/g, ' ').trim()));
+    const waitingNoAx = noAx.filter(x => !worked.has((x.first + ' ' + x.last).toLowerCase().replace(/\s+/g, ' ').trim()));
+    if(waitingNoAx.length) parts.push(waitingNoAx.length + ' hired, no visits found under their name: ' + waitingNoAx.map(x => x.first + (x.last ? ' ' + x.last[0] + '.' : '')).join(', '));
     return parts.join(' · ') || 'no one hired in the last 45 days';
   }
   function jumpRows(we){

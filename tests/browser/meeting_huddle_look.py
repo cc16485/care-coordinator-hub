@@ -24,7 +24,8 @@ STUB = r"""
   const clone=x=>JSON.parse(JSON.stringify(x));
   const APPL=[ { status:'new', created_at:ymd(-3)+'T10:00:00', first_name:'A' }, { status:'offer', created_at:ymd(-20)+'T10:00:00', offer_sent_at:ymd(-3)+'T10:00:00', first_name:'B' },
     { status:'hired', created_at:ymd(-30)+'T10:00:00', hired_at:ymd(-10)+'T10:00:00', axiscare_id:700, first_name:'Fay' },
-    { status:'hired', created_at:ymd(-9)+'T10:00:00', hired_at:ymd(-4)+'T10:00:00', first_name:'Gil' } ];
+    { status:'hired', created_at:ymd(-9)+'T10:00:00', hired_at:ymd(-4)+'T10:00:00', first_name:'Gil', last_name:'Waiting' },
+    { status:'hired', created_at:ymd(-20)+'T10:00:00', hired_at:ymd(-15)+'T10:00:00', first_name:'Ada', last_name:'Test' } ];
   function q(table){
     const st={ key:null };
     const res=(one)=>{
@@ -54,7 +55,7 @@ STUB = r"""
     if(body.caregiver_ids||body.client_ids){ const cg={}; (body.caregiver_ids||[]).forEach(i=>cg[i]={ visits: i==='700'?1:0, clocked: i==='700'?1:0 }); week=wk({ checks:{ caregivers:cg, clients:{} } }); }
     else if(days===13) week=wk({ visits:60, covered:57, open:3, covered_pct:95, open_list:[{ date:ymd(3), start:ymd(3)+' 16:00:00', end:ymd(3)+' 20:00:00', client_id:'41', client:'Dot Demo' },{ date:ymd(5), start:ymd(5)+' 08:00:00', end:'', client_id:'27', client:'Eve Example' },{ date:ymd(10), start:ymd(10)+' 22:00:00', end:ymd(11)+' 06:00:00', client_id:'41', client:'Dot Demo' }] });
     else if(days===2) week=wk({ visits:42, covered:41, open:1, covered_pct:97.6, open_list:[{ date:ymd(2), start:ymd(2)+' 16:00:00', end:ymd(2)+' 20:00:00', client_id:'41', client:'Dot Demo' }], by_caregiver:[{ id:'55', name:'Shaky Caregiver', hours:8, visits:1 }] });
-    else week=wk({ visits:120, covered:118, open:2, covered_pct:98.3, hours: body.from<ymd(-13)?520.4:532.37, live_in_hours: body.from<ymd(-13)?0:144.2, active_clients:24, over_40:[{ id:'619', name:'Ada Test', hours:46 }] });
+    else week=wk({ visits:120, covered:118, open:2, covered_pct:98.3, hours: body.from<ymd(-13)?520.4:532.37, live_in_hours: body.from<ymd(-13)?0:144.2, active_clients:24, over_40:[{ id:'619', name:'Ada Test', hours:46 }], by_caregiver:[{ id:'619', name:'Ada Test', hours:46, visits:11 }] });
     return new Response(JSON.stringify({ ok:true, from:body.from, to:body.to, week }),{status:200});
   };
   W.__DATA_FAKE=({ leads:[ { id:'l1', status:'New', created_at:ymd(-4)+'T09:00:00', first_human_attempt_at:ymd(-4)+'T11:00:00', client_name:'Late Lead', follow_up_due:ymd(-2), lead_temp:'warm', assessment_at:new Date(Date.now()+2*864e5).toLocaleString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Chicago'}) },
@@ -97,7 +98,7 @@ async(kind)=>{
     ok('where the open hours are, by time of day and weekend', /(Weekday|Weekend) overnights/.test(txt()) && /(Weekday|Weekend) afternoons/.test(txt()));
     ok('a client open twice needs a regular caregiver', /Clients who need a regular caregiver[\s\S]{0,40}Dot Demo/.test(txt()));
     ok('the hire-for sentence', /Hire for about 12 hours a week, mostly/.test(txt()) && /pipeline is thin/.test(txt()));
-    ok('hires with no AxisCare number are named, not hidden', /1 hired with no AxisCare number yet, so first shifts can't be checked: Gil/.test(txt()), txt().slice(txt().indexOf('Applications'), txt().indexOf('Applications')+300));
+    ok('a hire with no AxisCare number who has visits (Ada) is not listed; one with none (Gil) is', /1 hired, no visits found under their name: Gil W\./.test(txt()) && !/Ada T\./.test(txt()), txt().slice(txt().indexOf('Applications'), txt().indexOf('Applications')+300));
     ok('the CDS evening desk is not in the owner list or who was here', ![...$('#mhWho').options].some(o=>/Evening Desk/.test(o.textContent)) && ![...document.querySelectorAll('.mhAtt')].some(x=>x.value==='eve@office.test'));
     /* add a commitment the Hub can check: cover a client with open visits */
     $('#mhWhat').value='Cover Eve on Friday'; $('#mhWho').value='mia@office.test'; $('#mhKind').value='cover_client'; MH.kindChange();
@@ -133,7 +134,7 @@ async(kind)=>{
 
 R = []
 def static(n, c): R.append(['PASS' if c else 'FAIL', 'static: ' + n, ''])
-static('meeting-huddle.js is loaded right after standup-board.js', '<script src="standup-board.js?v=16"></script>\n<script src="meeting-huddle.js?v=4"></script>' in HUB)
+static('meeting-huddle.js is loaded right after standup-board.js', '<script src="standup-board.js?v=16"></script>\n<script src="meeting-huddle.js?v=5"></script>' in HUB)
 static('Team Meetings shows Monday huddle, Friday wrap-up and Join video', "MH.open(\\'monday\\')" in SB and "MH.open(\\'friday\\')" in SB and 'onclick="tmVideo()">Join video' in SB)
 static('nothing in the meeting view sends a text or an email', not any(w in MH for w in ('ghl', 'send_message', 'sendSms', 'mailto:')))
 static('the meeting numbers come only from huddle-week', MH.count('functions/v1/') == 1 and 'functions/v1/huddle-week' in MH)
