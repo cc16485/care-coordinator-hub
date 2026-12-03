@@ -40,6 +40,11 @@ with sync_playwright() as p:
             ck(tag + ': says car trouble is never a reason to miss a shift', 'Car trouble is never a reason to miss a shift.' in t and 'company program with Uber' in t)
             ck(tag + ': no em dashes', '—' not in t)
             ck(tag + ': caregiver pickups are not offered', 'drive other caregivers' in t and 'pick up another caregiver' not in t.lower())
+            v = pg.evaluate("(()=>{const v=document.querySelector('#video video');return v?{src:v.querySelector('source').getAttribute('src'),poster:v.getAttribute('poster'),w:v.getBoundingClientRect().width}:null})()")
+            ck(tag + ': booking video is on the page', bool(v) and v['src']=='ride-video/booking-ride-to-work.mp4' and v['w']>200, v)
+            if width >= 1000:
+                ck(tag + ': video file loads', pg.evaluate("fetch('ride-video/booking-ride-to-work.mp4',{method:'HEAD'}).then(r=>r.ok)"))
+                ck(tag + ': poster loads', pg.evaluate("fetch('ride-video/booking-ride-to-work-poster.jpg',{method:'HEAD'}).then(r=>r.ok)"))
             ck(tag + ': nothing wider than the screen', pg.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'), pg.evaluate('document.documentElement.scrollWidth'))
             if eng == 'chromium':
                 pg.click('#copyYes'); pg.wait_for_timeout(200)
