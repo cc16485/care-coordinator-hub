@@ -35,6 +35,10 @@
   .muted{ color:var(--muted); font-size:13.5px; }
   .toc a{ display:inline-block; margin:0 10px 6px 0; font-size:13.5px; color:var(--cta-h); font-weight:600; }
   .scroll{ overflow-x:auto; }
+  .shot{ margin:12px 0 4px; }
+  .shot img{ display:block; width:100%; max-width:800px; height:auto; border:1px solid var(--border); border-radius:10px; }
+  .shot figcaption{ font-size:12.5px; color:var(--muted); margin-top:5px; }
+  .shot.small img{ max-width:340px; }
   @media print{ header img[src="cc-logo-light.png"]{ content:url(cc-logo.png); } }
 </style>
 </head>
@@ -84,6 +88,7 @@
 
   <div class="card go" id="s1">
     <h3>Step 1: Fix and verify every visit (AxisCare)</h3>
+    <figure class="shot"><img src="payroll-shots/1-visit-verification.jpg" alt="Scheduling, Visit Verification: 1 Visit Date, 2 Verified Status, 3 LOAD VISITS, 4 the counts. Names are made up for this picture." loading="lazy"><figcaption>Scheduling, Visit Verification: 1 Visit Date, 2 Verified Status, 3 LOAD VISITS, 4 the counts. Names are made up for this picture.</figcaption></figure>
     <p style="margin-bottom:8px">Only <b>verified</b> visits can go into payroll. A visit left unverified is not paid this week.</p>
     <ol>
       <li>Go to https://16485.axiscare.com and sign in.</li>
@@ -102,12 +107,14 @@
 
   <div class="card go" id="s2">
     <h3>Step 2: Create the payroll batch and download the Viventium file (AxisCare)</h3>
+    <figure class="shot"><img src="payroll-shots/2-new-payroll-batch.jpg" alt="Financial, Payroll, New Payroll Batch: 1 Week, 2 Show paid visits (All paid NOT ticked), 3 UPDATE LIST, 4 select all, 5 CREATE PAYROLL BATCH. Visits blurred for privacy." loading="lazy"><figcaption>Financial, Payroll, New Payroll Batch: 1 Week, 2 Show paid visits (All paid NOT ticked), 3 UPDATE LIST, 4 select all, 5 CREATE PAYROLL BATCH. Visits blurred for privacy.</figcaption></figure>
+    <figure class="shot"><img src="payroll-shots/3-batch-export.jpg" alt="The batch page: 1 Status says Successful Sync, 2 EXPORT, 3 Download Viventium." loading="lazy"><figcaption>The batch page: 1 Status says Successful Sync, 2 EXPORT, 3 Download Viventium.</figcaption></figure>
     <ol>
       <li>In the menu on the left, click <b>Financial</b>, then <b>Payroll</b>.</li>
       <li>Click <b>New Payroll Batch</b>.</li>
       <li>In the <b>Week</b> box, pick last week's <b>Monday</b>. Leave <b>Bi-Weekly</b> unticked.</li>
       <li>Check the line <b>Payroll Period</b> reads Monday to Sunday.</li>
-      <li>Make sure <b>Show paid visits</b> is <b>not</b> ticked. Leave <b>Caregiver Class</b> and <b>Client Region</b> on <b>All</b>.</li>
+      <li>Under <b>Show paid visits</b>, make sure <b>All paid</b> is <b>not</b> ticked. Leave <b>Caregiver Class</b> and <b>Client Region</b> on <b>All</b>.</li>
       <li>Click <b>UPDATE LIST</b>.</li>
       <li>Look over the list, grouped by caregiver: <b>Hours</b>, <b>Overtime</b>, <b>Days</b> (live-in), <b>Mileage</b>. Total hours are on the top row.</li>
       <li>Tick the box at the top left of the list to select every visit.</li>
@@ -120,6 +127,7 @@
 
   <div class="card go" id="s3">
     <h3>Step 3: Training hours (Training Platform)</h3>
+    <figure class="shot small"><img src="payroll-shots/4-training-login.jpg" alt="First time only: 1 type your email, 2 click Forgot password? to set your password." loading="lazy"><figcaption>First time only: 1 type your email, 2 click Forgot password? to set your password.</figcaption></figure>
     <p style="margin-bottom:8px">New caregivers are paid for orientation (usually 2.00 hours). These hours are not in AxisCare.</p>
     <ol>
       <li>Go to https://training.mo-care.com and sign in.</li>
@@ -146,6 +154,7 @@
 
   <div class="card go" id="s5">
     <h3>Step 5: Review and submit in Viventium</h3>
+    <figure class="shot"><img src="payroll-shots/5-viventium-dashboard.jpg" alt="Payroll, Dashboard: 1 Dashboard, 2 CURRENT tab, 3 the deadline line, 4 check date and period, 5 START PAYROLL." loading="lazy"><figcaption>Payroll, Dashboard: 1 Dashboard, 2 CURRENT tab, 3 the deadline line, 4 check date and period, 5 START PAYROLL.</figcaption></figure>
     <p style="margin-bottom:8px">Do this by Wednesday at 12:00 PM Central, two hours before Viventium's deadline.</p>
     <ol>
       <li>Go to https://hcm.viventium.com and sign in.</li>
@@ -187,7 +196,7 @@
       <tr><td>A line pays $0.00</td><td>That caregiver has no rate in AxisCare.</td><td>Pay the real rate in Viventium, then add the rate in AxisCare (Hourly box).</td></tr>
       <tr><td>Holiday at the regular rate</td><td>The AxisCare rate was $0 (1.5 times $0 is $0).</td><td>Pay 1.5 times their rate as HO Holiday in Viventium.</td></tr>
       <tr><td>Week too short or too long</td><td>The batch dates were Sunday to Saturday.</td><td>Always pick Monday to Sunday.</td></tr>
-      <tr><td>Paid visits showing again</td><td>"Show paid visits" is ticked.</td><td>Untick it before you create the batch.</td></tr>
+      <tr><td>Paid visits showing again</td><td>"All paid" under Show paid visits is ticked.</td><td>Untick it, then click UPDATE LIST, before you create the batch.</td></tr>
       <tr><td>Over 40 hours but no overtime</td><td>AxisCare may still count overtime Sunday to Saturday.</td><td>Recount Monday to Sunday and fix the OT line in Viventium.</td></tr>
       <tr><td>You'll miss Wednesday 2:00 PM Central</td><td></td><td>Call Viventium Client Support at 718-522-2000 right away, then tell Samantha.</td></tr>
     </table></div>
