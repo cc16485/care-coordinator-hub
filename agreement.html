@@ -140,8 +140,14 @@ const Q=new URLSearchParams(location.search);
    2026-11-19 (Samantha: "its not a flat 35 anymore", "Yes, build it"): rev-2026-11-19 is the current master. The 8 hours a week
    minimum is gone: under 8 hours a week is the hourly rate plus $5, Early Support Visits are the hourly rate plus $5, and the
    $99 applies when visits are less often than weekly (pages 2 to 4, 11 and 24 to 26 changed; the same 169 boxes, 26 pages).
-   Agreements started on 11-12 or earlier keep their own pages. */
-const PAGE_DIRS={'9e1825a28dd15da7551cf9c71b36e6d98c1265f7dd75aeae6f1baf43f411671d':'agreement-pages/rev-2026-11-19/',
+   Agreements started on 11-12 or earlier keep their own pages.
+   2026-12-03 (Samantha): rev-2026-12-03 is the current master. Every visit is at least 4 hours and regular care is at least
+   once a week; less often than weekly is only Early Support Visits (the hourly rate plus $5, $99 setup); no visits under 4
+   hours. Exhibit A's fewer-hours and short-shift fees are one Early Support Visits row, and the holiday list is the 12-02 one
+   (pages 2 to 4 and 11 changed; the same 194 boxes, Exhibit G included, 26 pages). Agreements started on 11-19 or earlier
+   keep their own pages. */
+const PAGE_DIRS={'746f06c600971bb31262ae9f2cd0571e21cee6d19c9b73f32bf543ee145b1862':'agreement-pages/rev-2026-12-03/',
+  '9e1825a28dd15da7551cf9c71b36e6d98c1265f7dd75aeae6f1baf43f411671d':'agreement-pages/rev-2026-11-19/',
   '1137e7e60865b671276bc0a252742e1757a7690f22c835113b367ba45c1b1d1f':'agreement-pages/rev-2026-11-12/',
   '062dad277104f276d824c4bbc65453f35c79b427bbe5ae9a6d24eb7b54b912e0':'agreement-pages/rev-2026-11-07/',
   'e11cbf8295107d42be8419fc76069543371c3788b0981d4c915823244bfc6309':'agreement-pages/rev-2026-10-30/',
@@ -149,7 +155,7 @@ const PAGE_DIRS={'9e1825a28dd15da7551cf9c71b36e6d98c1265f7dd75aeae6f1baf43f41167
   'ce326142e4593c7caac65cc549e6992af8808eebbaac1f0fcdcababef0b8be11':'agreement-pages/rev-2026-10-18/',
   'b04cd3c1f45930aa1926a63036d8bd44f5091dc71ca7ceff78b0f4a39f5081c3':'agreement-pages/rev-2026-10-17/',
   'd2c6df31fd5bcca031916a31355dfff0321a0c68c4c8445fb41d9ab9350b93f9':'agreement-pages/rev-2026-10/'};
-let PAGES_DIR='agreement-pages/rev-2026-11-19/', NPAGES=23;
+let PAGES_DIR='agreement-pages/rev-2026-12-03/', NPAGES=23;
 function pagesFor(ag){ const d=ag&&PAGE_DIRS[ag.pdf_sha256]; const want=d||(ag&&ag.pdf_sha256?PAGES_DIR:'agreement-pages/rev-2026-10/'); if(want!==PAGES_DIR){ PAGES_DIR=want; POS=null; } }
 const oldDraft=ag=>!!(ag&&ag.status==='draft'&&ag.pdf_sha256&&FORM&&FORM.pdf_sha256&&ag.pdf_sha256!==FORM.pdf_sha256);
 let ME={name:'',email:''}, AG=null, FORM=null, A={}, OFFICE={}, PREFILL={}, PFV={}, SIGNER={name:'',role:'',relationship:''}, TAPS={}, step='';
