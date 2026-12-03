@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 561" width="640" height="561" font-family="Figtree, 'Avenir Next', 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="Which system for what"><rect width="640" height="561" rx="16" fill="#faf9f6"/><text x="24" y="46" font-size="24" font-weight="800" fill="#0D365F">Which system for what</text>
+<text x="24" y="76" font-size="14.5" fill="#55677a">Two places for In-Home care. If you are not sure, it is probably</text>
+<text x="24" y="96" font-size="14.5" fill="#55677a">AxisCare.</text>
+<rect x="24.0" y="112" width="288.0" height="44" rx="12" fill="#0D365F"/><text x="168.0" y="140" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">AxisCare: the record</text>
+<rect x="24.0" y="164" width="288.0" height="37" rx="9" fill="#fff" stroke="#e4e1d8"/><circle cx="39.0" cy="181" r="4" fill="#0D365F"/>
+<text x="51.0" y="186" font-size="14" fill="#16283a">The schedule and open shifts</text>
+<rect x="24.0" y="209" width="288.0" height="37" rx="9" fill="#fff" stroke="#e4e1d8"/><circle cx="39.0" cy="226" r="4" fill="#0D365F"/>
+<text x="51.0" y="231" font-size="14" fill="#16283a">Clients and caregivers</text>
+<rect x="24.0" y="254" width="288.0" height="56" rx="9" fill="#fff" stroke="#e4e1d8"/><circle cx="39.0" cy="271" r="4" fill="#0D365F"/>
+<text x="51.0" y="276" font-size="14" fill="#16283a">Forms: Home Visit, agreement,</text>
+<text x="51.0" y="295" font-size="14" fill="#16283a">care plan, Change of Service</text>
+<rect x="24.0" y="318" width="288.0" height="56" rx="9" fill="#fff" stroke="#e4e1d8"/><circle cx="39.0" cy="335" r="4" fill="#0D365F"/>
+<text x="51.0" y="340" font-size="14" fill="#16283a">Notes, Call Log, incidents,</text>
+<text x="51.0" y="359" font-size="14" fill="#16283a">Tasks</text>
+<rect x="24.0" y="382" width="288.0" height="37" rx="9" fill="#fff" stroke="#e4e1d8"/><circle cx="39.0" cy="399" r="4" fill="#0D365F"/>
+<text x="51.0" y="404" font-size="14" fill="#16283a">HR forms: write-ups, Separation</text>
+<rect x="24.0" y="427" width="288.0" height="56" rx="9" fill="#fff" stroke="#e4e1d8"/><circle cx="39.0" cy="444" r="4" fill="#0D365F"/>
+<text x="51.0" y="449" font-size="14" fill="#16283a">Visit Verification, messaging</text>
+<text x="51.0" y="468" font-size="14" fill="#16283a">caregivers</text>
+<rect x="328.0" y="112" width="288.0" height="44" rx="12" fill="#1F7A8C"/><text x="472.0" y="140" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">The Hub: cc.mo-care.com</text>
+<rect x="328.0" y="164" width="288.0" height="37" rx="9" fill="#fff" stroke="#e4e1d8"/><circle cx="343.0" cy="181" r="4" fill="#1F7A8C"/>
+<text x="355.0" y="186" font-size="14" fill="#16283a">Leads and booking home visits</text>
+<rect x="328.0" y="209" width="288.0" height="37" rx="9" fill="#fff" stroke="#e4e1d8"/><circle cx="343.0" cy="226" r="4" fill="#1F7A8C"/>
+<text x="355.0" y="231" font-size="14" fill="#16283a">Texts to families</text>
+<rect x="328.0" y="254" width="288.0" height="37" rx="9" fill="#fff" stroke="#e4e1d8"/><circle cx="343.0" cy="271" r="4" fill="#1F7A8C"/>
+<text x="355.0" y="276" font-size="14" fill="#16283a">Medicaid and VA intake</text>
+<rect x="328.0" y="299" width="288.0" height="56" rx="9" fill="#fff" stroke="#e4e1d8"/><circle cx="343.0" cy="316" r="4" fill="#1F7A8C"/>
+<text x="355.0" y="321" font-size="14" fill="#16283a">Caregiver packet and Caregiver</text>
+<text x="355.0" y="340" font-size="14" fill="#16283a">Preview</text>
+<rect x="328.0" y="363" width="288.0" height="37" rx="9" fill="#fff" stroke="#e4e1d8"/><circle cx="343.0" cy="380" r="4" fill="#1F7A8C"/>
+<text x="355.0" y="385" font-size="14" fill="#16283a">Calls from the office line</text>
+<rect x="328.0" y="408" width="288.0" height="37" rx="9" fill="#fff" stroke="#e4e1d8"/><circle cx="343.0" cy="425" r="4" fill="#1F7A8C"/>
+<text x="355.0" y="430" font-size="14" fill="#16283a">This training</text>
+<rect x="24" y="501" width="592" height="42" rx="10" fill="#EAF4F6"/>
+<text x="40" y="527" font-size="14" fill="#16283a">WellSky is only for CDS. AxisCare is everyone else.</text></svg>

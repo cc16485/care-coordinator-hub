@@ -2,7 +2,8 @@
 The real Hub page, offline, with the Team Work test's made-up people plus a made-up new coordinator (Mary Test).
 Checks: the Coordinator Training pill opens the Academy; the plan starts Wed Dec 16, 10:00 AM to 2:00 PM; a tick saves to
 call_coaching academy:<email>; lessons show only PUBLISHED procedures, live; Hub page buttons go to real pages; a practice
-call and the coach go through academy-coach only; an owner starts a plan; only the trainer or an owner signs off, never
+call and the coach go through academy-coach only; lessons show the AxisCare screenshots, diagrams and short videos
+(2026-12-03) from academy-media/ with alt text and captions, open full size, and fit a phone; an owner starts a plan; only the trainer or an owner signs off, never
 the trainee; an owner's own ticks are not saved; the Hub's address bar is never changed; no em dash; nothing is sent.
 (python3 tests/browser/coordinator_academy_look.py; SHOTS=<dir>)"""
 import os, sys, pathlib, re
@@ -127,13 +128,40 @@ async()=>{
   ACADEMY.nav('plan'); await sleep(150);
   ok('...and their own first day (Mon, Jan 4)', /Day 1 · Mon, Jan 4/.test(txt()));
 
+
+  /* pictures, diagrams and videos (2026-12-03, her ask: "add screen shots, visuals, videos") */
+  const MED=ACAD.MEDIA||{}, all=[]; Object.keys(MED).forEach(k=>MED[k].forEach(m=>(m.items||[m]).forEach(x=>all.push([k,x]))));
+  ok('lessons carry pictures, diagrams and videos', Object.keys(MED).length>=12 && all.some(x=>x[1].kind==='video') && all.some(x=>x[1].kind==='diagram') && all.some(x=>x[1].kind==='img'), Object.keys(MED).length);
+  const ids=new Set(); [ACAD].concat(Object.values(ACAD.ROLES||{})).forEach(r=>(r.TRACKS||[]).forEach(t=>t.lessons.forEach(l=>ids.add(l.id))));
+  ok('every picture belongs to a real lesson', Object.keys(MED).every(k=>ids.has(k)), Object.keys(MED).filter(k=>!ids.has(k)));
+  ok('every picture and video has alt text and a caption', all.every(([k,m])=>m.alt && m.alt.length>10 && m.cap && m.cap.length>10), all.filter(([k,m])=>!(m.alt&&m.cap)).map(x=>x[0]));
+  const words=all.map(([k,m])=>[m.alt,m.cap,m.title].join(' ')).join(' ');
+  ok('captions: no em dash, no sentence starting with And, no AI wording', !/[—–]/.test(words) && !/(^|[.!?]\s+)And\b/.test(words) && !/\bAI\b|Claude/.test(words.replace(/AxisCare Intelligence/g,'')));
+  const files=[...new Set(all.flatMap(([k,m])=>[m.src,m.poster].filter(Boolean)))];
+  const miss=[]; for(const f of files){ const r=await fetch('academy-media/'+f); if(!r.ok) miss.push(f); }
+  ok('every file is in the Hub repo (academy-media/), none hot-linked', !miss.length && files.every(f=>/^[a-z0-9-]+\.(webp|svg|mp4)$/.test(f)), miss);
+  ACADEMY.nav('lessons-team--team-leaving'); await sleep(250);
+  const lv=$('ac-L-team-leaving'), vid=lv.querySelector('video');
+  ok('Someone leaving shows the video, the flow and the three form steps', vid && vid.getAttribute('preload')==='none' && /academy-media\/video-separation-poster\.webp$/.test(vid.getAttribute('poster')) && /academy-media\/video-separation\.mp4$/.test(vid.querySelector('source').getAttribute('src')) && !!lv.querySelector('.amedia.diagram img[src$="flow-leaving.svg"]') && lv.querySelectorAll('.msteps figure').length===3, lv.querySelectorAll('figure').length);
+  ok('...every picture has alt text and a caption on the page', [...lv.querySelectorAll('figure')].every(f=>f.querySelector('figcaption') && [...f.querySelectorAll('img')].every(i=>i.alt.length>10)));
+  const im=lv.querySelector('.msteps img'); im.loading='eager'; await im.decode().catch(()=>{}); 
+  ok('...and the pictures really load', im.naturalWidth>300, im.naturalWidth);
+  ok('...pictures load lazily, the video only when played', [...lv.querySelectorAll('img')].every(i=>i.loading==='lazy'||i===im) && vid.readyState===0);
+  lv.querySelector('.mzoom').click(); await sleep(150);
+  const lb=document.querySelector('#acad .lightbox');
+  ok('clicking a picture opens it full size', lb && lb.querySelector('img') && /academy-media\//.test(lb.querySelector('img').src));
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})); await sleep(80);
+  ok('...and Escape closes it', !document.querySelector('#acad .lightbox'));
+  ACADEMY.nav('lessons-axis--axis-verify'); await sleep(200);
+  ok('Visit Verification shows its video and the marked screenshot', !!$('ac-L-axis-verify').querySelector('video source[src$="video-verify.mp4"]') && !!$('ac-L-axis-verify').querySelector('img[src$="ax-verify.webp"]'));
+  ok('the write-up lesson names the real AxisCare forms (Write-up, not Corrective Action Notice)', /New Form > Write-up: Coaching or verbal warning/.test(JSON.stringify(ACAD.TRACKS)) && !/New Form > Corrective Action Notice/.test(JSON.stringify(ACAD.TRACKS)));
   ok('no em or en dash anywhere in the Academy', !/[—–]/.test(txt()));
   ok('nothing was texted, emailed or called', !(L.fn||[]).some(f=>/sms|text|email|send|call/i.test(String(f))), L.fn);
   ok('the address bar never changed', location.hash===hash0, location.hash);
   return R;
 }
 """
-MIME = {'.html':'text/html', '.js':'application/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.png':'image/png', '.jpg':'image/jpeg', '.json':'application/json', '.webmanifest':'application/json'}
+MIME = {'.html':'text/html', '.js':'application/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.png':'image/png', '.jpg':'image/jpeg', '.json':'application/json', '.webp':'image/webp', '.mp4':'video/mp4', '.webmanifest':'application/json'}
 def serve(route):
     url = route.request.url
     if 'supabase.co' in url: return route.abort()
@@ -149,6 +177,11 @@ with sync_playwright() as pw:
     pg.goto('http://teamwork.local/index.html?proof=academy'); pg.wait_for_timeout(1500)
     pg.evaluate('s=>(0,eval)(s)', STUB); pg.evaluate('s=>(0,eval)(s)', EXTRA)
     R = pg.evaluate(T); R.append(['PASS' if not errs else 'FAIL', 'no page errors', errs[:3]])
+
+    pg.set_viewport_size({'width': 390, 'height': 860})
+    pv = pg.evaluate("async()=>{ (0,eval)(\"ME={ email:'mary@mo-care.com', name:'Mary Test', shift:'day' };\"); switchTab('mywork'); switchTab('cctraining'); await new Promise(r=>setTimeout(r,300)); ACADEMY.nav('lessons-team--team-leaving'); await new Promise(r=>setTimeout(r,300)); const st=document.querySelector('#ac-L-team-leaving .msteps'); const v=document.querySelector('#ac-L-team-leaving video'); const root=document.getElementById('acad'); return { cols: getComputedStyle(st).gridTemplateColumns.split(' ').length, vw: v.getBoundingClientRect().width, over: root.scrollWidth > root.clientWidth + 2 }; }")
+    R.append(['PASS' if pv['cols'] == 1 and 250 < pv['vw'] <= 390 and not pv['over'] else 'FAIL', 'on a phone the form steps stack and the video fits the screen', pv])
+    pg.set_viewport_size({'width': 1280, 'height': 900})
     if SHOTS:
         os.makedirs(SHOTS, exist_ok=True)
         pg.wait_for_timeout(1500)  # fonts
