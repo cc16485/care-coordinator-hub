@@ -18,7 +18,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 SESSION = {'access_token': 'kr', 'refresh_token': 'r', 'token_type': 'bearer', 'expires_in': 3600, 'expires_at': 4102444800,
            'user': {'id': 'u-kr', 'email': 'krystal@mo-care.com', 'aud': 'authenticated', 'role': 'authenticated', 'app_metadata': {}, 'user_metadata': {}}}
 FIELDS = json.load(open(ROOT / 'tests' / 'browser' / 'agreement_fields.json'))
-FORM = {'doc': 'client-care-agreement', 'version': 'Rev. 10/2026', 'pdf_sha256': '9e1825a28dd15da7551cf9c71b36e6d98c1265f7dd75aeae6f1baf43f411671d',
+FORM = {'doc': 'client-care-agreement', 'version': 'Rev. 10/2026', 'pdf_sha256': '746f06c600971bb31262ae9f2cd0571e21cee6d19c9b73f32bf543ee145b1862',
         'esign_words': 'I agree.', 'initials': {}, 'fields': FIELDS, 'office_keys': []}
 STUB = r"""
 (()=>{
