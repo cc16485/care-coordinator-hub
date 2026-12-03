@@ -101,7 +101,7 @@ async()=>{
 
 R = []
 def static(n, c): R.append(['PASS' if c else 'FAIL', 'static: ' + n, ''])
-static('team-month.js loads right after meeting-huddle.js', '<script src="meeting-huddle.js?v=7"></script>\n<script src="team-month.js?v=2"></script>' in HUB)
+static('team-month.js loads right after meeting-huddle.js', '<script src="meeting-huddle.js?v=8"></script>\n<script src="team-month.js?v=2"></script>' in HUB)
 static('Team Meetings shows Team scorecard and One-on-ones', 'TMO.scorecard()' in SB and 'TMO.one()' in SB)
 static('nothing here texts or emails anyone', not any(w in TM for w in ('send_message', 'ghl', 'mailto:', 'sendSms')))
 static('notes go through the one_on_one_note_add function, never a direct insert', "rpc('one_on_one_note_add'" in TM and '.insert(' not in TM)

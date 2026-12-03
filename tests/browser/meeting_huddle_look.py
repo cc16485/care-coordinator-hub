@@ -30,6 +30,7 @@ STUB = r"""
     const st={ key:null };
     const res=(one)=>{
       if(table==='app_data') return { data: W.__store[st.key]!==undefined ? { data: clone(W.__store[st.key]) } : null, error:null };
+      if(table==='kind_words') return { data:[{ quote:'Ana was so patient with Mom', who:'Keith', about:'Ana Care', status:'suggested', created_at:new Date().toISOString() }], error:null };
       if(table==='job_applicants') return W.__noApplicants ? { data:null, error:{ message:'no' } } : { data: clone(APPL), error:null };
       return { data: one?null:[], error:null }; };
     const p=new Proxy(function(){}, { get(_,k){
@@ -74,6 +75,9 @@ async(kind)=>{
   ok('meeting-huddle.js loaded', !!window.MH && typeof MH.open==='function');
   { const w0=MH.T.windows('monday').week[0], A=MH.T.add;   /* attendance inside last week whatever weekday the test runs */
     (0,eval)("DATA.attendance_events=[{ type:'callin', shift_date:'"+A(w0,1)+"', axiscare_caregiver_id:'55' }, { type:'callin', shift_date:'"+A(w0,2)+"', axiscare_caregiver_id:'55' }, { type:'tardy', shift_date:'"+A(w0,3)+"' }]"); }
+  { const ww=MH.T.windows(kind).week; const mid=MH.T.add(ww[0],1)+'T15:00:00Z';
+    (0,eval)("DATA.coverage_cases=[{ id:'cc1', status:'resolved', covered_by:'Bea Sample', resolved_at:'"+mid+"', resolved_by:'kim@office.test' },{ id:'cc2', status:'resolved', covered_by:'Bea Sample', resolved_at:'"+mid+"' },{ id:'cc3', status:'open' }]");
+    const l5=DATA.leads.find(l=>l.id==='l5'); if(l5) l5.converted_at=mid; }
   await MH.open(kind); await sleep(150);
   ok('the meeting view opens', !!$('#mhView'), txt().slice(0,200));
   ok('Join video opens the team room button', (()=>{ const b=[...document.querySelectorAll('#mhView button')].find(x=>x.textContent==='Join video'); if(!b) return false; b.click(); return window.__video===1; })());
@@ -81,6 +85,7 @@ async(kind)=>{
   ok('first shift worked = Done', /First shift for Fay[\s\S]{0,200}worked a visit/.test(txt()) , txt().slice(0,900));
   ok('cover the client: still 2 open of 3 = Partly', /2 open, was 3/.test(txt()) && /Partly/.test(txt()), txt().slice(0,600));
   ok('no em dash anywhere on the screen', !/—/.test(txt()));
+  ok('wins come first: started care, shifts covered with who to thank, kind words', /(Wins to celebrate|Wins this week)[\s\S]{0,40}Started[\s\S]{0,20}Started care: Started Family/.test(txt()) && /2 open shifts covered · thank Bea \(2\)/.test(txt()) && /"Ana was so patient with Mom" \(Keith\) about Ana Care/.test(txt()), txt().slice(0,900));
   if(kind==='monday'){
     ok('last week tiles: hours rounded, clients, covered, call-offs', /Hours of care\s*532\b/.test(txt()) && /24/.test(txt()) && /98\.3%/.test(txt()) && /2 · 1/.test(txt()) && !/532\.37/.test(txt()), txt().slice(txt().indexOf('2 ·'), txt().indexOf('3 ·')));
     ok('compared with the week before, and live-in hours shown apart (rounded)', /up 12 hours from the week before · 144 of them live-in/.test(txt()), txt().slice(0,900));
@@ -134,7 +139,7 @@ async(kind)=>{
 
 R = []
 def static(n, c): R.append(['PASS' if c else 'FAIL', 'static: ' + n, ''])
-static('meeting-huddle.js is loaded right after standup-board.js', '<script src="standup-board.js?v=17"></script>\n<script src="meeting-huddle.js?v=7"></script>' in HUB)
+static('meeting-huddle.js is loaded right after standup-board.js', '<script src="standup-board.js?v=17"></script>\n<script src="meeting-huddle.js?v=8"></script>' in HUB)
 static('Team Meetings shows Monday huddle, Friday wrap-up and Join video', "MH.open(\\'monday\\')" in SB and "MH.open(\\'friday\\')" in SB and 'onclick="tmVideo()">Join video' in SB)
 static('nothing in the meeting view sends a text or an email', not any(w in MH for w in ('ghl', 'send_message', 'sendSms', 'mailto:')))
 static('the meeting numbers come only from huddle-week', MH.count('functions/v1/') == 1 and 'functions/v1/huddle-week' in MH)
