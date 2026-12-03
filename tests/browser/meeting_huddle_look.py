@@ -23,7 +23,8 @@ STUB = r"""
     team_meetings:[], ops_settings:{ team_video_room:{ room_name:'CaringCompanions-Team-test1234' } } };
   const clone=x=>JSON.parse(JSON.stringify(x));
   const APPL=[ { status:'new', created_at:ymd(-3)+'T10:00:00', first_name:'A' }, { status:'offer', created_at:ymd(-20)+'T10:00:00', offer_sent_at:ymd(-3)+'T10:00:00', first_name:'B' },
-    { status:'hired', created_at:ymd(-30)+'T10:00:00', hired_at:ymd(-10)+'T10:00:00', axiscare_id:700, first_name:'Fay' } ];
+    { status:'hired', created_at:ymd(-30)+'T10:00:00', hired_at:ymd(-10)+'T10:00:00', axiscare_id:700, first_name:'Fay' },
+    { status:'hired', created_at:ymd(-9)+'T10:00:00', hired_at:ymd(-4)+'T10:00:00', first_name:'Gil' } ];
   function q(table){
     const st={ key:null };
     const res=(one)=>{
@@ -40,7 +41,7 @@ STUB = r"""
   W.__q=q;
   W.persist=async(k,item)=>{ W.__log.writes.push(k+':'+item.id); const a=W.__store[k]=W.__store[k]||[]; const i=a.findIndex(x=>x.id===item.id); const c=clone(item); if(i>=0) a[i]=c; else a.push(c); };
   W.ccActor=()=>({ email:K, name:'Kim Office' });
-  W.roleEveryone=()=>[{ email:K, name:'Kim Office' },{ email:M, name:'Mia Office' },{ email:'owner@office.test', name:'Owner Test' }];
+  W.roleEveryone=()=>[{ email:K, name:'Kim Office', shift:'day' },{ email:M, name:'Mia Office' },{ email:'owner@office.test', name:'Owner Test', shift:'manager' },{ email:'eve@office.test', name:'Evening Desk', shift:'evening' }];
   W.ccToast=(m)=>W.__log.toasts.push(m);
   W.tmVideo=()=>{ W.__video=(W.__video||0)+1; };
   const wk=(o)=>Object.assign({ visits:0, covered:0, open:0, covered_pct:null, hours:0, active_clients:0, by_caregiver:[], over_40:[], open_list:[], checks:{ caregivers:{}, clients:{} } }, o);
@@ -51,12 +52,14 @@ STUB = r"""
     const days=(Date.parse(body.to)-Date.parse(body.from))/864e5;
     let week;
     if(body.caregiver_ids||body.client_ids){ const cg={}; (body.caregiver_ids||[]).forEach(i=>cg[i]={ visits: i==='700'?1:0, clocked: i==='700'?1:0 }); week=wk({ checks:{ caregivers:cg, clients:{} } }); }
-    else if(days===13) week=wk({ visits:60, covered:58, open:2, covered_pct:96.7, open_list:[{ date:ymd(3), start:ymd(3)+' 16:00:00', end:ymd(3)+' 20:00:00', client_id:'41', client:'Dot Demo' },{ date:ymd(5), start:ymd(5)+' 08:00:00', end:'', client_id:'27', client:'Eve Example' }] });
+    else if(days===13) week=wk({ visits:60, covered:57, open:3, covered_pct:95, open_list:[{ date:ymd(3), start:ymd(3)+' 16:00:00', end:ymd(3)+' 20:00:00', client_id:'41', client:'Dot Demo' },{ date:ymd(5), start:ymd(5)+' 08:00:00', end:'', client_id:'27', client:'Eve Example' },{ date:ymd(10), start:ymd(10)+' 22:00:00', end:ymd(11)+' 06:00:00', client_id:'41', client:'Dot Demo' }] });
     else if(days===2) week=wk({ visits:42, covered:41, open:1, covered_pct:97.6, open_list:[{ date:ymd(2), start:ymd(2)+' 16:00:00', end:ymd(2)+' 20:00:00', client_id:'41', client:'Dot Demo' }], by_caregiver:[{ id:'55', name:'Shaky Caregiver', hours:8, visits:1 }] });
-    else week=wk({ visits:120, covered:118, open:2, covered_pct:98.3, hours: body.from<ymd(-9)?520:532, live_in_hours: body.from<ymd(-9)?0:144, active_clients:24, over_40:[{ id:'619', name:'Ada Test', hours:46 }] });
+    else week=wk({ visits:120, covered:118, open:2, covered_pct:98.3, hours: body.from<ymd(-13)?520.4:532.37, live_in_hours: body.from<ymd(-13)?0:144.2, active_clients:24, over_40:[{ id:'619', name:'Ada Test', hours:46 }] });
     return new Response(JSON.stringify({ ok:true, from:body.from, to:body.to, week }),{status:200});
   };
-  W.__DATA_FAKE=({ leads:[ { id:'l1', status:'New', created_at:ymd(-4)+'T09:00:00', assessment_at:ymd(2)+'T10:00:00' }, { id:'l2', status:'Lost' }, { id:'l3', status:'Contacted', desired_start:ymd(4), axiscare_client_id:301, client_name:'Family Test' } ],
+  W.__DATA_FAKE=({ leads:[ { id:'l1', status:'New', created_at:ymd(-4)+'T09:00:00', client_name:'Late Lead', follow_up_due:ymd(-2), lead_temp:'warm', assessment_at:new Date(Date.now()+2*864e5).toLocaleString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Chicago'}) },
+      { id:'l2', status:'Lost', lost_at:ymd(-8)+'T10:00:00', client_name:'Gone Family', lost_reason:'price' }, { id:'l3', status:'Contacted', desired_start:ymd(4), axiscare_client_id:301, client_name:'Family Test', said_yes_at:ymd(-3)+'T10:00:00', assigned_coordinator:'Kim' },
+      { id:'l4', status:'Contacted', client_name:'Hot Lead', lead_temp:'hot', created_at:ymd(-1)+'T09:00:00', last_contacted_at:ymd(-1)+'T09:00:00' }, { id:'l5', status:'Converted', converted_at:ymd(-9)+'T09:00:00', client_name:'Started Family' } ],
     attendance_events:[ { type:'callin', shift_date:ymd(-6), axiscare_caregiver_id:'55' }, { type:'callin', shift_date:ymd(-12), axiscare_caregiver_id:'55' }, { type:'tardy', shift_date:ymd(-5) } ],
     ops_items:[ { id:'o1', status:'open', kind:'client_issue', about:'Family worried about meals' } ] });
   (0,eval)('Object.assign(DATA, window.__DATA_FAKE)');
@@ -68,20 +71,31 @@ async(kind)=>{
   const R=[], ok=(n,c,d)=>R.push([c?'PASS':'FAIL',kind+': '+n,c?'':JSON.stringify(d===undefined?'':d).slice(0,500)]); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const $=s=>document.querySelector(s), txt=()=>($('#mhView')||{}).innerText||'';
   ok('meeting-huddle.js loaded', !!window.MH && typeof MH.open==='function');
+  { const w0=MH.T.windows('monday').week[0], A=MH.T.add;   /* attendance inside last week whatever weekday the test runs */
+    (0,eval)("DATA.attendance_events=[{ type:'callin', shift_date:'"+A(w0,1)+"', axiscare_caregiver_id:'55' }, { type:'callin', shift_date:'"+A(w0,2)+"', axiscare_caregiver_id:'55' }, { type:'tardy', shift_date:'"+A(w0,3)+"' }]"); }
   await MH.open(kind); await sleep(150);
   ok('the meeting view opens', !!$('#mhView'), txt().slice(0,200));
   ok('Join video opens the team room button', (()=>{ const b=[...document.querySelectorAll('#mhView button')].find(x=>x.textContent==='Join video'); if(!b) return false; b.click(); return window.__video===1; })());
   ok('commitments show, and a plain Stand-Up item does not', /Talk with Ana/.test(txt()) && /Cover the Sunday evening/.test(txt()) && !/Not a commitment/.test(txt()), txt().slice(0,800));
   ok('first shift worked = Done', /First shift for Fay[\s\S]{0,200}worked a visit/.test(txt()) , txt().slice(0,900));
-  ok('cover the client: still 1 open of 3 = Partly', /1 open, was 3/.test(txt()) && /Partly/.test(txt()));
+  ok('cover the client: still 2 open of 3 = Partly', /2 open, was 3/.test(txt()) && /Partly/.test(txt()), txt().slice(0,600));
   ok('no em dash anywhere on the screen', !/—/.test(txt()));
   if(kind==='monday'){
-    ok('last week tiles: hours, clients, covered, call-offs', /532/.test(txt()) && /24/.test(txt()) && /98\.3%/.test(txt()) && /2 · 1/.test(txt()), txt());
-    ok('compared with the week before, and live-in hours shown apart', /up 12 hours from the week before · 144 of them live-in/.test(txt()), txt().slice(0,900));
-    ok('next 14 days: unfilled visits named with a 12-hour time', /2 open/.test(txt()) && /Dot Demo [A-Z][a-z]{2}, [A-Z][a-z]{2} \d+ 4:00 PM/.test(txt()), txt());
+    ok('last week tiles: hours rounded, clients, covered, call-offs', /Hours of care\s*532\b/.test(txt()) && /24/.test(txt()) && /98\.3%/.test(txt()) && /2 · 1/.test(txt()) && !/532\.37/.test(txt()), txt().slice(txt().indexOf('2 ·'), txt().indexOf('3 ·')));
+    ok('compared with the week before, and live-in hours shown apart (rounded)', /up 12 hours from the week before · 144 of them live-in/.test(txt()), txt().slice(0,900));
+    ok('next 14 days: unfilled visits named with a 12-hour time', /3 open/.test(txt()) && /Dot Demo [A-Z][a-z]{2}, [A-Z][a-z]{2} \d+ 4:00 PM/.test(txt()), txt());
     ok('headed past 40 hours', /Ada Test 46 h/.test(txt()));
-    ok('leads and recruiting from the Hub', /Active leads · 1 new last week · 1 assessments/.test(txt()) && /Applications last week · 1 offers · 0 hired/.test(txt()) , txt());
-    ok('concerns', /Open client concerns/.test(txt()));
+    ok('new families: tiles for active, new, said yes, started, late', /Active leads\s*3/.test(txt()) && /Said yes, not started\s*1/.test(txt()) && /Started last week\s*1/.test(txt()) && /Follow-ups late\s*1/.test(txt()), txt().slice(txt().indexOf('4 ·'), txt().indexOf('4 ·')+700));
+    ok('said yes: get them started, with owner and start date', /Said yes: get them started[\s\S]{0,80}Family Test[\s\S]{0,40}Kim · wants to start/.test(txt()), txt().slice(txt().indexOf('Said yes'), txt().indexOf('Said yes')+300));
+    ok('next moves: the late follow-up comes first, then the hot lead', txt().indexOf('Late Lead') > 0 && txt().indexOf('Late Lead') < txt().indexOf('Hot Lead'));
+    ok('lost last week with the reason', /Lost last week: Gone Family \(price\)/.test(txt()));
+    ok('assessment dates written in words are read', /1 assessments booked in the Hub/.test(txt()), txt().slice(txt().indexOf('Next moves'), txt().indexOf('5 ·')));
+    ok('hiring gaps: open hours, overtime, hire for, pipeline', /Open hours, next 14 days\s*12/.test(txt()) && /Hours over 40 this week\s*6/.test(txt()) && /Hire for about\s*12 h a week/.test(txt()) && /In the pipeline\s*1 new · 1 offers/.test(txt()), txt().slice(txt().indexOf('5 ·'), txt().indexOf('5 ·')+900));
+    ok('where the open hours are, by time of day and weekend', /(Weekday|Weekend) overnights/.test(txt()) && /(Weekday|Weekend) afternoons/.test(txt()));
+    ok('a client open twice needs a regular caregiver', /Clients who need a regular caregiver[\s\S]{0,40}Dot Demo/.test(txt()));
+    ok('the hire-for sentence', /Hire for about 12 hours a week, mostly/.test(txt()) && /pipeline is thin/.test(txt()));
+    ok('hires with no AxisCare number are named, not hidden', /1 hired with no AxisCare number yet, so first shifts can't be checked: Gil/.test(txt()), txt().slice(txt().indexOf('Applications'), txt().indexOf('Applications')+300));
+    ok('the CDS evening desk is not in the owner list or who was here', ![...$('#mhWho').options].some(o=>/Evening Desk/.test(o.textContent)) && ![...document.querySelectorAll('.mhAtt')].some(x=>x.value==='eve@office.test'));
     /* add a commitment the Hub can check: cover a client with open visits */
     $('#mhWhat').value='Cover Eve on Friday'; $('#mhWho').value='mia@office.test'; $('#mhKind').value='cover_client'; MH.kindChange();
     ok('the pick list offers clients with open visits', [...$('#mhTarget').options].some(o=>o.value==='27'));
@@ -98,6 +112,7 @@ async(kind)=>{
     ok('jump in: the open weekend visit', /Dot Demo, [A-Z][a-z]{2}, [A-Z][a-z]{2} \d+ 4:00 PM to 8:00 PM/.test(txt()), txt());
     ok('jump in: a caregiver with 2 call-offs who works this weekend', /Shaky Caregiver works this weekend/.test(txt()));
     ok('jump in: open client concern', /Family worried about meals/.test(txt()));
+    ok('new starts coming up on Friday, with the late follow-ups', /New starts coming up[\s\S]{0,60}Family Test/.test(txt()) && /Lead follow-ups late/.test(txt()), txt().slice(txt().indexOf('4 ·'), txt().indexOf('4 ·')+400));
   }
   document.querySelector('.mhAtt').checked=true; $('#mhNotes').value='Good week.';
   await MH.log(); await sleep(50);
@@ -115,7 +130,7 @@ async(kind)=>{
 
 R = []
 def static(n, c): R.append(['PASS' if c else 'FAIL', 'static: ' + n, ''])
-static('meeting-huddle.js is loaded right after standup-board.js', '<script src="standup-board.js?v=16"></script>\n<script src="meeting-huddle.js?v=2"></script>' in HUB)
+static('meeting-huddle.js is loaded right after standup-board.js', '<script src="standup-board.js?v=16"></script>\n<script src="meeting-huddle.js?v=3"></script>' in HUB)
 static('Team Meetings shows Monday huddle, Friday wrap-up and Join video', "MH.open(\\'monday\\')" in SB and "MH.open(\\'friday\\')" in SB and 'onclick="tmVideo()">Join video' in SB)
 static('nothing in the meeting view sends a text or an email', not any(w in MH for w in ('ghl', 'send_message', 'sendSms', 'mailto:')))
 static('the meeting numbers come only from huddle-week', MH.count('functions/v1/') == 1 and 'functions/v1/huddle-week' in MH)
