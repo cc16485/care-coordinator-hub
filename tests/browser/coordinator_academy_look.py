@@ -142,7 +142,7 @@ async()=>{
   ok('every file is in the Hub repo (academy-media/), none hot-linked', !miss.length && files.every(f=>/^[a-z0-9-]+\.(webp|svg|mp4)$/.test(f)), miss);
   ACADEMY.nav('lessons-team--team-leaving'); await sleep(250);
   const lv=$('ac-L-team-leaving'), vid=lv.querySelector('video');
-  ok('Someone leaving shows the video, the flow and the three form steps', vid && vid.getAttribute('preload')==='none' && /academy-media\/video-separation-poster\.webp$/.test(vid.getAttribute('poster')) && /academy-media\/video-separation\.mp4$/.test(vid.querySelector('source').getAttribute('src')) && !!lv.querySelector('.amedia.diagram img[src$="flow-leaving.svg"]') && lv.querySelectorAll('.msteps figure').length===3, lv.querySelectorAll('figure').length);
+  ok('Someone leaving shows the video, the flow and the five form steps (Separation, write-up, Termination letter)', vid && vid.getAttribute('preload')==='none' && /academy-media\/video-separation-poster\.webp$/.test(vid.getAttribute('poster')) && /academy-media\/video-separation\.mp4$/.test(vid.querySelector('source').getAttribute('src')) && !!lv.querySelector('.amedia.diagram img[src$="flow-leaving.svg"]') && lv.querySelectorAll('.msteps figure').length===5 && !!lv.querySelector('img[src$="v-writeup.webp"]') && !!lv.querySelector('img[src$="v-letter.webp"]'), lv.querySelectorAll('figure').length);
   ok('...every picture has alt text and a caption on the page', [...lv.querySelectorAll('figure')].every(f=>f.querySelector('figcaption') && [...f.querySelectorAll('img')].every(i=>i.alt.length>10)));
   const im=lv.querySelector('.msteps img'); im.loading='eager'; await im.decode().catch(()=>{}); 
   ok('...and the pictures really load', im.naturalWidth>300, im.naturalWidth);
@@ -153,6 +153,7 @@ async()=>{
   document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})); await sleep(80);
   ok('...and Escape closes it', !document.querySelector('#acad .lightbox'));
   ACADEMY.nav('lessons-axis--axis-verify'); await sleep(200);
+  ok('the videos are narrated by Samantha and say so', all.filter(([k,m])=>m.kind==='video').every(([k,m])=>/narrated by Samantha/.test(m.alt) && /Samantha walks you through/.test(m.cap)));
   ok('Visit Verification shows its video and the marked screenshot', !!$('ac-L-axis-verify').querySelector('video source[src$="video-verify.mp4"]') && !!$('ac-L-axis-verify').querySelector('img[src$="ax-verify.webp"]'));
   ok('the write-up lesson names the real AxisCare forms (Write-up, not Corrective Action Notice)', /New Form > Write-up: Coaching or verbal warning/.test(JSON.stringify(ACAD.TRACKS)) && !/New Form > Corrective Action Notice/.test(JSON.stringify(ACAD.TRACKS)));
   ok('no em or en dash anywhere in the Academy', !/[—–]/.test(txt()));

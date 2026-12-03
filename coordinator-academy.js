@@ -1476,7 +1476,7 @@ const MEDIA = {
     SHOT("ax-open-shifts", "AxisCare Intelligence > Automated Scheduling Center. Look at 1 Needs Intervention first, then 2 Ready to Assign.", "Automated Scheduling Center columns: In Progress, Needs Intervention and Ready to Assign")
   ],
   "axis-verify": [
-    VIDEO("video-verify", "Visit Verification, step by step (28 seconds)", "Watch it once, then do it with your trainer on real visits.", "Short video: setting Visit Date and Verified Status, pressing Load Visits, reading the errors, then Verify"),
+    VIDEO("video-verify", "Visit Verification, every weekday morning (1 minute 30 seconds)", "Samantha walks you through it. Watch it once, then do it with your trainer on real visits.", "Video narrated by Samantha: loading yesterday's unverified visits, reading each error, fixing and verifying"),
     SHOT("ax-verify", "Scheduling > Visit Verification: 1 Visit Date (yesterday; Monday: Friday to Sunday), 2 Verified Status: Unverified, 3 LOAD VISITS, 4 read the errors, 5 tick and Verify.", "Visit Verification screen with the filters, Load Visits, the errors count and Verify All marked 1 to 5")
   ],
   "axis-records": [
@@ -1491,7 +1491,7 @@ const MEDIA = {
     SHOT("ax-time-off", "Time off: on the caregiver, 1 Availability Blocks, 2 Single Date (or Recurring Days), 3 the reason, 4 Save New Block. Then text them: \"Got it, you're blocked off Dec 17.\"", "Caregiver Availability Blocks screen with Single Date, Reason and Save New Block marked")
   ],
   "sched-calloff": [
-    VIDEO("video-calloff", "A last-minute call-off (29 seconds)", "Start coverage the minute you hang up.", "Short video walking down the call-off steps one at a time"),
+    VIDEO("video-calloff", "A last-minute call-off (1 minute 35 seconds)", "Samantha walks you through it. Start coverage the minute you hang up.", "Video narrated by Samantha: the call, opening the visit, calling and sending the open shift at the same time, keeping the family in the loop"),
     DIA("flow-calloff", "The call-off steps on one page. Steps 3 and 4 happen at the same time.", "Call-off flow: the caregiver calls off, open the visit, call people and send the open shift at the same time, call the family after 30 minutes, decide one hour before, write it down")
   ],
   "start-nine": [
@@ -1508,18 +1508,20 @@ const MEDIA = {
     SHOT("ax-new-form", "On the caregiver: 1 Forms, 2 New Form, then 4 the Write-up form. 3 is the Separation form for someone leaving.", "Caregiver Forms tab with the New Form menu open showing Attendance Standard, Separation and the Write-up forms")
   ],
   "team-leaving": [
-    VIDEO("video-separation", "Someone leaving: the Separation form (49 seconds)", "Every step from Forms to Lock, then the Tasks that follow.", "Short video: opening the Separation form, filling it in, signing, locking, and the Tasks that follow"),
+    VIDEO("video-separation", "Someone leaving: the Separation form (3 minutes 15 seconds)", "Samantha walks you through every step: the Separation form, the three forms for a termination, and the Tasks that follow.", "Video narrated by Samantha: the Separation form, signing and locking it, the write-up and Termination letter for a termination, and the Tasks that follow"),
     DIA("flow-leaving", "Same day, every time. You fill it in and lock it; Samantha and Krystal take it from there.", "Someone leaving flow: you find out, Separation form the same day, how they told us, sign and Lock, Samantha reads it, Tasks, mark Done"),
     SHOT("ax-new-form", "Step 1. The caregiver > 1 Forms > 2 New Form > 3 Separation (employee leaving).", "Caregiver Forms tab with New Form open and Separation marked"),
     { kind: "steps", items: [
-      SHOT("sep-1", "Step 2. The type, the last day worked, and how they told us and why. This example is made up.", "Separation form filled in with a made-up example: Resignation, and the text the caregiver sent"),
-      SHOT("sep-2", "Step 3. A termination: the owner decision goes here. Tick anything under Talk to Samantha first.", "Separation form termination section and the Talk to Samantha first boxes"),
-      SHOT("sep-3", "Step 4. Read why it matters, sign as the coordinator, then press Lock.", "Separation form Signatures section with the coordinator signature box marked")
+      SHOT("v-sep-a", "Step 2. The type, the last day worked, and how they told us and why. This example is made up.", "Separation form filled in with a made-up example: Resignation, the last day, and the text the caregiver sent"),
+      SHOT("v-sep-b", "A termination: the facts go here first, and the owner decision is written down before the employee is told. Tick anything under Talk to Samantha first.", "Separation form termination section, the three forms for a termination, and the Talk to Samantha first boxes"),
+      SHOT("v-sep-c", "Step 3. Read why it matters, sign as the coordinator, then press Lock. Locking emails Samantha.", "Separation form Signatures section with the coordinator signature box marked"),
+      SHOT("v-writeup", "A termination, form 2: Write-up: Written warning and up, Level Termination. Samantha or Zach approves it by signing.", "Write-up form with the Level list and Termination (Samantha or Zach decided) picked"),
+      SHOT("v-letter", "A termination, form 3: the Termination letter. Fill in the last day, final paycheck date and items to return. Samantha signs and locks it, and AxisCare emails it to the caregiver.", "Termination letter form with Last day of employment and Approved by Samantha marked")
     ] },
     SHOT("ax-tasks", "After you lock it, the follow-ups land in AxisCare Tasks with a name and a due date. This one is a made-up example.", "AxisCare Tasks with a sample task to take the caregiver off visits after the last day")
   ],
   "sc-leaving": [
-    VIDEO("video-separation", "Someone leaving: the Separation form (49 seconds)", "What the coordinator fills in and locks, and the Tasks that follow.", "Short video: opening the Separation form, filling it in, signing, locking, and the Tasks that follow"),
+    VIDEO("video-separation", "Someone leaving: the Separation form (3 minutes 15 seconds)", "Samantha walks you through what the coordinator fills in and locks, and the Tasks that follow.", "Video narrated by Samantha: the Separation form, signing and locking it, the write-up and Termination letter for a termination, and the Tasks that follow"),
     DIA("flow-leaving", "Same day, every time.", "Someone leaving flow from finding out to marking each Task Done")
   ],
   "sc-sched-fill": [
