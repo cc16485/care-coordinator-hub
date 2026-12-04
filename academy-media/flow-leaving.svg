@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 1058" width="640" height="1058" font-family="Figtree, 'Avenir Next', 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="Someone leaving: same day, every time"><rect width="640" height="1058" rx="16" fill="#faf9f6"/><text x="24" y="46" font-size="24" font-weight="800" fill="#0D365F" font-family="Figtree, 'Avenir Next', 'Segoe UI', Helvetica, Arial, sans-serif">Someone leaving: same day, every time</text>
-<text x="24" y="76" font-size="14.5" fill="#55677a">Until the Separation form is locked, Samantha does not know.</text>
+<text x="24" y="76" font-size="14.5" fill="#55677a">Until the Separation form is started, Samantha does not know.</text>
 <rect x="24" y="92" width="592" height="92" rx="12" fill="#fff" stroke="#e4e1d8" stroke-width="1.5"/>
 <rect x="24" y="92" width="6" height="92" rx="3" fill="#0D365F"/>
 <circle cx="58" cy="124" r="15" fill="#0D365F"/><text x="58" y="129.5" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">1</text>
@@ -26,15 +26,15 @@
 <rect x="24" y="420" width="6" height="92" rx="3" fill="#0D365F"/>
 <circle cx="58" cy="452" r="15" fill="#0D365F"/><text x="58" y="457.5" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">4</text>
 <rect x="522" y="432" width="82" height="22" rx="11" fill="#0D365F"/><text x="563.0" y="447" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">AxisCare</text>
-<text x="86" y="450" font-size="16.5" font-weight="700" fill="#16283a">Sign it and press Lock</text>
-<text x="86" y="476" font-size="14" fill="#55677a">Locking emails a copy to Samantha. A termination: lock it before</text>
+<text x="86" y="450" font-size="16.5" font-weight="700" fill="#16283a">Start it, sign and Save</text>
+<text x="86" y="476" font-size="14" fill="#55677a">Starting it emails Samantha. A termination: start it before</text>
 <text x="86" y="495" font-size="14" fill="#55677a">anyone tells the employee.</text>
 <line x1="320.0" y1="512" x2="320.0" y2="534" stroke="#F0A63A" stroke-width="3" stroke-linecap="round"/><path d="M313.0,532 L320.0,542 L327.0,532 Z" fill="#F0A63A"/>
 <rect x="24" y="542" width="592" height="92" rx="12" fill="#fff" stroke="#e4e1d8" stroke-width="1.5"/>
 <rect x="24" y="542" width="6" height="92" rx="3" fill="#0D365F"/>
 <circle cx="58" cy="574" r="15" fill="#0D365F"/><text x="58" y="579.5" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">5</text>
 <rect x="546" y="554" width="58" height="22" rx="11" fill="#7a3b8f"/><text x="575.0" y="569" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">Owner</text>
-<text x="86" y="572" font-size="16.5" font-weight="700" fill="#16283a">Samantha reads it the same day</text>
+<text x="86" y="572" font-size="16.5" font-weight="700" fill="#16283a">Samantha reads and acknowledges it</text>
 <text x="86" y="598" font-size="14" fill="#55677a">A termination is decided by Samantha or Zach and written on the</text>
 <text x="86" y="617" font-size="14" fill="#55677a">form.</text>
 <line x1="320.0" y1="634" x2="320.0" y2="656" stroke="#F0A63A" stroke-width="3" stroke-linecap="round"/><path d="M313.0,654 L320.0,664 L327.0,654 Z" fill="#F0A63A"/>
@@ -68,4 +68,4 @@
 <text x="86" y="943" font-size="14" fill="#55677a">In AxisCare Tasks when it is finished. Never delete a caregiver.</text>
 <rect x="24" y="978" width="592" height="62" rx="10" fill="#EAF4F6"/>
 <text x="40" y="1004" font-size="14" fill="#16283a">You never decide a termination and you never tell someone they are let go.</text>
-<text x="40" y="1024" font-size="14" fill="#16283a">Fill in the facts and lock it.</text></svg>
+<text x="40" y="1024" font-size="14" fill="#16283a">Fill in the facts and save it.</text></svg>

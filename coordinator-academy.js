@@ -609,10 +609,13 @@ const TRACKS = [
         "On the iPad at the home visit: open the lead, Forms, add Client Care Agreement. Fill the care level, rate, schedule and start date with the family.",
         "Contacts: Contact 1 is already filled from the Hub. Check it with the family and add others. Phones go in as numbers only, like 4175550100.",
         "Exhibit G (payment): tick card or bank, fill name, phone and ZIP. Never write card or bank numbers on the form. After converting, the card or bank goes in the client's Wallet and you set AutoPay.",
-        "Family signs and initials, you sign for the office, then Lock. They're emailed a PDF copy automatically. Can't be there? Send it for signature from the form."
+        "Family signs and initials, you sign for the office, then Lock. They're emailed a PDF copy automatically.",
+        "Can't be there? Open the form and press Sign (the pen), pick the family member, and press Send inside that box. Then check the form says \"sent to\" their email under Signature. \"Not sent yet\" means nothing went out. The envelope Send is a different button: it only emails a copy they can't fill in.",
+        "An existing client who only needs the Credit Card & ACH (Bank) Authorization Form: Forms > New Form > that form, then Sign > pick them > Send the same way. When it comes back signed it locks and AxisCare posts a chat note. Put the card or bank in the Wallet and turn on AutoPay the same day."
       ],
-      dos: ["Check Contact 1 with the family", "Lock the form after both sign"],
-      donts: ["Write card numbers on the agreement", "Email anyone a copy of the card and bank form"]
+      steps: ["Open the form", "Press Sign (the pen)", "Pick the person; their email must show", "Press Send in that box", "Check it says \"sent to\" their email"],
+      dos: ["Check Contact 1 with the family", "Lock the form after both sign", "Check it says \"sent to\" after you send it"],
+      donts: ["Write card numbers on the agreement", "Email anyone a copy of the card and bank form", "Use the envelope Send to get a form signed"]
     },
     { id: "start-change", title: "Change of Service and care plan reviews",
       talk: [
@@ -629,7 +632,11 @@ const TRACKS = [
     { type: "mc", q: "The family is happy but hasn't signed. They say \"we'll sign next week.\" What about Convert to Client?",
       opts: ["Convert now so you can schedule", "Leave them a lead until they sign", "Delete the lead"], a: 1, why: "A family becomes a client only after they sign. Nobody sits in AxisCare as a client who never signed." },
     { type: "mc", q: "The daughter reads her card number to you during the agreement. Where does it go?",
-      opts: ["On Exhibit G", "In the client's Wallet in AxisCare, after converting", "In a note"], a: 1, why: "Card and bank numbers go only in the Wallet. Never on a form." }
+      opts: ["On Exhibit G", "In the client's Wallet in AxisCare, after converting", "In a note"], a: 1, why: "Card and bank numbers go only in the Wallet. Never on a form." },
+    { type: "mc", q: "A family needs to sign the Credit Card & ACH form from home. What do you press?",
+      opts: ["The envelope (Send) at the top of the form", "Sign (the pen), pick the family member, then Send in that box", "Print it and mail it"], a: 1, why: "Sign emails them a link to fill in and sign. The envelope only emails a copy they can't fill in. Then check the form says \"sent to\" their email." },
+    { type: "mc", q: "You sent a form for signature yesterday. Under Signature it still says \"not sent yet\". What happened?",
+      opts: ["It's sent, AxisCare is just slow", "It never went out; press Sign, pick them and Send again", "The family already signed"], a: 1, why: "\"Not sent yet\" means no email went out. After a real send it says \"sent to\" their email, then \"opened by\" when they open it." }
   ]
 },
 {
@@ -884,22 +891,22 @@ const TRACKS = [
     },
     { id: "team-leaving", title: "Someone leaving: the Separation form (same day, every time)",
       talk: [
-        "Why it matters: the day you learn a caregiver quit, walked off, or should be let go, you fill in the Separation form and Lock it. Same day, every time. Until it's locked, Samantha doesn't know. They can stay on the schedule, a family can be left with no caregiver, and final pay can go out wrong.",
+        "Why it matters: the day you learn a caregiver quit, walked off, or should be let go, you start the Separation form. Same day, every time. Until it's started, Samantha doesn't know. They can stay on the schedule, a family can be left with no caregiver, and final pay can go out wrong.",
         "How: AxisCare > the caregiver > Forms > New Form > Separation (employee leaving). Pick the type and the last day worked. In the big box, write how they told us and why: call, text, email, in person, or they never told us. Their words if they quit, the facts if not. Paste their text or email.",
-        "Sign it and press Lock. Locking emails a copy to Samantha. That email is how she knows.",
-        "A termination uses three forms, all on the caregiver's profile: (1) the Separation form, with the facts, locked first, before anyone tells the employee; (2) Write-up: Written warning and up, Level Termination, the disciplinary report, which Samantha or Zach approves by signing; (3) the Termination letter, with the last day, final paycheck date and items to return, which Samantha signs and locks so AxisCare emails it to the caregiver. You still complete the Separation form every time. You don't decide a termination and you don't tell them.",
-        "After it's locked, the follow-up jobs go into AxisCare Tasks with a name and a due date: change their status to inactive (Eligible or In-Eligible For Rehire), which turns their scheduled shifts into open shifts; fill every open shift after the last day; call each family about their new caregiver; final pay; turn off Ride to Work and message groups; get the badge and items back; exit interview if they're willing; save the proof (screenshots of texts, emails, call notes) in their Documents. Mark each Task Done."
+        "Starting the form emails Samantha and sends the owners a chat alert right away. Fill in the required boxes, sign it and press Save. There is no Lock button: Samantha presses Acknowledge when the offboarding is done, and that locks it. Taking someone off a shift they didn't show for? Pick the reason Caregiver No Show. That emails Samantha too.",
+        "A termination uses three forms, all on the caregiver's profile: (1) the Separation form, with the facts, started first, before anyone tells the employee; (2) Write-up: Written warning and up, Level Termination, the disciplinary report, which Samantha or Zach approves by signing; (3) the Termination letter, with the last day, final paycheck date and items to return, which only Samantha can sign. Her signature emails it to the caregiver and locks it. Never press the envelope Send on any of these three forms: it emails a copy right away, and the Separation form and write-ups stay internal. You still complete the Separation form every time. You don't decide a termination and you don't tell them.",
+        "After you start it, Samantha and Claude do the offboarding: AxisCare status, open shifts, final pay, Ride to Work, message groups, the termination letter, and proof saved in their Documents. Your part: call each family about their new caregiver, and get the badge and company items back."
       ],
-      steps: ["You find out", "Separation form, the same day", "How they told us and why", "Sign it, press Lock (emails Samantha)", "Termination: write-up (Level Termination) and Termination letter too", "Work your AxisCare Tasks, mark each Done"],
-      dos: ["Lock it the same day you find out", "Paste their exact text or email", "Save proof in their Documents", "Facts, dates and times"],
-      donts: ["Tell anyone they're terminated", "Lock or send the Termination letter yourself", "Wait for the Monday meeting", "Delete a caregiver in AxisCare"]
+      steps: ["You find out", "Separation form, the same day", "How they told us and why", "Start it: Samantha gets an email right away", "Termination: write-up (Level Termination) and Termination letter too", "Call the families, get the badge back"],
+      dos: ["Start it the same day you find out", "Paste their exact text or email", "Save proof in their Documents", "Facts, dates and times"],
+      donts: ["Tell anyone they're terminated", "Sign or send the Termination letter yourself", "Press the envelope Send on a separation form, write-up or letter", "Wait for the Monday meeting", "Delete a caregiver in AxisCare"]
     }
   ],
   drills: [
     { type: "mc", q: "Dana was 6 minutes late today. Is that a tardy?", opts: ["Yes", "No, late is 8 minutes or more"], a: 1, why: "Tardy is 8 minutes or more, though repeated lateness of any length may be reviewed." },
     { type: "mc", q: "Who approves a written warning before the caregiver sees it?", opts: ["Krystal", "Samantha or Zach", "Nobody"], a: 1, why: "Either owner approves written warnings and higher." },
-    { type: "mc", q: "At 7:00 PM a caregiver texts you: \"I'm done, I found another job.\" What do you do?", opts: ["Tell Samantha at the Monday meeting", "Fill in the Separation form, paste their text, sign and Lock it", "Take them off the schedule and say nothing"], a: 1, why: "Locking the form is how Samantha finds out. Do it the same day; the Tasks follow from there." },
-    { type: "mc", q: "You think a caregiver should be let go. When do you lock the Separation form?", opts: ["After you tell them", "Before anyone tells them, so Samantha or Zach can decide", "Never, Samantha fills it in"], a: 1, why: "Samantha or Zach decides a termination and writes it on the form before the employee is told." },
+    { type: "mc", q: "At 7:00 PM a caregiver texts you: \"I'm done, I found another job.\" What do you do?", opts: ["Tell Samantha at the Monday meeting", "Start the Separation form, paste their text, sign and Save it", "Take them off the schedule and say nothing"], a: 1, why: "Starting the form is how Samantha finds out. Do it the same day; the offboarding follows from there." },
+    { type: "mc", q: "You think a caregiver should be let go. When do you start the Separation form?", opts: ["After you tell them", "Before anyone tells them, so Samantha or Zach can decide", "Never, Samantha fills it in"], a: 1, why: "Samantha or Zach decides a termination and writes it on the form before the employee is told." },
     { type: "mc", q: "Samantha decided to terminate a caregiver. Which forms does the caregiver's profile need?", opts: ["Just the Termination letter", "Separation form, a write-up at Level Termination, and the Termination letter", "Just the Separation form"], a: 1, why: "A termination uses all three. You complete the Separation form and the write-up; Samantha approves the write-up and signs and sends the letter." },
     { type: "rewrite", bad: "Jordan is always late and has a bad attitude.",
       context: "For the 'what happened' box of a Corrective Action Notice. Jordan arrived at 9:40 AM for a 9:00 AM shift on 12/3, 9:22 AM for 9:00 AM on 12/8, and 2:15 PM for 2:00 PM on 12/10, with no call to the office.",
@@ -1109,7 +1116,7 @@ const SKILLS = [
   ["team", "Moves a new hire from interview to first shift, by our hiring rules"],
   ["safety", "Knows what to do with suspected abuse, neglect or a complaint"],
   ["hub", "Uses the everyday buttons and posts a handoff with End my shift every day"],
-  ["team", "Files the Separation form the same day someone leaves, and locks it"]
+  ["team", "Starts the Separation form the same day someone leaves"]
 ];
 
 /* ---------------- THE 4-WEEK CALENDAR ---------------- */
@@ -1333,7 +1340,9 @@ const QUICK = [
   ["Note format", "Date, initials, who, what was said, what's next"],
   ["Times", "12-hour Central, like 1:00 PM"],
   ["Who approves write-ups", "Samantha or Zach"],
-  ["Someone quit or should go", "Separation form the same day, sign, Lock (emails Samantha)"],
+  ["Someone quit or should go", "Separation form the same day; starting it emails Samantha (no Lock button)"],
+  ["A family needs to sign a form", "Open it > Sign (pen) > pick them > Send; check it says \"sent to\""],
+  ["The envelope (Send)", "Only emails a copy. Never for signing, never the card and bank form"],
   ["WellSky vs AxisCare", "WellSky = CDS only; AxisCare = everyone else"]
 ];
 
@@ -1444,12 +1453,12 @@ const SOPS = {
   "family-followup": ["sop_leads_board", "sop_call_lead"], "family-speed": ["sop_leads_board"],
   "pay-which": ["sop_exceptions"], "pay-guide": ["sop_guide"],
   "refer-why": ["sop_partners"], "refer-handle": ["sop_partners", "sop_referral_credit"],
-  "start-nine": ["sop_soc", "sop_packet", "sop_team"], "start-agreement": ["sop_agreement"], "start-change": ["sop_careplan", "sop_end_care"],
+  "start-nine": ["sop_soc", "sop_packet", "sop_team"], "start-agreement": ["sop_agreement", "sop_forms_sign"], "start-change": ["sop_careplan", "sop_end_care"],
   "sched-basics": ["sop_visit_change", "sop_no_clock"], "sched-calloff": ["sop_calloff", "sop_late", "sop_prn"], "sched-match": ["sop_carematch", "sop_availability"],
   "safety-fall": ["sop_fall"], "safety-abuse": ["sop_abuse", "sop_complaint"], "safety-serious": ["sop_oncall", "sop_weather"], "safety-analytics": ["sop_flags", "sop_supervisory"],
   "docs-rule": ["sop_records", "sop_missed_notes"],
   "team-hiring": ["sop_hiring", "sop_checks", "sop_bgflag", "sop_approve_work", "sop_training", "sop_new_hires", "sop_profiles"],
-  "team-msg": ["sop_talk"], "team-attendance": ["sop_corrective"], "team-writeup": ["sop_corrective", "sop_dnr"], "team-leaving": ["sop_separation"],
+  "team-msg": ["sop_talk"], "team-attendance": ["sop_corrective"], "team-writeup": ["sop_corrective", "sop_dnr"], "team-leaving": ["sop_separation", "sop_forms_sign"],
   "rhythm-day": ["sop_open_day", "sop_handoff"], "rhythm-week": ["sop_talk"]
 };
 const HUBL = {
@@ -1522,19 +1531,19 @@ const MEDIA = {
   ],
   "team-leaving": [
     VIDEO("video-separation", "Someone leaving: the Separation form (3 minutes 15 seconds)", "Samantha walks you through every step: the Separation form, the three forms for a termination, and the Tasks that follow.", "Video narrated by Samantha: the Separation form, signing and locking it, the write-up and Termination letter for a termination, and the Tasks that follow"),
-    DIA("flow-leaving", "Same day, every time. You fill it in and lock it; Samantha and Krystal take it from there.", "Someone leaving flow: you find out, Separation form the same day, how they told us, sign and Lock, Samantha reads it, Tasks, mark Done"),
+    DIA("flow-leaving", "Same day, every time. You start it, which emails Samantha; Samantha and Krystal take it from there.", "Someone leaving flow: you find out, Separation form the same day, how they told us, start it and Save (emails Samantha), Samantha acknowledges it, Tasks, mark Done"),
     SHOT("ax-new-form", "Step 1. The caregiver > 1 Forms > 2 New Form > 3 Separation (employee leaving).", "Caregiver Forms tab with New Form open and Separation marked"),
     { kind: "steps", items: [
       SHOT("v-sep-a", "Step 2. The type, the last day worked, and how they told us and why. This example is made up.", "Separation form filled in with a made-up example: Resignation, the last day, and the text the caregiver sent"),
       SHOT("v-sep-b", "A termination: the facts go here first, and the owner decision is written down before the employee is told. Tick anything under Talk to Samantha first.", "Separation form termination section, the three forms for a termination, and the Talk to Samantha first boxes"),
-      SHOT("v-sep-c", "Step 3. Read why it matters, sign as the coordinator, then press Lock. Locking emails Samantha.", "Separation form Signatures section with the coordinator signature box marked"),
+      SHOT("v-sep-c", "Step 3. Read why it matters, sign as the coordinator, and Save. Starting the form already emailed Samantha; there is no Lock button.", "Separation form Signatures section with the coordinator signature box marked"),
       SHOT("v-writeup", "A termination, form 2: Write-up: Written warning and up, Level Termination. Samantha or Zach approves it by signing.", "Write-up form with the Level list and Termination (Samantha or Zach decided) picked"),
-      SHOT("v-letter", "A termination, form 3: the Termination letter. Fill in the last day, final paycheck date and items to return. Samantha signs and locks it, and AxisCare emails it to the caregiver.", "Termination letter form with Last day of employment and Approved by Samantha marked")
+      SHOT("v-letter", "A termination, form 3: the Termination letter. Fill in the last day, final paycheck date and items to return. Save it. Samantha signs it, and her signature makes AxisCare email it to the caregiver. Never press the envelope Send on it.", "Termination letter form with Last day of employment and Approved by Samantha marked")
     ] },
-    SHOT("ax-tasks", "After you lock it, the follow-ups land in AxisCare Tasks with a name and a due date. This one is a made-up example.", "AxisCare Tasks with a sample task to take the caregiver off visits after the last day")
+    SHOT("ax-tasks", "After Samantha acknowledges it, the follow-ups land in AxisCare Tasks with a name and a due date. This one is a made-up example.", "AxisCare Tasks with a sample task to take the caregiver off visits after the last day")
   ],
   "sc-leaving": [
-    VIDEO("video-separation", "Someone leaving: the Separation form (3 minutes 15 seconds)", "Samantha walks you through what the coordinator fills in and locks, and the Tasks that follow.", "Video narrated by Samantha: the Separation form, signing and locking it, the write-up and Termination letter for a termination, and the Tasks that follow"),
+    VIDEO("video-separation", "Someone leaving: the Separation form (3 minutes 15 seconds)", "Samantha walks you through what the coordinator fills in, and the Tasks that follow.", "Video narrated by Samantha: the Separation form, signing and locking it, the write-up and Termination letter for a termination, and the Tasks that follow"),
     DIA("flow-leaving", "Same day, every time.", "Someone leaving flow from finding out to marking each Task Done")
   ],
   "sc-sched-fill": [
