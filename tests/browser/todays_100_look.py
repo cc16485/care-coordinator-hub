@@ -48,11 +48,9 @@ async()=>{
   as('krystal@mo-care.com','Krystal Land');
   switchTab('mywork'); await sleep(250);
   const wl=()=>$('t100Work').innerText;
-  ok('one line above My Work for a coordinator', !!$('t100Work').querySelector('.t100') && $('t100Work').nextElementSibling===$('myWorkWrap'), wl());
-  ok('her own count and the team count', /You 8 · Team 9 of 105/.test(wl()), wl());
-  ok('no targets link for a coordinator', !/Change the targets/.test(wl()));
-  [...$('t100Work').querySelectorAll('button')].find(b=>/\+1 Local/.test(b.textContent)).click(); await sleep(100);
-  ok('+1 Local from My Work', /You 9 · Team 10/.test(wl()) && DATA.ops_settings.t100.taps['2026-11-25']['krystal@mo-care.com'].local===7, wl());
+  ok('a coordinator does not see Today\'s 100 on My Work', !$('t100Work').querySelector('.t100') && wl().trim()==='', wl());
+  as('samantha@mo-care.com','Samantha Troutman'); switchTab('mywork'); await sleep(250);
+  ok('Samantha sees her one line above My Work', !!$('t100Work').querySelector('.t100') && $('t100Work').nextElementSibling===$('myWorkWrap'), wl());
   ok('only ops_settings was saved', window.__saves.every(k=>k==='ops_settings'), window.__saves);
   ok('nothing was texted, emailed or called', !(L.fn||[]).some(f=>/sms|text|email|send|call/i.test(String(f))), L.fn);
   return R;
