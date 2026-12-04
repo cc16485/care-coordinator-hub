@@ -148,8 +148,11 @@
     if(S.msg) h += '<span style="color:#A33;width:100%;">' + esc(S.msg) + '</span>';
     return h + '</div>';
   }
+  /* 2026-12-03 HER WORD: Today's 100 is for Samantha only; coordinators never see it */
+  const ME_ONLY = ['samantha@mo-care.com', 'samantha@caringcds.com'];
+  const mine = () => ME_ONLY.indexOf(myEmail()) > -1;
   function paint(){
-    Object.keys(S.mounts).forEach(id => { const el = document.getElementById(id); if(!el) return; el.innerHTML = S.mounts[id] === 'week' ? weekHtml() : workHtml(); });
+    Object.keys(S.mounts).forEach(id => { const el = document.getElementById(id); if(!el) return; el.innerHTML = !mine() ? '' : (S.mounts[id] === 'week' ? weekHtml() : workHtml()); });
   }
   /* repaint once a minute while mounted, so the counts follow the Hub's own data refreshes */
   function render(id, kind){ S.mounts[id] = kind; paint(); if(!S.timer) S.timer = setInterval(() => { if(!S.busy && !S.editing) paint(); }, 60000); }
@@ -161,6 +164,7 @@
     paint(); return true;
   }
   async function tap(k){
+    if(!mine()) return;
     const me = myEmail(); if(!me){ S.msg = 'Sign in first.'; paint(); return; }
     const day = today();
     if(await save(m => applyTap(m, day, me, k, 1))) { S.last = { k, day }; paint(); }
