@@ -703,7 +703,9 @@ function reviewSummary(s){
 /* ───── the preview's stand-in for the server: only the words, the required-answer check and the PDF come from the server's
    read-only preview action; everything else happens in this page ───── */
 let PSIGN = {};
-const PCALL = async (b) => { const r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPA_ANON, Authorization: 'Bearer ' + SUPA_ANON }, body: JSON.stringify({ action: 'preview', ...b }) }); let j = {}; try { j = await r.json(); } catch (e) {} return { status: r.status, j }; };
+/* 2026-12-05: ?position=lpn, rn or live_in previews that hire's Step 1 (the nursing license form, or the two Hartwell live-in forms) */
+const PREVIEW_POSITION = (() => { try { const v = new URLSearchParams(location.search).get('position'); return ['lpn', 'rn', 'live_in'].includes(v) ? v : null; } catch (e) { return null; } })();
+const PCALL = async (b) => { const r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPA_ANON, Authorization: 'Bearer ' + SUPA_ANON }, body: JSON.stringify({ action: 'preview', ...(PREVIEW_POSITION ? { position: PREVIEW_POSITION } : {}), ...b }) }); let j = {}; try { j = await r.json(); } catch (e) {} return { status: r.status, j }; };
 const identLast4 = () => ({ ssn: IDENT.ssn ? String(IDENT.ssn).slice(-4) : null, dob: !!IDENT.dob, license: IDENT.license ? String(IDENT.license).slice(-4) : null });
 async function previewCall(b){
   const ok = (j) => ({ status: 200, j: { ok: true, ...j } });
