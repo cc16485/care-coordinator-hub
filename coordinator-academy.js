@@ -933,7 +933,7 @@ const TRACKS = [
     },
     { id: "rhythm-livein", title: "Live-in nights: the morning report",
       talk: [
-        "Live-in companions sleep in the client's home. Any time they are up helping at night is paid working time. If they do not get at least 5 hours of sleep in a row, federal wage law says the whole night is paid. Last time we offered live-in, a client was getting up too often, we did not catch it in time, and a caregiver was upset about it months later. This daily report is how we catch it the same day.",
+        "Live-in companions sleep in the client's home. Any time they are up helping at night is paid working time. If they get less than 5 hours of sleep in all during the 8-hour sleep, federal wage law says the whole night is paid. The 5 hours do not have to be in a row. The law, word for word (29 C.F.R. § 785.22(b)): \"if the employee cannot get at least 5 hours' sleep during the scheduled period the entire time is working time.\" The U.S. Department of Labor adds: \"The five hours of sleep time do not have to be continuous but must be within the scheduled sleeping times.\" (Opinion Letter FLSA-1198) Last time we offered live-in, a client was getting up too often, we did not catch it in time, and a caregiver was upset about it months later. This daily report is how we catch it the same day.",
         "Every morning Krystal reviews the \"Live-In Night & Break Report\". Most days it takes about 10 seconds. The steps are below. Companions are never blamed or penalized for reporting.",
         "Hartwell visits use the \"Hartwell Live-In\" service: $500 a day, 12 hours of unpaid break added automatically (the 4-hour break plus the 8-hour sleep), so a day pays 12 hours at $25.00 ($300.00), with overtime over 40 hours. The AxisCare app Breaks button stays OFF for everyone. Breaks are fixed by the office on the visit, from the report.",
         "Every Monday, before payroll (the payroll pre-check): AxisCare Reports > Forms Report, pick \"Live-In Night & Break Report\" and last week (Monday to Sunday). Check: one report for every Hartwell live-in day, every report Complete (acknowledged), and every problem night shows the visit fixed and the $300 charge billed. Missing or not acknowledged: get it filled in and handled before you send payroll.",
@@ -942,9 +942,9 @@ const TRACKS = [
       steps: [
         "Each live-in morning the companion fills in the \"Live-In Night & Break Report\" in the AxisCare app. You get an AxisCare chat message and an email copy.",
         "Open it (the caregiver's profile > Forms).",
-        "Slept fine (not woken, 5 hours in a row, full 4-hour break): tick \"Slept fine and got the full break: nothing to do\", sign \"Reviewed by\", press Acknowledge. Acknowledge marks it Complete and locks it.",
-        "Woken, but still got 5 hours in a row: open that night's visit and shorten the unpaid break by the minutes they were up, so that time is paid. Tick \"Wake-up time added to the visit so it is paid\", then Acknowledge.",
-        "Less than 5 hours of sleep in a row: on the visit, take the whole 8-hour sleep out of the unpaid break (the break goes from 12 hours to 4), so the night is paid. Add the $300 night charge to the client's invoice and let the family know. Tick those boxes, then Acknowledge.",
+        "Slept fine (not woken, full 4-hour break): tick \"Slept fine and got the full break: nothing to do\", sign \"Reviewed by\", press Acknowledge. Acknowledge marks it Complete and locks it.",
+        "Woken, but still got 5 hours of sleep in all (up 3 hours or less in total): open that night's visit and shorten the unpaid break by the minutes they were up, so that time is paid. Tick \"Wake-up time added to the visit so it is paid\", then Acknowledge.",
+        "Less than 5 hours of sleep in all (up more than 3 hours in total during the 8-hour sleep): on the visit, take the whole 8-hour sleep out of the unpaid break (the break goes from 12 hours to 4), so the night is paid. Add the $300 \"Hartwell Paid Night\" charge to that client's day and let the family know (a kind heads-up, not a question). Tick those boxes, then Acknowledge.",
         "Woken more than once in a night, or night help is becoming regular: tell Samantha and start a reassessment.",
         "Missed part of the 4-hour break: shorten the unpaid break by the missed time so it is paid, and find out why.",
         "No report by 10:00 AM: text the companion to fill it in."
@@ -1367,7 +1367,7 @@ const QUICK = [
   ["A family needs to sign a form", "Open it > Sign (pen) > pick them > Send; check it says \"sent to\""],
   ["The envelope (Send)", "Only emails a copy. Never for signing, never the card and bank form"],
   ["WellSky vs AxisCare", "WellSky = CDS only; AxisCare = everyone else"],
-  ["Live-in night report", "Every morning: open it, fix the visit pay, add the $300 night charge if under 5 hours of sleep in a row, Acknowledge. Monday: Forms Report check before payroll"]
+  ["Live-in night report", "Every morning: open it, fix the visit pay, add the $300 Hartwell Paid Night charge if under 5 hours of sleep in all, Acknowledge. Monday: Forms Report check before payroll"]
 ];
 
 
