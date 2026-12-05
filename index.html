@@ -4369,6 +4369,13 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
             </select>
             <div class="field-note" style="margin-top:2px;">Starts from the prescreener they came in through. Pick a team to offer them a spot on it, whichever prescreener they used.</div>
           </div>
+          <!-- 2026-12-05 HARTWELL LIVE-IN (Samantha: "the live-in caregiver paperwork they complete would need to have the live-in
+               employee agreement in their step 1"): ticked = their Step 1 adds the Live-In Caregiver Agreement and the Hartwell
+               Live-In Companion Addendum. Never ticked for anyone else; unticked is every offer exactly as before. -->
+          <label style="display:flex;align-items:flex-start;gap:8px;margin:0 0 10px;font-weight:600;cursor:pointer;">
+            <input type="checkbox" id="jo_livein" style="width:auto;margin-top:3px;">
+            <span>Live-in (Hartwell) position<span class="field-note" style="display:block;font-weight:400;margin-top:2px;">Their Step 1 adds the Live-In Caregiver Agreement and the Hartwell Live-In Companion Addendum. Pay: $25.00 an hour, $300.00 per live-in day.</span></span>
+          </label>
           <div class="grid2">
             <div><label>Interviewed / offered by</label><input id="jo_by" placeholder="Your name"></div>
             <div><label>Hourly rate discussed ($)</label><input id="jo_rate" inputmode="decimal" placeholder="e.g. 15.50"></div>
@@ -22806,7 +22813,7 @@ async function submitJobOffer(){
     pay_rate:isFinite(rate)&&rate>0?rate:null, level_suggested:joLevel,
     hours_type:g('jo_hours')||null, will_build_up:g('jo_build')||null,
     availability:g('jo_avail')||null,experience:g('jo_exp')||null,
-    personality:g('jo_pers')||null,notes:g('jo_notes')||null, attributes:joState,
+    personality:g('jo_pers')||null,notes:g('jo_notes')||null, attributes:{ ...joState, live_in: !!(document.getElementById('jo_livein')||{}).checked },
     /* SLICE 1c (2026-10-09): a typed reason sent only when an authorized person re-offers over an open offer */
     reoffer_reason: (window.JO_REOFFER_REASON||null) };
   const btn=document.getElementById('jo_send');
@@ -22983,6 +22990,7 @@ function joReset(){
   document.getElementById('joForm').style.display='block';
   ['jo_first','jo_last','jo_phone','jo_email','jo_rate','jo_avail','jo_exp','jo_pers','jo_notes','jo_prn'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('jo_prn_wrap').style.display='none';
+  { const li=document.getElementById('jo_livein'); if(li) li.checked=false; }
   document.getElementById('jo_position').value='Caregiver'; joSyncPlan();
   JO_ATTRS.forEach(a=>joState[a[0]]=true); joInited=false; joLevel=null; joInit();
   const btn=document.getElementById('jo_send'); btn.disabled=false; btn.textContent='Save offer & send the offer letter';
