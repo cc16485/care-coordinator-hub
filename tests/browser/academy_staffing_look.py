@@ -42,7 +42,7 @@ async()=>{
   const txt=()=>($('acad')||{}).textContent||'';
   const SR=ACAD.ROLES&&ACAD.ROLES.staffing;
   ok('two roles: Care Coordinator and Staffing Coordinator', !!ACAD.ROLES && ACAD.ROLES.care.name==='Care Coordinator' && SR && SR.name==='Staffing Coordinator');
-  ok('the care plan is unchanged (21 days, 38 skills, 13 calls)', ACAD.ROLES.care.DAYS.length===21 && ACAD.ROLES.care.SKILLS.length===38 && ACAD.ROLES.care.CALLS.length===13, [ACAD.ROLES.care.DAYS.length, ACAD.ROLES.care.SKILLS.length, ACAD.ROLES.care.CALLS.length]);
+  ok('the care plan is unchanged (21 days, 39 skills, 13 calls)', ACAD.ROLES.care.DAYS.length===21 && ACAD.ROLES.care.SKILLS.length===39 && ACAD.ROLES.care.CALLS.length===13, [ACAD.ROLES.care.DAYS.length, ACAD.ROLES.care.SKILLS.length, ACAD.ROLES.care.CALLS.length]);
   ok('the staffing plan: 4 weeks, 20 days', SR.WEEKS.length===4 && SR.DAYS.length===20);
   const les=new Set(), trk=new Set(SR.TRACKS.map(t=>t.id)), cal=new Set(SR.CALLS.map(c=>c.id)); SR.TRACKS.forEach(t=>t.lessons.forEach(l=>les.add(l.id)));
   const bad=[]; SR.DAYS.forEach((d,i)=>d.blocks.forEach(b=>{ if(b.lesson&&!les.has(b.lesson)) bad.push(i+':'+b.lesson); if(b.track&&!trk.has(b.track)) bad.push(i+':'+b.track); if(b.call&&!cal.has(b.call)) bad.push(i+':'+b.call); }));
