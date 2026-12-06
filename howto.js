@@ -193,7 +193,7 @@
         done: 'Every check is back clear and every office step is signed.' },
       { t: 'Orientation and training', when: 'Before their first shift.', steps: [
           'Only the 2-hour Agency Orientation is required.',
-          'Other courses are optional. Send the ones that fit the client they will care for, from ' + go('cgtraining', 'Caregivers: Orientation & Training') + '.' ],
+          'Other courses are optional. Send the ones that fit the client they will care for, from ' + go('trainhub', 'Caregivers: Training Platform') + '.' ],
         done: 'Orientation is finished and shows on their record.' },
       { t: 'A concern about a caregiver', when: 'Lateness, a complaint, something a client said.', steps: [
           'Open ' + go('hr', 'HR') + ' and press ' + b('+ New coaching talk') + '. Write what happened and what you agreed.',
