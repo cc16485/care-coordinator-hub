@@ -90,6 +90,12 @@ async()=>{
   ok('office picked 4+ but timing says short: a Check line, not silently dropped', /^Check: AxisCare says 4\+ hours notice, but it was entered 1\.5 hours before/.test((s4.find(x=>x.e.id==='e2')||{}).why||''), s4.map(x=>x.why));
   ok('short notice before the short-notice start does not count', OFL._steps([ev(1,'callin','2026-12-01',{office_says:'short'})],'','2026-12-06').length===0);
   SETTINGS.attendance={short_notice_start:'2026-12-01'}; OFL.state.start=undefined; DATA.attendance_events=[ev(10,'callin',new Date().toISOString().slice(0,10),{office_says:'short',caregiver:'Gina Madeup',axiscare_caregiver_id:'78'}),ev(11,'ncns',new Date().toISOString().slice(0,10))]; OFL.draw(); await wait(30); OFL.draw();
+  /* 2026-12-06 "Yes, add the memo": the AxisCare memo shows on the row, and a memo call time is named in the Check line */
+  const m5=OFL._steps([ev(20,'callin','2026-12-07',{office_says:'notice',timing_short:true,notice_hours:2.5,notice_from:'memo',called_at:'2026-12-07T19:30:00.000Z',memo:'Sue called at 1:30pm, car trouble'})],'','2026-12-06');
+  ok('memo call time: the Check line says the memo time and hours', /^Check: AxisCare says 4\+ hours notice, but the memo says they called at 1:30 PM, 2\.5 hours before the shift/.test((m5[0]||{}).why||''), m5.map(x=>x.why));
+  DATA.attendance_events=[ev(12,'callin',new Date().toISOString().slice(0,10),{office_says:'short',caregiver:'Hal Madeup',memo:'Hal called at 6:10am, <b>sick</b> kid, can\'t do 8-12'})]; OFL.draw();
+  ok('the AxisCare memo shows on the row, as text (never HTML)', /AxisCare memo: \u201cHal called at 6:10am, <b>sick<\/b> kid/.test(txt('writeups')) && !card('writeups').querySelector('.ofl-m b'), txt('writeups'));
+  DATA.attendance_events=[ev(10,'callin',new Date().toISOString().slice(0,10),{office_says:'short',caregiver:'Gina Madeup',axiscare_caregiver_id:'78'}),ev(11,'ncns',new Date().toISOString().slice(0,10))]; OFL.draw();
   ok('Operations Board card: short-notice row shows with no Standard start date, note says only short notice counts for now', /Gina M\./.test(txt('writeups')) && /only short-notice call-ins count/.test(txt('writeups')) && !/No call, no show/.test(txt('writeups')), txt('writeups'));
   return R;
 }"""

@@ -158,9 +158,15 @@
         const win = list.slice(0, i + 1).filter(y => new Date(String(y.e.shift_date).slice(0,10) + 'T12:00:00Z').getTime() > from);
         const n = k => win.filter(y => y.k === k).length;
         let why = '';
+        /* 2026-12-06 ("Yes, add the memo"): when the AxisCare memo says when they called, notice counts from then */
+        const hrs = x.e.notice_hours != null && x.e.notice_hours !== '' ? Math.round(Number(x.e.notice_hours) * 10) / 10 + ' hours' : '';
+        const fromMemo = x.e.notice_from === 'memo' && x.e.called_at;
+        const calledAt = fromMemo ? new Date(x.e.called_at).toLocaleTimeString('en-US', { timeZone:'America/Chicago', hour:'numeric', minute:'2-digit' }) : '';
         if(x.k === 'ncns') why = 'No call, no show. Samantha or Zach reviews it that day (Separation form).';
-        else if(x.k === 'short' && x.e.office_says === 'notice') why = 'Check: AxisCare says 4+ hours notice, but it was entered ' + (x.e.notice_hours != null ? Math.round(Number(x.e.notice_hours) * 10) / 10 + ' hours' : 'late') + ' before the shift. Find out when they called. Under 4 hours (or after 5 PM for a 7-9 AM shift) = write-up. If they did give 4+ hours notice, just check this off.';
-        else if(x.k === 'short') why = 'Short-notice call-in' + (x.e.office_says === 'short' ? ' (AxisCare: less than 4 hours notice)' : x.e.notice_hours != null ? ' (' + Math.round(Number(x.e.notice_hours) * 10) / 10 + ' hours notice)' : '') + '. Write-up every time.';
+        else if(x.k === 'short' && x.e.office_says === 'notice') why = fromMemo
+          ? 'Check: AxisCare says 4+ hours notice, but the memo says they called at ' + calledAt + (hrs ? ', ' + hrs + ' before the shift' : '') + '. Under 4 hours (or after 5 PM for a 7-9 AM shift) = write-up. If the memo time is wrong and they gave 4+ hours notice, fix the reason or memo in AxisCare and check this off.'
+          : 'Check: AxisCare says 4+ hours notice, but it was entered ' + (hrs || 'late') + ' before the shift. Find out when they called. Under 4 hours (or after 5 PM for a 7-9 AM shift) = write-up. If they did give 4+ hours notice, just check this off.';
+        else if(x.k === 'short') why = 'Short-notice call-in' + (x.e.office_says === 'short' ? ' (AxisCare: less than 4 hours notice' + (fromMemo ? '; called at ' + calledAt : '') + ')' : hrs ? ' (' + (fromMemo ? 'called at ' + calledAt + ', ' : '') + hrs + ' notice)' : '') + '. Write-up every time.';
         else if(x.k === 'late' && n('late') >= 3) why = 'Late #' + n('late') + ' in 90 days' + (x.e.minutes_late != null ? ' (' + x.e.minutes_late + ' min)' : '') + '.';
         else if(x.k === 'notice' && n('notice') >= 3) why = 'Call-off with notice #' + n('notice') + ' in 90 days.';
         else if(n('late') + n('notice') >= 4) why = (n('late') + n('notice')) + ' lates and call-offs together in 90 days.';
@@ -188,6 +194,7 @@
       const ax = s.e.axiscare_caregiver_id || ((list.find(g => nkey((g.first || '') + (g.last || '')) === nkey(s.e.caregiver)) || {}).axiscare_id);
       return { key:String(s.e.id || (s.e.caregiver + s.e.shift_date + s.e.type)), name:shortName(s.e.caregiver),
         sub:day(s.e.shift_date) + (s.e.shift_time ? ', ' + time12(s.e.shift_time) + ' shift' : '') + '. ' + s.why,
+        memo:String(s.e.memo || '').trim(),
         ax:ax ? AX(ax) : '' };
     }).reverse() };
   }
@@ -231,7 +238,7 @@
     + '#oflWrap .ofl-t span{flex:1}#oflWrap .ofl-n{background:#EEF3F8;color:var(--navy,#0D365F);border-radius:10px;padding:0 7px;font-size:12px}'
     + '#oflWrap .ofl-i{display:flex;gap:7px;align-items:flex-start;padding:4px 0;border-top:1px solid #F3EFE7}'
     + '#oflWrap .ofl-i input{margin-top:3px;width:16px;height:16px;flex:none;cursor:pointer}#oflWrap .ofl-i .ofl-x{flex:1;min-width:0}'
-    + '#oflWrap .ofl-s{display:block;color:#6E6559;font-size:12.5px}#oflWrap .ofl-a{font-size:12.5px;color:var(--navy,#0D365F);text-decoration:underline;cursor:pointer;background:none;border:0;padding:0;margin-right:8px}'
+    + '#oflWrap .ofl-s{display:block;color:#6E6559;font-size:12.5px}#oflWrap .ofl-m{display:block;color:#0D365F;font-size:12.5px;font-style:italic;margin-top:2px}#oflWrap .ofl-a{font-size:12.5px;color:var(--navy,#0D365F);text-decoration:underline;cursor:pointer;background:none;border:0;padding:0;margin-right:8px}'
     + '#oflWrap .ofl-q{color:#6E6559;font-size:12.5px;margin-top:4px}#oflWrap .ofl-done{color:#6E6559;font-size:12.5px;margin-top:6px}'
     + '#oflWrap .ofl-done s{color:#8A8174}#oflWrap .ofl-err{color:#B91C1C;font-size:12.5px}#oflWrap .ofl-add{display:flex;gap:6px;margin-top:6px}'
     + '#oflWrap .ofl-add input{flex:1;min-width:0;font-size:13px;padding:4px 6px;border:1px solid #D9D2C5;border-radius:6px}'
@@ -244,7 +251,7 @@
     if(it.badge) links.push('<button type="button" class="ofl-a" onclick="OFL.notNeeded(\'' + k + '\',this)">Not needed</button>');
     if(it.hand) links.push('<button type="button" class="ofl-a" onclick="OFL.remove(\'' + esc(it.hid) + '\',this)">Remove</button>');
     return '<div class="ofl-i"><input type="checkbox" aria-label="Check off ' + esc(it.name) + '" onchange="OFL.check(\'' + id + '\',\'' + k + '\',this)">'
-      + '<div class="ofl-x"' + (it.title ? ' title="' + esc(it.title) + '"' : '') + '><b>' + esc(it.name) + '</b>' + (it.sub ? '<span class="ofl-s">' + esc(it.sub) + '</span>' : '')
+      + '<div class="ofl-x"' + (it.title ? ' title="' + esc(it.title) + '"' : '') + '><b>' + esc(it.name) + '</b>' + (it.sub ? '<span class="ofl-s">' + esc(it.sub) + '</span>' : '') + (it.memo ? '<span class="ofl-m">AxisCare memo: \u201c' + esc(it.memo.length > 300 ? it.memo.slice(0, 299) + '\u2026' : it.memo) + '\u201d</span>' : '')
       + (links.length ? '<div>' + links.join('') + '</div>' : '') + '</div></div>';
   }
   function cardHTML(L){
