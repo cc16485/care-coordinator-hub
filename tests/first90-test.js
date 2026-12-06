@@ -1,6 +1,7 @@
 /* First 90 rules (first90-tab.js, phase 1, read only). node tests/first90-test.js */
 'use strict';
 const assert = require('assert');
+const TK = require('../first90-talk.js');
 const F = require('../first90-tab.js');
 const today = '2026-12-05';
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('ok', name); };
@@ -44,7 +45,7 @@ t('never worked stays in First 90 past 90 days', () => {
 });
 t('lost client: working with nothing in the next 14 days', () => {
   const p = F.person(cg('1', '2026-11-01'), base([v('1', '2026-11-05', 'A'), v('1', '2026-11-30', 'A')]));
-  assert.ok(p.why.some((w) => w[0] === 'lost')); assert.strictEqual(F.action(p).label, 'Find a new client in AxisCare');
+  assert.ok(p.why.some((w) => w[0] === 'lost')); assert.strictEqual(F.action(p, today).label, 'Find a new client in AxisCare');
 });
 t('PRN: never flagged for hours or for an empty schedule', () => {
   const ctx = base([v('1', '2026-11-05', 'A')], { prn: [{ axiscare_caregiver_id: '1', track: 'prn_team' }], avail: [{ axiscare_id: '1', target_hours: 30, updated_at: '2026-12-01' }] });
@@ -58,21 +59,113 @@ t('wants more hours: under 75% of what they asked for, after their first week', 
 });
 t('waiting 14+ days with availability not confirmed lately asks for a call', () => {
   const p = F.person(cg('1', '2026-11-15'), base([], { avail: [{ axiscare_id: '1', target_hours: 20, updated_at: '2026-11-10' }] }));
-  assert.ok(p.why.some((w) => w[0] === 'avail')); assert.strictEqual(F.action(p).label, 'Call to confirm availability');
+  assert.ok(p.why.some((w) => w[0] === 'avail')); assert.strictEqual(F.action(p, today).label, 'Confirm availability'); assert.strictEqual(F.action(p, today).talk, 'waiting');
   const ok = F.person(cg('1', '2026-11-15'), base([], { avail: [{ axiscare_id: '1', target_hours: 20, updated_at: '2026-12-02' }] }));
   assert.ok(!ok.why.some((w) => w[0] === 'avail'));
 });
 t('check-in answers from the existing program: a concern needs attention first', () => {
   const chk = { people: [{ axiscare_id: '1', checkins: [{ id: 'x', label: 'First shift', sent_at: '2026-11-16', reply: { at: '2026-11-16', body: 'hard day' } }] }], links: [] };
   const p = F.person(cg('1', '2026-11-10'), base([v('1', '2026-11-15', 'A'), v('1', '2026-12-08', 'A')], { chk, needsYou: () => true }));
-  assert.strictEqual(p.why[0][0], 'checkin'); assert.strictEqual(F.action(p).label, 'Open their check-in');
+  assert.strictEqual(p.why[0][0], 'checkin'); assert.strictEqual(F.action(p, today).label, 'Open their check-in');
 });
 t('nothing due: no button, a quiet All good', () => {
-  const p = F.person(cg('1', '2026-11-10'), base([v('1', '2026-11-15', 'A'), v('1', '2026-12-08', 'A')]));
-  assert.deepStrictEqual(p.why, []); assert.strictEqual(F.action(p), null);
+  const talks = [{ id: 'a', at: '2026-11-16T15:00:00Z', kind: 'first_shift', reached: true, mood: 'great' }, { id: 'b', at: '2026-11-23T15:00:00Z', kind: 'week_1', reached: true, mood: 'great' }];
+  const p = F.person(cg('1', '2026-11-10'), base([v('1', '2026-11-15', 'A'), v('1', '2026-12-08', 'A')], { overlay: [{ axiscare_id: '1', f90_talks: talks }] }));
+  assert.deepStrictEqual(p.why, []); assert.strictEqual(F.action(p, today), null);
 });
 t('no owner-only data: the file never reads the private tables', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'first90-tab.js'), 'utf8');
   assert.ok(!/owner_messages|owner-inbox|owner_message/.test(src.replace(/\/\*[\s\S]*?\*\//g, '')));
+});
+
+/* ── phase 2 ── */
+const withOv = (ov, visits, extra) => base(visits, Object.assign({ overlay: [Object.assign({ axiscare_id: '1' }, ov)] }, extra || {}));
+const working = () => [v('1', '2026-11-04', 'Carol H'), v('1', '2026-11-20', 'Carol H'), v('1', '2026-12-08', 'Carol H')];   // first shift Nov 4, day 31
+t('milestones: a conversation that reached them counts, a no-answer never does', () => {
+  const p = F.person(cg('1', '2026-11-01'), withOv({ f90_talks: [{ id: 'a', at: '2026-11-05T15:00:00Z', kind: 'first_shift', reached: false, attempt: 'no' }] }, working()));
+  const m = TK.milestones(p, today);
+  assert.strictEqual(m.find((x) => x.kind === 'first_shift').state, 'missed');
+  assert.strictEqual(m.find((x) => x.kind === 'first_shift').tries, 1);
+  const p2 = F.person(cg('1', '2026-11-01'), withOv({ f90_talks: [{ id: 'b', at: '2026-11-05T15:00:00Z', kind: 'first_shift', reached: true, mood: 'great' }] }, working()));
+  assert.strictEqual(TK.milestones(p2, today).find((x) => x.kind === 'first_shift').state, 'done');
+});
+t('milestones: a happy check-in form answer counts on its own, no work made', () => {
+  const chk = { people: [], links: [{ audience: 'caregiver', ref: 'cg:1', kind: 'day_30', label: 'Day 30', answered_at: '2026-12-04T15:00:00Z', mood: 'great', state: 'happy' }] };
+  const p = F.person(cg('1', '2026-11-01'), base(working(), { chk, linkNeeds: () => false }));
+  assert.strictEqual(TK.milestones(p, today).find((x) => x.kind === 'day_30').state, 'done');
+  assert.deepStrictEqual(p.why, []); assert.strictEqual(F.action(p, today), null);
+});
+t('a due milestone becomes the card action, opening the check-in form', () => {
+  const p = F.person(cg('1', '2026-11-01'), base(working()));
+  const a = F.action(p, today);
+  assert.strictEqual(a.talk, 'day_30'); assert.strictEqual(a.label, 'Day 30 check-in');
+});
+t('waiting: a real conversation every 7 days', () => {
+  const p = F.person(cg('1', '2026-11-20'), withOv({ f90_talks: [{ id: 'a', at: '2026-11-25T15:00:00Z', kind: 'waiting', reached: true, mood: 'great', avail_ok: true }] }, []));
+  assert.strictEqual(TK.waitingDue(p, today), true);
+  assert.strictEqual(F.action(p, today).label, 'Weekly check-in');
+  const p2 = F.person(cg('1', '2026-11-20'), withOv({ f90_talks: [{ id: 'a', at: '2026-12-02T15:00:00Z', kind: 'waiting', reached: true, mood: 'great', avail_ok: true }] }, []));
+  assert.strictEqual(TK.waitingDue(p2, today), false);
+});
+t('a conversation that confirms availability resets the availability flag', () => {
+  const p = F.person(cg('1', '2026-11-15'), withOv({ f90_talks: [{ id: 'a', at: '2026-12-03T15:00:00Z', kind: 'waiting', reached: true, mood: 'great', avail_ok: true }] }, [], { avail: [{ axiscare_id: '1', target_hours: 20, updated_at: '2026-11-01' }] }));
+  assert.ok(!p.why.some((w) => w[0] === 'avail'));
+});
+t('hours they said in a check-in are used when nothing else is on file', () => {
+  const p = F.person(cg('1', '2026-11-01'), withOv({ f90_talks: [{ id: 'a', at: '2026-12-01T15:00:00Z', kind: 'day_30', reached: true, mood: 'great', hours: 32 }] }, working()));
+  assert.strictEqual(p.want, 32);
+});
+t('commitments: My Work cards made from First 90, late ones need attention', () => {
+  const items = [{ id: 'ops_a', f90_ax: '1', title: 'Find a Tue/Thu client', owner_name: 'Mary', due: '2026-12-01T23:59:00-06:00', status: 'open', created_at: '2026-11-25' },
+    { id: 'ops_b', f90_ax: '1', title: 'Mail a gait belt', owner_name: 'Krystal', due: '2026-12-10T23:59:00-06:00', status: 'done', closed_at: '2026-12-03T10:00:00Z' },
+    { id: 'ops_c', f90_ax: '2', title: 'someone else', status: 'open' }];
+  const p = F.person(cg('1', '2026-11-01'), base(working(), { items }));
+  assert.strictEqual(p.commits.length, 2);
+  assert.deepStrictEqual(TK.commitState(p.commits.find((k) => k.id === 'ops_a'), today), ['late', '4 days late']);
+  assert.strictEqual(TK.commitState(p.commits.find((k) => k.id === 'ops_b'), today)[0], 'ok');
+  assert.ok(p.why.some((w) => w[0] === 'commit'));
+});
+t('paused: no flags and no action while away, back on their own after the date', () => {
+  const st = { state: 'paused', until: '2026-12-20', reason: 'Health or surgery', at: '2026-12-01T10:00:00Z' };
+  const p = F.person(cg('1', '2026-11-01'), withOv({ f90_status: st }, [v('1', '2026-11-05', 'A')]));
+  assert.deepStrictEqual(p.why, []); assert.strictEqual(F.action(p, today), null);
+  const back = F.person(cg('1', '2026-11-01'), withOv({ f90_status: Object.assign({}, st, { until: '2026-12-04' }) }, [v('1', '2026-11-05', 'A')]));
+  assert.strictEqual(back.status, null); assert.ok(back.why.some((w) => w[0] === 'lost'));
+});
+t('withdrew: kept with a reason, no flags', () => {
+  const p = F.person(cg('1', '2026-10-01'), withOv({ f90_status: { state: 'withdrew', reason: 'Took another job', at: '2026-12-01T10:00:00Z' } }, []));
+  assert.strictEqual(p.status.state, 'withdrew'); assert.deepStrictEqual(p.why, []);
+});
+t('dynamic questions: new client, hours gap, open commitment, last conversation, form note', () => {
+  const visits = [v('1', '2026-11-04', 'Carol H'), v('1', '2026-11-28', 'Mr Davis'), v('1', '2026-12-08', 'Carol H')];
+  const chk = { people: [], links: [{ audience: 'caregiver', ref: 'cg:1', kind: 'week_1', label: 'Week 1', answered_at: '2026-11-12T15:00:00Z', mood: 'good', note: 'the dog jumps on me', state: 'happy' }] };
+  const p = F.person(cg('1', '2026-11-01'), withOv({ f90_talks: [{ id: 'a', at: '2026-12-01T15:00:00Z', kind: 'other', reached: true, mood: 'great', note: 'Loves Carol, wants Tue/Thu hours' }] }, visits,
+    { avail: [{ axiscare_id: '1', target_hours: 30, updated_at: '2026-12-01' }], chk, items: [{ id: 'ops_a', f90_ax: '1', title: 'Find a Tue/Thu client', owner_name: 'Mary', due: '2026-12-11', status: 'open' }] }));
+  const qs = TK.questions(p, 'day_30', today, p.commits).map((x) => x.q).join(' | ');
+  assert.ok(/Find a Tue\/Thu client/.test(qs), 'open commitment');
+  assert.ok(/Mr Davis/.test(qs), 'new client');
+  assert.ok(/of the 30 hours/.test(qs), 'hours gap');
+  assert.ok(/Loves Carol/.test(qs), 'last conversation');
+  assert.ok(/the dog jumps on me/.test(qs), 'form note');
+  assert.ok(TK.questions(p, 'day_30', today, p.commits).length <= 6);
+});
+t('PRN: no hours question and no schedule section in the form', () => {
+  const p = F.person(cg('1', '2026-11-01'), base(working(), { prn: [{ axiscare_caregiver_id: '1', track: 'prn_team' }], avail: [{ axiscare_id: '1', target_hours: 30, updated_at: '2026-12-01' }] }));
+  assert.ok(!TK.questions(p, 'prn', today, []).some((x) => /hours you wanted/.test(x.q)));
+});
+t('the check-in form: reached needs a mood; commitments need what, owner and a due date', () => {
+  assert.ok(TK.check({ reached: '' }, today)); assert.strictEqual(TK.check({ reached: 'no' }, today), '');
+  assert.ok(/how it is going/.test(TK.check({ reached: 'yes' }, today)));
+  assert.strictEqual(TK.check({ reached: 'yes', mood: 'great', commits: [{ what: '', owner: '', due: '' }] }, today), '');
+  assert.ok(/who owns/.test(TK.check({ reached: 'yes', mood: 'great', commits: [{ what: 'Mail a belt', owner: '', due: '2026-12-09' }] }, today)));
+  assert.ok(/due date/.test(TK.check({ reached: 'yes', mood: 'great', commits: [{ what: 'Mail a belt', owner: 'm@x.com', due: '2026-12-01' }] }, today)));
+  assert.ok(/between 1 and 80/.test(TK.check({ reached: 'yes', mood: 'great', hours: '200' }, today)));
+  assert.ok(/date they are back/.test(TK.checkStatus({ state: 'paused', until: '2026-12-01', reason: 'Travel' }, today)));
+  assert.ok(/why/.test(TK.checkStatus({ state: 'withdrew' }, today)));
+  assert.strictEqual(TK.checkStatus({ state: 'active' }, today), '');
+});
+t('no owner-only data in phase 2 either', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'first90-talk.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(!/owner_messages|owner-inbox|owner_message/.test(src));
 });
 console.log(n + ' passed');
