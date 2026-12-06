@@ -24,7 +24,7 @@ ok(ctx.apStageNow({}, null) === 0 && ctx.apStageNow({ post_interview: {} }, null
 ok(!/Getting started/.test(ctx.ppStagesHtml(1)) && /pp-now">Interview/.test(ctx.ppStagesHtml(1)), 'stage strip marks where they are now');
 const bar = ctx.ppTabBarHtml(['overview', 'messages', 'history'], 'messages', 'apTab');
 ok((bar.match(/class="subtab[ "]/g) || []).length === 3 && /active" role="tab" aria-selected="true" id="apTabBtn-messages"/.test(bar), 'tab bar shows only the tabs they have, in the set order');
-ok(ctx.PP_TABS.map(t => t[1]).join(' | ') === 'Overview | Application & interview | Hiring | Training & checks | Driving | Family profile | Work | Performance | Messages | History', 'her approved tab names and order');
+ok(ctx.PP_TABS.map(t => t[1]).join(' | ') === 'Overview | Application & interview | Hiring | Training & checks | Driving | Family profile | Work | Performance | First 90 | Messages | History', 'her approved tab names and order (First 90 added 2026-12-06, her "Yes, add it")');
 
 /* which tabs an applicant has, read from the renderer itself */
 const render = cut(IDX, 'function apRenderProfile(){', '/* ---- The half of somebody');

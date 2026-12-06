@@ -10,12 +10,14 @@ TAB = open(os.path.join(HERE, '..', '..', 'first90-tab.js')).read()
 SETUP = r"""
 const ymd=d=>new Date(Date.now()+d*864e5).toLocaleDateString('en-CA',{timeZone:'America/Chicago'});
 const visit=(cg,d,client,done)=>({visit_id:cg+'_'+d+client,caregiver_id:cg,date:ymd(d),time:'08:00',end:'12:00',client,clock_in:done?'08:01':null,clock_out:done?'12:00':null});
-let OVERLAY_DB=[{id:'cgov_301',axiscare_id:'301',skills:['Dementia']}];
+let OVERLAY_DB=[{id:'cgov_301',axiscare_id:'301',skills:['Dementia']},{id:'cgov_305',axiscare_id:'305',f90_graduated:{day90:'2026-04-10',first_shift:'2026-01-10',waited:3,visits:64,hours:410},f90_talks:[{id:'o1',at:'2026-03-01T15:00:00Z',kind:'day_60',reached:true,by_name:'Mary',mood:'great',note:'Loves her clients'},{id:'o2',at:'2026-02-01T15:00:00Z',kind:'day_30',reached:false,attempt:'no'}]}];
 let DATA={ ops_settings:{}, caregivers:[
    {id:'c1',first:'Jess',last:'Madeup',axiscare_id:'301',active:true,approved_to_work_at:ymd(-40)+'T09:00:00Z',phone:'4175550101'},
    {id:'c2',first:'Wanda',last:'Waiting',axiscare_id:'302',active:true,approved_to_work_at:ymd(-10)+'T09:00:00Z',phone:'4175550102'},
    {id:'c3',first:'Pat',last:'Paused',axiscare_id:'303',active:true,approved_to_work_at:ymd(-20)+'T09:00:00Z',phone:'4175550103'},
-   {id:'c4',first:'Angela',last:'Grad',axiscare_id:'304',active:true,approved_to_work_at:ymd(-100)+'T09:00:00Z',phone:'4175550104'}],
+   {id:'c4',first:'Angela',last:'Grad',axiscare_id:'304',active:true,approved_to_work_at:ymd(-100)+'T09:00:00Z',phone:'4175550104'},
+   {id:'c5',first:'Olive',last:'Older',axiscare_id:'305',active:true,approved_to_work_at:ymd(-300)+'T09:00:00Z',phone:'4175550105'},
+   {id:'c6',first:'Vera',last:'Veteran',axiscare_id:'306',active:true,hire_date:ymd(-900)}],
   caregiver_overlay:JSON.parse(JSON.stringify(OVERLAY_DB)),
   caregiver_availability:[{id:'av1',axiscare_id:'301',target_hours:30,updated_at:ymd(-30)+'T10:00:00Z',windows:{mon:['morning'],tue:['morning']}},
                           {id:'av2',axiscare_id:'302',target_hours:20,updated_at:ymd(-2)+'T10:00:00Z',windows:{wed:['afternoon']}}],
@@ -52,7 +54,7 @@ async()=>{
   const R=[], ok=(n,c,d)=>R.push([c?'PASS':'FAIL',n,c?'':JSON.stringify(d===undefined?'':d).slice(0,600)]);
   const wait=ms=>new Promise(r=>setTimeout(r,ms)), box=()=>document.getElementById('f90Mount'), txt=()=>box().textContent;
   F90.mount(); for(let i=0;i<50&&!F90.ST.people;i++) await wait(40);
-  ok('loads four made-up caregivers', F90.ST.people && F90.ST.people.length===4, F90.ST.err);
+  ok('loads four made-up caregivers (the long-ago and the never ones are not read)', F90.ST.people && F90.ST.people.length===4, F90.ST.err);
   const jess=()=>F90.ST.people.find(p=>p.ax==='301');
   ok('Jess: working day 31, a check-in answer flagged for a call comes first', jess().stage==='settle' && jess().why[0][0]==='checkin', jess().why);
   /* open Jess and start a check-in */
@@ -135,17 +137,26 @@ async()=>{
   ok('graduation record kept on her caregiver record, once', ang && ang.f90_graduated && ang.f90_graduated.visits===3 && ang.f90_graduated.hours===12 && ang.f90_graduated.first_shift===VISITS.find(v=>v.caregiver_id==='304').date, ang);
   ok('the graduation record went through the caregiver record save, not a new key', SAVED.filter(s=>s[0]==='caregiver_overlay' && s[1].axiscare_id==='304').length===1);
   F90.open(''); F90.pick('grad'); await wait(20);
-  ok('Made it to 90 tile counts her', /1Made it to 90/.test(document.querySelector('.f90-stages').textContent), document.querySelector('.f90-stages').textContent);
+  ok('Made it to 90 tile counts her and the graduate kept from long ago', /2Made it to 90/.test(document.querySelector('.f90-stages').textContent), document.querySelector('.f90-stages').textContent);
   const gc=document.querySelector('.f90-grad');
   ok('milestone card: visits, hours, current clients', gc && /3visits completed/.test(gc.textContent) && /12hours of care/.test(gc.textContent) && /1current client/.test(gc.textContent) && /Eve Client/.test(gc.textContent), gc && gc.textContent);
   ok('milestone card: schedule not asked yet, family words', /Schedule: not asked yet/.test(gc.textContent) && /She treats Mom like her own mother/.test(gc.textContent), gc.textContent);
   ok('day 90 check-in is the button while it is due', /Day 90 check-in/.test(gc.textContent));
-  ok('gallery shows her with her day 90 date', /🎓 Made it to 90 · 1/.test(txt()) && document.querySelectorAll('.f90-gal > div').length===1);
+  ok('gallery shows both, the long-ago one from her kept record', /🎓 Made it to 90 · 2/.test(txt()) && document.querySelectorAll('.f90-gal > div').length===2 && /Olive O./.test(txt()));
   ok('she is not on the First 90 cards any more', (F90.pick('all'), ![...document.querySelectorAll('.f90-card:not(.f90-grad) .f90-nm')].some(e=>/Angela/.test(e.textContent))));
   F90.open('304'); await wait(20);
   ok('her journey is kept, with the handoff to the regular check-ins', /Graduated from First 90 on/.test(txt()) && /check-in program sends their form every 3 months/.test(txt()) && /First completed shift with Eve Client/.test(txt()) && /Made it to 90/.test(txt()), txt());
   ok('family words are on the journey from Kind Words', /She treats Mom like her own mother[^]*Kind Words/.test(txt()));
   F90.open('');
+  /* on their ongoing profile */
+  const pf=(ax)=>{ const d=document.createElement('div'); d.innerHTML=F90.profileHtml(ax); return d.textContent; };
+  ok('profile, in First 90: the same check-ins, commitments and journey, with Log a check-in', /Log a check-in/.test(pf('301')) && /Check-ins/.test(pf('301')) && /Our commitments to Jess/.test(pf('301')) && /First 90 journey/.test(pf('301')), pf('301'));
+  ok('profile, graduated: the Made it to 90 card and the handoff', /Made it to 90/.test(pf('304')) && /Graduated from First 90 on/.test(pf('304')) && /every 3 months/.test(pf('304')), pf('304'));
+  ok('profile, graduated long ago: the record kept with them', /Made it to 90 on Apr 10/.test(pf('305')) && /64visits completed/.test(pf('305')) && /410hours of care/.test(pf('305')), pf('305'));
+  ok('profile, long ago: conversations kept, with the attempt not counted', /Day 60 with Mary: going great/.test(pf('305')) && /Loves her clients/.test(pf('305')) && /Day 30: no answer Not counted/.test(pf('305')), pf('305'));
+  ok('profile, never in First 90: says so plainly', /Not part of First 90/.test(pf('306')), pf('306'));
+  const host=document.createElement('div'); host.id='cgdF90'; host.dataset.ax='301'; document.body.appendChild(host); F90.render(); await wait(10);
+  ok('the profile section redraws with the tab', /First 90 journey/.test(host.textContent)); host.remove();
   ok('nothing private is read: no owner tables touched', !/owner/.test(JSON.stringify(SAVED.map(s=>s[0]))));
   return R;
 }"""
