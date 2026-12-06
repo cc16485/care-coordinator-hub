@@ -23,6 +23,7 @@
 (function (root) {
   'use strict';
   const DAY = 864e5, WINDOW_DAYS = 42, MAX_BACK = 168;
+const T = () => root.F90T || null;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const get = (n) => { try { return (0, eval)(n); } catch (e) { return undefined; } };
   const ST = { loading: false, err: '', at: 0, people: null, readFrom: '', partial: false, stage: 'all', att: false, open: '' };
@@ -59,7 +60,10 @@
     const waited = Math.max(0, daysBetween(start, first ? first.date : today));   /* approval is sometimes saved after they already worked */
     const prn = !!(ctx.prn || []).find((t) => String(t.axiscare_caregiver_id || '') === ax && t.track === 'prn_team');
     const av = (ctx.avail || []).find((a) => String(a.axiscare_id || '') === ax) || null;
-    const want = av && Number(av.target_hours) > 0 ? Number(av.target_hours) : null;
+    const ov0 = (ctx.overlay || []).find((o) => String(o.axiscare_id || '') === ax) || {};
+    const talks = (Array.isArray(ov0.f90_talks) ? ov0.f90_talks : []).slice().sort((a, b) => String(a.at).localeCompare(String(b.at)));
+    const saidHours = talks.filter((t) => t.reached && t.hours).pop();
+    const want = av && Number(av.target_hours) > 0 ? Number(av.target_hours) : saidHours ? Number(saidHours.hours) : null;
     const sched7 = r1(ahead.filter((v) => v.date <= addDays(today, 6)).reduce((s, v) => s + hoursOf(v), 0));
     const clients = [];
     for (const v of done.filter((x) => x.date >= addDays(today, -30)).concat(ahead14)) if (v.client && v.client !== '?' && !clients.includes(v.client)) clients.push(v.client);
@@ -71,33 +75,47 @@
     const cp = ((chk.people) || []).find((p) => String(p.axiscare_id || '') === ax) || null;
     const links = ((chk.links) || []).filter((l) => l.audience === 'caregiver' && String(l.ref || '') === 'cg:' + ax);
     const chkNeeds = (cp ? cp.checkins.filter((x) => ctx.needsYou ? ctx.needsYou(x) : false).length : 0) + links.filter((l) => ctx.linkNeeds ? ctx.linkNeeds(l) : false).length;
-    const availAge = av && av.updated_at ? daysBetween(String(av.updated_at).slice(0, 10), today) : null;
+    const confirmed = [av && av.updated_at, av && av.hours_at].concat(talks.filter((t) => t.reached && (t.avail_ok || t.hours)).map((t) => t.at)).filter(Boolean).map((x) => String(x).slice(0, 10)).sort().pop();
+    const availAge = confirmed ? daysBetween(confirmed, today) : null;
+    const status = T() ? T().statusNow(ov0.f90_status, today) : null;
+    const commits = T() ? T().commitsFor(ax, ctx.items) : [];
     const why = [];
     if (chkNeeds) why.push(['checkin', 'A check-in answer needs a call']);
     if (stage === 'wait' && waited >= 14 && (availAge == null || availAge >= 14)) why.push(['avail', availAge == null ? 'Availability never confirmed' : 'Availability last confirmed ' + availAge + ' days ago']);
     if ((stage === 'rhythm' || stage === 'settle') && !prn && !ahead14.length) why.push(['lost', 'No shifts in the next 14 days']);
     if ((stage === 'rhythm' || stage === 'settle') && !prn && want && day >= 7 && ahead14.length && sched7 < want * 0.75) why.push(['hours', 'Scheduled ' + sched7 + ' of the ' + want + ' hours they want']);
     if (stage === 'wait' && waited >= 30) why.push(['still', 'Waiting ' + waited + ' days for a first client']);
+    for (const k of commits) { const cs = T() ? T().commitState(k, today) : ['open']; if (cs[0] === 'late') why.push(['commit', 'Commitment ' + cs[1] + ': ' + k.title]); }
+    if (status) why.length = 0;   /* paused or withdrew: no flags while they are away */
     return { c, ax, name: ((c.first || '') + ' ' + (c.last || '')).trim(), short: (pr && pr.preferred_name ? pr.preferred_name : (c.first || '')) + (c.last ? ' ' + String(c.last).charAt(0) + '.' : ''),
       phone: c.phone || '', start, approvedHow: c.approved_to_work_at ? 'Approved to work' : 'Hired', first, day, waited, stage, prn, av, want, sched7, availAge, clients,
-      next: ahead[0] || null, ahead14, done, skills: Array.isArray(ov.skills) ? ov.skills : [], photo: pr ? pr.photo : '', cp, links, why };
+      next: ahead[0] || null, ahead14, done, skills: Array.isArray(ov.skills) ? ov.skills : [], photo: pr ? pr.photo : '', cp, links, why, talks, status, commits };
   }
 
   /* ── the primary action: what they need right now (phase 1 only opens places; nothing is saved) ── */
-  function action(p) {
-    const k = p.why.length ? p.why[0][0] : '';
+  function action(p, today) {
+    today = today || chiYmd(Date.now());
+    if (p.status) return null;
+    const k = p.why.length ? p.why[0][0] : '', talk = (kind, label) => ({ label, icon: '💬', talk: kind });
     if (k === 'checkin') return { label: 'Open their check-in', icon: '💬', go: "switchTab('cgcheckins')" };
-    if (k === 'avail') return { label: 'Call to confirm availability', icon: '📞', call: true };
-    if (k === 'still') return { label: 'Still interested?', icon: '📞', call: true };
+    if (k === 'commit') return { label: 'See our commitments', icon: '✓', open: true };
+    if (k === 'avail') return talk('waiting', 'Confirm availability');
+    if (k === 'still') return talk('waiting', 'Still interested?');
     if (k === 'lost') return { label: 'Find a new client in AxisCare', icon: '↗', href: axLink(p.ax) };
-    if (k === 'hours') return { label: 'Talk about hours', icon: '📞', call: true };
+    if (k === 'hours') return talk(T() ? T().suggestKind(p, today) : 'other', 'Talk about hours');
+    const due = T() ? T().milestones(p, today).find((m) => m.state === 'due') : null;
+    if (due) return talk(due.kind, due.label === 'After the first shift' ? 'First-shift check-in' : due.label + ' check-in');
+    if (T() && T().waitingDue(p, today)) return talk('waiting', 'Weekly check-in');
     if (p.stage === 'wait') return { label: 'Find a first client in AxisCare', icon: '↗', href: axLink(p.ax) };
     return null;
   }
   const axLink = (ax) => 'https://16485.axiscare.com/?caregivers-profile.php&id=' + encodeURIComponent(ax);
   function actionHtml(p) {
     const a = action(p);
+    if (p.status) return '<div class="f90-ok">' + esc(p.status.state === 'paused' ? 'Paused until ' + nice(p.status.until) + ' · ' + p.status.reason : 'Withdrew · ' + p.status.reason) + '</div>';
     if (!a) return '<div class="f90-ok">All good' + (p.next && p.stage !== 'start' ? ' · next shift ' + esc(niceDay(p.next.date)) : '') + '</div>';
+    if (a.talk) return '<button class="f90-go" onclick="F90.talk(\'' + esc(p.ax) + '\',\'' + esc(a.talk) + '\')">' + a.icon + ' ' + esc(a.label) + '</button>';
+    if (a.open) return '<button class="f90-go" onclick="F90.open(\'' + esc(p.ax) + '\')">' + a.icon + ' ' + esc(a.label) + '</button>';
     if (a.href) return '<a class="f90-go" href="' + esc(a.href) + '" target="_blank" rel="noopener">' + esc(a.label) + ' ' + a.icon + '</a>';
     if (a.call) { const at = p.phone && typeof ocAttrs === 'function' ? ocAttrs(p.phone) : ''; return at ? '<a class="f90-go"' + at + '>' + a.icon + ' ' + esc(a.label) + '</a>' : '<div class="f90-ok">' + esc(a.label) + ' · no phone on file</div>'; }
     return '<button class="f90-go" onclick="' + a.go + '">' + a.icon + ' ' + esc(a.label) + '</button>';
@@ -112,6 +130,8 @@
       : '<div class="f90-ph" style="width:' + size + 'px;height:' + size + 'px;background:' + bg + ';color:' + fg + ';font-size:' + Math.round(size / 3.2) + 'px">' + esc(initials(p)) + '</div>'; };
   const STAGES = [['all', 'All in First 90'], ['wait', 'Waiting for first client'], ['start', 'Getting started'], ['rhythm', 'Finding their rhythm', 'days 1 to 30'], ['settle', 'Settling in', 'days 31 to 90']];
   function pill(p) {
+    if (p.status && p.status.state === 'paused') return ['f90-gray', 'Paused until ' + nice(p.status.until)];
+    if (p.status && p.status.state === 'withdrew') return ['f90-gray', p.first ? 'Left us' : 'Withdrew'];
     if (p.stage === 'wait') return ['f90-amber', 'Waiting for first client · ' + p.waited + (p.waited === 1 ? ' day' : ' days')];
     if (p.stage === 'start') return ['f90-blue', 'First shift ' + niceDay(p.next.date) + (p.next.time ? ', ' + time12(p.next.time) : '')];
     return ['f90-green', (p.prn ? 'PRN · ' : 'Working · ') + 'day ' + p.day];
@@ -149,6 +169,18 @@
       + '.f90-ev:before{content:"";position:absolute;left:-27px;top:4px;width:12px;height:12px;border-radius:50%;background:#1F7A8C}'
       + '.f90-ev.up:before{background:#fff;border:2px solid #B4B2A9;width:8px;height:8px}.f90-ev.hi:before{background:#F0A63A}.f90-ev.cn:before{background:#EF9F27}'
       + '.f90-ev small{display:block;font-size:12px;color:var(--text-muted)}.f90-src{font-size:11px;background:#F1EFE8;color:#5F5E5A;border-radius:6px;padding:1px 7px;margin-left:6px}'
+      + '.f90-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.f90-btns .fb{text-decoration:none}'
+      + '.f90-form{border-color:#1F7A8C}.f90-lab{font-size:12.5px;color:var(--text-muted);margin:12px 0 4px}'
+      + '.f90-q{border-left:3px solid #1F7A8C;padding:3px 0 3px 10px;margin:8px 0;font-size:14px}.f90-q small{display:block;font-size:12px;color:var(--text-muted)}'
+      + '.f90-form select{width:auto;max-width:100%;display:inline-block}.f90-form label{margin:0}.f90-chip input{width:auto !important;height:auto;margin:0 !important;flex:none}.f90-chip{white-space:nowrap;width:auto !important;font-weight:400 !important}.f90-crow input,.f90-crow select{width:100%;box-sizing:border-box}'
+      + '.f90-chips{display:flex;gap:6px;flex-wrap:wrap}.f90-chip{display:inline-flex;gap:5px;align-items:center;font-size:13px;border:1px solid var(--border);border-radius:999px;padding:5px 12px;cursor:pointer;background:#fff}'
+      + '.f90-chip:has(input:checked){background:#EAF4F6;border-color:#1F7A8C;color:#14606F}'
+      + '.f90-crow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.2fr) 150px auto;gap:6px;margin:6px 0}'
+      + '.f90-err{color:#A32D2D;font-size:13px;margin-top:10px}.f90-save{background:#1F7A8C;color:#fff;border:none;border-radius:8px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer}.f90-save:disabled{opacity:.6}'
+      + '.f90-ci{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:10px;font-size:13.5px;padding:8px 0;border-top:1px solid #F3EFE7}.f90-ci.hd{font-size:12px;color:var(--text-muted);border-top:none}'
+      + '.f90-checkins .f90-ci,.f90-ci:not(.hd){align-items:center}.f90-cs{font-size:12.5px;font-weight:600}.f90-cs.ok{color:#0F6E56}.f90-cs.due{color:#185FA5}.f90-cs.late{color:#A32D2D}.f90-cs.open{color:var(--text-muted)}'
+      + '.f90-nc{font-size:11px;background:#F1EFE8;color:#888780;border-radius:6px;padding:1px 7px}.f90-ev.gr:before{background:#fff;border:2px dashed #B4B2A9;width:8px;height:8px}'
+      + '.f90-left{margin-top:14px;font-size:13px}.f90-left summary{cursor:pointer;color:var(--text-muted)}'
       + '@media (max-width:760px){.f90-stages{grid-template-columns:repeat(2,minmax(0,1fr))}.f90-grid{grid-template-columns:1fr}.f90-four{grid-template-columns:repeat(2,minmax(0,1fr))}}';
     document.head.appendChild(s);
   }
@@ -202,11 +234,22 @@
       if (l.answered_at) add(l.answered_at, esc(l.label) + ' form: ' + esc(({ great: 'Going great', good: 'Mostly good', improve: 'Something needs to change', call: 'Asked for a call', stressed: 'A little stressed', hard: 'Having a hard time' })[l.mood] || 'answered') + (l.note ? ', "' + esc(String(l.note).slice(0, 120)) + '"' : ''), 'Check-in program', l.state === 'needs' ? 'cn' : 'hi');
       else add(l.sent_at, esc(l.label) + ' form sent' + (l.state === 'no_response' ? ', no answer' : ''), 'Check-in program');
     }
+    const MOOD = { great: 'going great', concerns: 'a few concerns', help: 'needs help' }, SCHED = { yes: 'happy with the schedule', more: 'wants more hours', fewer: 'wants fewer hours', days: 'wants different days' };
+    const K = T() ? T().KINDS : {};
+    for (const t of p.talks || []) {
+      if (t.reached) add(t.at, esc(K[t.kind] || 'Conversation') + ' with ' + esc(t.by_name || t.by || 'the office') + ': ' + esc([MOOD[t.mood], SCHED[t.sched], t.hours ? 'wants ' + t.hours + ' h' : ''].filter(Boolean).join(', '))
+        + (t.note ? '<br><span style="color:var(--text-muted)">"' + esc(String(t.note).slice(0, 220)) + '"</span>' : '') + (t.commits && t.commits.length ? '<br>' + t.commits.length + ' commitment' + (t.commits.length > 1 ? 's' : '') + ' on My Work' : ''), 'Coordinator', t.mood === 'help' ? 'cn' : '');
+      else add(t.at, esc(K[t.kind] || 'Check-in') + ': ' + (t.attempt === 'msg' ? 'left a message' : 'no answer') + ' <span class="f90-nc">Not counted</span>', 'Coordinator', 'gr');
+    }
+    for (const k of p.commits || []) if (k.status === 'done' && k.closed) add(k.closed, 'Commitment kept: ' + esc(k.title), 'My Work', 'hi');
+    if (p.status) add(p.status.at, p.status.state === 'paused' ? 'Paused until ' + esc(nice(p.status.until)) + ': ' + esc(p.status.reason) : 'Withdrew: ' + esc(p.status.reason), 'Coordinator', 'gr');
     ev.sort((a, b) => b.ymd.localeCompare(a.ymd));
     const up = [];
     if (p.stage === 'start' && p.next) up.push([p.next.date, 'First shift with ' + esc(p.next.client) + (p.next.time ? ', ' + time12(p.next.time) : '')]);
     else if (p.next) up.push([p.next.date, 'Next shift with ' + esc(p.next.client)]);
     if (p.first) for (const d of [30, 60, 90]) { const y = addDays(p.first.date, d); if (y >= today) up.push([y, d === 90 ? 'Day 90: made it!' : 'Day ' + d]); }
+    for (const k of p.commits || []) if (k.status !== 'done' && k.due >= today) up.push([k.due, 'Commitment due: ' + esc(k.title)]);
+    up.sort((a, b) => a[0].localeCompare(b[0]));
     return '<div class="f90-tl">' + up.reverse().map((u) => '<div class="f90-ev up">' + u[1] + '<small>' + esc(nice(u[0])) + '</small></div>').join('')
       + ev.map((e) => '<div class="f90-ev ' + e.cls + '">' + e.html + '<span class="f90-src">' + esc(e.src) + '</span><small>' + esc(nice(e.ymd)) + '</small></div>').join('')
       + (ev.length ? '' : '<div class="f90-ev up">Nothing yet</div>') + '</div>';
@@ -225,8 +268,36 @@
       + p.why.map((w) => '<div class="f90-why" style="margin-top:8px">⚠ ' + esc(w[1]) + '</div>').join('')
       + '<div style="margin-top:12px;font-size:12.5px;color:var(--text-muted)">Availability</div>' + week(p.av)
       + (p.skills.length ? '<div class="f90-line">' + esc(p.skills.join(' · ')) + '</div>' : '')
-      + '<div style="max-width:320px">' + actionHtml(p) + '</div></div>'
+      + '<div style="max-width:320px">' + actionHtml(p) + '</div>'
+      + '<div class="f90-btns"><button class="fb" onclick="F90.talk(\'' + esc(p.ax) + '\')">💬 Log a check-in</button>'
+      + (p.phone && typeof ocAttrs === 'function' ? '<a class="fb"' + ocAttrs(p.phone) + '>📞 Call</a>' : '')
+      + '<button class="fb" onclick="F90T.status(\'' + esc(p.ax) + '\')">' + (p.status ? 'Change: paused or withdrew' : 'Paused or withdrew') + '</button>'
+      + '<a class="fb" href="' + esc(axLink(p.ax)) + '" target="_blank" rel="noopener">AxisCare ↗</a></div></div>'
+      + (T() ? T().formHtml(p, today, p.commits) : '')
+      + checkinsBox(p, today) + commitsBox(p, today)
       + '<div class="f90-box"><div style="font-weight:700;color:var(--navy)">First 90 journey</div>' + journey(p, today) + '</div>';
+  }
+  /* the check-in milestones: done by a conversation, an answered form or the first-shift text; tries never count */
+  function checkinsBox(p, today) {
+    if (!T()) return '';
+    const ms = T().milestones(p, today);
+    const rows = p.stage === 'wait' ? [['Every 7 days while waiting', T().waitingDue(p, today) ? ['due', 'Due now'] : ['ok', 'Up to date']]]
+      : ms.map((m) => [m.label + ' · ' + nice(m.due), m.state === 'done' ? ['ok', 'Done, ' + ({ talk: 'conversation', form: 'form answered', text: 'text answered' })[m.how.by]] : m.state === 'due' ? ['due', 'Due now'] : m.state === 'missed' ? ['late', 'Missed'] : ['open', 'Coming up'], m.state === 'done' ? 0 : m.tries]);
+    return '<div class="f90-box"><div style="font-weight:700;color:var(--navy)">Check-ins</div>'
+      + (p.prn ? '<div class="field-note">PRN: no hours expectations. Check in on how the fill-in shifts are going.</div>' : '')
+      + rows.map((r) => '<div class="f90-ci"><span>' + esc(r[0]) + '</span><span class="f90-cs ' + r[1][0] + '">' + esc(r[1][1]) + (r[2] ? ' · ' + r[2] + ' tr' + (r[2] > 1 ? 'ies' : 'y') + ' not counted' : '') + '</span></div>').join('')
+      + '<div class="field-note" style="margin-top:6px">A happy form answer counts on its own. A call nobody answered never counts.</div></div>';
+  }
+  function commitsBox(p, today) {
+    if (!T()) return '';
+    const list = p.commits || [];
+    const kept = list.filter((k) => k.status === 'done'), onTime = kept.filter((k) => !k.closed || !k.due || k.closed <= k.due).length;
+    return '<div class="f90-box"><div style="font-weight:700;color:var(--navy)">Our commitments to ' + esc(String(p.c.first || '')) + '</div>'
+      + '<div class="field-note">What they asked for that we agreed to do. Each one is a card on its owner\'s My Work; check it off there.</div>'
+      + (list.length ? '<div class="f90-ci hd"><span>Asked for</span><span>Who · due</span><span>Status</span></div>' + list.map((k) => { const st = T().commitState(k, today);
+          return '<div class="f90-ci"><span>' + esc(k.title) + '</span><span>' + esc(k.owner_name) + ' · ' + esc(nice(k.due)) + '</span><span class="f90-cs ' + st[0] + '">' + esc(st[1]) + '</span></div>'; }).join('')
+        + '<div class="field-note" style="margin-top:6px">Kept: ' + kept.length + ' of ' + list.length + (kept.length ? ', ' + onTime + ' on time' : '') + '</div>'
+        : '<div class="field-note" style="margin-top:6px">None yet. Add one from a check-in when we agree to do something for them.</div>') + '</div>';
   }
 
   /* ── the tab ── */
@@ -236,12 +307,13 @@
   function syncPill() { const el = document.getElementById('f90Pill'); if (el) el.style.display = (live() || isOwner()) ? '' : 'none'; }
   function html(today) {
     if (!live() && !isOwner()) return '<div class="card"><div class="empty">First 90 is not switched on yet.</div></div>';
-    const pv = !live() ? '<div class="f90-pv"><b>Preview.</b> Only owners see this tab until First 90 is switched on. It reads what the Hub already has and saves nothing.</div>' : '';
+    const pv = !live() ? '<div class="f90-pv"><b>Preview.</b> Only owners see this tab until First 90 is switched on. Check-ins you save here are real: they go on the caregiver\'s record, and commitments go on My Work.</div>' : '';
     if (ST.err && !ST.people) return pv + '<div class="card"><div class="empty">First 90 could not load: ' + esc(ST.err) + ' <button class="fb" onclick="F90.load(true)">Try again</button></div></div>';
     if (!ST.people) return pv + '<div class="card"><div class="empty">Reading the roster, AxisCare visits and check-ins…</div></div>';
     const open = ST.open && ST.people.find((p) => p.ax === ST.open);
     if (open) return pv + detail(open, today);
-    const in90 = ST.people.filter((p) => p.stage !== 'graduated'), grads = ST.people.filter((p) => p.stage === 'graduated');
+    const gone = (p) => p.status && p.status.state === 'withdrew';
+    const in90 = ST.people.filter((p) => p.stage !== 'graduated' && !gone(p)), grads = ST.people.filter((p) => p.stage === 'graduated' && !gone(p)), left = ST.people.filter(gone);
     const n = (s) => s === 'all' ? in90.length : in90.filter((p) => p.stage === s).length;
     const att = in90.filter((p) => p.why.length).length;
     const shown = in90.filter((p) => (ST.stage === 'all' || p.stage === ST.stage) && (!ST.att || p.why.length))
@@ -252,12 +324,17 @@
       + '<button class="fb" onclick="F90.load(true)">' + (ST.loading ? 'Checking…' : 'Check again') + '</button></div>'
       + (ST.partial ? '<div class="field-note" style="color:#A32D2D;margin-bottom:8px">AxisCare had more visits than one read can hold, so a few early shifts may be missing.</div>' : '')
       + (shown.length ? '<div class="f90-grid">' + shown.map(card).join('') + '</div>' : '<div class="card"><div class="empty">Nobody here right now.</div></div>')
-      + '<p class="field-note" style="margin-top:14px">Who: active caregivers approved to work since ' + esc(nice(addDays(today, -MAX_BACK))) + '. Day 90 counts from the first completed shift in AxisCare. Hours wanted come from what they told us; the next 7 days from AxisCare. Check-ins come from the check-in program. Nothing on this tab saves or sends anything.</p>';
+      + (left.length ? '<details class="f90-left"><summary>Withdrew or left before day 90 · ' + left.length + '</summary>' + left.map((p) => '<a href="#" onclick="F90.open(\'' + esc(p.ax) + '\');return false;">' + esc(p.name) + '</a> <span class="field-note">' + esc(p.status.reason) + ', ' + esc(nice(String(p.status.at).slice(0, 10))) + '</span>').join('<br>') + '</details>' : '')
+      + '<p class="field-note" style="margin-top:14px">Who: active caregivers approved to work since ' + esc(nice(addDays(today, -MAX_BACK))) + '. Day 90 counts from the first completed shift in AxisCare. Hours wanted come from what they told us or from a check-in; the next 7 days from AxisCare. Check-ins come from the check-in program and from conversations saved here. Commitments live on My Work. Nothing here sends anything.</p>';
   }
-  function render() {
+  function render(toForm) {
     style(); syncPill();
-    const box = document.getElementById('f90Mount'); if (box) box.innerHTML = html(chiYmd(Date.now()));
+    const box = document.getElementById('f90Mount'); if (!box) return;
+    box.innerHTML = html(chiYmd(Date.now()));
+    if (toForm) try { const f = document.getElementById('f90Form'); if (f) f.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
   }
+  /* after a save, draw again from what the page already has (no new AxisCare read) */
+  function redraw(toForm) { if (ST.ctx) { const D = get('DATA') || {}; Object.assign(ST.ctx, { avail: D.caregiver_availability || [], overlay: D.caregiver_overlay || [], items: D.ops_items || [], chk: (root.CHK && root.CHK.VIEW.data) || ST.ctx.chk }); ST.people = ST.who.map((c) => person(c, ST.ctx)); } render(toForm); }
 
   /* AxisCare is shared by the whole Hub (Cara, coverage, the calendar), so First 90 reads gently: one range at a time,
      a pause and one more try when AxisCare says "too many requests" (429), and the last read is kept for 30 minutes. */
@@ -307,8 +384,8 @@
         profiles[String(row.axiscare_id)] = { photo: url, preferred_name: row.preferred_name || '' }; }
       const C = root.CHK;
       const ctx = { today, visits, avail: D.caregiver_availability || [], overlay: D.caregiver_overlay || [], profiles, prn: (pt && pt.tracks) || (get('PRN_T') || {}).tracks || [],
-        chk: (C && C.VIEW.data) || {}, needsYou: C && C.needsYou, linkNeeds: C && C.linkNeeds };
-      ST.people = who.map((c) => person(c, ctx));
+        chk: (C && C.VIEW.data) || {}, needsYou: C && C.needsYou, linkNeeds: C && C.linkNeeds, items: D.ops_items || [] };
+      ST.people = who.map((c) => person(c, ctx)); ST.ctx = ctx; ST.who = who;
       ST.readFrom = earliest; ST.at = Date.now();
     } catch (e) { ST.err = (e && e.message) || String(e); }
     ST.loading = false; render();
@@ -316,12 +393,15 @@
   function mount() { render(); load(false); }
   function pick(s) { ST.stage = s; ST.open = ''; render(); }
   function att() { ST.att = !ST.att; render(); }
-  function open(ax) { ST.open = ax || ''; render(); try { document.getElementById('f90Mount').scrollIntoView({ block: 'start' }); } catch (e) {} }
+  function open(ax) { ST.open = ax || ''; if (T() && T().F.open && T().F.open.ax !== ST.open) T().F.open = null; render(); try { document.getElementById('f90Mount').scrollIntoView({ block: 'start' }); } catch (e) {} }
+  function talk(ax, kind) { ST.open = ax; if (T()) T().talk(ax, kind); else render(); }
+  const findPerson = (ax) => (ST.people || []).find((p) => p.ax === String(ax)) || null;
+  if (T()) T().hook(redraw, findPerson); else if (typeof document !== 'undefined') root.addEventListener && root.addEventListener('load', () => { if (T()) T().hook(redraw, findPerson); });
   /* the pill shows once settings have loaded (owners always, everyone once switched on) */
   /* settings and the signed-in person's roles arrive at different moments after sign-in, so keep checking (every 2 seconds,
      up to 2 minutes) until the pill should show; the tab also re-checks it every time it draws */
   if (typeof document !== 'undefined') { let tries = 0; const t = setInterval(() => { tries++; syncPill(); if (live() || isOwner() || tries > 60) clearInterval(t); }, 2000); }
-  const api = { mount, load, render, pick, att, open, person, cohort, action, ST, syncPill };
+  const api = { mount, load, render, redraw, pick, att, open, talk, person, cohort, action, ST, syncPill };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.F90 = api;
 })(typeof window !== 'undefined' ? window : globalThis);
