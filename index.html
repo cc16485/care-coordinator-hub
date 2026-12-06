@@ -1247,17 +1247,16 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
        lives in the Staffing hub, so it is a frame rather than a copy: two
        correction logs would be worse than one somewhere else. -->
   <div class="fsubbar" id="fsub-scheduling">
+    <!-- 2026-12-06 (her word): "I only want the schedule planner in the scheduling area now. Please remove all other scheduling
+         tabs." Today, Open shifts and How scheduling works are hidden (paused, not deleted): their pages and links still work. -->
     <!-- 2026-11-14 Simpler Scheduling (her picks): three plain tabs. Today and Open shifts are the same page (tab 'coverage')
          showing what needs a person now, or every shift still looking for someone. -->
-    <div class="fpill" data-tab="coverage" onclick="schedGo('coverage')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-sun"/></svg> Today<span class="subtab-badge red" id="covPillBadge2" style="display:none;"></span></div>
-    <div class="fpill" data-tab="openshifts" onclick="schedGo('openshifts')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-shield"/></svg> Open shifts<span class="subtab-badge" id="covPillBadge3" style="display:none;background:var(--slate-bg);color:var(--navy);"></span></div>
     <!-- 2026-10-17 (her names, Start of Care stage C): Team Builder is now Caregiver Matching, in Scheduling after Cara.
          The tab id stays 'teambuilder' so every link, bookmark and saved plan keeps working. -->
     <div class="fpill" data-tab="teambuilder" onclick="switchTab('teambuilder')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-users"/></svg> Schedule planner</div>
     <!-- Care Match Check-ins moved to Client Care 2026-11-14 (Simpler Scheduling): it is client relations. -->
     <!-- 2026-10-12 (scheduling review step 5, her ask): the reference page sits at the far right, like Applicant journey -->
     <span style="flex:1 1 auto;"></span>
-    <div class="fpill" style="margin-left:auto;" data-tab="schedguide" onclick="switchTab('schedguide')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-book"/></svg> How scheduling works</div>
   </div>
   <div class="fsubbar" id="fsub-htorders">
     <div class="fpill" data-tab="htorders" onclick="switchTab('htorders')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-box"/></svg> Orders<span class="subtab-badge red" id="htOrdPillBadge" style="display:none;"></span></div>
@@ -8379,7 +8378,7 @@ document.addEventListener('click', e=>{ const m=document.getElementById('moreMen
 /* ---------------- TABS ---------------- */
 /* The old "Grow" section is gone; everything it held now lives under Care
    Coordinator, nested one level deeper. Order here is the order of the pills. */
-const CC_GROUPS={today:['myweek','owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','clientgoals','howto','cctraining','myinterviews','teammeetings','ops','calls','calendar'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','apjourney'],cgdir:['cgdir','hr','cgcompliance','trainhub'],scheduling:['coverage','teambuilder','schedguide'],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch','carelibrary'],partners:['referrers','friendsfamily','campaigns','feedback','materials','videos','docfolders'],team:['inbox','comms','callfollowups'],htorders:['htorders','htsupport','htlocal'],sops:['sops','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
+const CC_GROUPS={today:['myweek','owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','clientgoals','howto','cctraining','myinterviews','teammeetings','ops','calls','calendar'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','apjourney'],cgdir:['cgdir','hr','cgcompliance','trainhub'],scheduling:['teambuilder'],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch','carelibrary'],partners:['referrers','friendsfamily','campaigns','feedback','materials','videos','docfolders'],team:['inbox','comms','callfollowups'],htorders:['htorders','htsupport','htlocal'],sops:['sops','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
 
 /* ---------- Third navigation level ----------
    A pill listed here is a parent rather than a page: clicking it opens its
@@ -45329,7 +45328,7 @@ function ccOpenRef(sub){
   function applyHash(){
     var raw=(location.hash||'').replace(/^#/,'');
     /* 2026-10-28 (Samantha): the PRN Teams get their own GHL sidebar link, #prnteams: Recruit opened on PRN Teams alone */
-    document.documentElement.classList.toggle('prnonly', raw.toLowerCase()==='prnteams');
+    document.documentElement.classList.toggle('prnonly', raw.toLowerCase()==='prnteams' || raw.toLowerCase()==='prnoncall');
     if(!raw) return false;
     var ok=false;
     if(raw.indexOf('/')>-1) ok=applyDeepRoute(raw);
@@ -45343,6 +45342,7 @@ function ccOpenRef(sub){
       if(h==='coverage' && typeof caraSetOpenBoard==='function') caraSetOpenBoard();
       try{
         if(h==='prnteams'){ rcCurrent='prn'; switchTab('recruit'); rcView('prn'); try{ PW.tab(PW._tab||'week'); }catch(e){} ok=true; }
+        else if(h==='prnoncall'){ rcCurrent='prn'; switchTab('recruit'); rcView('prn'); try{ PW.tab('oncall'); }catch(e){} ok=true; }   /* 2026-12-06: the on-call sign-up card and office email open PRN Teams > On call */
         else if(h==='hourswatch'){ switchTab('hourswatch'); ok=true; }   /* Schedule Watch is gone: switchTab lands it on Cara */
         else if(h==='hr'){ window.HR_WANT='home'; switchTab('hr'); ok=true; }   /* 2026-11-14: a bare #hr (Zach's alert link) opens his dashboard; the Performance pill opens the caregiver list */
         else if(typeof CC_GROUPS!=='undefined' && CC_GROUPS[h]){ ccGroupClick(h); ok=true; }
