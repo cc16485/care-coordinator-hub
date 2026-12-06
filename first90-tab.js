@@ -56,7 +56,7 @@
     const ahead14 = ahead.filter((v) => v.date <= addDays(today, 13));
     const first = done[0] || null;
     const day = first ? daysBetween(first.date, today) : null;
-    const waited = daysBetween(start, first ? first.date : today);
+    const waited = Math.max(0, daysBetween(start, first ? first.date : today));   /* approval is sometimes saved after they already worked */
     const prn = !!(ctx.prn || []).find((t) => String(t.axiscare_caregiver_id || '') === ax && t.track === 'prn_team');
     const av = (ctx.avail || []).find((a) => String(a.axiscare_id || '') === ax) || null;
     const want = av && Number(av.target_hours) > 0 ? Number(av.target_hours) : null;

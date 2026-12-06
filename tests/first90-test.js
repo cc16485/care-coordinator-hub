@@ -25,6 +25,10 @@ t('two clocks: waited stops at the first completed shift, day counts from it', (
   const p = F.person(cg('1', '2026-11-10'), base([v('1', '2026-11-15', 'Carol H'), v('1', '2026-11-20', 'Carol H'), v('1', '2026-12-09', 'Carol H')]));
   assert.strictEqual(p.waited, 5); assert.strictEqual(p.day, 20); assert.strictEqual(p.stage, 'rhythm');
 });
+t('approval saved after they already worked: waited is 0, never negative', () => {
+  const p = F.person(cg('1', '2026-11-20'), base([v('1', '2026-11-08', 'A'), v('1', '2026-12-08', 'A')]));
+  assert.strictEqual(p.waited, 0); assert.strictEqual(p.day, 27);
+});
 t('a visit with no clock-in is not a completed shift', () => {
   const p = F.person(cg('1', '2026-11-10'), base([v('1', '2026-11-15', 'Carol H', { clock_in: null, clock_out: null })]));
   assert.strictEqual(p.first, null); assert.strictEqual(p.stage, 'wait');
