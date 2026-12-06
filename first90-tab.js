@@ -100,7 +100,7 @@ const T = () => root.F90T || null;
     const status = T() ? T().statusNow(ov0.f90_status, today) : null;
     const commits = T() ? T().commitsFor(ax, ctx.items) : [];
     const why = [];
-    if (chkNeeds) why.push(['checkin', 'A check-in answer needs a call']);
+    /* 2026-12-06 (her word): caregiver check-ins live in AxisCare now, so no Hub check-in reason here */
     if (stage === 'wait' && waited >= 14 && (availAge == null || availAge >= 14)) why.push(['avail', availAge == null ? 'Availability never confirmed' : 'Availability last confirmed ' + availAge + ' days ago']);
     if ((stage === 'rhythm' || stage === 'settle') && !prn && !ahead14.length) why.push(['lost', 'No shifts in the next 14 days']);
     if ((stage === 'rhythm' || stage === 'settle') && !prn && want && day >= 7 && ahead14.length && sched7 < want * 0.75) why.push(['hours', 'Scheduled ' + sched7 + ' of the ' + want + ' hours they want']);
@@ -127,7 +127,6 @@ const T = () => root.F90T || null;
     today = today || chiYmd(Date.now());
     if (p.status) return null;
     const k = p.why.length ? p.why[0][0] : '', talk = (kind, label) => ({ label, icon: '💬', talk: kind });
-    if (k === 'checkin') return { label: 'Open their check-in', icon: '💬', go: "switchTab('cgcheckins')" };
     if (k === 'commit') return { label: 'See our commitments', icon: '✓', open: true };
     if (k === 'avail') return talk('waiting', 'Confirm availability');
     if (k === 'still') return talk('waiting', 'Still interested?');
