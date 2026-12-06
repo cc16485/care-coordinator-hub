@@ -152,19 +152,34 @@ function formHtml(f){
     return h + signbox;
   }
   h += '<div class="doc">' + (f.intro || []).map((p) => '<p>' + esc(p) + '</p>').join('');
-  for (const s of secs) h += '<h3>' + esc(s.h) + '</h3>' + (s.p || []).map((p) => '<p>' + esc(p) + '</p>').join('') + (s.tip ? '<div class="tip">' + esc(s.tip) + '</div>' : '');
+  for (const s of secs) h += '<h3>' + esc(s.h) + '</h3>' + (s.p || []).map((p) => '<p>' + esc(p) + '</p>').join('') + (s.tip ? '<div class="tip">' + esc(s.tip) + '</div>' : '') + ndReasonsHtml(s);
   h += (f.certification || []).length ? '<h3>Certification</h3>' + f.certification.map((c) => '<p>' + esc(c) + '</p>').join('') : '';
   return h + '</div>' + signbox;
 }
-/* sign { form, typed_name, consent: true } -> { status, status_label, copy_url } */
+/* 2026-12-06 Non-Driver v3: the section that asks why (nd_reasons, tick each; nd_explain when "Something else") */
+const ND_OTHER = 'Something else (tell us below)';
+function ndReasonsHtml(sec){
+  const it = (sec.items || []).find((i) => i.id === 'nd_reasons'); if (!it) return '';
+  return '<div id="ndr">' + (it.options || []).map((o, i) => '<label class="chk"><input type="checkbox" class="ndr" value="' + esc(o) + '" onchange="ndToggle()"><span>' + esc(o) + '</span></label>').join('')
+    + '<div id="ndx" style="display:none"><label class="q" for="nd_explain">Tell us more</label><textarea id="nd_explain" rows="3" style="width:100%;font-size:16px;padding:10px;border:1.5px solid var(--border);border-radius:10px"></textarea></div></div>';
+}
+function ndToggle(){ const o = [...document.querySelectorAll('.ndr')].some((x) => x.checked && x.value === ND_OTHER); const d = document.getElementById('ndx'); if (d) d.style.display = o ? 'block' : 'none'; }
+/* sign { form, typed_name, consent: true, nd_reasons?, nd_explain? } -> { status, status_label, copy_url } */
 async function sign(form){
   const e = document.getElementById('e_sign'), btn = document.getElementById('b_sign');
   const name = (document.getElementById('n_sign').value || '').trim();
   const say = (m) => { e.style.display = 'block'; e.textContent = m; };
   if (!document.getElementById('c_sign').checked) return say('Please tick "I agree to sign electronically" first.');
   if (name.split(/\s+/).length < 2) return say('Please type your full name, first and last.');
+  const nd = {};
+  if (form === 'non_driver' && document.getElementById('ndr')) {
+    nd.nd_reasons = [...document.querySelectorAll('.ndr')].filter((x) => x.checked).map((x) => x.value);
+    nd.nd_explain = (document.getElementById('nd_explain').value || '').trim();
+    if (!nd.nd_reasons.length) return say('Please tick what keeps you from driving clients.');
+    if (nd.nd_reasons.includes(ND_OTHER) && nd.nd_explain.length < 3) return say('You ticked "Something else". Please tell us more in the box.');
+  }
   btn.disabled = true; btn.textContent = 'Signing…';
-  const r = await call({ action: 'sign', form, typed_name: name, consent: true });
+  const r = await call({ action: 'sign', form, typed_name: name, consent: true, ...nd });
   if (r.status !== 200 || !r.j || r.j.ok === false) { btn.disabled = false; btn.textContent = 'Sign'; return say((r.j && r.j.error) || 'Could not sign. Please try again.'); }
   MSG = form === 'non_driver' ? 'Signed. You are set up as a non-driver.' : 'Signed. Next, add your license and insurance below.';
   COPY = r.j.copy_url || '';
