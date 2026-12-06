@@ -82,6 +82,15 @@ async()=>{
   ok('no start date: nothing counts', OFL._steps([ev(1,'ncns','2026-11-11')],'').length===0);
   SETTINGS.attendance.standard_start='2026-11-01'; OFL.state.start=undefined; OFL.draw(); await wait(30); DATA.attendance_events=[ev(9,'ncns',new Date().toISOString().slice(0,10),{axiscare_caregiver_id:'77'})]; OFL.draw();
   ok('write-up row links to the caregiver in AxisCare', /No call, no show/.test(txt('writeups')) && card('writeups').querySelector('a[href*="caregivers-profile.php&id=77"]'), txt('writeups'));
+  /* 2026-12-05 her ask: a write-up for EVERY short-notice call-in, 5 PM rule kept */
+  const s4=OFL._steps([ev(1,'callin','2026-12-07',{office_says:'short',notice_hours:6}),ev(2,'callin','2026-12-07',{office_says:'notice',timing_short:true,notice_hours:1.5}),
+    ev(3,'callin','2026-12-08',{office_says:'notice',timing_short:false,notice_hours:20}),ev(4,'tardy','2026-12-08',{minutes_late:30}),ev(5,'callin','2026-12-09',{timing_short:true})],'','2026-12-06');
+  ok('short-notice start only: every short call-in counts (AxisCare reason or timing), nothing else does', s4.map(x=>x.e.id).join()==='e1,e2,e5', s4.map(x=>x.e.id+':'+x.why));
+  ok('AxisCare LESS-than-4-hours reason says so and "write-up every time"', /AxisCare: less than 4 hours notice\)\. Write-up every time/.test((s4.find(x=>x.e.id==='e1')||{}).why||''), s4.map(x=>x.why));
+  ok('office picked 4+ but timing says short: a Check line, not silently dropped', /^Check: AxisCare says 4\+ hours notice, but it was entered 1\.5 hours before/.test((s4.find(x=>x.e.id==='e2')||{}).why||''), s4.map(x=>x.why));
+  ok('short notice before the short-notice start does not count', OFL._steps([ev(1,'callin','2026-12-01',{office_says:'short'})],'','2026-12-06').length===0);
+  SETTINGS.attendance={short_notice_start:'2026-12-01'}; OFL.state.start=undefined; DATA.attendance_events=[ev(10,'callin',new Date().toISOString().slice(0,10),{office_says:'short',caregiver:'Gina Madeup',axiscare_caregiver_id:'78'}),ev(11,'ncns',new Date().toISOString().slice(0,10))]; OFL.draw(); await wait(30); OFL.draw();
+  ok('Operations Board card: short-notice row shows with no Standard start date, note says only short notice counts for now', /Gina M\./.test(txt('writeups')) && /only short-notice call-ins count/.test(txt('writeups')) && !/No call, no show/.test(txt('writeups')), txt('writeups'));
   return R;
 }"""
 PAGE = '<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:-apple-system,sans-serif;padding:16px;background:#F7F4EE}.ckd-go{background:#0D365F;color:#fff;border:0;border-radius:6px;padding:3px 10px}</style></head><body><div id="oflWrap"></div></body></html>'

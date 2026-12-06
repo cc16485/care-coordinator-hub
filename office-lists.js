@@ -14,6 +14,12 @@
      writeups  Write-ups to do: attendance steps reached under the Attendance Standard, counted from attendance_events
                (only from the start date in Settings > attendance.standard_start; empty date = nothing counts). The
                write-up itself is done ONLY in AxisCare (her 12-01 rule); this card names who and links to AxisCare.
+               SHORT NOTICE (her 12-05 ask: "a write up for EVERY SINGLE call in with less than 4 hours notice", 5 PM rule
+               kept): every short-notice call-in is on the list from settings attendance.short_notice_start, even before
+               standard_start is set. Short = AxisCare reason "Caregiver Called In (LESS Than 4 Hours Notice)" (office_says
+               'short', from the server's _shared/short-notice.ts), or the timing (under 4 h, or a 7-9 AM shift reported
+               after 5 PM the day before). Office picked "4+ Hours" but the timing says short = on the list as "Check":
+               the office may have entered it late; a person decides (write-up, or check it off as not short).
      custom    Lists an owner starts with "+ New list" (hand items only).
    Any list takes hand-added items ("+ Add").
    Saved in ops_settings.office_lists through ccMergeSave (field-by-field, never the whole record):
@@ -121,7 +127,8 @@
     catch(e){ return null; }
   }
   function shortNotice(e){
-    if(Number(e.notice_hours) < 4) return true;
+    if(e.office_says === 'short' || e.timing_short === true) return true;   /* 2026-12-05: the AxisCare reason, or the server's timing */
+    if(e.notice_hours != null && e.notice_hours !== '' && Number(e.notice_hours) < 4) return true;
     const st = String(e.shift_time || '').match(/^(\d{1,2}):(\d{2})/); if(!st || !e.reported_at) return false;
     const mins = (+st[1]) * 60 + (+st[2]); if(mins < 420 || mins > 540) return false;
     const r = centralParts(e.reported_at); if(!r) return false;
@@ -129,15 +136,20 @@
     const pd = prev.toISOString().slice(0,10);
     return r.date > pd || (r.date === pd && r.hm >= '17:00');
   }
-  function steps(events, start){
+  function steps(events, start, shortStart){
     /* her rules (Attendance Standard, 12-02): late = 8+ minutes; 3rd late in 90 days and each after; 3rd call-off with notice
        and each after; 4 combined lates + call-offs with notice and each after while 4+; every short-notice call-off; every
        no call, no show. One step per occurrence. Only events on or after the start date count. */
-    if(!start) return [];
-    const ok = e => e && String(e.shift_date || '') >= start && !e.excused && !e.not_counted && !e.doesnt_count;
+    /* 2026-12-05: short-notice call-ins count from shortStart (attendance.short_notice_start) even when start is empty;
+       everything else still waits for start. The earlier of the two wins for short notice. */
+    const sStart = [start, shortStart].filter(d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ''))).sort()[0] || '';
+    if(!start && !sStart) return [];
+    const live = e => e && !e.excused && !e.not_counted && !e.doesnt_count;
     const kind = e => e.type === 'ncns' ? 'ncns' : e.type === 'tardy' ? ((e.minutes_late == null || Number(e.minutes_late) >= 8) ? 'late' : '') : e.type === 'callin' ? (shortNotice(e) ? 'short' : 'notice') : '';
     const by = {};
-    events.filter(ok).forEach(e => { const k = kind(e); if(!k) return; const who = String(e.axiscare_caregiver_id || '') || nkey(e.caregiver); (by[who] = by[who] || []).push({ e, k }); });
+    events.filter(live).forEach(e => { const k = kind(e); if(!k) return; const d = String(e.shift_date || '');
+      if(!(k === 'short' ? (sStart && d >= sStart) : (start && d >= start))) return;
+      const who = String(e.axiscare_caregiver_id || '') || nkey(e.caregiver); (by[who] = by[who] || []).push({ e, k }); });
     const out = [];
     Object.values(by).forEach(list => {
       list.sort((a, b) => String(a.e.shift_date).localeCompare(String(b.e.shift_date)) || String(a.e.shift_time || '').localeCompare(String(b.e.shift_time || '')));
@@ -147,7 +159,8 @@
         const n = k => win.filter(y => y.k === k).length;
         let why = '';
         if(x.k === 'ncns') why = 'No call, no show. Samantha or Zach reviews it that day (Separation form).';
-        else if(x.k === 'short') why = 'Short-notice call-off' + (x.e.notice_hours != null ? ' (' + Math.round(Number(x.e.notice_hours) * 10) / 10 + ' hours notice)' : '') + '.';
+        else if(x.k === 'short' && x.e.office_says === 'notice') why = 'Check: AxisCare says 4+ hours notice, but it was entered ' + (x.e.notice_hours != null ? Math.round(Number(x.e.notice_hours) * 10) / 10 + ' hours' : 'late') + ' before the shift. Find out when they called. Under 4 hours (or after 5 PM for a 7-9 AM shift) = write-up. If they did give 4+ hours notice, just check this off.';
+        else if(x.k === 'short') why = 'Short-notice call-in' + (x.e.office_says === 'short' ? ' (AxisCare: less than 4 hours notice)' : x.e.notice_hours != null ? ' (' + Math.round(Number(x.e.notice_hours) * 10) / 10 + ' hours notice)' : '') + '. Write-up every time.';
         else if(x.k === 'late' && n('late') >= 3) why = 'Late #' + n('late') + ' in 90 days' + (x.e.minutes_late != null ? ' (' + x.e.minutes_late + ' min)' : '') + '.';
         else if(x.k === 'notice' && n('notice') >= 3) why = 'Call-off with notice #' + n('notice') + ' in 90 days.';
         else if(n('late') + n('notice') >= 4) why = (n('late') + n('notice')) + ' lates and call-offs together in 90 days.';
@@ -160,15 +173,18 @@
     /* the start date sits in app_data 'settings' (attendance.standard_start), which this page does not load: read it once */
     if(S.start === undefined){ S.start = null;
       (async () => { try{ const { data, error } = await sb.from('app_data').select('data').eq('key','settings').maybeSingle(); if(error) throw error;
-        S.start = String(((data && data.data && data.data.attendance) || {}).standard_start || '').slice(0,10); }catch(e){ S.startErr = (e && e.message) || 'no answer'; S.start = ''; } draw(); })(); }
+        const att = (data && data.data && data.data.attendance) || {};
+        S.shortStart = String(att.short_notice_start || '').slice(0,10);
+        S.start = String(att.standard_start || '').slice(0,10); }catch(e){ S.startErr = (e && e.message) || 'no answer'; S.start = ''; } draw(); })(); }
     if(S.startErr) return { err:'Could not read the Attendance Standard start date (' + S.startErr + ')', items:[] };
     if(S.start === null) return { loading:true, items:[] };
     const start = S.start;
     const evs = (D() && Array.isArray(D().attendance_events) && D().attendance_events.length) ? D().attendance_events : ((typeof ATT_EVENTS !== 'undefined' && Array.isArray(ATT_EVENTS)) ? ATT_EVENTS : []);
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(start)) return { note:'Nothing counts yet: the Attendance Standard start date is not set. Once everyone has signed it and the date is set, people who reach a step show here.', items:[] };
+    const shortStart = /^\d{4}-\d{2}-\d{2}$/.test(S.shortStart || '') ? S.shortStart : '';
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(start) && !shortStart) return { note:'Nothing counts yet: the Attendance Standard start date is not set. Once everyone has signed it and the date is set, people who reach a step show here.', items:[] };
     const cutoff = new Date(Date.now() - 60 * 864e5).toISOString().slice(0,10);
     const list = cgs();
-    return { note:'Do the write-up in AxisCare (Forms > New Form), then check it here.', items:steps(evs, start).filter(s => String(s.e.shift_date) >= cutoff).map(s => {
+    return { note:'Do the write-up in AxisCare (Forms > New Form), then check it here.' + (!/^\d{4}-\d{2}-\d{2}$/.test(start) ? ' For now only short-notice call-ins count (every one, since ' + day(shortStart) + ').' : ''), items:steps(evs, /^\d{4}-\d{2}-\d{2}$/.test(start) ? start : '', shortStart).filter(s => String(s.e.shift_date) >= cutoff).map(s => {
       const ax = s.e.axiscare_caregiver_id || ((list.find(g => nkey((g.first || '') + (g.last || '')) === nkey(s.e.caregiver)) || {}).axiscare_id);
       return { key:String(s.e.id || (s.e.caregiver + s.e.shift_date + s.e.type)), name:shortName(s.e.caregiver),
         sub:day(s.e.shift_date) + (s.e.shift_time ? ', ' + time12(s.e.shift_time) + ' shift' : '') + '. ' + s.why,
