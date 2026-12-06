@@ -318,7 +318,9 @@
   function att() { ST.att = !ST.att; render(); }
   function open(ax) { ST.open = ax || ''; render(); try { document.getElementById('f90Mount').scrollIntoView({ block: 'start' }); } catch (e) {} }
   /* the pill shows once settings have loaded (owners always, everyone once switched on) */
-  if (typeof document !== 'undefined') { let tries = 0; const t = setInterval(() => { tries++; const d = get('DATA'); if ((d && d.ops_settings) || tries > 60) { clearInterval(t); syncPill(); } }, 1000); }
+  /* settings and the signed-in person's roles arrive at different moments after sign-in, so keep checking (every 2 seconds,
+     up to 2 minutes) until the pill should show; the tab also re-checks it every time it draws */
+  if (typeof document !== 'undefined') { let tries = 0; const t = setInterval(() => { tries++; syncPill(); if (live() || isOwner() || tries > 60) clearInterval(t); }, 2000); }
   const api = { mount, load, render, pick, att, open, person, cohort, action, ST, syncPill };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.F90 = api;
