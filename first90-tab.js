@@ -366,6 +366,52 @@ const T = () => root.F90T || null;
         : '<div class="field-note" style="margin-top:6px">None yet. Add one from a check-in when we agree to do something for them.</div>') + '</div>';
   }
 
+  /* ── ON THEIR ONGOING PROFILE (Caregivers > Directory > First 90 tab; Samantha 2026-12-06: "make sure it goes into their
+     ongoing profile too"). The same journey, kept with them after day 90. With First 90's read loaded it is the full view;
+     without it (or for someone First 90 does not read visits for) it shows what is kept on their record: the graduation
+     record, conversations, paused or withdrew, and commitments. Nothing here saves; the buttons open First 90. ── */
+  function goF90(ax, talkKind) { if (typeof switchTab === 'function') switchTab('first90'); setTimeout(() => { if (talkKind != null) talk(ax, talkKind || undefined); else open(ax); }, 50); }
+  function profileHtml(ax) {
+    ax = String(ax || ''); const today = chiYmd(Date.now());
+    if (!(live() || isOwner())) return '<div class="field-note">First 90 is not switched on.</div>';
+    const D = get('DATA') || {}, c = (D.caregivers || []).find((x) => String(x.axiscare_id || '') === ax) || null;
+    const btns = '<div class="f90-btns" style="margin:0 0 12px"><button class="fb" onclick="F90.goF90(\'' + esc(ax) + '\',\'\')">💬 Log a check-in</button><button class="fb" onclick="F90.goF90(\'' + esc(ax) + '\')">Open in First 90 →</button></div>';
+    const p = (ST.people || []).find((x) => x.ax === ax);
+    if (p) {
+      const [cls, txt] = pill(p);
+      const top = p.grad && p.stage === 'graduated' ? gradCard(p, true)
+        + '<div class="f90-box f90-handoff">Graduated from First 90 on ' + esc(nice(p.grad.day90)) + '. Open commitments stay on My Work; the check-in program sends their regular form every 3 months.</div>'
+        : '<div class="f90-box"><span class="f90-pill ' + cls + '" style="margin:0">' + esc(txt) + '</span>'
+          + '<div class="f90-four"><div class="f90-m"><span>' + (p.first ? 'Waited for work' : 'Waiting for work') + '</span><b>' + p.waited + ' days</b></div>'
+          + '<div class="f90-m"><span>Since first shift</span><b>' + (p.first ? p.day + ' days' : 'not yet') + '</b></div>'
+          + '<div class="f90-m"><span>Wants</span><b>' + (p.prn ? 'PRN' : p.want ? p.want + ' h' : 'not said') + '</b></div>'
+          + '<div class="f90-m"><span>Next 7 days</span><b>' + p.sched7 + ' h</b></div></div>'
+          + p.why.map((w) => '<div class="f90-why" style="margin-top:8px">⚠ ' + esc(w[1]) + '</div>').join('') + '</div>';
+      return btns + top + checkinsBox(p, today) + commitsBox(p, today) + '<div class="f90-box"><div style="font-weight:700;color:var(--navy)">First 90 journey</div>' + journey(p, today) + '</div>';
+    }
+    /* not in First 90's read right now: what is kept on their record */
+    const inCohort = c && cohort([c], today).length;
+    if (inCohort && !ST.people && !ST.loading && !ST.err) setTimeout(() => load(false), 0);
+    const ov = (D.caregiver_overlay || []).find((o) => String(o.axiscare_id || '') === ax) || {};
+    const talks = (Array.isArray(ov.f90_talks) ? ov.f90_talks : []).slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    const commits = T() ? T().commitsFor(ax, D.ops_items || []) : [], g = ov.f90_graduated, st = ov.f90_status;
+    if (!g && !talks.length && !commits.length && !st)
+      return inCohort ? (ST.loading || !ST.people ? '<div class="field-note">Reading their First 90 journey…</div>' : '') + btns
+        : '<div class="field-note">Not part of First 90: approved to work before First 90 looks back (168 days), or not on the roster as active. Regular check-ins come from the check-in program.</div>';
+    const K = T() ? T().KINDS : {};
+    const MOOD = { great: 'going great', concerns: 'a few concerns', help: 'needs help' };
+    return btns
+      + (g ? '<div class="f90-box f90-grad" style="text-align:left"><div class="f90-gk">🎓 Made it to 90 on ' + esc(nice(g.day90)) + '</div>'
+        + '<div class="f90-gstats">' + [[g.visits, 'visits completed'], [g.hours, 'hours of care'], [g.waited, 'days waited to start']].map((x) => '<div class="f90-gs"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div>').join('') + '</div>'
+        + '<div class="f90-gl">First shift ' + esc(nice(g.first_shift)) + '</div></div>' : '')
+      + (st && st.state !== 'active' ? '<div class="f90-box">' + esc(st.state === 'paused' ? 'Paused until ' + nice(st.until) : 'Withdrew') + ': ' + esc(st.reason || '') + (st.note ? '<div class="field-note">' + esc(st.note) + '</div>' : '') + '</div>' : '')
+      + (commits.length ? commitsBox({ c: c || { first: '' }, commits }, today) : '')
+      + (talks.length ? '<div class="f90-box"><div style="font-weight:700;color:var(--navy)">Conversations</div>' + talks.map((t) => '<div class="f90-ci" style="grid-template-columns:110px minmax(0,1fr)"><span>' + esc(nice(String(t.at).slice(0, 10))) + '</span><span>'
+          + esc(K[t.kind] || 'Check-in') + (t.reached ? ' with ' + esc(t.by_name || t.by || 'the office') + (t.mood ? ': ' + esc(MOOD[t.mood] || t.mood) : '') : ': ' + (t.attempt === 'msg' ? 'left a message' : 'no answer') + ' <span class="f90-nc">Not counted</span>')
+          + (t.note ? '<br><span class="field-note">"' + esc(String(t.note).slice(0, 240)) + '"</span>' : '') + '</span></div>').join('') + '</div>' : '');
+  }
+  function profileDraw() { if (typeof document === 'undefined') return; const pb = document.getElementById('cgdF90'); if (pb) { style(); pb.innerHTML = profileHtml(pb.dataset.ax); } }
+
   /* ── the tab ── */
   const settings = () => { const d = get('DATA'); return (d && d.ops_settings) || {}; };
   const isOwner = () => { try { return typeof ccIsOwner === 'function' && !!ccIsOwner(); } catch (e) { return false; } };
@@ -399,8 +445,9 @@ const T = () => root.F90T || null;
   }
   function render(toForm) {
     style(); syncPill();
-    const box = document.getElementById('f90Mount'); if (!box) return;
+    const box = document.getElementById('f90Mount'); if (!box) { profileDraw(); return; }
     box.innerHTML = html(chiYmd(Date.now()));
+    profileDraw();
     if (ST.people && !stamping && (live() || isOwner())) setTimeout(stampGraduates, 0);   /* roles can arrive after the list loads */
     if (toForm) try { const f = document.getElementById('f90Form'); if (f) f.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
   }
@@ -500,7 +547,7 @@ const T = () => root.F90T || null;
   /* settings and the signed-in person's roles arrive at different moments after sign-in, so keep checking (every 2 seconds,
      up to 2 minutes) until the pill should show; the tab also re-checks it every time it draws */
   if (typeof document !== 'undefined') { let tries = 0; const t = setInterval(() => { tries++; syncPill(); if (live() || isOwner() || tries > 60) clearInterval(t); }, 2000); }
-  const api = { mount, load, render, redraw, pick, att, open, talk, person, cohort, action, ST, syncPill };
+  const api = { mount, load, render, redraw, pick, att, open, talk, person, cohort, action, ST, syncPill, profileHtml, profileDraw, goF90 };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.F90 = api;
 })(typeof window !== 'undefined' ? window : globalThis);
