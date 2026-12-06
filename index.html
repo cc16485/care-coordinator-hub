@@ -1231,7 +1231,6 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
   <div class="fsubbar" id="fsub-cgdir">
     <div class="fpill" data-tab="cgdir" onclick="switchTab('cgdir')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-users"/></svg> Directory</div>
     <!-- 2026-11-14 (Samantha): one place for caregiver check-ins, the first 90 days and ongoing (checkins-tab.js) -->
-    <div class="fpill" data-tab="cgcheckins" onclick="switchTab('cgcheckins')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-inbox"/></svg> Check-ins<span class="subtab-badge red" id="chkBadge" style="display:none"></span></div>
     <!-- 2026-11-14 (Samantha): "put Performance as a tab inside Caregivers". Same page (hr.js), same who-sees-what; old #hr links land here. -->
     <div class="fpill" data-tab="hr" onclick="switchTab('hr')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-clip"/></svg> Performance<span class="subtab-badge red" id="perfBadge" style="display:none"></span></div>
     <!-- 2026-10-28 (Samantha): Training & Compliance folded into Caregivers. With orientation the only required training,
@@ -5699,8 +5698,8 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
      check-in (checkin-run). Their answers show in Caregivers > Check-ins and Clients > Check-ins.
      This tab keeps only the form (for when a family or caregiver tells us something) and the log. -->
 <div class="card" style="padding:.85rem 1.1rem;margin-bottom:1rem;font-size:.85rem;color:var(--text)">
-  💛 <b>No calling list here any more.</b> Caregivers get the first-shift text and families get the first-week check-in automatically. Their answers show in
-  <a href="#" onclick="switchTab('cgcheckins');return false;">Caregivers › Check-ins</a> and <a href="#" onclick="switchTab('clientcheckins');return false;">Clients › Check-ins</a>.
+  💛 <b>No calling list here any more.</b> Families get the first-week check-in automatically and their answers show in
+  <a href="#" onclick="switchTab('clientcheckins');return false;">Clients › Check-ins</a>. Caregiver check-ins are in AxisCare.
   Use the form below only when someone tells you something about a match: a favorite, a small thing to pass along, or a caregiver not to send back.
 </div>
 
@@ -7627,7 +7626,7 @@ The HomeTogether team</pre>
 </script>
 <script src="shift-flags.js?v=4"></script>
 <script src="incidents.js?v=9"></script>
-<script src="checkins-tab.js?v=10"></script><script src="first90-talk.js?v=3"></script><script src="first90-tab.js?v=6"></script><script src="orientation-proof.js?v=1"></script><script src="orient-progress.js?v=13"></script><script src="hire-strip.js?v=2"></script><script src="hire-remind.js?v=3"></script><script src="hire-shifts.js?v=1"></script><script src="gone-quiet.js?v=2"></script><script src="caregivers-glance.js?v=1"></script><script src="clients-glance.js?v=3"></script><script src="calloff-answers.js?v=2"></script><script src="hiring-fold.js?v=1"></script><script src="onboarding-availability.js?v=3"></script><script src="step1-progress.js?v=1"></script><!-- 2026-11-11 Step 1 box: forms signed until fully done --><script src="falloff.js?v=1"></script><!-- 2026-11-04: Caregivers at a glance (tiles, labeled columns), behind ops_settings.caregivers_glance_live --><!-- 2026-11-04: onboarding fall-offs, AxisCare line + Put back --><!-- 2026-11-04: Caregivers > Gone quiet --><!-- 2026-11-03: Tell them about shifts on onboarding rows --><!-- 2026-11-02: Send reminder on every Recruit & Onboard row --><!-- 2026-11-02: the hiring strip on every Recruit & Onboard tab --><!-- 2026-11-01: the Orientation tab and its stuck count --><!-- 2026-10-28: verified orientation (profile section, cleanup list, settings) -->
+<script src="checkins-tab.js?v=10"></script><script src="first90-talk.js?v=3"></script><script src="first90-tab.js?v=7"></script><script src="orientation-proof.js?v=1"></script><script src="orient-progress.js?v=13"></script><script src="hire-strip.js?v=2"></script><script src="hire-remind.js?v=3"></script><script src="hire-shifts.js?v=1"></script><script src="gone-quiet.js?v=2"></script><script src="caregivers-glance.js?v=1"></script><script src="clients-glance.js?v=3"></script><script src="calloff-answers.js?v=2"></script><script src="hiring-fold.js?v=1"></script><script src="onboarding-availability.js?v=3"></script><script src="step1-progress.js?v=1"></script><!-- 2026-11-11 Step 1 box: forms signed until fully done --><script src="falloff.js?v=1"></script><!-- 2026-11-04: Caregivers at a glance (tiles, labeled columns), behind ops_settings.caregivers_glance_live --><!-- 2026-11-04: onboarding fall-offs, AxisCare line + Put back --><!-- 2026-11-04: Caregivers > Gone quiet --><!-- 2026-11-03: Tell them about shifts on onboarding rows --><!-- 2026-11-02: Send reminder on every Recruit & Onboard row --><!-- 2026-11-02: the hiring strip on every Recruit & Onboard tab --><!-- 2026-11-01: the Orientation tab and its stuck count --><!-- 2026-10-28: verified orientation (profile section, cleanup list, settings) -->
 <script src="prn-week.js?v=20"></script><script src="oncall-now.js?v=2"></script><script src="gap-mentor.js?v=5"></script><!-- PRN step 2 (2026-10-28): This week + on call on the PRN Teams page -->
 <script src="projects.js?v=7"></script>
 <script src="match-rules.js?v=20261121"></script><!-- the one match rule; Team Builder, the Staffing sheet and the new-hire card read its driving rule (Driver Compliance, 2026-10-13) -->
@@ -8380,7 +8379,7 @@ document.addEventListener('click', e=>{ const m=document.getElementById('moreMen
 /* ---------------- TABS ---------------- */
 /* The old "Grow" section is gone; everything it held now lives under Care
    Coordinator, nested one level deeper. Order here is the order of the pills. */
-const CC_GROUPS={today:['myweek','owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','clientgoals','howto','cctraining','myinterviews','teammeetings','ops','calls','calendar'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','apjourney'],cgdir:['cgdir','cgcheckins','hr','cgcompliance','trainhub'],scheduling:['coverage','teambuilder','schedguide'],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch','carelibrary'],partners:['referrers','friendsfamily','campaigns','feedback','materials','videos','docfolders'],team:['inbox','comms','callfollowups'],htorders:['htorders','htsupport','htlocal'],sops:['sops','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
+const CC_GROUPS={today:['myweek','owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','clientgoals','howto','cctraining','myinterviews','teammeetings','ops','calls','calendar'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','apjourney'],cgdir:['cgdir','hr','cgcompliance','trainhub'],scheduling:['coverage','teambuilder','schedguide'],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch','carelibrary'],partners:['referrers','friendsfamily','campaigns','feedback','materials','videos','docfolders'],team:['inbox','comms','callfollowups'],htorders:['htorders','htsupport','htlocal'],sops:['sops','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
 
 /* ---------- Third navigation level ----------
    A pill listed here is a parent rather than a page: clicking it opens its
@@ -8946,7 +8945,7 @@ function gotoTab(tab){ return switchTab(tab); }
 /* Profile First (2026-09-28): the old Leads and Care Assessments tabs are gone; anything still asking for
    them lands on Leads & Starts instead of failing. */
 /* Active Clients retired 2026-09-29 (her call, ahead of Oct 12): old links and saved last-tabs land on the Clients board */
-const CC_RETIRED_TABS={ supervisory:'cgdir', cgtraining:'cgdir', /* 2026-12-06 (her word): the Orientation & Training tab is gone; old links land on Caregivers */ /* 2026-11-14 (her word): supervisory visits are no longer required; the tab is gone and old links land on Caregivers */ leads:'leadsstarts', assessments:'leadsstarts', clients:'clientsboard',
+const CC_RETIRED_TABS={ supervisory:'cgdir', cgcheckins:'cgdir', /* 2026-12-06 (her word): caregiver check-ins live in AxisCare now; the tab is gone and old links land on Caregivers */ cgtraining:'cgdir', /* 2026-12-06 (her word): the Orientation & Training tab is gone; old links land on Caregivers */ /* 2026-11-14 (her word): supervisory visits are no longer required; the tab is gone and old links land on Caregivers */ leads:'leadsstarts', assessments:'leadsstarts', clients:'clientsboard',
   /* R4 (2026-09-29): the older Client Care lists are gone; their jobs live in the profile, the Clients board and
      Needs Attention. Old links land on the board, on the matching filter. */
   circles:'clientsboard', checkins:'clientsboard', careplans:'clientsboard',
