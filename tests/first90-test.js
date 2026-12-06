@@ -168,4 +168,43 @@ t('no owner-only data in phase 2 either', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'first90-talk.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.ok(!/owner_messages|owner-inbox|owner_message/.test(src));
 });
+
+/* ── phase 3: made it to 90 ── */
+t('graduates on day 90, counted from the first completed shift', () => {
+  const at89 = F.person(cg('1', '2026-08-30'), base([v('1', '2026-09-07', 'A'), v('1', '2026-12-08', 'A')]));
+  const at90 = F.person(cg('1', '2026-08-30'), base([v('1', '2026-09-06', 'A'), v('1', '2026-12-08', 'A')]));
+  assert.strictEqual(at89.day, 89); assert.strictEqual(at89.stage, 'settle'); assert.strictEqual(at89.grad, null);
+  assert.strictEqual(at90.day, 90); assert.strictEqual(at90.stage, 'graduated'); assert.strictEqual(at90.grad.day90, '2026-12-05');
+});
+t('made it to 90 card: visits and hours of their first 90 days, from clock-in to clock-out', () => {
+  const vs = [v('1', '2026-08-20', 'Carol H', { clock_in: '08:00', clock_out: '12:30' }), v('1', '2026-09-10', 'Carol H', { clock_in: '22:00', clock_out: '06:00' }),
+    v('1', '2026-11-17', 'Mr Davis'), v('1', '2026-11-19', 'Mr Davis'), v('1', '2026-12-08', 'Mr Davis')];
+  const p = F.person(cg('1', '2026-08-10'), base(vs));
+  assert.strictEqual(p.stage, 'graduated');
+  assert.strictEqual(p.grad.first_shift, '2026-08-20'); assert.strictEqual(p.grad.day90, '2026-11-18');
+  assert.strictEqual(p.grad.visits, 3, 'the visit on day 91 is not in their first 90');
+  assert.strictEqual(p.grad.hours, Math.round(4.5 + 8 + 239 / 60));   // the default sample clocks in at 08:01
+  assert.deepStrictEqual(p.clients, ['Mr Davis']);
+});
+t('made it to 90: schedule satisfaction from the last conversation, commitments kept and open', () => {
+  const vs = [v('1', '2026-08-20', 'A'), v('1', '2026-12-08', 'A')];
+  const items = [{ id: 'a', f90_ax: '1', title: 'x', status: 'done', due: '2026-10-01', closed_at: '2026-09-30' }, { id: 'b', f90_ax: '1', title: 'y', status: 'open', due: '2026-12-20' }];
+  const p = F.person(cg('1', '2026-08-10'), base(vs, { items, overlay: [{ axiscare_id: '1', f90_talks: [{ id: 't', at: '2026-11-15T15:00:00Z', kind: 'day_90', reached: true, mood: 'great', sched: 'yes' }] }] }));
+  assert.ok(/^Happy with their schedule \(Nov 15\)$/.test(p.grad.sched), p.grad.sched);
+  assert.strictEqual(p.grad.kept, 1); assert.strictEqual(p.grad.open, 1);
+});
+t('family kind words: linked, told, full name, or First L.; never someone else', () => {
+  const words = [{ id: 'k1', quote: 'She treats Mom like her own mother.', who: 'Carol’s daughter', about: 'Pat L.', said_on: '2026-11-01' },
+    { id: 'k2', quote: 'Always on time.', about: '', link: { type: 'caregiver', id: '1' }, said_on: '2026-11-10' },
+    { id: 'k3', quote: 'Told her myself.', about: 'someone', said_on: '2026-11-05' },
+    { id: 'k4', quote: 'Great with Dad.', about: 'Pat Lee', said_on: '2026-11-02' },
+    { id: 'k5', quote: 'Not about Pat.', about: 'Pam K.', said_on: '2026-11-03' }];
+  const p = F.person(cg('1', '2026-10-01'), base([v('1', '2026-10-05', 'A'), v('1', '2026-12-08', 'A')], { kind: { words, tells: { k3: [{ caregiver_ax: '1' }] } } }));
+  assert.deepStrictEqual(p.kind.map((k) => k.quote), ['Always on time.', 'Told her myself.', 'Great with Dad.', 'She treats Mom like her own mother.']);
+});
+t('graduated earlier than the visits read: the kept record fills the gallery', () => {
+  const g = { day90: '2026-06-01', first_shift: '2026-03-03', waited: 4, visits: 61, hours: 488 };
+  const p = F.person(cg('1', '2026-02-25'), base([], { overlay: [{ axiscare_id: '1', f90_graduated: g }] }));
+  assert.strictEqual(p.grad.day90, '2026-06-01'); assert.strictEqual(p.grad.visits, 61); assert.strictEqual(p.grad.stamped, true);
+});
 console.log(n + ' passed');
