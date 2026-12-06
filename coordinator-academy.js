@@ -934,13 +934,13 @@ const TRACKS = [
     { id: "rhythm-livein", title: "Live-in nights: the morning report",
       talk: [
         "Live-in companions sleep in the client's home. Any time they are up helping at night is paid working time. If they get less than 5 hours of sleep in all during the 8-hour sleep, federal wage law says the whole night is paid. The 5 hours do not have to be in a row. The law, word for word (29 C.F.R. § 785.22(b)): \"if the employee cannot get at least 5 hours' sleep during the scheduled period the entire time is working time.\" The U.S. Department of Labor adds: \"The five hours of sleep time do not have to be continuous but must be within the scheduled sleeping times.\" (Opinion Letter FLSA-1198) Last time we offered live-in, a client was getting up too often, we did not catch it in time, and a caregiver was upset about it months later. This daily report is how we catch it the same day.",
-        "Every morning Krystal reviews the \"Live-In Night & Break Report\". Most days it takes about 10 seconds. The steps are below. Companions are never blamed or penalized for reporting.",
+        "Every morning Krystal reviews the \"Hartwell: Night & Break Report\". Most days it takes about 10 seconds. The steps are below. Companions are never blamed or penalized for reporting.",
         "Hartwell visits use the \"Hartwell Live-In\" service: $500 a day, 12 hours of unpaid break added automatically (the 4-hour break plus the 8-hour sleep), so a day pays 12 hours at $25.00 ($300.00), with overtime over 40 hours. The AxisCare app Breaks button stays OFF for everyone. Time up at night is paid with a separate \"Hartwell Night Help\" visit (hourly, $25.00 an hour, counts toward overtime, never billed to the family). A missed part of the 4-hour break is fixed on the day's visit. Every Hartwell companion needs a $25.00 pay rate for Hartwell Night Help as well as for Hartwell Live-In.",
-        "Every Monday, before payroll (the payroll pre-check): AxisCare Reports > Forms Report, pick \"Live-In Night & Break Report\" and last week (Monday to Sunday). Check: one report for every Hartwell live-in day, every report Complete (acknowledged), and every problem night shows the visit fixed and the $300 charge billed. Missing or not acknowledged: get it filled in and handled before you send payroll.",
+        "Every Monday, before payroll (the payroll pre-check): AxisCare Reports > Forms Report, pick \"Hartwell: Night & Break Report\" and last week (Monday to Sunday). Check: one report for every Hartwell live-in day, every report Complete (acknowledged), and every problem night shows the visit fixed and the $300 charge billed. Missing or not acknowledged: get it filled in and handled before you send payroll.",
         "The $300 Hartwell Paid Night charge is a $300 expense named \"Hartwell Paid Night\" on that day's Hartwell Live-In visit. The Hartwell Live-In service bills expenses to the family and never pays them to the companion. The first real case confirms the exact clicks, and that AxisCare accepts a Night Help visit inside the 24-hour visit."
       ],
       steps: [
-        "Each live-in morning the companion fills in the \"Live-In Night & Break Report\" in the AxisCare app. You get an AxisCare chat message and an email copy.",
+        "Each live-in morning the companion fills in the \"Hartwell: Night & Break Report\" in the AxisCare app. You get an AxisCare chat message and an email copy.",
         "Open it (the caregiver's profile > Forms).",
         "Slept fine (not woken, full 4-hour break): tick \"Slept fine and got the full break: nothing to do\", sign \"Reviewed by\", press Acknowledge. Acknowledge marks it Complete and locks it.",
         "Woken, but still got 5 hours of sleep in all (up 3 hours or less in total): add a \"Hartwell Night Help\" visit for the exact time they were up (for example 2:00 AM to 2:30 AM), so that time is paid. Tick \"Wake-up time added to the visit so it is paid\", then Acknowledge.",
@@ -1138,7 +1138,7 @@ const SKILLS = [
   ["safety", "Knows what to do with suspected abuse, neglect or a complaint"],
   ["hub", "Uses the everyday buttons and posts a handoff with End my shift every day"],
   ["team", "Starts the Separation form the same day someone leaves"],
-  ["rhythm", "Reviews and acknowledges a Live-In Night & Break Report, fixes the visit pay, and bills the $300 night charge when needed"]
+  ["rhythm", "Reviews and acknowledges a Hartwell: Night & Break Report, fixes the visit pay, and bills the $300 night charge when needed"]
 ];
 
 /* ---------------- THE 4-WEEK CALENDAR ---------------- */
