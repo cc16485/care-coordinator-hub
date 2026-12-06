@@ -103,7 +103,9 @@ let HCHOICE = '', HDECL = false, HPROOF = '';
    mistake"): the driving question says what each answer means before they choose, the buttons say the whole answer, and a
    No is checked once ("Just to check") before the Non-Driver form. ND_SURE is for this visit only. */
 let ND_SURE = false;
-const DRIVE_WORDS = { yes: 'Yes, I can drive clients', no: "No, I won't drive clients" };
+/* 2026-12-06 (Samantha: require license and insurance; a Non-Driver says which one they don't have, or explains): Yes is the
+   expected answer; No leads to the Non-Driver form v3, which asks what is missing */
+const DRIVE_WORDS = { yes: 'Yes, I have a license and car insurance', no: "No, I can't drive clients" };
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 /* which screens hold which sections of which form; the sign box sits on a form's last screen */
 const PLAN = {
@@ -136,6 +138,7 @@ const SHOW = {
   employers: (a) => a.no_employer_history !== 'yes', jobs: (a) => a.no_employer_history !== 'yes', vo_program: (a) => !!a.vo_name, co_major: (a) => !!a.co_name, cert_number: (a) => a.cna === 'yes' || a.hha === 'yes', cert_expires: (a) => a.cna === 'yes' || a.hha === 'yes',
   overnight_nights: (a) => Array.isArray(a.shift_prefs) && a.shift_prefs.includes('Overnight shifts'), languages_other: (a) => Array.isArray(a.languages) && a.languages.includes('Another language'),
   license_number: (a) => a.has_license === 'yes', license_state: (a) => a.has_license === 'yes', license_expires: (a) => a.has_license === 'yes',
+  nd_explain: (a) => Array.isArray(a.nd_reasons) && a.nd_reasons.includes('Something else (tell us below)'),
   insurance_proof: (a) => a.has_insurance === 'yes', insurance_photo: (a) => a.has_insurance === 'yes', insurer: (a) => a.has_insurance === 'yes', insurance_expires: (a) => a.has_insurance === 'yes',
 };
 async function call(body){
@@ -302,14 +305,14 @@ function screenHtml(s){
     const drive = P.decide === 'transport_willing';
     const opts = drive ? q.options.map(([v, l]) => [v, DRIVE_WORDS[v] || l]) : q.options;
     h += '<h1>' + esc(P.title) + '</h1><div class="doc"><div class="item"><label class="q">' + esc(q.label) + ' <span style="color:var(--gold-text)">*</span></label>'
-      + (drive && !decided ? '<div class="drive-explain" style="margin:6px 0 10px;font-size:15px;line-height:1.5">Many of our clients need a ride to appointments, errands or outings as part of their care.'
+      + (drive && !decided ? '<div class="drive-explain" style="margin:6px 0 10px;font-size:15px;line-height:1.5">Many of our clients need a ride to appointments, errands or outings as part of their care, so we ask every caregiver for a driver\'s license and car insurance.'
         + '<ul style="margin:6px 0 0 18px;padding:0"><li><b>Yes:</b> next you take photos of your driver\'s license (front and back) and your auto insurance card, and sign the driver agreement. The office checks them before you drive any client.</li>'
-        + '<li><b>No:</b> you sign a Non-Driver form, and you won\'t be able to work with clients who have transportation on their care plan.</li></ul></div>' : '')
+        + '<li><b>No:</b> only if you don\'t have a license, a car or car insurance (or another reason you tell us). You tick what is missing and sign a Non-Driver form, and you won\'t be able to work with clients who have transportation on their care plan.</li></ul></div>' : '')
       + seg(P.decide, opts, ANS[P.decide], decided || REVIEW) + (decided ? '<div class="note">Your agreement is signed, so this answer is kept. To change it later, call the office: ' + PHONE + '.</div>' : '') + '</div></div>';
     if (drive && ANS[P.decide] === 'no' && !decided && !REVIEW && !ND_SURE) return h + '<div class="doc nd-check" style="border:2px solid var(--gold,#E0B24F);border-radius:12px;padding:14px 16px">'
-      + '<h3 style="margin:0 0 6px">Just to check</h3><p style="margin:0 0 10px">You chose that you won\'t drive clients in your own car. That means you won\'t be able to work with clients who have transportation on their care plan. Is that right?</p>'
-      + '<button type="button" class="go" onclick="ND_SURE=true;render()">Yes, I won\'t drive clients</button> '
-      + '<button type="button" class="back" style="margin-top:8px" onclick="setVal(\'transport_willing\',\'yes\')">I can drive clients</button></div>'
+      + '<h3 style="margin:0 0 6px">Just to check</h3><p style="margin:0 0 10px">You chose that you can\'t drive clients. Next you\'ll tell us what is missing: a license, a car, car insurance or something else. You won\'t be able to work with clients who have transportation on their care plan. Is that right?</p>'
+      + '<button type="button" class="go" onclick="ND_SURE=true;render()">Yes, I can\'t drive clients</button> '
+      + '<button type="button" class="back" style="margin-top:8px" onclick="setVal(\'transport_willing\',\'yes\')">I have a license and car insurance</button></div>'
       + '<button class="back" onclick="go(\'' + prevOf(s) + '\')">Back</button>';
     if (!ANS[P.decide]) return h + '<button class="back" onclick="go(\'' + prevOf(s) + '\')">Back</button>' + (PREVIEW && NEXT_NOTE[s] ? '<div class="pnote"><b>What happens after this screen:</b> ' + esc(NEXT_NOTE[s]) + '</div>' : '');
   }
