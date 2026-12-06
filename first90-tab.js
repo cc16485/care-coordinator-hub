@@ -196,7 +196,7 @@
       add(v.date, (v === p.first ? 'First completed shift' : 'First visit') + ' with ' + esc(v.client) + (v === p.first ? ' · waited ' + p.waited + ' days' : ''), 'AxisCare'); }
     for (const x of (p.cp ? p.cp.checkins : [])) {
       add(x.sent_at, esc(x.label) + ' text sent', 'Check-in program');
-      if (x.reply) add(x.reply.at, 'They answered: "' + esc(String(x.reply.body).slice(0, 140)) + '"', 'Check-in program', 'cn');
+      if (x.reply) add(x.reply.at, 'They answered: "' + esc(String(x.reply.body).slice(0, 140)) + '"', 'Check-in program', x.mark && x.mark.state === 'call' ? 'cn' : '');
     }
     for (const l of p.links) {
       if (l.answered_at) add(l.answered_at, esc(l.label) + ' form: ' + esc(({ great: 'Going great', good: 'Mostly good', improve: 'Something needs to change', call: 'Asked for a call', stressed: 'A little stressed', hard: 'Having a hard time' })[l.mood] || 'answered') + (l.note ? ', "' + esc(String(l.note).slice(0, 120)) + '"' : ''), 'Check-in program', l.state === 'needs' ? 'cn' : 'hi');
