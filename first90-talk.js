@@ -273,7 +273,7 @@
   function close() { F.open = null; F.msg = ''; H.redraw(); }
   function hook(redraw, person) { H.redraw = redraw; H.person = person; }
 
-  const api = { KINDS, milestones, waitingDue, suggestKind, questions, commitsFor, commitState, statusNow, check, checkStatus, formHtml,
+  const api = { saveOverlay, KINDS, milestones, waitingDue, suggestKind, questions, commitsFor, commitState, statusNow, check, checkStatus, formHtml,
     talk, status, set, addCommit, commit, dropCommit, close, save, saveStatus, hook, F };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.F90T = api;

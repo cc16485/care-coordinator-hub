@@ -14,18 +14,22 @@ let OVERLAY_DB=[{id:'cgov_301',axiscare_id:'301',skills:['Dementia']}];
 let DATA={ ops_settings:{}, caregivers:[
    {id:'c1',first:'Jess',last:'Madeup',axiscare_id:'301',active:true,approved_to_work_at:ymd(-40)+'T09:00:00Z',phone:'4175550101'},
    {id:'c2',first:'Wanda',last:'Waiting',axiscare_id:'302',active:true,approved_to_work_at:ymd(-10)+'T09:00:00Z',phone:'4175550102'},
-   {id:'c3',first:'Pat',last:'Paused',axiscare_id:'303',active:true,approved_to_work_at:ymd(-20)+'T09:00:00Z',phone:'4175550103'}],
+   {id:'c3',first:'Pat',last:'Paused',axiscare_id:'303',active:true,approved_to_work_at:ymd(-20)+'T09:00:00Z',phone:'4175550103'},
+   {id:'c4',first:'Angela',last:'Grad',axiscare_id:'304',active:true,approved_to_work_at:ymd(-100)+'T09:00:00Z',phone:'4175550104'}],
   caregiver_overlay:JSON.parse(JSON.stringify(OVERLAY_DB)),
   caregiver_availability:[{id:'av1',axiscare_id:'301',target_hours:30,updated_at:ymd(-30)+'T10:00:00Z',windows:{mon:['morning'],tue:['morning']}},
                           {id:'av2',axiscare_id:'302',target_hours:20,updated_at:ymd(-2)+'T10:00:00Z',windows:{wed:['afternoon']}}],
   ops_items:[] };
-const VISITS=[visit('301',-31,'Carol Sample',true),visit('301',-10,'Carol Sample',true),visit('301',-5,'Dan Davis',true),visit('301',2,'Carol Sample',false)];
+const VISITS=[visit('301',-31,'Carol Sample',true),visit('301',-10,'Carol Sample',true),visit('301',-5,'Dan Davis',true),visit('301',2,'Carol Sample',false),
+  visit('304',-95,'Eve Client',true),visit('304',-60,'Eve Client',true),visit('304',-20,'Eve Client',true),visit('304',3,'Eve Client',false)];
+const KIND=[{id:'kw1',quote:'She treats Mom like her own mother.',who:'Eve\u2019s daughter',about:'Angela G.',said_on:ymd(-30)}];
 let ME={email:'mary@example.com',name:'Mary',shift:'day'};
 const CONFIG={supabase_url:'https://sb.test'};
 let SAVED=[], EVENTS=[], MARKS=[];
 window.fetch=async(url,o)=>{ const b=JSON.parse(o.body||'{}'); const rows=VISITS.filter(v=>v.date>=b.start&&v.date<=b.end); return { ok:true, status:200, json:async()=>({rows}) }; };
 window.sb={ auth:{ getSession:async()=>({data:{session:{access_token:'t'}}}) },
-  from:(t)=>({ select:()=>({ in:()=>({ neq:async()=>({data:[]}) }), eq:()=>({ maybeSingle:async()=>({data:{data:OVERLAY_DB},error:null}) }) }) }) };
+  from:(t)=>({ select:()=>({ in:()=>({ neq:async()=>({data:[]}) }),
+    eq:(c,k)=> t==='kind_words' ? ({ eq:()=>({ order:()=>({ limit:async()=>({data:KIND,error:null}) }) }) }) : ({ maybeSingle:async()=>({data:{data: k==='kind_tells'?[]:OVERLAY_DB},error:null}) }) }) }) };
 async function persist(key,item){ SAVED.push([key,JSON.parse(JSON.stringify(item))]);
   if(key==='caregiver_overlay'){ const i=OVERLAY_DB.findIndex(o=>o.axiscare_id===item.axiscare_id); if(i>=0) OVERLAY_DB[i]=item; else OVERLAY_DB.push(item); } }
 function opEvent(v,o){ EVENTS.push([v,o&&o.summary]); }
@@ -48,7 +52,7 @@ async()=>{
   const R=[], ok=(n,c,d)=>R.push([c?'PASS':'FAIL',n,c?'':JSON.stringify(d===undefined?'':d).slice(0,600)]);
   const wait=ms=>new Promise(r=>setTimeout(r,ms)), box=()=>document.getElementById('f90Mount'), txt=()=>box().textContent;
   F90.mount(); for(let i=0;i<50&&!F90.ST.people;i++) await wait(40);
-  ok('loads three made-up caregivers', F90.ST.people && F90.ST.people.length===3, F90.ST.err);
+  ok('loads four made-up caregivers', F90.ST.people && F90.ST.people.length===4, F90.ST.err);
   const jess=()=>F90.ST.people.find(p=>p.ax==='301');
   ok('Jess: working day 31, a check-in answer flagged for a call comes first', jess().stage==='settle' && jess().why[0][0]==='checkin', jess().why);
   /* open Jess and start a check-in */
@@ -125,6 +129,23 @@ async()=>{
   F90.open(''); await wait(10);
   ok('withdrew: off the cards, listed below with the reason', ![...document.querySelectorAll('.f90-nm')].some(e=>/Wanda/.test(e.textContent)) && /Withdrew or left before day 90 · 1/.test(txt()) && /Took another job/.test(txt()), txt());
   ok('every save left an activity line', EVENTS.filter(e=>e[0]==='caregiver_checkin').length===4 && EVENTS.some(e=>e[0]==='item_created'), EVENTS);
+  /* phase 3: made it to 90 */
+  await wait(80);
+  const ang=OVERLAY_DB.find(o=>o.axiscare_id==='304');
+  ok('graduation record kept on her caregiver record, once', ang && ang.f90_graduated && ang.f90_graduated.visits===3 && ang.f90_graduated.hours===12 && ang.f90_graduated.first_shift===VISITS.find(v=>v.caregiver_id==='304').date, ang);
+  ok('the graduation record went through the caregiver record save, not a new key', SAVED.filter(s=>s[0]==='caregiver_overlay' && s[1].axiscare_id==='304').length===1);
+  F90.open(''); F90.pick('grad'); await wait(20);
+  ok('Made it to 90 tile counts her', /1Made it to 90/.test(document.querySelector('.f90-stages').textContent), document.querySelector('.f90-stages').textContent);
+  const gc=document.querySelector('.f90-grad');
+  ok('milestone card: visits, hours, current clients', gc && /3visits completed/.test(gc.textContent) && /12hours of care/.test(gc.textContent) && /1current client/.test(gc.textContent) && /Eve Client/.test(gc.textContent), gc && gc.textContent);
+  ok('milestone card: schedule not asked yet, family words', /Schedule: not asked yet/.test(gc.textContent) && /She treats Mom like her own mother/.test(gc.textContent), gc.textContent);
+  ok('day 90 check-in is the button while it is due', /Day 90 check-in/.test(gc.textContent));
+  ok('gallery shows her with her day 90 date', /🎓 Made it to 90 · 1/.test(txt()) && document.querySelectorAll('.f90-gal > div').length===1);
+  ok('she is not on the First 90 cards any more', (F90.pick('all'), ![...document.querySelectorAll('.f90-card:not(.f90-grad) .f90-nm')].some(e=>/Angela/.test(e.textContent))));
+  F90.open('304'); await wait(20);
+  ok('her journey is kept, with the handoff to the regular check-ins', /Graduated from First 90 on/.test(txt()) && /check-in program sends their form every 3 months/.test(txt()) && /First completed shift with Eve Client/.test(txt()) && /Made it to 90/.test(txt()), txt());
+  ok('family words are on the journey from Kind Words', /She treats Mom like her own mother[^]*Kind Words/.test(txt()));
+  F90.open('');
   ok('nothing private is read: no owner tables touched', !/owner/.test(JSON.stringify(SAVED.map(s=>s[0]))));
   return R;
 }"""
@@ -139,6 +160,9 @@ with sync_playwright() as pw:
     pg.evaluate("()=>{ F90.open('301'); F90.talk('301','day_30'); document.querySelector('input[name=reached][value=yes]').click(); }")
     pg.wait_for_timeout(100)
     pg.screenshot(path=os.path.join(OUT, 'first90_checkin.png'), full_page=True)
+    pg.evaluate("()=>{ F90T.close(); F90.open(''); F90.pick('grad'); }")
+    pg.wait_for_timeout(100)
+    pg.screenshot(path=os.path.join(OUT, 'first90_made_it.png'), full_page=True)
     R.append(['PASS' if not errs else 'FAIL', 'no page errors', errs[:3]]); b.close()
 for s_, n, d in R: print(s_, '·', n, '' if s_ == 'PASS' else d)
 print(sum(r[0] == 'PASS' for r in R), '/', len(R))
