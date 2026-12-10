@@ -4444,6 +4444,12 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
         </div>
 
         <div id="jo_err" style="display:none;color:var(--red);font-size:13px;margin-top:10px;"></div>
+        <!-- 2026-12-09 (Katlin): hire right after an evening interview, messages go in the morning -->
+        <label style="display:flex;align-items:center;gap:8px;margin:12px 0 0;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="jo_morning" style="width:auto;margin:0;" onchange="document.getElementById('jo_send').textContent=this.checked?'Save offer, send at 8 AM':'Save offer & send the offer letter'">
+          Send tomorrow at 8 AM (Central) instead of now
+        </label>
+        <div class="field-note" style="margin:2px 0 0 26px;">The offer is saved now. Their text and email wait and go at 8:00 AM.</div>
         <div class="jo-save">
           <button class="primary" id="jo_send" onclick="submitJobOffer()">Save offer &amp; send the offer letter</button>
           <span class="field-note" style="flex:1 1 260px;">Saving texts and emails them their start link straight away, which is what gets reference checks moving today.</span>
@@ -22827,7 +22833,9 @@ async function submitJobOffer(){
     availability:g('jo_avail')||null,experience:g('jo_exp')||null,
     personality:g('jo_pers')||null,notes:g('jo_notes')||null, attributes:{ ...joState, live_in: !!(document.getElementById('jo_livein')||{}).checked },
     /* SLICE 1c (2026-10-09): a typed reason sent only when an authorized person re-offers over an open offer */
-    reoffer_reason: (window.JO_REOFFER_REASON||null) };
+    reoffer_reason: (window.JO_REOFFER_REASON||null),
+    /* 2026-12-09 (Katlin): saved now, text and email held until 8:00 AM Central (job-offer send_morning) */
+    send_morning: !!(document.getElementById('jo_morning')||{}).checked };
   const btn=document.getElementById('jo_send');
   btn.disabled=true; btn.textContent='Sending…';
   try{
@@ -22875,6 +22883,7 @@ async function submitJobOffer(){
     if(res.offer_sent){
       const o=res.offer_sent; const went=[o.sms?'text':null,o.email?'email':null].filter(Boolean);
       if(o.practice) steps.push('✓ Offer letter link recorded in PRACTICE (nothing sent; the Admin switch is off). It expires '+(res.expires_at?new Date(res.expires_at).toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' Central':'in 7 business days'));
+      else if(o.send_at) steps.push('✓ Offer saved. Their offer letter text and email go at '+new Date(o.send_at).toLocaleString('en-US',{timeZone:'America/Chicago',weekday:'long',hour:'numeric',minute:'2-digit'})+' Central. Nothing was sent tonight.');
       else if(went.length) steps.push('✓ Offer letter link sent by '+went.join(' + ')+(o.held?' (the text is held until 8am)':'')+'. They read and sign it on their phone; Step 1 follows their signature on its own.');
       else if(o.held) steps.push('! Offer letter link: the text is held until 8am; the email did not go');
       else steps.push('! Offer letter link was NOT delivered (see the Didn\'t go through card). Use Resend on their card.');
@@ -23003,6 +23012,7 @@ function joReset(){
   ['jo_first','jo_last','jo_phone','jo_email','jo_rate','jo_avail','jo_exp','jo_pers','jo_notes','jo_prn'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('jo_prn_wrap').style.display='none';
   { const li=document.getElementById('jo_livein'); if(li) li.checked=false; }
+  { const mo=document.getElementById('jo_morning'); if(mo) mo.checked=false; }
   document.getElementById('jo_position').value='Caregiver'; joSyncPlan();
   JO_ATTRS.forEach(a=>joState[a[0]]=true); joInited=false; joLevel=null; joInit();
   const btn=document.getElementById('jo_send'); btn.disabled=false; btn.textContent='Save offer & send the offer letter';
