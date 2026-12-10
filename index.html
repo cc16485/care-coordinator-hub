@@ -7693,7 +7693,7 @@ The HomeTogether team</pre>
 <script src="mywork-tidy.js?v=5"></script>
 <script src="axis-connection.js?v=1"></script><script src="escalated-simple.js?v=1"></script><!-- 2026-10-30: Escalated to you, made simple --><!-- 2026-10-29: Settings > AxisCare connection -->
 <script src="after-hours.js?v=2"></script><!-- After-Hours shift card (2026-11-09) -->
-<script src="my-interviews.js?v=2"></script><!-- 2026-11-23: My interviews (every interviewer, like Katlin's calendar) -->
+<script src="my-interviews.js?v=3"></script><!-- 2026-11-23: My interviews (every interviewer, like Katlin's calendar) -->
 <script src="video-interviews.js?v=2"></script><script src="interview-handover.js?v=1"></script><!-- 1547 (2026-11-18): Hand an interview to someone else --><!-- Katlin video interviews, Stage A (2026-11-17); Video per block of hours (1541) -->
 <script src="overnight-handoff.js?v=2"></script><!-- Overnight Handoff (2026-10-29): behind ops_settings.overnight_handoff_live --><!-- My Work, tidier (2026-10-22, her mockup): behind ops_settings.mywork_tidy_live -->
 <script src="team-work.js?v=8"></script><script src="cc-followups.js?v=1"></script><script src="ops-board.js?v=11"></script><script src="cara-steps.js?v=2"></script><!-- 2026-11-18 Cara's ready steps on call cards (switch cara_steps_live) --><script src="board-feeds.js?v=7"></script><script src="ask-panel.js?v=4"></script><script src="ask-start.js?v=1"></script><script src="card-threads.js?v=3"></script><!-- 2026-11-08 Card conversations (switch card_threads_live) --><!-- 2026-11-05 Operations Board (switch ops_board_live); 2026-11-07 new layout (switch ops_board_lanes_live) --><script src="calmer-mywork.js?v=3"></script><!-- 2026-11-05 Calmer My Work (switch calmer_mywork_live) --><!-- 2026-11-05 Follow-ups (switch cc_followups_live) --><script src="cara-p1.js?v=9"></script><script src="last-minute.js?v=2"></script><script src="cara-board.js?v=7"></script><script src="cara-run.js?v=2"></script><script src="caregiver-preview.js?v=6"></script><script src="client-driving.js?v=2"></script><script src="family-notes.js?v=1"></script><script src="profile-cards.js?v=1"></script><script src="shift-link-pilot.js?v=1"></script><script src="life-story.js?v=1b"></script><script src="rec-parts.js?v=2"></script><script src="axis-followups.js?v=2"></script><!-- 2026-12-01 AxisCare call follow-ups on Today (switch axis_followups_live) -->
@@ -29318,7 +29318,7 @@ function ivBlockOff(hostId){
   sel.innerHTML = '<option value="">Everyone</option>'
     + IV_HOSTS.map(h=>'<option value="'+escapeHtmlComms(h.id)+'"'
       + (String(h.id)===String(hostId)?' selected':'') + '>'+escapeHtmlComms(h.name)+'</option>').join('');
-  const t = today();
+  const t = new Date().toLocaleDateString('en-CA', { timeZone:'America/Chicago' });   /* Missouri's today */
   document.getElementById('ivBlockFrom').value = t;
   document.getElementById('ivBlockTo').value = t;
   document.getElementById('ivBlockWhy').value = '';
@@ -29350,15 +29350,15 @@ async function ivBlockSave(btn){
   const hostId = g('ivBlockWho').value || null;
   const who = IV_HOSTS.find(x=>String(x.id)===String(hostId));
   const rows = [];
-  const d0 = new Date(from+'T00:00:00'), d1 = new Date(to+'T00:00:00');
-  for(let d = new Date(d0); d <= d1; d.setDate(d.getDate()+1)){
-    const ymd = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  /* 2026-12-10 (Katlin blocks from Vietnam): the days and times are Missouri's, whatever clock the computer is on */
+  const mo = (window.MIV && MIV._rules && MIV._rules.moIso) ? MIV._rules.moIso
+    : (day, t) => new Date(day+'T'+t+':00').toISOString();
+  const nextDay = ymd => { const x = new Date(ymd+'T12:00:00Z'); x.setUTCDate(x.getUTCDate()+1); return x.toISOString().slice(0,10); };
+  for(let ymd = from; ymd <= to; ymd = nextDay(ymd)){
     rows.push({ coordinator_id: hostId, source: 'manual',
       source_id: 'manual-'+(hostId||'all')+'-'+ymd+'-'+s,
-      starts_at: new Date(ymd+'T'+s+':00').toISOString(),
-      ends_at:   (e === '24:00'
-                    ? new Date(new Date(ymd+'T00:00:00').getTime() + 86400000)
-                    : new Date(ymd+'T'+e+':00')).toISOString(),
+      starts_at: mo(ymd, s),
+      ends_at:   (e === '24:00' ? mo(nextDay(ymd), '00:00') : mo(ymd, e)),
       label: why + (who ? ': '+who.name : ': everyone') });
   }
   try{

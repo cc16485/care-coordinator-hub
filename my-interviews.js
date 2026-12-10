@@ -10,7 +10,10 @@
        screen's own outcome card, ivqOutcome) and 🤝 Hand over (IHO), so there is still one record of everything
      · Missouri time, and (2026-11-25, her ask "it needs to show her day/time in Vietnam") the viewer's own day and time too
        when their computer is somewhere else, e.g. Katlin in Vietnam sees "6:30 AM Thu in Vietnam" under each time
-   Nothing here writes, texts, emails or calls anyone by itself.
+   · 2026-12-10 (Samantha: "easily block a night that she is not available ahead of time"): My nights, the next 4 weeks of
+     the interviewer's interview hours, each with Take this night off (a coordinator_busy block for exactly those hours,
+     Missouri time, so no applicant is offered them) and Undo. A night that already has a booking says so: move it first.
+   Nothing here texts, emails or calls anyone. The only write is the night-off block, on the interviewer's own press.
    ===================================================================================================================== */
 (function(root){
   'use strict';
@@ -43,8 +46,35 @@
   const localTag = ts => { const x = localSay(ts); return x ? `<span class="mv-local">${esc(x)}</span>` : ''; };
   const longDay = day => new Date(day + 'T12:00:00Z').toLocaleDateString('en-US', { weekday:'long', month:'short', day:'numeric', timeZone:'UTC' });
 
+  /* 2026-12-10: a Missouri wall-clock time on a Missouri day -> the exact moment (CST or CDT, whichever applies that day) */
+  function moIso(day, hhmm){
+    const [h, m] = String(hhmm || '00:00').split(':').map(Number);
+    for(const off of ['-06:00', '-05:00']){
+      const t = new Date(day + 'T' + String(h).padStart(2, '0') + ':' + String(m || 0).padStart(2, '0') + ':00' + off);
+      const f = new Intl.DateTimeFormat('en-US', { timeZone:TZ, hour:'numeric', minute:'2-digit', hourCycle:'h23' }).formatToParts(t);
+      const gh = Number(f.find(x => x.type === 'hour').value), gm = Number(f.find(x => x.type === 'minute').value);
+      if(gh === h && gm === (m || 0)) return t.toISOString();
+    }
+    return new Date(day + 'T' + String(h).padStart(2, '0') + ':' + String(m || 0).padStart(2, '0') + ':00-06:00').toISOString();
+  }
+  const hm = t => String(t || '').slice(0, 5);
+  const clockHM = t => { const [h, m] = hm(t).split(':').map(Number); return ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM'); };
+  const offId = (coord, day) => 'nightoff-' + coord + '-' + day;
+  /* the interviewer's interview nights in the next `days` days, merged per day: [{day, start, end}] (Missouri) */
+  function nightsAhead(avail, fromDay, days){
+    const out = [];
+    for(let i = 0; i < days; i++){
+      const d = addDays(fromDay, i), w = dowOf(d);
+      const rows = (avail || []).filter(a => a && a.active !== false && a.activity === 'interview' && Number(a.day_of_week) === w);
+      if(!rows.length) continue;
+      const start = rows.map(a => hm(a.start_time)).sort()[0], end = rows.map(a => hm(a.end_time)).sort().slice(-1)[0];
+      out.push({ day:d, start, end });
+    }
+    return out;
+  }
+
   /* ── state ── */
-  const S = { coords:null, who:'', list:null, apps:{}, at:0, busy:false, err:'', sel:'', week:'', open:{}, loadedFor:'' };
+  const S = { coords:null, who:'', list:null, apps:{}, at:0, busy:false, err:'', sel:'', week:'', open:{}, loadedFor:'', avail:null, offs:null, nErr:'', saving:'' };
   const APP_COLS = 'id,first_name,last_name,phone,email,posting_title,position,city,zip,miles_out,availability,hours_wanted,job_type,experience_years,experience_kinds,experience,has_license,has_transport,has_insurance,one_year,referral_source,screen_flags,work_history,role_answers,created_at,status';
 
   const myRow = () => (S.coords || []).find(r => lc(r.email) && lc(r.email) === me()) || null;
@@ -79,9 +109,42 @@
       const ids = [...new Set(list.map(x => x.applicant_id).filter(Boolean))].filter(id => !S.apps[id]);
       if(ids.length){ const a = await sbc.from('job_applicants').select(APP_COLS).in('id', ids); if(!a.error) (a.data || []).forEach(r => { S.apps[r.id] = r; }); }
       S.list = list; S.loadedFor = S.who; S.at = Date.now(); S.err = '';
+      await loadNights(sbc);
     }catch(e){ S.err = 'The interviews did not load (' + ((e && e.message) || 'no answer') + '). They show again on the next refresh.'; S.list = S.list || []; S.at = Date.now(); }
     S.busy = false;
     if(active() === 'myinterviews') render();
+  }
+
+  async function loadNights(sbc){
+    try{
+      const a = await sbc.from('coordinator_availability').select('id,coordinator_id,activity,day_of_week,start_time,end_time,active').eq('coordinator_id', S.who).eq('activity', 'interview');
+      if(a.error) throw a.error;
+      const o = await sbc.from('coordinator_busy').select('id,source_id,starts_at,ends_at,label').eq('source', 'manual').like('source_id', 'nightoff-' + S.who + '-%');
+      if(o.error) throw o.error;
+      S.avail = a.data || []; S.offs = o.data || []; S.nErr = '';
+    }catch(e){ S.avail = S.avail || []; S.offs = S.offs || []; S.nErr = 'Your nights did not load (' + ((e && e.message) || 'no answer') + ').'; }
+  }
+  function nightsHtml(now){
+    if(!S.avail) return '';
+    const nm = firstOf(whoRow()), today = dayOf(now);
+    const nights = nightsAhead(S.avail, today, 28).filter(n => Date.parse(moIso(n.day, n.end)) > now);
+    const offOn = day => (S.offs || []).find(o => o.source_id === offId(S.who, day));
+    const rows = nights.map(n => {
+      const off = offOn(n.day), booked = (S.list || []).filter(b => b.status === 'booked' && dayOf(b.starts_at) === n.day);
+      const local = localSay(moIso(n.day, n.start));
+      const btn = S.saving === n.day ? '<span class="mv-when">Saving…</span>'
+        : off ? `<button onclick="MIV.nightOn(${enc(n.day)})">Undo</button>`
+        : `<button onclick="MIV.nightOff(${enc(n.day)})">Take this night off</button>`;
+      return `<div class="mv-night${off ? ' off' : ''}"><div><b>${esc(longDay(n.day))}</b> · ${esc(clockHM(n.start))} to ${esc(clockHM(n.end))} Missouri`
+        + (local ? ` <span class="mv-local">${esc(local)}</span>` : '')
+        + (off ? ' <span class="mv-offtag">Night off: no interviews offered</span>' : '')
+        + (booked.length ? ` <span class="mv-booked">${booked.length} already booked${off ? ': move ' + (booked.length > 1 ? 'them' : 'it') + ' to another night' : ''}</span>` : '')
+        + `</div>${btn}</div>`;
+    }).join('');
+    return `<div class="mv-nights"><div class="mv-day">${mine() ? 'My nights' : esc(nm) + "'s nights"}, next 4 weeks</div>
+      <div class="mv-sub">${mine() ? 'Can\'t do a night? Press Take this night off ahead of time and no applicant is offered those times. Changed your mind? Press Undo.' : 'Nights off ' + esc(nm) + ' has taken. You can take one off for them too.'}</div>
+      ${S.nErr ? `<div class="mv-err">${esc(S.nErr)}</div>` : ''}
+      ${rows || '<div class="mv-when">No interview hours in the next 4 weeks.</div>'}</div>`;
   }
 
   const ivOn = (list, day) => (list || []).filter(b => b && b.starts_at && dayOf(b.starts_at) === day).sort((a, b) => String(a.starts_at).localeCompare(String(b.starts_at)));
@@ -184,6 +247,12 @@
 .miv .mv-about b{color:#55677a;font-weight:600}
 .miv .mv-about span{white-space:pre-line}
 .miv .mv-err{background:#FEF3C7;color:#92400E;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.miv .mv-nights{margin-top:18px;border-top:1px solid #e4e1d8;padding-top:12px}
+.miv .mv-night{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #e4e1d8;border-radius:8px;margin-top:6px;background:#fff}
+.miv .mv-night.off{background:#F4F2ED}
+.miv .mv-night.off b{text-decoration:line-through;color:#6E6559}
+.miv .mv-offtag{display:inline-block;background:#E6F4EA;color:#1E7A3C;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;margin-left:6px}
+.miv .mv-booked{display:inline-block;background:#FDE8E8;color:#B42318;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;margin-left:6px}
 @media(max-width:760px){.miv .mv-week{grid-template-columns:1fr}.miv .mv-col{min-height:0}.miv .mv-about div{grid-template-columns:1fr;gap:0}}`;
     document.head.appendChild(s);
   }
@@ -215,6 +284,7 @@
           ${ivs.length ? ivs.map(b => `<div class="mv-chip${b.status !== 'booked' ? ' done' : ''}">${isVideo(b) ? '🎥' : '🏢'} ${esc(clock(Date.parse(b.starts_at)))} ${esc(ivShort(S.apps[b.applicant_id] || {}))}</div>`).join('') : '<div class="mv-none">No interviews</div>'}</div>`; }).join('')}</div>
       <div class="mv-day">${esc(S.sel === today ? 'Today, ' + longDay(S.sel) : longDay(S.sel))}</div>
       ${ivOn(list, S.sel).map(b => ivRow(b, now)).join('') || '<div class="mv-when">No interviews this day.</div>'}
+      ${nightsHtml(now)}
     </div>`;
   }
 
@@ -242,7 +312,34 @@
     toggle(key){ S.open[key] = !S.open[key]; render(); },
     openApplicant(id){ try{ if(W.HP && typeof W.HP.open === 'function') W.HP.open({ applicant_id:String(id) }); }catch(e){} },
     ivOutcome(id){ try{ const f = (0, eval)('ivqOutcome'); if(typeof f === 'function') f(String(id)); }catch(e){} },
-    handOver(id){ try{ if(W.IHO) W.IHO.open(String(id)); }catch(e){} }
+    handOver(id){ try{ if(W.IHO) W.IHO.open(String(id)); }catch(e){} },
+    async nightOff(day){
+      const sbc = SBC(); if(!sbc || S.saving) return;
+      const n = nightsAhead(S.avail, String(day), 1)[0]; if(!n) return;
+      const booked = (S.list || []).filter(b => b.status === 'booked' && dayOf(b.starts_at) === n.day).length;
+      const ask = typeof W.ccConfirm === 'function' ? W.ccConfirm : m => Promise.resolve(W.confirm(m));
+      if(!(await ask('Take ' + longDay(n.day) + ' off?\n\nNo applicant will be offered ' + clockHM(n.start) + ' to ' + clockHM(n.end) + ' Missouri that night.'
+        + (booked ? '\n\n' + booked + ' interview' + (booked > 1 ? 's are' : ' is') + ' already booked that night. This does not move ' + (booked > 1 ? 'them' : 'it') + ': use Move Interview, or Hand over.' : '')))) return;
+      S.saving = n.day; render();
+      try{
+        const r = await sbc.from('coordinator_busy').upsert([{ coordinator_id:S.who, source:'manual', source_id:offId(S.who, n.day),
+          starts_at:moIso(n.day, n.start), ends_at:moIso(n.day, n.end), label:'Night off: ' + firstOf(whoRow()) }], { onConflict:'source,source_id' });
+        if(r.error) throw r.error;
+        S.nErr = '';
+      }catch(e){ S.nErr = 'That night was not taken off (' + ((e && e.message) || 'no answer') + '). Try again.'; }
+      S.saving = ''; await loadNights(sbc); render();
+    },
+    async nightOn(day){
+      const sbc = SBC(); if(!sbc || S.saving) return;
+      S.saving = String(day); render();
+      try{
+        const r = await sbc.from('coordinator_busy').delete().eq('source', 'manual').eq('source_id', offId(S.who, String(day)));
+        if(r.error) throw r.error;
+        S.nErr = '';
+      }catch(e){ S.nErr = 'That night was not opened again (' + ((e && e.message) || 'no answer') + '). Try again.'; }
+      S.saving = ''; await loadNights(sbc); render();
+    }
   };
+  MIV._rules.moIso = moIso; MIV._rules.nightsAhead = nightsAhead;
   W.MIV = MIV;
 })(typeof window !== 'undefined' ? window : globalThis);
