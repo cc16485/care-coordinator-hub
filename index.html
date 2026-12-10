@@ -27359,18 +27359,28 @@ async function apBookFor(id, askFirst){
       return;
     }
     const esc = escapeHtmlComms;
+    /* 2026-12-09 (Katlin, from Vietnam: "make interview times the time it would be for the applicant not the time in
+       vietnam"; a 3am option was really 2 PM here). Every time and day is Missouri time, whatever clock the computer is
+       on, and video times are marked so a video interview can be moved to another video time. */
+    const CT = 'America/Chicago';
+    let video = new Set();
+    try{ const v = await sb.rpc('interview_video_times'); if(!v.error) video = new Set((v.data||[]).map(x=>new Date(x.starts_at).getTime())); }catch(_){}
     const byDay = new Map();
     slots.forEach(s=>{
       const d = new Date(s.starts_at);
-      const k = d.toDateString();
-      if(!byDay.has(k)) byDay.set(k, { label: d.toLocaleDateString('en-US',{weekday:'long', month:'short', day:'numeric'}), times: [] });
-      byDay.get(k).times.push({ iso: s.starts_at, label: d.toLocaleTimeString('en-US',{hour:'numeric', minute:'2-digit'}) });
+      const k = d.toLocaleDateString('en-CA',{timeZone:CT});
+      if(!byDay.has(k)) byDay.set(k, { label: d.toLocaleDateString('en-US',{timeZone:CT, weekday:'long', month:'short', day:'numeric'}), times: [] });
+      byDay.get(k).times.push({ iso: s.starts_at, video: video.has(d.getTime()),
+        label: d.toLocaleTimeString('en-US',{timeZone:CT, hour:'numeric', minute:'2-digit'}) });
     });
-    box.innerHTML = [...byDay.values()].map(day =>
+    box.innerHTML = '<div class="field-note" style="margin:0 0 10px;">All times are <b>Central (Missouri) time</b>, the time the applicant sees.'
+      + (video.size ? ' 🎥 marks a video interview time.' : '') + '</div>'
+      + [...byDay.values()].map(day =>
       '<div style="margin:0 0 12px;">'
       + '<div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:5px;">'+esc(day.label)+'</div>'
       + '<div style="display:flex;gap:6px;flex-wrap:wrap;">'
-      + day.times.map(t=>'<button type="button" class="fb" onclick="apBookTake(\''+esc(t.iso)+'\',this)">'+esc(t.label)+'</button>').join('')
+      + day.times.map(t=>'<button type="button" class="fb" onclick="apBookTake(\''+esc(t.iso)+'\',this)"'
+        + (t.video ? ' title="Video interview time"' : '') + '>'+esc(t.label)+(t.video ? ' 🎥' : '')+'</button>').join('')
       + '</div></div>').join('');
   }catch(e){
     box.innerHTML = '<div class="field-note" style="color:var(--red);">Could not load times: '
@@ -27525,7 +27535,7 @@ async function apBookTake(iso, btn){
   const id = document.getElementById('apBookId').value;
   const r = await apBookRow(id); if(!r) return apBookMissing();
   const err = document.getElementById('apBookErr');
-  const fmt = d => new Date(d).toLocaleString('en-US',{weekday:'long', month:'long', day:'numeric', hour:'numeric', minute:'2-digit'});
+  const fmt = d => new Date(d).toLocaleString('en-US',{timeZone:'America/Chicago', weekday:'long', month:'long', day:'numeric', hour:'numeric', minute:'2-digit'});
   const when = fmt(iso);
   const b = AP_BOOK[id];
   const moving = !!(b && b.status==='booked');
