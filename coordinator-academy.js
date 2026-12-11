@@ -332,7 +332,8 @@ const TRACKS = [
         "My Work and My Week: your list for today and your calendar. Loose ends land here so nothing lives only in your head.",
         "Leads: every family inquiry. Open one and you see the Next box (what to do now), the Reaching them box with Their wish (how and when they want to hear from us), their story and every call and text.",
         "A family's profile: Book the assessment visit, Medicaid and VA intake, Start of Care, the caregiver packet and Caregiver Preview.",
-        "Referral Partners: the partner directory and the email list. How-to and Coordinator Training: written procedures for almost everything."
+        "Referral Partners: the partner directory. Partner emails go out on their own now, so there is no email list to work. How-to and Coordinator Training: written procedures for almost everything.",
+        "What is NOT in the Hub: shifts, open shifts, call-offs, write-ups and attendance, caregiver check-ins, certifications, driving and training records. All of that lives in AxisCare. The Hub is for reaching people: texts and calls, leads and new clients, sending a family the new caregiver's profile, client and family check-ins, recruiting and onboarding, referral partners and SOPs."
       ],
       steps: ["Sign in at cc.mo-care.com", "Open My Work, then My Week", "Open Leads and click into one family", "Find the Next box, Reaching them and Their wish", "Open a client's Start of Care and caregiver packet", "Open Referral Partners", "Open How-to and search \"call-off\""],
       dos: ["Start every day on My Work", "Make every new family a lead in the Hub, never by hand in AxisCare"],
@@ -564,7 +565,7 @@ const TRACKS = [
         "Speed matters even more: a partner is watching. Call the family within minutes, the same way as any lead, and book the home visit.",
         "Thank the partner the same day. When there's an outcome, give a brief reason that's fine to share. Never share family details beyond what the family agreed to.",
         "Make sure the referral source is right. The Hub sets it in AxisCare. If it shows TBD, the partner isn't in AxisCare yet: add the organization in AxisCare and the Hub updates the lead.",
-        "Never promise a start date or a caregiver to a partner before staffing is confirmed. And never offer any credit, gift or reward for referring anyone with Medicaid or into CDS. That's not allowed."
+        "Never promise a start date or a caregiver to a partner before staffing is confirmed. Never offer any credit, gift or reward for referring anyone with Medicaid or into CDS. That's not allowed."
       ],
       steps: ["Call the family within minutes", "Book the home visit", "Thank the partner the same day", "Check the referral source in AxisCare (fix TBD)", "Close the loop with the partner, briefly"],
       dos: ["Thank them the same day", "Keep the partner update short"],
@@ -579,7 +580,7 @@ const TRACKS = [
     { type: "mc", q: "The AxisCare lead shows Referral source: TBD. What does that mean?", opts: ["The family didn't say", "The partner isn't in AxisCare yet; add the organization", "Delete the lead"], a: 1, why: "Add the organization in AxisCare and the Hub updates the lead on its next run." },
     { type: "rewrite", bad: "Hi! Just wanted to reach out and introduce ourselves. We'd love to bring lunch by sometime! Let us know if you ever have anyone to send our way.",
       context: "An email to Dana, the social services director at a rehab center in Springfield. You've never spoken.",
-      model: "Hi Dana, I'm Mary with Caring Companions, a locally owned home care agency in Springfield. When your patients go home, their families can see our rates on our website and meet their caregiver's profile before the first visit. Here's our pricing page: mo-care.com/pricing. Would it be okay if we dropped off some of our brochures and folders for your office? And if you ever have families who need something we don't do, we'd be glad to give them your name too." }
+      model: "Hi Dana, I'm Mary with Caring Companions, a locally owned home care agency in Springfield. When your patients go home, their families can see our rates on our website and meet their caregiver's profile before the first visit. Here's our pricing page: mo-care.com/pricing. Would it be okay if we dropped off some of our brochures and folders for your office? If you ever have families who need something we don't do, we'd be glad to give them your name too." }
   ]
 },
 {
@@ -706,6 +707,7 @@ const TRACKS = [
       talk: [
         "AxisCare is the official schedule. Caregivers review it daily. The AxisCare week runs Monday to Sunday.",
         "Open shifts go out on their own to matching caregivers, 7 AM to 7 PM, 5 at a time, every 15 minutes, stopping 2 hours before the visit. You approve who accepts.",
+        "Every caregiver, PRNs too, sees open shifts and asks for them in the AxisCare app. There is no Hub page for shifts. A caregiver who asks where to find more hours: \"Look at open shifts in your AxisCare app.\"",
         "Taking a caregiver off a shift is not a call-in. The client may have cancelled or you approved their time off. Never say they \"called off\".",
         "Time off request: enter an Availability Block on the caregiver, then reply \"Got it, you're blocked off Dec 17.\" Missing availability means unknown, never available. Overtime past 40 hours needs a supervisor's OK first."
       ],
@@ -715,15 +717,16 @@ const TRACKS = [
     { id: "sched-calloff", title: "A last-minute call-off (4 hours or less)",
       talk: [
         "Notice rules: call at least 4 hours before the shift. Shifts starting 7 to 9 AM need a call by 5:00 PM the day before. Later than that is short notice.",
-        "On the call: be kind, ask if they're okay, confirm which shift. You don't decide write-ups on the phone; the Monday 7:30 AM attendance email tells you who reached a step."
+        "On the call: be kind, ask if they're okay, confirm which shift. You don't decide or talk about write-ups. Samantha does the attendance write-ups herself in AxisCare every morning, from what is recorded on the visit. So record it right: the reason Caregiver Called Off and the time they called.",
+        "The client or family cancelled? That is not a call-off. Unassign the caregiver in AxisCare instead of marking it a call-in."
       ],
       steps: [
         "Open the visit in AxisCare with the reason Caregiver Called Off",
-        "Call 2 or 3 people: the PRN on-call caregiver, then the client's preferred and approved caregivers",
+        "Call 2 or 3 people from the office line: the on-call caregiver, then the client's preferred and approved caregivers",
         "At the same time, send the open shift from AxisCare to all matching caregivers",
         "No taker in 30 minutes: call the family",
         "One hour before the visit: decide who covers",
-        "Write what happened on the visit and a note (section 0c rule)"
+        "Write what happened on the visit: the reason, the time they called, and who covered"
       ],
       dos: ["Start coverage the minute you hang up", "Keep the family in the loop"],
       donts: ["Lecture a sick caregiver on the phone", "Leave the family guessing until the visit time"]
@@ -739,7 +742,7 @@ const TRACKS = [
     }
   ],
   drills: [
-    { type: "order", q: "Last-minute call-off, in order.", items: ["Open the visit with reason Caregiver Called Off", "Call the PRN on-call and preferred caregivers", "Send the open shift to all matching caregivers", "No taker in 30 minutes: call the family", "One hour before: decide who covers", "Document it in AxisCare"] },
+    { type: "order", q: "Last-minute call-off, in order.", items: ["Open the visit with reason Caregiver Called Off", "Call the on-call and preferred caregivers", "Send the open shift to all matching caregivers", "No taker in 30 minutes: call the family", "One hour before: decide who covers", "Document it in AxisCare"] },
     { type: "mc", q: "Brianna's shift starts at 8:00 AM. When was her call-off due to count as notice?",
       opts: ["4:00 AM", "5:00 PM the day before", "7:00 AM"], a: 1, why: "Shifts starting 7 to 9 AM need a call by 5:00 PM the previous day." },
     { type: "mc", q: "You remove Kyra from Tuesday because the client went to the hospital. In AxisCare and on her record this is:",
@@ -875,19 +878,21 @@ const TRACKS = [
         "Late = 8 minutes or more. The 3rd late in 90 days is a step, then each one after.",
         "Call-off with notice: the 3rd in 90 days is a step, then each one after. Short-notice call-off: a step each time. Four combined lates and call-offs in 90 days is a step.",
         "No call, no show: call Samantha or Zach the same day. It may mean termination, even the first time.",
-        "Steps: coaching, verbal, written, final written, employment review. You don't count anything yourself: the Monday 7:30 AM email \"Attendance last week\" lists who reached a step."
+        "Steps: coaching, verbal, written, final written, employment review. You don't count anything or write anything up yourself. Samantha reads the call-offs in AxisCare every morning and does the write-ups herself.",
+        "Your part is the record she reads: every call-off on the visit with the right reason and the time they called. A wrong reason means a wrong write-up, or a missed one."
       ],
-      dos: ["Check earlier notices on their Forms tab to pick the next step", "Write a note when something shouldn't count (office OK'd it, client cancelled, emergency)"],
-      donts: ["Threaten a write-up on a call-off call"]
+      dos: ["Record every call-off with the right reason and the time they called", "Write a note when something shouldn't count (office OK'd it, client cancelled, emergency)"],
+      donts: ["Threaten a write-up on a call-off call", "Mark it a call-off when the client cancelled (unassign instead)"]
     },
-    { id: "team-writeup", title: "Write-ups and someone leaving",
+    { id: "team-writeup", title: "Write-ups: Samantha writes them, you give the facts",
       talk: [
-        "Corrective Action Notice: write it down the same day, get the facts within 2 business days, then AxisCare > employee > Forms > New Form > Write-up: Coaching or verbal warning (or Write-up: Written warning and up). Facts only.",
-        "Written warning or higher: Samantha or Zach approves it before the employee sees it. Talk with them privately within 5 business days and write their comments in their own words. Signing means they got it, not that they agree.",
+        "Write-ups live in AxisCare only: the caregiver > Forms > New Form > Write-up: Coaching or verbal warning, or Write-up: Written warning and up. Samantha does them herself, every morning. You don't start, sign or send a write-up.",
+        "What she needs from you: the facts, written in AxisCare the same day. Shift, times, who called when, what you did. Never opinions like \"always late\".",
+        "Written warning or higher: Samantha or Zach approves it before the employee sees it. Signing means they got it, not that they agree. A caregiver who asks you about a write-up: \"Samantha will talk with you about it.\"",
         "Someone leaving has its own lesson next: Someone leaving, the Separation form."
       ],
-      dos: ["Facts, dates and times", "Tell them when it gets better"],
-      donts: ["Show an unapproved written warning", "Delete an employee in AxisCare"]
+      dos: ["Facts, dates and times, the same day", "Send a caregiver's questions about a write-up to Samantha"],
+      donts: ["Start or send a write-up yourself", "Talk about one caregiver's write-up with anyone else", "Delete an employee in AxisCare"]
     },
     { id: "team-leaving", title: "Someone leaving: the Separation form (same day, every time)",
       talk: [
@@ -907,9 +912,9 @@ const TRACKS = [
     { type: "mc", q: "Who approves a written warning before the caregiver sees it?", opts: ["Krystal", "Samantha or Zach", "Nobody"], a: 1, why: "Either owner approves written warnings and higher." },
     { type: "mc", q: "At 7:00 PM a caregiver texts you: \"I'm done, I found another job.\" What do you do?", opts: ["Tell Samantha at the Monday meeting", "Start the Separation form, paste their text, sign and Save it", "Take them off the schedule and say nothing"], a: 1, why: "Starting the form is how Samantha finds out. Do it the same day; the offboarding follows from there." },
     { type: "mc", q: "You think a caregiver should be let go. When do you start the Separation form?", opts: ["After you tell them", "Before anyone tells them, so Samantha or Zach can decide", "Never, Samantha fills it in"], a: 1, why: "Samantha or Zach decides a termination and writes it on the form before the employee is told." },
-    { type: "mc", q: "Samantha decided to terminate a caregiver. Which forms does the caregiver's profile need?", opts: ["Just the Termination letter", "Separation form, a write-up at Level Termination, and the Termination letter", "Just the Separation form"], a: 1, why: "A termination uses all three. You complete the Separation form and the write-up; Samantha approves the write-up and signs and sends the letter." },
+    { type: "mc", q: "Samantha decided to terminate a caregiver. Which forms does the caregiver's profile need?", opts: ["Just the Termination letter", "Separation form, a write-up at Level Termination, and the Termination letter", "Just the Separation form"], a: 1, why: "A termination uses all three. You complete the Separation form; Samantha does the write-up and signs and sends the letter." },
     { type: "rewrite", bad: "Jordan is always late and has a bad attitude.",
-      context: "For the 'what happened' box of a Corrective Action Notice. Jordan arrived at 9:40 AM for a 9:00 AM shift on 12/3, 9:22 AM for 9:00 AM on 12/8, and 2:15 PM for 2:00 PM on 12/10, with no call to the office.",
+      context: "Samantha asks you for the facts for a write-up, as a note in AxisCare. Jordan arrived at 9:40 AM for a 9:00 AM shift on 12/3, 9:22 AM for 9:00 AM on 12/8, and 2:15 PM for 2:00 PM on 12/10, with no call to the office.",
       model: "Arrived 9:40 AM for a 9:00 AM shift on 12/3, 9:22 AM for a 9:00 AM shift on 12/8, and 2:15 PM for a 2:00 PM shift on 12/10. No call to the office before any of the three. This is the 3rd tardy in 90 days under the Attendance Standard." }
   ]
 },
@@ -954,8 +959,8 @@ const TRACKS = [
     },
     { id: "rhythm-systems", title: "Which system for what",
       talk: [
-        "AxisCare: schedule, clients, caregivers, forms, notes, incidents, HR forms. The record.",
-        "The Hub (cc.mo-care.com): leads, booking home visits, texts to families, Medicaid and VA intake, caregiver packet, Caregiver Preview, calls.",
+        "AxisCare: the schedule, open shifts, call-offs and covering shifts, clients, caregivers, forms, notes, incidents, write-ups and attendance, caregiver check-ins, certifications, driving and training records (the caregiver's Compliance tab). The record.",
+        "The Hub (cc.mo-care.com): support texts and calls (Inbox, Send a Message, call summaries), leads and getting new clients ready (Before staffing, First shift), booking home visits, Medicaid and VA intake, the caregiver packet, Caregiver Preview, sending families the new caregiver's profile when the caregiver changes, client and family check-ins, recruiting and onboarding, referral partners and SOPs.",
         "WellSky is only for CDS. AxisCare is everyone else.",
         "Visit Verification errors: missing clock-in or out (call the caregiver; overnight or 24 hours with no clock-out is a missed clock-out and isn't paid until sorted), far from home, ran long or short (daytime over 8 hours: confirm, then pay and bill), tasks or care note missing, chained visits (verify by hand)."
       ]
@@ -964,7 +969,8 @@ const TRACKS = [
   drills: [
     { type: "mc", q: "It's Monday 8:00 AM. Which visits do you load in Visit Verification?", opts: ["Yesterday only", "Friday to Sunday", "Last month"], a: 1, why: "Monday looks back over the weekend." },
     { type: "mc", q: "A family lead needs a home visit booked. Where?", opts: ["AxisCare", "The Hub", "WellSky"], a: 1, why: "All home visits are booked in the Hub." },
-    { type: "order", q: "Your morning, in order.", items: ["Visit Verification", "Care Analytics and Care Vision", "Your leads", "Chat teams and open shifts"] }
+    { type: "order", q: "Your morning, in order.", items: ["Visit Verification", "Care Analytics and Care Vision", "Your leads", "Chat teams and open shifts"] },
+    { type: "mc", q: "A PRN caregiver texts: \"Where do I see open shifts now?\" You say:", opts: ["\"On the PRN page in the Hub\"", "\"In your AxisCare app, under open shifts\"", "\"I'll text you when something comes up\""], a: 1, why: "AxisCare is the one place for shifts. Everyone, PRNs too, sees and asks for open shifts in the AxisCare app." }
   ]
 },
 {
@@ -1118,7 +1124,7 @@ const SKILLS = [
   ["safety", "Knows when to stop and call Samantha"],
   ["docs", "Writes notes: date, initials, who, what, next"],
   ["team", "Sets up own bots and chat teams; answers \"I never got it\""],
-  ["team", "Uses the Attendance Standard and writes a facts-only notice"],
+  ["team", "Knows the Attendance Standard and records call-offs with the facts Samantha needs"],
   ["rhythm", "Clears Visit Verification before the weekly batch"],
   ["rhythm", "Pulls the weekly meeting reports"],
   ["soft", "Calms an upset family with a plan and a call-back time"],
@@ -1298,9 +1304,9 @@ const DAYS = [
       { at: "2:30 to 4:30 PM", k: "solo", t: "Phones, leads and Today's 100. Trainer is reachable, not beside you." },
       { at: "4:30 to 5:00 PM", k: "check", t: "Care Analytics again before you leave. Nothing left To Do. Then press End my shift and post your handoff." }
     ], skills: [14, 16, 30] },
-  { w: 2, title: "The caregiver team", prep: ["Admin > Notifications for a caregiver", "A past Corrective Action Notice as a facts-only example"],
+  { w: 2, title: "The caregiver team", prep: ["Admin > Notifications for a caregiver", "A real call-off recorded in AxisCare (reason and call time)"],
     blocks: [
-      { at: "12:00 to 1:00 PM", k: "teach", who: "Krystal", t: "The Notification Dashboard, and a facts-only Corrective Action Notice." },
+      { at: "12:00 to 1:00 PM", k: "teach", who: "Krystal", t: "The Notification Dashboard, and how a call-off is recorded so Samantha's write-up has the facts." },
       { at: "1:00 to 1:45 PM", k: "academy", t: "AxisCare Academy: Caregiver Management Basics. Then lessons: Chat and messaging, Write-ups, Someone leaving (the Separation form).", courses: ["cg"], lesson: "team-writeup" },
       { at: "1:45 to 2:15 PM", k: "academy", t: "Drill: Caregiver team and HR.", track: "team" },
       { at: "2:15 to 3:00 PM", k: "do", who: "Samantha", t: "Answer the day's chat team messages. Trainer reviews." },
@@ -1362,7 +1368,9 @@ const QUICK = [
   ["Falls", "Never lift. 911 if hurt or unsure. Call the office. Incident same day."],
   ["Note format", "Date, initials, who, what was said, what's next"],
   ["Times", "12-hour Central, like 1:00 PM"],
-  ["Who approves write-ups", "Samantha or Zach"],
+  ["Write-ups", "Samantha does them in AxisCare; Samantha or Zach approves"],
+  ["Shifts, open shifts, call-offs", "AxisCare only. Caregivers see open shifts in the AxisCare app"],
+  ["Client cancelled", "Unassign in AxisCare; never a call-in"],
   ["Someone quit or should go", "Separation form the same day; starting it emails Samantha (no Lock button)"],
   ["A family needs to sign a form", "Open it > Sign (pen) > pick them > Send; check it says \"sent to\""],
   ["The envelope (Send)", "Only emails a copy. Never for signing, never the card and bank form"],
@@ -1479,7 +1487,7 @@ const SOPS = {
   "pay-which": ["sop_exceptions"], "pay-guide": ["sop_guide"],
   "refer-why": ["sop_partners"], "refer-handle": ["sop_partners", "sop_referral_credit"],
   "start-nine": ["sop_soc", "sop_packet", "sop_team"], "start-agreement": ["sop_agreement", "sop_forms_sign"], "start-change": ["sop_careplan", "sop_end_care"],
-  "sched-basics": ["sop_visit_change", "sop_no_clock"], "sched-calloff": ["sop_calloff", "sop_late", "sop_prn"], "sched-match": ["sop_carematch", "sop_availability"],
+  "sched-basics": ["sop_visit_change", "sop_no_clock"], "sched-calloff": ["sop_calloff", "sop_late"], "sched-match": ["sop_availability"],
   "safety-fall": ["sop_fall"], "safety-abuse": ["sop_abuse", "sop_complaint"], "safety-serious": ["sop_oncall", "sop_weather"], "safety-analytics": ["sop_flags", "sop_supervisory"],
   "docs-rule": ["sop_records", "sop_missed_notes"],
   "team-hiring": ["sop_hiring", "sop_checks", "sop_bgflag", "sop_approve_work", "sop_training", "sop_new_hires", "sop_profiles"],
@@ -1488,7 +1496,7 @@ const SOPS = {
 };
 const HUBL = {
   "hub-tour": [["My Work", "tab", "mywork"], ["My Week", "tab", "myweek"], ["How-to", "tab", "howto"]],
-  "hub-everyday": [["My Work", "tab", "mywork"], ["Team Meetings", "tab", "teammeetings"]],
+  "hub-everyday": [["My Work", "tab", "mywork"]],
   "hub-phones": [["Phone", "tab", "calls"]],
   "family-checks": [["Call coaching", "tab", "calls"], ["Leads", "tab", "leadsstarts"]],
   "family-followup": [["Leads", "tab", "leadsstarts"]], "family-speed": [["Leads", "tab", "leadsstarts"]], "family-book": [["Leads", "tab", "leadsstarts"]],
@@ -1497,11 +1505,9 @@ const HUBL = {
   "pay-guide": [["Medicare GUIDE", "program", "guide"], ["The GUIDE page and screener", "guide", ""]],
   "pay-va": [["VA", "program", "va"]], "pay-ltc": [["Long-term care insurance", "program", "ltc"]],
   "refer-why": [["Referral Partners", "tab", "referrers"]], "refer-100": [["My Week", "tab", "myweek"]], "refer-handle": [["Referral Partners", "tab", "referrers"]],
-  "start-nine": [["Getting ready", "tab", "soc"], ["Caregiver Matching", "tab", "teambuilder"]],
-  "sched-basics": [["How scheduling works", "tab", "schedguide"]], "sched-match": [["Care Match", "tab", "carematch"], ["Caregiver Matching", "tab", "teambuilder"]],
+  "start-nine": [["Getting ready", "tab", "soc"]],
   "safety-analytics": [["Clients", "tab", "clientsboard"]],
-  "team-hiring": [["Applicants", "tab", "applicants"], ["Interviews", "tab", "interviews"], ["Offers", "tab", "offers"], ["Onboarding", "tab", "cgbackground"], ["Orientation", "tab", "orientprog"]],
-  "rhythm-week": [["Team Meetings", "tab", "teammeetings"]]
+  "team-hiring": [["Applicants", "tab", "applicants"], ["Interviews", "tab", "interviews"], ["Offers", "tab", "offers"], ["Onboarding", "tab", "cgbackground"], ["Orientation", "tab", "orientprog"]]
 };
 TRACKS.forEach(t => t.lessons.forEach(l => { if (SOPS[l.id]) l.sop = SOPS[l.id]; if (HUBL[l.id]) l.hub = HUBL[l.id]; }));
 const LEARN = [ACADEMY, { kind: "axhelp", label: "AxisCare Help Center", url: HC }, { kind: "watch", label: "AxisCare on YouTube (feature videos)", url: "https://www.youtube.com/playlist?list=PLrirRV_bJCfKoQztjuj8tHh_EwNPrb5rI" }, HUB, HUBTRAIN];
@@ -1552,7 +1558,7 @@ const MEDIA = {
     DIA("map-which-system", "Which system for what. WellSky is only for CDS.", "Two columns: what lives in AxisCare and what lives in the Hub")
   ],
   "team-writeup": [
-    SHOT("ax-new-form", "On the caregiver: 1 Forms, 2 New Form, then 4 the Write-up form. 3 is the Separation form for someone leaving.", "Caregiver Forms tab with the New Form menu open showing Attendance Standard, Separation and the Write-up forms")
+    SHOT("ax-new-form", "Where write-ups live: the caregiver > 1 Forms. Samantha starts them (4). 3 is the Separation form, which you start the day someone leaves.", "Caregiver Forms tab with the New Form menu open showing Attendance Standard, Separation and the Write-up forms")
   ],
   "team-leaving": [
     VIDEO("video-separation", "Someone leaving: the Separation form (3 minutes 15 seconds)", "Samantha walks you through every step: the Separation form, the three forms for a termination, and the Tasks that follow.", "Video narrated by Samantha: the Separation form, signing and locking it, the write-up and Termination letter for a termination, and the Tasks that follow"),
@@ -1601,11 +1607,11 @@ const STAFF_TRACKS = [
   lessons: [
     { id: "sc-role", title: "What a Staffing Coordinator does",
       talk: [
-        "You keep Caring Companions staffed. You own hiring (job posts, applicants, interviews, offers), onboarding (background checks, references, Step 2, orientation, the first shift), caregiver scheduling (open shifts, call-offs, missed clock-ins) and the caregiver side of HR (attendance, write-ups, someone leaving).",
+        "You keep Caring Companions staffed. You own hiring (job posts, applicants, interviews, offers), onboarding (background checks, references, Step 2, orientation, the first shift), caregiver scheduling in AxisCare (open shifts, call-offs, missed clock-ins) and the caregiver side of HR (the facts for attendance, someone leaving).",
         "The care coordinators own families and clients: new family calls, home visits, care plans, client issues. When a call is about a client's care, it goes to them. When it is about a caregiver's hours, shifts or hiring, it is yours.",
         "Krystal does this job today on top of being a care coordinator. Krystal is your trainer and your backup. Payroll stays with Krystal.",
         "You work remote. Interviews are by video. Anything that needs someone in Springfield (an in-person follow-up interview, a home, the office) goes to the on-duty care coordinator.",
-        "Samantha or Zach approves write-ups and decides terminations. Samantha or Zach approves a new caregiver to work."
+        "Samantha does the write-ups herself in AxisCare. Samantha or Zach approves them and decides terminations. Samantha or Zach approves a new caregiver to work."
       ],
       dos: ["Own the caregiver side all the way through", "Hand client-care questions to a care coordinator the same day"],
       donts: ["Take over a family's care plan", "Run payroll", "Decide a termination yourself"]
@@ -1615,11 +1621,11 @@ const STAFF_TRACKS = [
         "First thing: anything overnight. Call-offs and missed clock-ins first, because a client may be waiting. Call-ins come to the one office line, " + OFFICE + ", at any hour.",
         "Then background checks and references for new hires (Krystal does these early, before the office opens), then the Applicants list: who is new since yesterday and who is waiting on us.",
         "Then today's interviews, the Onboarding list (each person shows one next step) and the Orientation list (who is stuck).",
-        "Then open shifts for the next 7 days. An open shift a week out is a calm text; the same shift tomorrow morning is a scramble.",
+        "Then open shifts in AxisCare for the next 7 days. An open shift a week out has time to fill from the AxisCare app; the same shift tomorrow morning is a scramble.",
         "Before you leave: every call and promise is written in AxisCare or the Hub, and you post a handoff with End my shift.",
-        "Mondays: the 7:30 AM \"Attendance last week\" email lists who reached a step, and the badges list says whose badge to mail. The AxisCare week runs Monday to Sunday and is paid Friday."
+        "Mondays: the badges list says whose badge to mail. The AxisCare week runs Monday to Sunday and is paid Friday. Write-ups are Samantha's, done in AxisCare every morning."
       ],
-      steps: ["Call-offs and missed clock-ins", "Background checks and references", "Applicants: new and waiting on us", "Today's interviews", "Onboarding and Orientation lists", "Open shifts for the next 7 days", "Notes in, then End my shift"],
+      steps: ["Call-offs and missed clock-ins", "Background checks and references", "Applicants: new and waiting on us", "Today's interviews", "Onboarding and Orientation lists", "Open shifts in AxisCare for the next 7 days", "Notes in, then End my shift"],
       dos: ["Start with anything that leaves a client without care", "Look a week ahead on open shifts"],
       donts: ["Leave an applicant waiting on us overnight without a reason written down"]
     }
@@ -1627,7 +1633,7 @@ const STAFF_TRACKS = [
   drills: [
     { type: "mc", q: "A caregiver calls asking if they can pick up more hours. Whose call is it?", opts: ["A care coordinator's", "Yours, the Staffing Coordinator's", "Samantha's"], a: 1, why: "Hours, shifts and hiring are the staffing side." },
     { type: "mc", q: "A daughter calls because her mom's care plan needs a new task added. You:", opts: ["Change the care plan yourself", "Write it down and hand it to a care coordinator the same day", "Tell her to call back tomorrow"], a: 1, why: "Care plans belong to the care coordinators. Hand it off the same day." },
-    { type: "order", q: "Your morning, in order.", items: ["Call-offs and missed clock-ins", "Background checks and references", "New applicants", "Today's interviews", "Open shifts for the next 7 days"] }
+    { type: "order", q: "Your morning, in order.", items: ["Call-offs and missed clock-ins", "Background checks and references", "New applicants", "Today's interviews", "Open shifts in AxisCare for the next 7 days"] }
   ]
 },
 {
@@ -1638,7 +1644,7 @@ const STAFF_TRACKS = [
         "Job posts live in the Hub on the Recruit tab. A published post goes to its own page on mo-care.com/jobs and to Indeed through our feed, and applicants come in through mo-care.com/apply.",
         "New caregivers are 21 or older. Say \"interview\", with no place or format, because some are by video. Say \"background checks\", not just \"checked\".",
         "Pay belongs in the post and the offer only, never on the screens where someone tells us their experience.",
-        "PRN (as needed) posts never ask people to promise availability. PRN is pick up when it works."
+        "PRN (as needed) posts never ask people to promise availability. PRN is pick up when it works, from open shifts in the AxisCare app."
       ],
       dos: ["Say \"interview\" and \"background checks\"", "Keep each post to one role"],
       donts: ["Write \"come to our office for an interview\"", "Ask PRN applicants to commit to set hours"]
@@ -1742,7 +1748,7 @@ const STAFF_TRACKS = [
     { id: "sc-bg", title: "The background checks",
       talk: [
         "Every new caregiver needs clear background checks before a first shift: OIG (the federal exclusion list), EDL (Missouri's Employee Disqualification List) and FCSR (the Family Care Safety Registry). Case.net is reviewed too.",
-        "Run them and record each result on the person's Onboarding card. A hit or anything unclear goes to Samantha the same day. You don't decide a background result on your own.",
+        "Run them and record each result with the date in AxisCare, on the caregiver's Compliance tab. A hit or anything unclear goes to Samantha the same day. You don't decide a background result on your own.",
         "Say \"background checks\" to applicants and families, every time."
       ],
       dos: ["Record each check with the date", "Send anything unclear to Samantha the same day"],
@@ -1820,12 +1826,12 @@ const STAFF_TRACKS = [
     },
     { id: "sc-sched-fill", title: "Filling an open shift",
       talk: [
-        "Open shifts show on Scheduling > Today and Open shifts. Cara's list lines up who to ask first: people who already worked with the client, then people who worked lately.",
-        "Send Cara's list sends a short text to 5 caregivers at a time. A yes is interest only. Nobody is on the shift until you Confirm and AxisCare reads it back as assigned.",
-        "When caregivers request an open visit in the AxisCare app, you approve or decline it in AxisCare. Check they are cleared and have no overlap.",
-        "Last resort: the PRN team first, then the on-duty care coordinator."
+        "Open shifts live in AxisCare only. The Hub doesn't fill shifts. AxisCare sends open visits to matching caregivers on its own, and every caregiver, PRNs too, sees them and asks for them in the AxisCare app.",
+        "Work them in AxisCare Intelligence > Automated Scheduling Center: Needs Intervention first, then Ready to Assign. Before you approve, check they are cleared, have no overlapping visit, and won't go over 40 hours without a supervisor's OK.",
+        "A request or a yes on the phone is interest only. Nobody is on the shift until AxisCare shows them assigned.",
+        "Urgent, or nobody asking? Call people yourself from the office line: the on-call caregiver, then the client's preferred and approved caregivers. Still nobody: the on-duty care coordinator."
       ],
-      steps: ["See the open shift", "Check Cara's list", "Send to 5", "First good yes: Confirm", "AxisCare shows them assigned", "Tell the care coordinator"]
+      steps: ["See the open shift in AxisCare", "Needs Intervention first, then Ready to Assign", "Check: cleared, no overlap, no overtime", "Approve the right person, or call people if it's urgent", "AxisCare shows them assigned", "Tell the care coordinator"]
     },
     { id: "sc-clockins", title: "Missed clock-ins and clock-outs",
       talk: [
@@ -1838,8 +1844,8 @@ const STAFF_TRACKS = [
   drills: [
     { type: "mc", q: "Dana is free all day Tuesday except a 9 AM to 1 PM visit with another client. Can you ask Dana to cover a 12 PM to 4 PM shift?", opts: ["Yes, Dana can leave early", "No, it overlaps", "Only if Dana says yes"], a: 1, why: "Never ask someone already scheduled at an overlapping time." },
     { type: "mc", q: "Caregiver Lee texts: \"Can I move Thursday's visit with Mrs. Ruiz to Friday?\" First:", opts: ["Move it in AxisCare", "Ask Mrs. Ruiz or the family", "Tell Lee yes"], a: 1, why: "The family agrees first, then AxisCare, then the caregiver." },
-    { type: "mc", q: "Three caregivers text YES to an open shift. Who is on the shift?", opts: ["All three", "The first to reply", "Nobody until you Confirm and AxisCare shows them assigned"], a: 2, why: "A yes is interest. AxisCare's read-back is the assignment." },
-    { type: "order", q: "Filling an open shift.", items: ["See the open shift", "Check Cara's list", "Send to 5", "Confirm the first good yes", "AxisCare shows them assigned"] }
+    { type: "mc", q: "Three caregivers ask for the same open visit in the AxisCare app. Who is on the shift?", opts: ["All three", "The first to ask", "The one you approve, once AxisCare shows them assigned"], a: 2, why: "A request is interest. You approve the right person in the Automated Scheduling Center, and AxisCare showing them assigned is the assignment." },
+    { type: "order", q: "Filling an open shift.", items: ["See the open shift in AxisCare", "Needs Intervention, then Ready to Assign", "Check cleared, no overlap, no overtime", "Approve the right person", "AxisCare shows them assigned"] }
   ]
 },
 {
@@ -1855,7 +1861,7 @@ const STAFF_TRACKS = [
     { id: "sc-files", title: "Caregiver files",
       talk: [
         "Every caregiver file has: background checks with dates, Step 2 forms, orientation done, the profile and the badge. Check new files when someone is approved to work.",
-        "Write-ups and separations live in AxisCare (Forms) only. Facts, dates and times."
+        "Write-ups and separations live in AxisCare (Forms) only. Facts, dates and times. Certifications, driving and training records live on the caregiver's AxisCare Compliance tab."
       ]
     },
     { id: "sc-leaving", title: "When a caregiver leaves",
@@ -1868,9 +1874,9 @@ const STAFF_TRACKS = [
     }
   ],
   drills: [
-    { type: "mc", q: "Kim didn't show for an 8 AM shift and didn't call. After covering the client, you:", opts: ["Fire Kim", "Call Samantha or Zach the same day", "Wait until Monday's email"], a: 1, why: "Same-day call to an owner. They decide." },
+    { type: "mc", q: "Kim didn't show for an 8 AM shift and didn't call. After covering the client, you:", opts: ["Fire Kim", "Call Samantha or Zach the same day", "Wait and see if it happens again"], a: 1, why: "Same-day call to an owner. They decide." },
     { type: "rewrite", bad: "Kim is unreliable and blew off Mrs. Hall again.",
-      context: "For the facts box of a Corrective Action Notice. Kim was scheduled 8:00 AM to 12:00 PM with Mrs. Hall on 12/9. No clock-in. The office called Kim at 8:10 AM and 8:25 AM, no answer. Joy covered from 9:15 AM.",
+      context: "The facts Samantha needs for the write-up, as a note in AxisCare. Kim was scheduled 8:00 AM to 12:00 PM with Mrs. Hall on 12/9. No clock-in. The office called Kim at 8:10 AM and 8:25 AM, no answer. Joy covered from 9:15 AM.",
       model: "12/9: scheduled 8:00 AM to 12:00 PM with Mrs. Hall. No clock-in and no call to the office. Office called Kim at 8:10 AM and 8:25 AM, no answer. Joy covered from 9:15 AM." }
   ]
 }
@@ -1912,7 +1918,7 @@ const SHARED_SKILLS = [
   "Gets around the Hub: My Work, Leads, a family's page, Referral Partners", "Calls and texts only from the office line",
   "Handles a last-minute call-off start to finish", "Approves open shift takers and blocks time off", "Matches caregivers using profiles and client rules",
   "Coaches a caregiver through a fall: never lift", "Knows when to stop and call Samantha", "Writes notes: date, initials, who, what, next",
-  "Sets up own bots and chat teams; answers \"I never got it\"", "Uses the Attendance Standard and writes a facts-only notice",
+  "Sets up own bots and chat teams; answers \"I never got it\"", "Knows the Attendance Standard and records call-offs with the facts Samantha needs",
   "Clears Visit Verification before the weekly batch", "Supports caregivers and holds the rules kindly",
   "Messages caregivers the right way (8 AM to 6 PM, short, with names)", "Uses the everyday buttons and posts a handoff with End my shift every day"
 ].map(sk).filter(Boolean);
@@ -1932,7 +1938,7 @@ const STAFF_SKILLS = SHARED_SKILLS.concat([
   ["sc-onboard", "Sends and checks Step 2 in Viventium"],
   ["sc-onboard", "Gets stuck people through orientation"],
   ["sc-onboard", "Moves a new hire from cleared to Approved to Work and the first shift"],
-  ["sc-sched", "Fills an open shift with Cara's list, no overlaps, Confirm in AxisCare"],
+  ["sc-sched", "Fills an open shift in AxisCare: no overlaps, approved, showing assigned"],
   ["sc-sched", "Asks the family before moving a visit a caregiver asked to move"],
   ["sc-sched", "Works a missed clock-in until the client is safe"],
   ["sc-hr", "Handles a no call, no show: cover, call an owner, facts in AxisCare"],
@@ -1959,7 +1965,7 @@ const STAFF_DAYS = [
     [
       { at: "9:00 to 9:20 AM", k: "teach", who: "Samantha", t: "Welcome. Why Caring Companions exists, who's who, and what a Staffing Coordinator owns (hiring, onboarding, scheduling, caregiver HR) vs a care coordinator (families and clients).", lesson: "sc-role" },
       { at: "9:20 to 9:50 AM", k: "do", who: "Krystal", t: "Sign in to AxisCare and the Hub. In AxisCare: your name > My Profile > Alert Notifications, add your work email. Put the AxisCare Admin app on your phone. Turn on your bots and join the chat teams.", lesson: "team-msg" },
-      { at: "9:50 to 10:30 AM", k: "teach", who: "Krystal", t: "Tour the Hub's Recruit & Onboard row left to right: Recruit, Applicants, Interviews, Offers, Onboarding, Orientation. Then Scheduling > Today.", lesson: "team-hiring" },
+      { at: "9:50 to 10:30 AM", k: "teach", who: "Krystal", t: "Tour the Hub's Recruit & Onboard row left to right: Recruit, Applicants, Interviews, Offers, Onboarding, Orientation. Shifts are not in the Hub; they are in AxisCare.", lesson: "team-hiring" },
       { at: "10:30 to 10:45 AM", k: "check", t: "Break" },
       { at: "10:45 to 11:30 AM", k: "teach", who: "Krystal", t: "Tour AxisCare: a caregiver's profile, the schedule, open visits, Visit Verification.", lesson: "axis-setup" },
       { at: "11:30 AM to 12:15 PM", k: "teach", who: "Krystal", t: "The safety rules: a fall means never lift; call-ins are always a phone call; anything dangerous, call Samantha the same day.", lesson: "safety-fall" },
@@ -1999,7 +2005,7 @@ const STAFF_DAYS = [
     [
       { at: "8:00 to 9:00 AM", k: "do", who: "Krystal", t: "Morning routine. You handle the first call-off with Krystal listening.", lesson: "sched-calloff" },
       { at: "9:00 to 10:00 AM", k: "academy", t: "Lessons: AxisCare is the schedule, Our scheduling rules.", lesson: "sched-basics" },
-      { at: "10:00 to 11:00 AM", k: "teach", who: "Krystal", t: "Open shifts in AxisCare and who gets them; Cara's list on Today.", lesson: "axis-openshifts" },
+      { at: "10:00 to 11:00 AM", k: "teach", who: "Krystal", t: "Open shifts in AxisCare and who gets them: the Automated Scheduling Center.", lesson: "axis-openshifts" },
       { at: "11:00 to 11:45 AM", k: "academy", t: "Practice call: the 6:10 AM call-off.", call: "c-brianna" },
       { at: "11:45 AM to 12:30 PM", k: "academy", t: "Drills: Staffing the schedule.", track: "sc-sched" },
       { at: "12:30 to 1:00 PM", k: "check", who: "Krystal", t: "Week 1 check-in: what feels clear, what doesn't. End my shift." }
@@ -2074,10 +2080,10 @@ const STAFF_DAYS = [
     [
       { at: "8:00 to 9:00 AM", k: "solo", t: "Morning routine." },
       { at: "9:00 to 9:45 AM", k: "academy", t: "Lesson: Filling an open shift.", lesson: "sc-sched-fill" },
-      { at: "9:45 to 11:15 AM", k: "do", who: "Krystal", t: "Fill this week's open shifts with Cara's list: check overlaps, send to 5, Confirm, see AxisCare show them assigned. Approve or decline app requests." },
+      { at: "9:45 to 11:15 AM", k: "do", who: "Krystal", t: "Fill this week's open shifts in AxisCare: Needs Intervention first, check overlaps and overtime, approve or decline app requests, see AxisCare show them assigned." },
       { at: "11:15 AM to 12:00 PM", k: "academy", t: "Lesson: Matching caregivers and clients.", lesson: "sched-match" },
       { at: "12:00 to 1:00 PM", k: "check", t: "Tell the care coordinators who is covering what. End my shift." }
-    ], ["Fills an open shift with Cara's list, no overlaps, Confirm in AxisCare", "Approves open shift takers and blocks time off", "Matches caregivers using profiles and client rules"]),
+    ], ["Fills an open shift in AxisCare: no overlaps, approved, showing assigned", "Approves open shift takers and blocks time off", "Matches caregivers using profiles and client rules"]),
   d(2, "Call-offs, swaps and missed clock-ins",
     ["Live call-offs as they come"],
     [
@@ -2088,15 +2094,15 @@ const STAFF_DAYS = [
       { at: "12:30 to 1:00 PM", k: "check", t: "End my shift." }
     ], ["Handles a last-minute call-off start to finish", "Asks the family before moving a visit a caregiver asked to move", "Works a missed clock-in until the client is safe", "Clears Visit Verification before the weekly batch", "Coaches a caregiver through a fall: never lift", "Knows when to stop and call Samantha"]),
   d(2, "Attendance and caregiver HR",
-    ["Last Monday's Attendance email", "A Corrective Action Notice example"],
+    ["A real call-off recorded in AxisCare (reason and call time)", "One of Samantha's write-ups in AxisCare, to read"],
     [
       { at: "8:00 to 9:00 AM", k: "solo", t: "Morning routine." },
-      { at: "9:00 to 10:00 AM", k: "academy", t: "Lessons: The Attendance Standard, Write-ups and someone leaving.", lesson: "team-attendance" },
+      { at: "9:00 to 10:00 AM", k: "academy", t: "Lessons: The Attendance Standard, Write-ups (Samantha writes them, you give the facts).", lesson: "team-attendance" },
       { at: "10:00 to 10:45 AM", k: "academy", t: "Lessons: No call, no show, Caregiver files, When a caregiver leaves.", lesson: "sc-ncns" },
       { at: "10:45 to 11:30 AM", k: "academy", t: "Practice call: a no call, no show calls in late.", call: "s-ncns" },
       { at: "11:30 AM to 12:30 PM", k: "academy", t: "Drills: Attendance, files and someone leaving.", track: "sc-hr" },
       { at: "12:30 to 1:00 PM", k: "check", who: "Krystal", t: "Week 3 check-in. End my shift." }
-    ], ["Uses the Attendance Standard and writes a facts-only notice", "Handles a no call, no show: cover, call an owner, facts in AxisCare"]),
+    ], ["Knows the Attendance Standard and records call-offs with the facts Samantha needs", "Handles a no call, no show: cover, call an owner, facts in AxisCare"]),
   // ---------- WEEK 4 ----------
   d(3, "Solo day 1", ["Krystal reachable, not watching"],
     [
@@ -2145,7 +2151,9 @@ const STAFF_QUICK = [
   ["Required training", "The 2-hour Agency Orientation"],
   ["Before a first shift", "Checks clear, Step 2 checked, orientation done, profile in, approved to work"],
   ["Who approves to work", "Samantha or Zach"],
-  ["Open shifts", "Never ask someone with an overlapping visit; a yes isn't assigned until AxisCare shows it"],
+  ["Open shifts", "AxisCare only. Never ask someone with an overlapping visit; nobody is assigned until AxisCare shows it"],
+  ["Write-ups", "Samantha does them in AxisCare"],
+  ["Client cancelled", "Unassign in AxisCare; never a call-in"],
   ["A caregiver asks to move a visit", "Ask the family first"],
   ["Call-off notice", "4 hours; 7 to 9 AM shifts by 5:00 PM the day before"],
   ["Tardy", "8 minutes or more"],
@@ -2509,6 +2517,7 @@ const HOUSE = [
   "Veterans may choose their caregiver; a family member or friend can apply, becomes a Caring Companions employee, and must pass background checks.",
   "Falls: caregivers never lift, even if asked; 911 if hurt or unsure; stay, keep warm; call the office; Incident in AxisCare the same day.",
   "Notes: date, initials, who, what was said, what's next. Facts, not opinions.",
+  "AxisCare is the one place for shifts, open shifts, call-offs and covering shifts, write-ups and attendance, caregiver check-ins, certifications, driving and training records. The Hub does not fill shifts. Caregivers, PRNs too, see and ask for open shifts in the AxisCare app. Samantha does the write-ups herself in AxisCare. Client cancelled: unassign in AxisCare, never a call-in.",
   "Rates: Wellness $30, Personal $32, Advanced $34 an hour; every visit is at least 4 hours, at least once a week, with nothing added for any weekly schedule; no visits under 4 hours; Early Support Visits (one 4-hour visit once a month or every other week) are the rate +$5 an hour plus a one-time $99 assessment and setup; couples who both need personal care are 1.5 times the rate."
 ].join("\n");
 
