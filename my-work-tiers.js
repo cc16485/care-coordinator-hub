@@ -115,9 +115,6 @@
   /* From calls: the call follow-ups that left Team Work, as ONE line that opens them on the AI call reader (her
      recommendation 1: the work is not lost, and nobody is buried in it). Never in the red number. */
   function fromCallsRow(calls, now){
-    /* 2026-12-11 (her "remove all you suggest"): the AI call reader tab is gone. Call promises now reach Krystal and
-       Mary as AxisCare Tasks from the daily AxisCare check, so this line is not shown. */
-    return '';
     if(!calls.length) return '';
     const late = calls.filter(it => { const d = Date.parse(it.due || ''); return !isNaN(d) && d < now; }).length;
     return '<div class="mwt-rem mwt-calls" style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:13.5px;padding:6px 2px;border-top:1px solid rgba(0,0,0,.07);">'
