@@ -87,7 +87,7 @@ with sync_playwright() as pw:
     R.append(['PASS' if hp['opened'] == ['https://signed/offer.pdf'] and 'doc' in hp['calls'] else 'FAIL', 'a signed document opens from the profile (through the server, which logs the open)', hp])
     R.append(['PASS' if 'Offer letter signed' not in hp['tr'] and 'Not sent (sms, welcome-call)' in hp['tr'] else 'FAIL', 'the timeline filters (Not sent only)', hp['tr'][-400:]])
     R.append(['PASS' if 'practice: recorded, not sent' in hp['prog'] and '2 of 7 forms signed' in hp['prog'] else 'FAIL', 'the offer card shows how far Step 1 is: sent automatically (practice), opened, 2 of 7 forms signed', hp['prog']])
-    R.append(['PASS' if sw.get('a') == 'tab-cgbackground' and sw.get('b') == 'tab-cgorient' and sw.get('c') == 'no error' else 'FAIL', 'the old tab names (onboarding, orientations) open Background & References and Orientations; an unknown name no longer throws', sw])
+    R.append(['PASS' if sw.get('a') == 'tab-cgbackground' and sw.get('b') == 'tab-orientprog' and sw.get('c') == 'no error' else 'FAIL', 'the old tab names (onboarding, orientations) open Background & References and Orientations; an unknown name no longer throws', sw])
     R.append(['PASS' if not errs else 'FAIL', 'no page errors', errs[:3]]); b.close()
 srv.terminate()
 src = ENG

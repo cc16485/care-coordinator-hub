@@ -8008,7 +8008,7 @@ function ckdMoreHTML(L){
   /* 2026-12-02: the Badges to mail box moved to the Office lists cards on My Work (office-lists.js); badgeListHTML stays for the old tests */
   return ''
     + '<div class="ckd-more"><span class="ckd-more-l">More:</span>'
-    +   '<button type="button" class="ckd-link" onclick="switchTab(\'cgorient\')">Orientation Video Calls and office orientation</button>'
+    +   '<button type="button" class="ckd-link" onclick="switchTab(\'orientprog\')">Orientation</button>'
     +   '<button type="button" class="ckd-link" onclick="ckdOldView(\'stats\')">How long people take</button>'
     +   '<button type="button" class="ckd-link" onclick="openOBModal()">Add a person by hand</button>'
     +   '<button type="button" class="ckd-link" onclick="ckdOldView(\'not_hired\')">Taken off the list (' + L.notHired + ')</button>'
