@@ -10,7 +10,7 @@
    2026-12-11 (her "Yes, start", simplify the Hub): rewritten for how the office works now. Shifts, open shifts, call-offs,
    write-ups, caregiver check-ins and training records are in AxisCare; the Hub no longer fills shifts. Scheduling cards now
    say what to do in AxisCare, and links to removed tabs (Caregiver Matching, How scheduling works, Care Match, Training
-   Platform, Team Meetings, Family Circles) are gone.
+   Platform, Team Meetings) are gone.
    Reads only; nothing here sends or saves. The rules quoted are hers (dates in the comments beside each).
    ============================================================================= */
 (function () {
@@ -171,8 +171,9 @@
           'Open the client, read what was asked, and call them back.',
           'Write what you did on the client so the next person sees it.' ],
         done: 'The family has an answer and the client\'s history shows it.' },
-      { t: 'Feedback', when: 'The board shows new feedback.', steps: [
-          'Press ' + b('Open Feedback') + ' on the board row.',
+      { t: 'Family Circles and feedback', when: 'The board shows "Family Circles need a look" or new feedback.', steps: [
+          'Press ' + b('Open Family Circles') + ' or ' + b('Open Feedback') + ' on the board row.',
+          'On ' + go('fccheck', 'Client Care: Family Circles') + ', tick ' + b('texts ok') + ' for each family member who agreed to texts, and check that everyone with HIPAA has had the AxisCare login email.',
           'Read each one. Answer the family, or pass praise to the Kind Words jar.',
           'A happy family: on ' + go('feedback', 'Referrals & Marketing: Feedback') + ' press ' + b('Copy message') + ', send it from the office line, then press ' + b('I asked') + '.' ],
         done: 'The board row is gone.' },

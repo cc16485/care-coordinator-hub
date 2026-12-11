@@ -27,16 +27,18 @@ async()=>{
   document.getElementById('appScreen').classList.add('on'); document.getElementById('signinScreen').style.display='none';
   try{ Object.keys(localStorage).filter(k=>k.startsWith('cch_tabhelp_')).forEach(k=>localStorage.removeItem(k)); }catch(e){}
   as('krystal@mo-care.com','Krystal Land');
-  const gone=['teammeetings','calendar','fccheck','cgcompliance','trainhub','teambuilder','campaigns'];
+  const gone=['teammeetings','calendar','cgcompliance','trainhub','teambuilder','campaigns'];
   const pills=gone.filter(t=>document.querySelector('.fpill[data-tab="'+t+'"]'));
   ok('the removed tabs have no pill', !pills.length, pills);
   ok('the Scheduling section is gone from the top row', !document.querySelector('.ftab[data-g="scheduling"]'));
   const want={ campaigns:'referrers', emailresults:'referrers', cgcompliance:'cgdir', trainhub:'cgdir', teambuilder:'mywork', coverage:'mywork', openshifts:'mywork', hourswatch:'mywork',
-    schedguide:'howto', fccheck:'clientsboard', teammeetings:'mywork', meetings:'mywork', standup:'mywork', calendar:'myinterviews', playbook:'sops' };
+    schedguide:'howto', teammeetings:'mywork', meetings:'mywork', standup:'mywork', calendar:'myinterviews', playbook:'sops' };
   const wrong=[];
   for(const [from,to] of Object.entries(want)){ try{ switchTab(from); }catch(e){} await sleep(60); if(act()!==to && !(to==='myinterviews')) wrong.push(from+'->'+act()); }
   ok('every old link lands on its new page', !wrong.length, wrong);
   ok('the Scripts page is gone from the page', !$('tab-playbook'));
+  ok('Family Circles stays on Client Care (her word 12-11)', !!document.querySelector('.fpill[data-tab="fccheck"]'));
+  switchTab('fccheck'); await sleep(80); ok('Family Circles opens', act()==='fccheck', act());
   switchTab('materials'); await sleep(120);
   const mk=[...document.querySelectorAll('#fsub2 .fpill2')].map(p=>p.textContent.trim());
   ok('Care Library sits under Marketing Materials', mk.includes('Care Library') && mk.includes('Videos & Photos'), mk);
@@ -55,7 +57,7 @@ async()=>{
   ok('only one box per page', $('tab-mywork').querySelectorAll('.ht-tabhelp').length===1);
   $('tab-clientsboard').querySelector('.ht-tabhelp a').click(); await sleep(150);
   ok('its link opens the matching How-to tab', act()==='howto' && HT.view()==='clients', [act(), HT.view()]);
-  ok('How-to has no links to removed tabs', !/teambuilder|schedguide|trainhub|teammeetings|carematch|fccheck/.test($('htWrap').innerHTML));
+  ok('How-to has no links to removed tabs', !/teambuilder|schedguide|trainhub|teammeetings|carematch/.test($('htWrap').innerHTML));
   return R;
 }
 """
