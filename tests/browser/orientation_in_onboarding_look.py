@@ -22,7 +22,7 @@ def cut(a, b):
 day = lambda n: (datetime.date.today() - datetime.timedelta(days=n)).isoformat()
 ts = lambda n: (datetime.datetime.utcnow() - datetime.timedelta(days=n)).strftime('%Y-%m-%dT%H:%M:%SZ')
 CODE = RULES + """
-const refPolicy = c => CCElig.refPolicy(c), obDeriveStatus = c => CCElig.obDeriveStatus(c), refDecisionCovers = c => CCElig.refDecisionCovers(c);
+const refPolicy = c => CCElig.refPolicy(c), obDeriveStatus = c => CCElig.obDeriveStatus(c), refDecisionCovers = c => CCElig.refDecisionCovers(c); const edlCovered = (e, f) => CCElig.edlCovered(e, f), edlFlagged = e => CCElig.edlFlagged(e);   /* 2026-12-11 */
 const bgrEsc = t => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const fmtD = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '';
 const bgrD = d => d ? new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '';

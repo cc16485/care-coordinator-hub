@@ -248,6 +248,19 @@ function refAnswerPatch(c, r){
   set['r'+n+'s']=score;
   return { slot:n, set, score };
 }
+/* EDL IS NO LONGER ITS OWN STEP (Samantha, 2026-12-11: "EDL is no longer required for us, since we arent taking medicaid",
+   then "Yes, all recommended" for "drop EDL before hire for In-Home; FCSR + OIG is enough; CDS keeps EDL").
+   The FCSR screening already includes the DHSS Employee Disqualification List in its results, so a clear FCSR covers the EDL.
+   One rule, used everywhere a pre-hire EDL used to be required:
+     - an EDL recorded as Issues Found still blocks (real information),
+     - an EDL recorded as Clear is clear, as before,
+     - an EDL that is Pending or blank is covered by a clear FCSR.
+   The stored edl fields and old results stay on every record. CDS attendants are not screened in this Hub, so CDS keeps EDL.
+   The server's copy is supabase/functions/_shared/edl-rule.ts (Staffing repo); keep the two the same. */
+const EDL_NOTE = 'FCSR results include the EDL';
+function edlFlagged(edl){ return edl === 'Issues Found'; }
+function edlCovered(edl, fcsr){ if(edlFlagged(edl)) return false; return edl === 'Clear' || fcsr === 'Clear'; }
+
 /* CANDIDATE / PRE-HIRE progression. References and the initial CLEAR results
    are pre-hire evidence and live only on the candidate record. This decides
    whether somebody may move toward hire and orientation — it is NOT the
@@ -257,7 +270,7 @@ function candidateProgress(c){
   const out={ status: obDeriveStatus(c), refs: rp, blockers: [] };
   if(!rp.ok) out.blockers.push({code:'references', why:rp.why, needs_supervisor:rp.blocked});
   if(c.oig !== 'CLEAR')  out.blockers.push({code:'oig',  why:'OIG check not clear.'});
-  if(c.edl !== 'Clear')  out.blockers.push({code:'edl',  why:'EDL check not clear.'});
+  if(edlFlagged(c.edl)) out.blockers.push({code:'edl',  why:'EDL check found issues.'});   /* Pending or blank: the FCSR covers it (2026-12-11) */
   if(c.fcsr !== 'Clear') out.blockers.push({code:'fcsr', why:'FCSR background check not clear.'});
   if(c.casenet !== 'Clear') out.blockers.push({code:'casenet', why:'Case.net court records search not clear.'});
   /* NO FINGERPRINTS (Samantha, 2026-10-21: "I don't need finger print anymore since we are stopping Medicaid IHS").
@@ -282,7 +295,7 @@ function hiringSnapshot(cand){
 
 function obDeriveStatus(c){
   const rp=refPolicy(c);
-  const oigOk=c.oig==='CLEAR', edlOk=c.edl==='Clear', bgOk=c.fcsr==='Clear';
+  const oigOk=c.oig==='CLEAR', edlOk=edlCovered(c.edl, c.fcsr), bgOk=c.fcsr==='Clear';   /* a clear FCSR covers the EDL (2026-12-11) */
   /* Case.net (Missouri court records name search), a background check on both paths from 2026-10-11 (Samantha: "add
      case.net to the old process too"). The new path's approvals already wait for it. */
   const casenetOk=c.casenet==='Clear';
@@ -623,6 +636,7 @@ function eligRecordRefDecision(c, outcome, note){
 }
 
 root.CCElig = { chkStatus, trainStatus, refPolicy, refDecisionCovers, refScore, refAnswerPatch, obDeriveStatus,
+                EDL_NOTE, edlFlagged, edlCovered,
                 candidateProgress, hiringSnapshot,
                 fcsrRegStatus, eligibility, eligibilityFacts, eligEntry, eligRecord,
                 eligRecordRefDecision, ELIG_LEGAL, ELIG_MGMT, ELIG_AGENCY,

@@ -12,7 +12,7 @@ def cut(a, b):
 # Onboarding's own code, cut out of caregivers-engine.js as tests/browser/checks_dash_look.py does (the engine itself is a closed
 # block that needs the live server); the made-up people are two readiness cards on the orientation step
 CODE = RULES + """
-const refPolicy = c => CCElig.refPolicy(c), obDeriveStatus = c => CCElig.obDeriveStatus(c), refDecisionCovers = c => CCElig.refDecisionCovers(c);
+const refPolicy = c => CCElig.refPolicy(c), obDeriveStatus = c => CCElig.obDeriveStatus(c), refDecisionCovers = c => CCElig.refDecisionCovers(c); const edlCovered = (e, f) => CCElig.edlCovered(e, f), edlFlagged = e => CCElig.edlFlagged(e);   /* 2026-12-11 */
 const bgrEsc = t => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const fmtD = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '';
 const bgrD = d => d ? new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '';

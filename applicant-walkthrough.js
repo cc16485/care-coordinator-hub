@@ -28,7 +28,7 @@
     { t: 'Step 1', pages: [['Step 1, all ten screens (try it: Fill this screen with practice answers on each)', 'step1.html?preview=1']], orders: [13.35, 13.36],
       next: 'The last signature puts them into Background & References by itself and raises one card for the Recruiting & Orientation owner: start the background checks and references.' },
     { t: 'Background & References', pages: [['What a reference sees', REF_PAGE], ['If a reference cannot be reached: the applicant fixes it', 'fix-reference.html?r=preview&cid=0&n=Jane%20Example']], orders: [17, 18, 19, 20, 20.5, 20.6],
-      next: 'The office runs OIG, EDL, FCSR and Case.net and asks the references. Everything clear and approved: Step 2.' },
+      next: 'The office runs OIG, FCSR and Case.net and asks the references. FCSR results include the EDL. Everything clear and approved: Step 2.' },
     { t: 'Step 2 in Viventium', pages: [['The one tap when Viventium is done', 'step2.html?preview=1']], orders: [21, 21.1, 21.2, 21.3, 21.4, 22],
       next: 'The office records Step 2 sent; they do their Viventium tasks and tap I finished; the office checks Viventium and verifies.' },
     { t: 'Orientation', pages: [['Book the Orientation Video Call', 'welcome.html?preview=1']], orders: [22.1, 22.2, 22.3, 22.4, 22.5, 22.6, 22.7, 22.8, 22.9],

@@ -18,6 +18,7 @@ function renderOB(){} function renderAlerts(){} function renderPeopleChecks(){} 
 function safeIsTmp(id){ return typeof id === 'number' && id < 0; }
 async function sendCandidateSMS(){ return {}; }
 function obDeriveStatus(c){ return globalThis.CCElig.obDeriveStatus(c); }
+function edlCovered(e,f){ return globalThis.CCElig.edlCovered(e,f); } function edlFlagged(e){ return globalThis.CCElig.edlFlagged(e); }
 """ + cut('/* ── BACKGROUND REVIEW: "Something came up"', '/* Record a single background check (EDL / FCSR / Fingerprint)') \
     + cut('function bgrApplyBoardChange(candId, changes){', '// ── ORIENTATION INVITE') \
     + cut('async function confirmNotHire(){', 'async function reactivateOB(id){')

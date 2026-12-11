@@ -91,14 +91,14 @@ async()=>{
   ACADEMY.nav('skills'); await sleep(150);
   ok('Sam\'s skills are the 36 staffing skills', /0 of 36 signed off/.test($('ac-v-skills').textContent) && /Runs a video interview/.test($('ac-v-skills').textContent));
   ACADEMY.nav('quick'); await sleep(150);
-  ok('the quick card is the staffing one', /OIG, EDL, FCSR/.test($('ac-v-quick').textContent) && !/Wellness \/ Personal/.test($('ac-v-quick').textContent));
+  ok('the quick card is the staffing one', /OIG, FCSR and Case\.net \(FCSR results include the EDL\)/.test($('ac-v-quick').textContent) && !/Wellness \/ Personal/.test($('ac-v-quick').textContent));
 
   /* Krystal signs Sam off on a staffing skill */
   as('krystal@mo-care.com','Krystal Land'); await open();
   ACADEMY.nav('trainer'); await sleep(150);
   L.writes.length=0;
   const boxes=[...document.querySelectorAll('#ac-v-trainer input[id^="ac-ts-staff@mo-care.com-"]')];
-  ok('Krystal sees Sam\'s 36 staffing skills', boxes.length===36 && /Runs OIG, EDL and FCSR/.test($('ac-v-trainer').textContent), boxes.length);
+  ok('Krystal sees Sam\'s 36 staffing skills', boxes.length===36 && /Runs OIG, FCSR and Case\.net/.test($('ac-v-trainer').textContent), boxes.length);
   boxes[20].click(); await sleep(300);
   const sg=DATA.call_coaching.find(x=>x.id==='academysign:staff@mo-care.com');
   ok('signing off saves academysign:staff with who signed', L.writes.join()==='call_coaching:academysign:staff@mo-care.com' && sg && sg.skills[20] && sg.skills[20].by==='krystal@mo-care.com', [L.writes, sg]);
