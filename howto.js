@@ -21,10 +21,10 @@
 
   const VIEWS = [
     ['day', 'Your day'], ['families', 'New families'], ['scheduling', 'Scheduling'], ['clients', 'Clients'],
-    ['caregivers', 'Caregivers'], ['wrong', 'When something goes wrong'], ['programs', 'Programs'],
+    ['caregivers', 'Caregivers'], ['wrong', 'When something goes wrong'], ['programs', 'Programs'], ['reports', 'Reports'],
   ];
   /* sub tab -> the SOP Library moments whose published procedures are listed under it */
-  const MOMENTS = { day: ['office'], families: ['lead', 'assess'], scheduling: [], clients: ['ongoing', 'ending'], caregivers: ['caregivers'], wrong: ['wrong'], programs: [] };
+  const MOMENTS = { day: ['office'], families: ['lead', 'assess'], scheduling: [], clients: ['ongoing', 'ending'], caregivers: ['caregivers'], wrong: ['wrong'], programs: [], reports: [] };
 
   const LEAD = {
     day: 'Start on the Operations Board and work it top to bottom. Care or safety comes first. If something needs a person, it is on the board.',
@@ -34,6 +34,7 @@
     caregivers: 'From applicant to working caregiver, and looking after the ones we have. Once someone is hired, their training, certifications, check-ins and write-ups live in AxisCare.',
     wrong: 'Safety first, then tell the right people, then write it down the same day.',
     programs: 'Knowing who pays is your job. You help each family sign up for the right program.',
+    reports: 'AxisCare\'s lists and reports show who needs what: which visits have nobody, which caregiver notes need a call, which visits will not bill, whose checks are expiring. Pull them at the same times every day and every Monday. All reports are under ' + b('Reports') + ' in AxisCare.',
   };
 
   /* Each card: t title, when, steps[], rules[] (ours), done */
@@ -275,6 +276,46 @@
                  'Referral rewards are for private pay only.' ],
         done: 'The family knows which program they are in and what happens next.' },
     ],
+    reports: [
+      /* 2026-12-11 her ask: "tell them how to pull reports and which reports to use to show who needs what". From the
+         Care Coordinator AxisCare Manual (sections 1, 8 and 11, ~/Claude/AxisCare), which she approved section by section. */
+      { t: 'Every day: the AxisCare lists (10 minutes)', when: 'Krystal by 9:00 AM every weekday. Mary at 12:30 PM when she starts. Whoever is in the office, again before 5:00 PM. On Monday, look back over the weekend.', steps: [
+          b('Care Analytics') + ' (AxisCare Intelligence > Care Analytics Dashboard). Status To Do and In Progress, Visit Date Range Last 3 days (Monday: Last 4 days), then ' + b('RUN') + '. These are caregiver notes that may need a call: falls, health, memory, eating, safety. Work High first. Nothing left To Do.',
+          b('Care Vision answers') + ' marked "Office needs to know: Yes". Acknowledge each one and act on it.',
+          b('Open shifts a caregiver accepted') + ': the Dashboard ' + b('Assign Open Visits') + ', or the Automated Scheduling Center ' + b('Ready to Assign') + ' column. Assign or decline each one.',
+          b('Visit Verification') + ' (Scheduling > Visit Verification): yesterday\'s visits (Monday: Friday to Sunday), Unverified, ' + b('LOAD VISITS') + '. A visit that is not verified is never billed and never paid. Read the Verification Errors column and fix each one.',
+          b('Expiring checks') + ': the Dashboard ' + b('Compliance') + ' widget. Anything expired or due in the next 2 weeks.' ],
+        rules: [ 'Write what you did on each one in AxisCare the same day (Staff Note, Incidents, a client note or a Task).',
+                 'A fall or an injury also goes under Incidents in AxisCare, and the family member allowed to hear about care gets a call.' ],
+        done: 'Nothing is left To Do in Care Analytics, every accepted open shift is assigned or declined, and nothing from last week is unverified by Monday at noon.' },
+      { t: 'Every Monday: who needs what this week', when: 'Monday morning, about 15 minutes, before the weekly meeting. Last 7 days, and the next 14 days where it says so.', steps: [
+          b('Scheduled Visit Report') + ' (Reports > Scheduling), next 14 days: visits with ' + b('no caregiver') + ' yet. Say who will fill each one.',
+          b('Visit Modification Reasons') + ' (Reports > Scheduling): call-offs and changed visits by reason. Who called off, how often, and was every visit covered?',
+          b('Clock in/Clock out') + ' (Reports > Telephony): missed or late clock-ins and clock-outs. Fix them before payroll.',
+          b('Incident Details') + ' (Reports > Incidents): every fall or injury. Was the family called the same day, and is the follow-up done?',
+          b('Care Plan Signature') + ' (Reports > Client): caregivers who have not signed a client\'s current care plan.',
+          b('Forms Report') + ' (Reports > Common): new families with the Home Visit, Client Care Agreement and Client Care Plan done, and any 90-Day Care Plan Review due.',
+          b('Caregiver Credential Report') + ' (Reports > Caregiver): anything expiring in the next 30 days.',
+          b('Care Analytics') + ': anything still To Do, and any flag marked Done with no Staff Note.' ],
+        rules: [ 'Anything not fixed becomes a Task in AxisCare with a name and a due date.' ],
+        done: 'You can say, for each report, what you found and what you did about it.' },
+      { t: 'How to pull a report', when: 'Any report in AxisCare.', steps: [
+          'In AxisCare, click ' + b('Reports') + ' and pick the report.',
+          'Newer report screens have a saved ' + b('Weekly meeting') + ' setting: click ' + b('Bookmarks') + ' > ' + b('Weekly meeting') + ', then ' + b('RUN') + '. The Scheduled Visit Report, Incident Details and Forms Report have one.',
+          'Older screens (Visit Modification Reasons, Clock in/Clock out, Care Plan Signature, Caregiver Credential): set the dates yourself each time, then run it.',
+          'Keep it open on screen, or click ' + b('Export') + ' for Excel or PDF.',
+          'To get it emailed to you every Monday: set the filters, then ' + b('Auto-run') + ' > ' + b('Create new') + ', give it a name, pick ' + b('Weekly') + ', tick ' + b('M') + ', and ' + b('Save') + '. Add your alert email in AxisCare first (My Profile > Alert Notifications > Email), or it cannot send to you.' ],
+        rules: [ 'An Auto-run cannot be edited. To change one, delete it and make a new one.' ] },
+      { t: 'Once a month, with Samantha', when: 'The first meeting of the month.', steps: [
+          b('Key Performance Indicators') + ' (Reports > Scheduling): hours, visits and clients over time.',
+          b('Client Start Dates') + ' (Reports > Client): new clients this month and how long from first call to first shift.',
+          b('Lead Conversion Report') + ' (Reports > Marketing): how many leads became clients.',
+          b('Caregiver Satisfaction') + ' (Reports > Caregiver): how caregivers are feeling, and who might leave.',
+          b('Caregivers Mobile App') + ' (Reports > Mobile App): who is not using the app.' ] },
+      { t: 'In the Hub', when: 'Leads and referrals.', steps: [
+          go('reports', 'Leads: Reports') + ' shows how leads move from first call to client, and where referrals come from.',
+          'Everything about visits, caregivers and billing is in AxisCare, not here.' ] },
+    ],
   };
 
   /* ---- the published written procedures for a sub tab (read from the SOP Library; drafts stay with the owner) ---- */
@@ -338,7 +379,7 @@
      One or two sentences each, in the office's own words, with a link to the matching How-to tab. Open the first time a
      person sees it; once they close it, it stays closed for them (this browser). Reads only. */
   const TAB_HELP = {
-    mywork: { v: 'day', t: 'Work it top to bottom: ' + b('Care today') + ', then ' + b('Waiting on us') + ', then ' + b('Batches') + '. Each card has one button that says what to do; press ' + b('Done') + ' when it is finished. Shifts and open shifts are handled in AxisCare, not here.' },
+    mywork: { v: 'day', t: 'Work it top to bottom: ' + b('Care today') + ', then ' + b('Waiting on us') + ', then ' + b('Batches') + '. Each card has one button that says what to do; press ' + b('Done') + ' when it is finished. Shifts and open shifts are handled in AxisCare, not here. Every morning, also check the AxisCare lists (How-to: Reports).' },
     soc: { v: 'families', t: 'A new client before their first shift. Finish every step on the card. Put the shifts on the schedule in AxisCare, then send the family the caregiver\'s profile with ' + b('Introduce to a family') + ' on the caregiver\'s page.' },
     clientqueue: { v: 'families', t: 'New clients in their first week. Call the family 1 to 3 days after the first shift, and write down what they said.' },
     clientsboard: { v: 'clients', t: 'Every active client. Open a client to see their family, check-ins and history. Visits and the schedule are in AxisCare. When the caregiver changes, send the family the new caregiver\'s profile with ' + b('Introduce to a family') + ' on the caregiver\'s page.' },
