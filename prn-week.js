@@ -266,7 +266,8 @@
   /* ── THE PRN TEAMS HOME (2026-10-29, Samantha: "I thought it would be more PRN Team tabs"): opened from its own link
      (#prnteams), five tabs instead of one long page. From inside Recruit, the same stacked view as before. ── */
   /* 2026-10-31: Field Support Visits got their own tab (gap-mentor.js GM.tabMount) */
-  var TAB = 'week', PANES = { week: 'prnWeek', teams: 'prnTeams', oncall: 'prnOnCall', fsv: 'prnFsv', recruiting: 'prnDash', see: 'prnSee' };
+  /* 2026-12-11 HER WORD: the PRN Team page (prn.html) is gone; everyone looks in AxisCare for open shifts. */
+  var TAB = 'week', PANES = { week: 'prnWeek', teams: 'prnTeams', oncall: 'prnOnCall', fsv: 'prnFsv', recruiting: 'prnDash' };
   var isHome = function () { return document.documentElement.classList.contains('prnonly'); };
   var put = function (id, html) { var el = document.getElementById(id); if (el) el.innerHTML = html; };
   function panes() {
@@ -322,8 +323,7 @@
           /* 2026-11-02: Level 3 PRN Caregivers too, with their switch on (owners see it as practice); the server checks Level 3 in AxisCare */
           + (team === 'cna' || (team === 'caregiver' && (st.prn_level3_caregiver_live === true || isOwner() || pi.gap_mentor)) ? gapHtml(t.applicant_id, pi.gap_mentor, team) : '') + '</div>'
           + '<div class="pw-btns">' + (ax ? '<button class="fb" onclick="PW.page(\'' + e(ax) + '\')">Open their page</button>' : '')
-          + '<button class="fb" onclick="PW.see(\'' + e(t.applicant_id) + '\')">What they see</button>'
-          + '<button class="fb" onclick="PW.copyLink(\'' + e(t.applicant_id) + '\',this)" title="Their PRN Team page link, to text them yourself">Copy page link</button></div></div>';
+          + '</div></div>';
       }).join('');
       return '<div class="card pw-card"><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;"><h3 style="margin:0;color:var(--navy);font-size:17px;">' + e(D.name) + '</h3>'
         + '<span class="field-note">' + mine.length + ' on the team' + (goal ? ' · goal ' + goal : '') + '</span></div>'
@@ -364,7 +364,6 @@
 
   function draw() {
     var box = document.getElementById('prnWeek'); if (!box) return;
-    var see = document.getElementById('prnSee'); if (see && (TAB === 'see' || !see.innerHTML) && see.getAttribute('data-for') !== SEE + '|' + (W ? 1 : 0)) { see.innerHTML = seeHtml(); see.setAttribute('data-for', SEE + '|' + (W ? 1 : 0)); }
     var show = W && (W.live || isOwner());
     if (isHome()) {
       put('prnWeek', show ? weekHtml() + (window.GM ? GM.weekPointer() : '') + monthlyHtml() : (W ? offNote : ''));

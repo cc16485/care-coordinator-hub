@@ -3887,19 +3887,17 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
         <!-- 2026-10-29: the PRN Teams home, only when opened from its own link (#prnteams) -->
         <div class="prn-home-only prn-home-head">
           <h2>PRN Teams</h2>
-          <div class="field-note" style="font-size:13.5px;margin-top:3px;">We stand in the gap. Our PRN CNA Team and PRN Caregiver Team: who to welcome, thank and call this week, who they are, and what they see.</div>
+          <div class="field-note" style="font-size:13.5px;margin-top:3px;">We stand in the gap. Our PRN CNA Team and PRN Caregiver Team: who to welcome, thank and call this week, and who they are. Open shifts are in AxisCare.</div>
           <div class="offnav prn-nav" style="margin-top:12px;">
             <button class="offnav-b" id="prnt-week" onclick="PW.tab('week')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-calendar"/></svg> This week</button>
             <button class="offnav-b" id="prnt-teams" onclick="PW.tab('teams')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-users"/></svg> Our teams</button>
             <button class="offnav-b" id="prnt-oncall" onclick="PW.tab('oncall')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-phone"/></svg> On call</button>
             <button class="offnav-b" id="prnt-fsv" onclick="PW.tab('fsv')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-handshake"/></svg> Field Support Visits</button>
             <button class="offnav-b" id="prnt-recruiting" onclick="PW.tab('recruiting')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-search"/></svg> Recruiting</button>
-            <button class="offnav-b" id="prnt-see" onclick="PW.tab('see')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-steth"/></svg> What they see</button>
           </div>
         </div>
         <div id="prnWeek"></div><div id="prnTeams" class="prn-home-only"></div><div id="prnOnCall" class="prn-home-only"></div><div id="prnFsv" class="prn-home-only"></div>
         <div id="prnDash"><div class="field-note">Loading the PRN Teams…</div></div>
-        <div id="prnSee" class="prn-home-only"></div>
       </div>
       <div class="rcview" id="rcview-postings" style="display:none;">
       <!-- Postings we own. These publish to mo-care.com/careers with the structured data Google reads for free. -->
@@ -7632,7 +7630,7 @@ The HomeTogether team</pre>
 <script src="shift-flags.js?v=4"></script>
 <script src="incidents.js?v=9"></script>
 <script src="checkins-tab.js?v=10"></script><script src="first90-talk.js?v=3"></script><script src="first90-tab.js?v=7"></script><script src="orientation-proof.js?v=1"></script><script src="orient-progress.js?v=13"></script><script src="hire-strip.js?v=2"></script><script src="hire-remind.js?v=3"></script><script src="hire-shifts.js?v=1"></script><script src="gone-quiet.js?v=2"></script><script src="caregivers-glance.js?v=1"></script><script src="clients-glance.js?v=3"></script><script src="calloff-answers.js?v=2"></script><script src="hiring-fold.js?v=1"></script><script src="onboarding-availability.js?v=3"></script><script src="step1-progress.js?v=1"></script><!-- 2026-11-11 Step 1 box: forms signed until fully done --><script src="falloff.js?v=1"></script><!-- 2026-11-04: Caregivers at a glance (tiles, labeled columns), behind ops_settings.caregivers_glance_live --><!-- 2026-11-04: onboarding fall-offs, AxisCare line + Put back --><!-- 2026-11-04: Caregivers > Gone quiet --><!-- 2026-11-03: Tell them about shifts on onboarding rows --><!-- 2026-11-02: Send reminder on every Recruit & Onboard row --><!-- 2026-11-02: the hiring strip on every Recruit & Onboard tab --><!-- 2026-11-01: the Orientation tab and its stuck count --><!-- 2026-10-28: verified orientation (profile section, cleanup list, settings) -->
-<script src="prn-week.js?v=20"></script><script src="oncall-now.js?v=2"></script><script src="gap-mentor.js?v=5"></script><!-- PRN step 2 (2026-10-28): This week + on call on the PRN Teams page -->
+<script src="prn-week.js?v=21"></script><script src="oncall-now.js?v=2"></script><script src="gap-mentor.js?v=5"></script><!-- PRN step 2 (2026-10-28): This week + on call on the PRN Teams page -->
 <script src="projects.js?v=7"></script>
 <script src="match-rules.js?v=20261121"></script><!-- the one match rule; Team Builder, the Staffing sheet and the new-hire card read its driving rule (Driver Compliance, 2026-10-13) -->
 <script src="team-builder-2.js?v=10"></script>
@@ -20744,8 +20742,6 @@ async function cgdPrnMount(c){
       + (isPrn ? '<button class="fb" onclick="cgdPrnMoveOpen(\'ongoing\')">Move to ongoing…</button>' : '<button class="fb" onclick="cgdPrnMoveOpen(\'prn_team\')">Back on the PRN Team…</button>')
       /* decision 6: a PRN caregiver who earns a CNA moves to the PRN CNA Team, a deliberate recorded step */
       + (isPrn && prnTeamOf(tr) === 'caregiver' ? '<button class="fb" onclick="cgdPrnMoveOpen(\'to_cna_team\')">They earned their CNA…</button>' : '')
-      /* PRN step 5a (2026-10-29, her ask "I need to be able to see what the PRN can see"): their own page, read-only, each look recorded */
-      + (isPrn ? '<button class="fb" onclick="window.open(\'prn.html?preview=' + esc(tr.applicant_id) + '\',\'_blank\')">See what ' + esc(String(c.first || 'they').split(' ')[0]) + ' sees</button>' : '')
       + '<span class="field-note" id="cgdPrnMsg"></span></div>'
     + '<div id="cgdPrnMove" style="display:none;margin-top:10px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px;"></div>'
     + (hist.length ? '<details style="margin-top:10px;"><summary style="cursor:pointer;font-size:13px;font-weight:700;color:var(--navy);">Pay-track history (' + hist.length + ')</summary>'

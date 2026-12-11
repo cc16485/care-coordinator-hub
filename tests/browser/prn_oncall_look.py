@@ -1,5 +1,5 @@
-"""PRN on-call calendar (Samantha 2026-10-29, decisions 23, 24, 26, 27): a PRN CNA's page (prn.html) signs the On-Call
-Expectations and asks for shifts; an open shift on the Hub shows "On call now" (oncall-now.js). Offline, made-up data; every
+"""On call now (oncall-now.js on the Hub): an open shift shows who is on call. The PRN Team page half of this test went with
+the page (2026-12-11 HER WORD: everyone looks in AxisCare for open shifts). Offline, made-up data; every
 server call is answered here, nothing is sent or saved. (PORT=<static server port> python3 tests/browser/prn_oncall_look.py)"""
 import os, json
 from playwright.sync_api import sync_playwright
@@ -24,95 +24,8 @@ def view(**su):
       'hours': { 'windows': {}, 'target_hours': None, 'outside_ok': False, 'updated_at': None, 'short_notice_ok': None, 'break_until': None },
       'oncall': { 'pattern': None, 'confirmed': [], 'patterns': { 'every_weekend': 'Every weekend' }, 'words': 'On call comes in two shifts: daytime, 7am to 7pm, and overnight, 7pm to 7am the next morning.', 'signup': base } }
 R = []; ok = lambda n, c, d='': R.append(('PASS' if c else 'FAIL', n, '' if c else str(d)[:500]))
-def page(pw, qs, answer):
-    b = pw.chromium.launch(); pg = b.new_page(viewport={'width': 400, 'height': 1800}); calls = []
-    def route(r):
-        u = r.request.url
-        if '/functions/v1/prn-page' in u:
-            body = json.loads(r.request.post_data or '{}'); calls.append(body); s, j = answer(body)
-            return r.fulfill(status=s, content_type='application/json', body=json.dumps(j))
-        if 'fonts.g' in u: return r.abort()
-        return r.continue_()
-    pg.route('**/*', route); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200])); pg.on('dialog', lambda d: d.accept())
-    pg.goto(f'http://localhost:{PORT}/prn.html{qs}'); pg.wait_for_timeout(700)
-    return b, pg, calls, errs
-LINK = '?p=0f1e2d3c-4b5a-4968-8776-655443322110&e=1999999999&t=' + 'x' * 43
-with sync_playwright() as pw:
-    # not signed yet
-    V = view(signed=False, signed_before=False)
-    b, pg, calls, errs = page(pw, LINK, lambda body: (200, V) if body.get('action') == 'view' else (200, { 'ok': True, 'message': 'Thank you, Grace. You can sign up for on-call shifts now.' }))
-    t = pg.inner_text('#oncall')
-    ok('24: not signed: the expectations, word for word, a box and their name; no shifts yet', 'PRN CNA On-Call Expectations' in t and "you won't be paid for that on-call shift" in t and pg.locator('#ocAgree').count() == 1 and pg.locator('[data-ocp]').count() == 0, t)
-    pg.locator('#oncall').screenshot(path=os.environ.get('SHOT', '/tmp/prn_oncall_sign.png'))
-    ok('...all six points show', all(f'{i}. ' in t for i in range(1, 7)), t)
-    ok('...an On call link in the menu', 'On call' in pg.inner_text('nav'))
-    pg.fill('#ocName', 'Grace Hill'); pg.click('#ocSign'); pg.wait_for_timeout(150)
-    ok('...the box first: nothing is sent', not any(c.get('action') == 'oncall_sign' for c in calls) and 'Check the box' in pg.inner_text('#ocSignMsg'))
-    pg.check('#ocAgree'); pg.click('#ocSign'); pg.wait_for_timeout(200)
-    sc = [c for c in calls if c.get('action') == 'oncall_sign']
-    ok('...then their name, the box and the version go with their link', sc and sc[-1]['typed_name'] == 'Grace Hill' and sc[-1]['agree'] is True and sc[-1]['version'] == 'v1234abcd' and sc[-1].get('t'), sc)
-    b.close()
-    V = view(signed=False, signed_before=True)
-    b, pg, calls, errs = page(pw, LINK, lambda body: (200, V))
-    ok('...new words: "changed, please read and sign again"', 'The On-Call Expectations changed' in pg.inner_text('#oncall')); b.close()
-    # signed
-    V = view()
-    def ans(body):
-        if body.get('action') == 'view': return 200, V
-        return 200, { 'ok': True, 'message': 'Thank you, Grace! The office will confirm them with you. Nothing is set until they do.' }
-    b, pg, calls, errs = page(pw, LINK, ans)
-    t = pg.inner_text('#oncall')
-    ok("23: signed: today plus 4 weeks, two shifts a day; theirs, asked, taken, too soon", pg.locator('.ocrow').count() == 28 and "You're on call: Sat, Oct 31 daytime" in t and 'Waiting for' in t and 'Taken' in t and pg.locator('.slot.past').count() == 1, t[:700])
-    ok('...never another person\'s name, never pay', 'Grace' not in t.replace("You're on call", '') and '$' not in t)
-    ok('2026-10-30: a shift that isn\'t offered says "Not offered" and can\'t be tapped', 'Not\noffered' in t and pg.locator('[data-ocp="2026-11-03|overnight"]').count() == 0, t[:600])
-    ok('27: giving one back is a call to the office, 24 hours ahead', 'Call the office at least 24 hours before it starts' in t)
-    pg.click('#ocAsk'); pg.wait_for_timeout(100)
-    ok('...asking with nothing tapped: says so, sends nothing', not any(c.get('action') == 'oncall_ask' for c in calls) and 'Tap the shifts' in pg.inner_text('#ocAskMsg'))
-    pg.click('[data-ocp="2026-11-02|day"]'); pg.click('[data-ocp="2026-11-02|overnight"]'); pg.click('[data-ocp="2026-11-03|day"]'); pg.click('[data-ocp="2026-11-03|day"]')
-    ok('...tapping marks a shift; tapping again unmarks it', pg.locator('.slot.pick').count() == 2)
-    pg.click('#ocAsk'); pg.wait_for_timeout(200)
-    ac = [c for c in calls if c.get('action') == 'oncall_ask']
-    ok('...Ask sends just those shifts with their link', ac and sorted(s['date'] + s['slot'] for s in ac[-1]['slots']) == ['2026-11-02day', '2026-11-02overnight'] and ac[-1].get('t'), ac)
-    pg.click('[data-ocw="41"]'); pg.wait_for_timeout(200)
-    ok('...their own waiting ask can be taken back', any(c.get('action') == 'oncall_withdraw' and c.get('id') == 41 for c in calls))
-    ok('no page errors', not errs, errs); b.close()
-    # EVERY WEEK (2026-10-30, her "yes to all 7")
-    sl = slots()
-    sl[2] = dict(sl[2], day={ 'state': 'mine', 'weekly': True, 'can_give_back': True })
-    sl[3] = dict(sl[3], overnight={ 'state': 'asked', 'id': 41, 'weekly': True })
-    sl[16] = dict(sl[16], day={ 'state': 'taken', 'skip': True })
-    WK = [{ 'id': 3, 'word': 'Saturdays, daytime', 'slot': 'day', 'weekday': 6, 'status': 'confirmed', 'since': '2026-10-31' }, { 'id': 4, 'word': 'Sundays, overnight', 'slot': 'overnight', 'weekday': 0, 'status': 'asked', 'since': '2026-11-01' }]
-    V = view(slots=sl, weekly=WK, weekly_ready=True)
-    b, pg, calls, errs = page(pw, LINK, ans)
-    t = pg.inner_text('#oncall')
-    ok('every week: their shift and their ask say every week; the week someone else holds says so, never who', 'every week' in pg.inner_text('.ocrow:nth-of-type(3)') and 'every week' in pg.inner_text('[data-ocw="41"]') and 'Someone else' in t and 'this week' in t, t[:600])
-    ok('...the list: Saturdays (since Oct 31), Sundays waiting for the office, and how to stop one', 'Every week: Saturdays, daytime (since Oct 31); Sundays, overnight (waiting for the office).' in t and 'To stop one, call the office at least 24 hours before the next one starts' in t, t[:500])
-    h = pg.inner_text('#hours')
-    ok('...My hours (where the 60-day check-in lands): only the confirmed ones, "Still right?"', 'Your every-week on-call shifts: Saturdays, daytime (since Oct 31).' in h and 'Still right?' in h and 'Sundays' not in h, h)
-    ok('...a choice before tapping: Just this one (chosen) or Every week', pg.locator('[data-ocm="once"][aria-pressed="true"]').count() == 1 and pg.locator('[data-ocm="weekly"]').count() == 1)
-    pg.click('[data-ocp="2026-11-02|day"]'); pg.click('[data-ocm="weekly"]'); pg.click('[data-ocp="2026-11-02|overnight"]')
-    ok('...a shift tapped on Every week says every week', 'every week' in pg.inner_text('[data-ocp="2026-11-02|overnight"]') and 'every week' not in pg.inner_text('[data-ocp="2026-11-02|day"]') and pg.locator('.slot.pick.weekly').count() == 1)
-    pg.click('#ocAsk'); pg.wait_for_timeout(200)
-    ac = [c for c in calls if c.get('action') == 'oncall_ask']
-    ok('...Ask sends which ones are every week', ac and sorted((s['date'] + s['slot'] + ('W' if s.get('weekly') else '')) for s in ac[-1]['slots']) == ['2026-11-02day', '2026-11-02overnightW'], ac)
-    pg.locator('#oncall').screenshot(path=os.environ.get('SHOT2', '/tmp/prn_oncall_weekly.png'))
-    ok('no page errors (every week)', not errs, errs); b.close()
-    V = view(weekly_ready=False)
-    b, pg, calls, errs = page(pw, LINK, ans)
-    ok('...before its records are on the server: no Every week choice, one time works as before', pg.locator('[data-ocm]').count() == 0 and pg.locator('[data-ocp]').count() > 0); b.close()
-    V = view()
-    b, pg, calls, errs = page(pw, LINK, ans)
-    ok('...an older server that doesn\'t say (Hub merged first): no Every week choice either', pg.locator('[data-ocm]').count() == 0 and pg.locator('[data-ocp]').count() > 0); b.close()
-    # blocked
-    V = view(blocked=True)
-    b, pg, calls, errs = page(pw, LINK, lambda body: (200, V))
-    t = pg.inner_text('#oncall')
-    ok("25: after a miss: \"isn't open to you right now\", no shifts", "On call isn't open to you right now" in t and pg.locator('[data-ocp]').count() == 0, t); b.close()
-    # switch off: the earlier preference question, no sign-up section
-    V = view(); V['oncall'] = dict(V['oncall']); del V['oncall']['signup']
-    b, pg, calls, errs = page(pw, LINK, lambda body: (200, V))
-    ok('switch off: no On call section (the earlier question stays under My hours)', pg.locator('#oncall').count() == 0 and 'Would you like to be on call sometimes?' in pg.inner_text('#hours')); b.close()
 
+with sync_playwright() as pw:
     # 26: "On call now" on an open shift (oncall-now.js on the Hub)
     b = pw.chromium.launch(); pg = b.new_page(viewport={'width': 1300, 'height': 1000}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
     pg.route('**/*', lambda r: r.abort() if 'supabase.co/rest' in r.request.url or 'supabase.co/auth' in r.request.url else r.continue_())
