@@ -1138,7 +1138,7 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
     <div class="ftab" data-g="clients" onclick="ccGroupClick('clients')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-heart"/></svg> Client Care</div>
     <!-- 2026-11-12 (her decisions, One Work List): HomeTogether is off the menu (the business stopped 11-09); its pages still open at #htorders until the code is removed. The top menu carries no count badges except Today: the Operations Board is the one place to look. -->
     <span class="navrule"></span>
-    <div class="ftab" data-g="team" onclick="ccGroupClick('team')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-chat"/></svg> Conversations</div>
+    <!-- 2026-12-11 (her ask): Conversations (Inbox, Send a Message) moved under Operations Board; no GoHighLevel link opened it -->
     <div class="ftab" data-g="sops" onclick="ccGroupClick('sops')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-book"/></svg> SOPs</div>
     <div class="ftab" data-g="settings" id="settingsFtab" style="display:none;" onclick="switchTab('settings')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-gear"/></svg> Settings</div>
   </div>
@@ -1193,12 +1193,6 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
          keeps the two selects in step. -->
     <select id="ccViewAs" onchange="ccSetViewAs(this.value)" title="View one coordinator's book" style="font-size:12px;padding:4px 8px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--navy);font-family:inherit;max-width:160px;align-self:center"></select>
   </div>
-  <div class="fsubbar" id="fsub-team">
-    <div class="fpill" data-tab="inbox" onclick="switchTab('inbox')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-inbox"/></svg> Inbox<span class="subtab-badge red" id="commsTabBadge" style="display:none;"></span></div>
-    <div class="fpill" data-tab="comms" onclick="switchTab('comms')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-send"/></svg> Send a Message</div>
-    <!-- 2026-10-19: the AI's reading of each call and text, for checking its work (was Call Follow Ups on Today) -->
-    <!-- 2026-12-11 (her ask): AI call reader moved into My Work (Operations Board), beside My Desk and My interviews -->
-</div>
   <div class="fsubbar" id="fsub-interviews">
     <div class="fpill" data-tab="recruit" onclick="switchTab('recruit')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-search"/></svg> Recruit</div>
     <div class="fpill" data-tab="applicants" onclick="switchTab('applicants')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-users"/></svg> Applicants<span class="subtab-badge red" id="apNewBadge" style="display:none;"></span></div>
@@ -7945,7 +7939,7 @@ document.addEventListener('click', e=>{ const m=document.getElementById('moreMen
 /* ---------------- TABS ---------------- */
 /* The old "Grow" section is gone; everything it held now lives under Care
    Coordinator, nested one level deeper. Order here is the order of the pills. */
-const CC_GROUPS={today:['myweek','owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','myinterviews','callfollowups','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],team:['inbox','comms'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
+const CC_GROUPS={today:['myweek','owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','myinterviews','inbox','comms','callfollowups','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
 
 /* ---------- Third navigation level ----------
    A pill listed here is a parent rather than a page: clicking it opens its
@@ -7966,6 +7960,8 @@ const CC_SUBTABS = {
     { t:'myinterviews', l:'My interviews', i:'i-calendar' },
     /* 2026-12-11 (her ask, "make it a sub tab inside operations board"): the AI call reader lives here now, so it can be
        reached from GoHighLevel's Operations Board link (Conversations has no GoHighLevel link) */
+    /* 2026-12-11 (her ask, "move inbox and send message there too") */
+    { t:'inbox', l:'Inbox', i:'i-inbox' }, { t:'comms', l:'Send a Message', i:'i-send' },
     { t:'callfollowups', l:'AI call reader', i:'i-phone' } ],
   /* 2026-11-15 (her ask, "move this into the marketing material tab"): Videos & Photos lives inside Marketing Materials */
   /* 2026-12-11 (her "Yes, do it", simplify the Hub): one place for how we do things. How-to (the AxisCare manual's steps),
@@ -8078,9 +8074,11 @@ function ccRenderSub2(tab){
   bar.innerHTML = CC_SUBTABS[parent].filter(function(k){ if(k.t==='myinterviews') return k.t===tab || (window.MIV && MIV.allowed());
     return k.t!=='mydesk' || k.t===tab || (typeof dkAllowed==='function' && dkAllowed()); }).map(function(k){
     return '<div class="fpill2'+(k.t===tab?' active':'')+'" data-tab="'+k.t+'" onclick="switchTab(\''+k.t+'\')">'
-         + '<svg class="navi" aria-hidden="true"><use href="icons.svg#'+k.i+'"/></svg> '+k.l+'</div>';
+         + '<svg class="navi" aria-hidden="true"><use href="icons.svg#'+k.i+'"/></svg> '+k.l
+         + (k.t==='inbox'?'<span class="subtab-badge red" id="commsTabBadge" style="display:none;"></span>':'')+'</div>';
   }).join('');
   bar.classList.add('on');
+  try{ if(typeof updateCommsTabBadge==='function') updateCommsTabBadge(); }catch(e){}
 }
 function renderFeedback(){
   const el=document.getElementById('fbList'); if(!el) return;
@@ -44800,7 +44798,7 @@ function ccOpenRef(sub){
                         /* 'leads' stopped being an alias 2026-09-19: it is a
                            real top-level group now, found without help. */
                         'leads-marketing':'campaigns', 'email-results':'emailresults',
-                        communication:'team', conversations:'team', messages:'team',
+                        communication:'inbox', conversations:'inbox', messages:'inbox', team:'inbox', /* Conversations moved under Operations Board 2026-12-11 */
                         hiring:'interviews', recruit:'interviews', onboard:'interviews',
                         'recruit-onboard':'interviews', recruiting:'interviews',
                         /* Training & Compliance folded into Caregivers 2026-10-28: its old
