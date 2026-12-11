@@ -38,7 +38,7 @@ async()=>{
   ok('the Operations Board pill on the Today row stays lit', !!document.querySelector('.fpill[data-parent="myworkgrp"].active'));
   const page=()=>$('htWrap').innerText;
   ok('it opens on Your day', HT.view()==='day' && /When your shift starts/.test(page()) && /End my shift/.test($('htWrap').textContent), page().slice(0,200));
-  ok('seven sub tabs', [...document.querySelectorAll('#htPills .ht-pill')].map(b=>b.textContent).join('|')==='Your day|New families|Scheduling|Clients|Caregivers|When something goes wrong|Programs', [...document.querySelectorAll('#htPills .ht-pill')].map(b=>b.textContent));
+  ok('eight sub tabs (Reports added 2026-12-11)', [...document.querySelectorAll('#htPills .ht-pill')].map(b=>b.textContent).join('|')==='Your day|New families|Scheduling|Clients|Caregivers|When something goes wrong|Programs|Reports', [...document.querySelectorAll('#htPills .ht-pill')].map(b=>b.textContent));
   ok('the first card is open, the others are closed', document.querySelectorAll('#htCards details[open]').length===1 && document.querySelectorAll('#htCards details').length>=5);
 
   /* every sub tab draws, and every link goes somewhere real */
