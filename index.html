@@ -19864,12 +19864,12 @@ function cgdBackToList(){
   if(f) f.style.display='none'; if(l) l.style.display='block';
   cgdRenderList();
 }
-const CGD_SECTIONS=[['overview','Overview'],['profile','Caregiver profile'],['hiring','Hiring & Experience'],['compliance','Compliance'],['driving','Driving'],
+const CGD_SECTIONS=[['overview','Overview'],['profile','Caregiver profile'],['hiring','Hiring & Experience'],
   ['skills','Skills'],['work','Work'],['conversations','Conversations'],['history','History'],
   ['apphalf','Application'],['hire','Hiring']];
 /* One profile, step 2 (2026-10-12): the tabs, in the same names and order as the applicant page. Each tab shows the
    sections that used to be their own buttons; a section name still works, and opens the tab that holds it. */
-const CGD_TABS=[['overview',['overview']],['interview',['apphalf','hiring']],['hiring',['hire']],['checks',['compliance']],['driving',['driving']],['family',['profile']],
+const CGD_TABS=[['overview',['overview']],['interview',['apphalf','hiring']],['hiring',['hire']],['family',['profile']],
   ['work',['skills','work']],['messages',['conversations']],['history',['history']]];
 function cgdSection(name){
   let tab=CGD_TABS.find(t=>t[0]===name)||CGD_TABS.find(t=>t[1].includes(name))||CGD_TABS[0];
@@ -19878,7 +19878,6 @@ function cgdSection(name){
   CGD_SECTIONS.forEach(([k])=>{ const el=document.getElementById('cgdSec-'+k); if(el) el.style.display=(tab[1].includes(k)?'block':'none'); });
   CGD_TABS.forEach(([k])=>{ const b=document.getElementById('cgdSecBtn-'+k); if(b){ b.classList.toggle('active',k===tab[0]); b.setAttribute('aria-selected',String(k===tab[0])); } });
   if(tab[0]==='history') cgdHistoryMount();
-  if(tab[0]==='driving'&&window.DRV&&DRV.shown) setTimeout(()=>DRV.shown(),0);   /* 2026-11-21: the license and insurance pictures load only when the tab is open */
 }
 /* One profile, step 2 piece 2 (2026-10-12): a hired caregiver's page carries their application and hiring. The
    application is the one connected by id: the applicant they were opened from, or the hiring history's own link. */
@@ -20119,9 +20118,8 @@ function cgdRefsSummary(g){
   if(!refs||!refs.length) return '';
   const n={}; refs.forEach(r=>{ const s=r.status||'Pending'; n[s]=(n[s]||0)+1; });
   const words=['Positive','Conditional','Negative','Pending'].filter(s=>n[s]).map(s=>n[s]+' '+s).join(' · ');
-  return escapeHtmlComms(words)+' · <a class="linklike" style="cursor:pointer" onclick="cgdGoRefs()">View</a>';
+  return escapeHtmlComms(words);   /* 2026-12-11: the Checks tab went (checks live in AxisCare); references stay on the applicant file */
 }
-function cgdGoRefs(){ cgdSection('compliance'); const el=document.getElementById('cgdRefsCard'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
 async function cgdOpenProfile(axid, tab){
   const full=document.getElementById('cgdFull'), list=document.getElementById('cgdListView');
   if(!full||!list) return;
@@ -20187,7 +20185,7 @@ async function cgdOpenProfile(axid, tab){
       +kv('GHL communications', '<span id="cgdGhlLink">resolving…</span>')
       +'</div>'
       +'<div class="field-note" style="margin-top:6px;">Assigned hours · current clients · last worked · attendance arrive with Performance &amp; Work (Phase 2).</div>')
-    +card('Anything in the way of scheduling?','<div id="cgdProfGate"></div><div id="cgdDrvGate"></div><div id="cgdReady"><div class="field-note">Checking…</div></div>')
+    +card('Anything in the way of scheduling?','<div id="cgdProfGate"></div><div id="cgdReady"><div class="field-note">Checking…</div></div>')
     +'</div>'
 
     /* Caregiver profile (2a, 2026-10-01; Samantha: "can their profile link be linked in the employees profile so we
@@ -20206,19 +20204,8 @@ async function cgdOpenProfile(axid, tab){
       '<div id="cgdStep1"><div class="field-note">Loading…</div></div>', 'cgdStep1Card')
     +'</div>'
 
-    +'<div id="cgdSec-compliance" style="display:none;">'
-    +card('Pre-Hire Background Checks <span class="field-note" style="font-weight:400;">screenings completed before hire, with the document on file (for audits)</span>', '<div id="cgdPreHireBody">'+cgdPreHireHtml(g)+'</div>', 'cgdPreHireCard')
-    +card('References <span class="field-note" style="font-weight:400;">checked before hire, with the PDF of what each one said</span>', '<div id="cgdRefsBody">'+cgdRefsHtml(g)+'</div>', 'cgdRefsCard')
-    +card('Compliance & Training <span class="field-note" style="font-weight:400;">(ongoing and annual)</span>', cgdComplianceHtml(c,g), 'cgdComplCard')
-    +(window.DT?card('Drug tests <span class="field-note" style="font-weight:400;">only when our policy calls for one; owners record</span>', '<div id="cgdDt"></div>', 'cgdDtCard'):'')   /* 2026-10-13 drug-tests.js (her ruling) */
-    +(window.HEPB?card('Hepatitis B <span class="field-note" style="font-weight:400;">the vaccine offer (OSHA): offered, accepted, declined or complete</span>', '<div id="cgdHepb"></div>', 'cgdHepbCard'):'')   /* 2026-10-13 hepb-card.js */
-    +'</div>'
-
-    /* 2026-11-21 (Samantha): Driving is its own tab: Approved Driver or NOT A DRIVER, the pre-hire license and insurance on the page */
-    +'<div id="cgdSec-driving" style="display:none;">'
-    +(window.DRV?card('Driving <span class="field-note" style="font-weight:400;">whether they may drive clients, with their license, insurance and every change</span>', '<div id="cgdDrv"></div>', 'cgdDrvCard'):card('Driving','<div class="field-note">The driving card did not load. Refresh the page.</div>'))
-    +'</div>'
-
+    /* 2026-12-11 (Samantha, step 6 of moving Driving + Training into AxisCare): the Training & checks and Driving tabs went.
+       Driver's license, car insurance, Hepatitis B and Agency Orientation are AxisCare certifications on their Compliance tab. */
     +'<div id="cgdSec-skills" style="display:none;">'
     +card('What we know <span class="field-note" style="font-weight:400;">(evidence-backed: every line here can answer "why do we know this?")</span>',
       '<div id="cgdKnow"><div class="field-note">Loading the evidence-backed knowledge…</div></div>')
@@ -20264,9 +20251,6 @@ async function cgdOpenProfile(axid, tab){
   try{ cgdKindMount(c); }catch(_){}
   try{ cgdCoachMount(c); }catch(_){}
   cgdEvvFormsMount(c);
-  try{ if(window.DRV) DRV.mountCaregiver(c, g); }catch(_){}   /* 2026-10-13 Driver Compliance card + Overview line */
-  try{ if(window.DT) DT.mount(document.getElementById('cgdDt'), g ? { caregiver_id:g.id, offer_id:g.offer_id, candidate_id:g.candidate_id, name:((g.first||'')+' '+(g.last||'')).trim() } : {}); }catch(_){}   /* 2026-10-13 Drug tests */
-  try{ if(window.HEPB) HEPB.mountCaregiver(c, g); }catch(_){}   /* 2026-10-13 Hepatitis B card */
   const hint=(CGD_APP_HINT&&CGD_APP_HINT.axid===String(c.id))?CGD_APP_HINT.id:keepApp;
   { const hb=document.getElementById('cgdSecBtn-hiring'); if(hb&&!hint) hb.style.display='none'; }
   cgdSection(tab||keepTab||'overview');
