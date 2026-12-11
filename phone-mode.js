@@ -31,12 +31,11 @@
      whole hub - and make it mobile friendly, he works from his phone 90% of the time"). index.html?m=hr is this same
      phone mode showing ONLY the HR section (hr.js, unchanged rules, the same sign-in), laid out for a phone. A phone
      that opens an HR link (#hr, #hr/formal, the link in Zach's alerts) is sent there; a computer keeps the Hub's HR page. */
-  var HRM = /[?&]m=hr(&|$)/.test(location.search);
+  var HRM = false;   /* 2026-12-11: the HR desk is gone with the HR section; ?m=hr opens the normal phone Hub */
+  if (/[?&]m=hr(&|$)/.test(location.search)) { try { location.replace('index.html?m=1'); } catch (e) {} }
   var ON = HRM || /[?&]m=1(&|$)/.test(location.search);
   window.CC_PHONE = ON; window.CC_PHONE_HR = HRM;
   if (!ON) {
-    try { if (/^#hr(\/|$)/i.test(location.hash) && window.matchMedia && window.matchMedia('(max-width: 760px)').matches) location.replace('index.html?m=hr' + location.hash); }
-    catch (e) { /* the Hub's own HR page opens instead */ }
     return;
   }
   document.documentElement.classList.add('ccphone');

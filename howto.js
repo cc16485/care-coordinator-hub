@@ -196,7 +196,7 @@
           'Other courses are optional. Send the ones that fit the client they will care for, from ' + go('trainhub', 'Caregivers: Training Platform') + '.' ],
         done: 'Orientation is finished and shows on their record.' },
       { t: 'A concern about a caregiver', when: 'Lateness, a complaint, something a client said.', steps: [
-          'Open ' + go('hr', 'HR') + ' and press ' + b('+ New coaching talk') + '. Write what happened and what you agreed.',
+          'Write it as a Caregiver Coaching note on their AxisCare profile (Notes), starting with CAREGIVER COACHING. Write what happened and what you agreed.',
           'A write-up needs an owner\'s approval. You write it; an owner approves it.',
           'Hurt at work: press ' + b('+ New work injury report') + ' the same day.' ],
         done: 'It is written down and the caregiver knows where they stand.' },

@@ -24,7 +24,7 @@ async()=>{
   ok('the old Training & Compliance tab row is gone', !document.getElementById('fsub-caregivers'));
   const where=()=>({ tab:activeTab, group:(document.querySelector('.fbar .ftab.active')||{}).innerText, sub:(document.querySelector('.fsubbar.on')||{}).id,
     shown:!!document.getElementById('tab-'+activeTab) && getComputedStyle(document.getElementById('tab-'+activeTab)).display!=='none' });
-  for (const [h, want] of [['cgcompliance','cgcompliance'],['cgtraining','cgtraining'],['trainhub','trainhub'],['training','cgtraining'],['compliance','cgcompliance'],['training-compliance','cgtraining'],['caregivers','cgdir'],['performance','hr'],['hr','hr'],['hr/coaching','hr']]) {
+  for (const [h, want] of [['cgcompliance','cgcompliance'],['cgtraining','cgtraining'],['trainhub','trainhub'],['training','cgtraining'],['compliance','cgcompliance'],['training-compliance','cgtraining'],['caregivers','cgdir'],['performance','cgdir'],['hr','cgdir'],['hr/coaching','cgdir']]) {
     try{ localStorage.removeItem('cch_last_cgdir'); }catch(e){}   /* a section opens on its last-used tab; start fresh */
     location.hash='#'+h; await sleep(250); const w=where();
     ok('#'+h+' opens '+want+' under Caregivers', w.tab===want && /Caregivers/.test(w.group||'') && w.sub==='fsub-cgdir' && w.shown, w);
