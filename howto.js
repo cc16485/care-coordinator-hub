@@ -45,7 +45,7 @@
           'Read the handoff from the last shift at the top and tap ' + b('Got it') + '.',
           'Check ' + ax('open shifts') + ' for the next two days. Those come first.',
           'Work the lanes in this order: ' + b('Care today') + ', then ' + b('Waiting on us') + ', then ' + b('Batches') + '.',
-          'Open ' + go('callfollowups', 'Conversations: AI call reader') + ' and ' + go('inbox', 'Inbox') + ' for anything that came in overnight.' ],
+          'Open ' + go('callfollowups', 'Operations Board: AI call reader') + ' and ' + go('inbox', 'Inbox') + ' for anything that came in overnight.' ],
         done: 'Nothing is left in Care today, and everyone in Waiting on us has heard from us or has a day we will call.' },
       { t: 'Working a card', when: 'Every card on the board.', steps: [
           'Each card has one button that says what to do: ' + b('Call back') + ', ' + b('Confirm times') + ', ' + b('Read the note') + ', ' + b('Countersign') + ', ' + b('Fix the send') + ' and so on. Press it and do that one thing.',

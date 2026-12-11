@@ -30,7 +30,7 @@ function make(settings, rows, err) {
 }
 (async () => {
   // ── the tab wiring in index.html ──
-  ck('Call Follow Ups is its own tab on Today (2026-10-14): pill, panel, rendered into #cfuWrap; no longer inside My Work', html.includes(`data-tab="callfollowups" onclick="switchTab('callfollowups')"`) && html.includes('<section class="tabpanel" id="tab-callfollowups"><div id="cfuWrap"></div></section>') && html.includes("if(activeTab==='callfollowups' && window.CPR) CPR.render(document.getElementById('cfuWrap'));") && !/t\.push\(\['callpractice'/.test(html));
+  ck('AI call reader is a sub-tab of My Work / Operations Board (2026-12-11): listed in myworkgrp, panel, rendered into #cfuWrap', html.includes("{ t:'callfollowups', l:'AI call reader', i:'i-phone' }") && html.includes('<section class="tabpanel" id="tab-callfollowups"><div id="cfuWrap"></div></section>') && html.includes("if(activeTab==='callfollowups' && window.CPR) CPR.render(document.getElementById('cfuWrap'));") && !/t\.push\(\['callpractice'/.test(html));
   ck('the tab draws through CPR.render and nothing else', /if\(MYWORK_TAB==='callpractice'\)\{ wrap\.innerHTML=''; if\(window\.CPR\) CPR\.render\(wrap\); return; \}/.test(html));
   ck('the page loads call-practice.js (v9, after call-lead.js) after desk.js', html.indexOf('<script src="call-practice.js?v=9"></script>') > html.indexOf('<script src="desk.js?v=') && html.indexOf('<script src="call-lead.js?v=2">') > 0 && html.indexOf('<script src="call-lead.js?v=2">') < html.indexOf('<script src="call-practice.js?v=9">'))
   let { ctx } = make({ call_tasks_practice: false }, ROWS);
