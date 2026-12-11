@@ -1197,7 +1197,6 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
     <div class="fpill" data-tab="inbox" onclick="switchTab('inbox')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-inbox"/></svg> Inbox<span class="subtab-badge red" id="commsTabBadge" style="display:none;"></span></div>
     <div class="fpill" data-tab="comms" onclick="switchTab('comms')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-send"/></svg> Send a Message</div>
     <!-- 2026-10-19: the AI's reading of each call and text, for checking its work (was Call Follow Ups on Today) -->
-    <div class="fpill" data-tab="callfollowups" onclick="switchTab('callfollowups')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-phone"/></svg> AI call reader</div>
 </div>
   <div class="fsubbar" id="fsub-interviews">
     <div class="fpill" data-tab="recruit" onclick="switchTab('recruit')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-search"/></svg> Recruit</div>
@@ -1602,7 +1601,6 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
          The team's handoff board, moved in from the Team Hub. standup-board.js draws it.
          Internal only: nothing on this board texts or emails anyone. -->
     <section class="tabpanel" id="tab-standup"><div id="suWrap"></div></section>
-    <section class="tabpanel" id="tab-callfollowups"><div id="cfuWrap"></div></section>
 
     <!-- ===================== TAB: MY DESK (Today, 2026-10-06) =====================
          Each person's own paper planner (desk.js). Private: the database lets only the person, and owners read-only, see it.
@@ -7945,7 +7943,7 @@ document.addEventListener('click', e=>{ const m=document.getElementById('moreMen
 /* ---------------- TABS ---------------- */
 /* The old "Grow" section is gone; everything it held now lives under Care
    Coordinator, nested one level deeper. Order here is the order of the pills. */
-const CC_GROUPS={today:['myweek','owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','myinterviews','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],team:['inbox','comms','callfollowups'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
+const CC_GROUPS={today:['myweek','owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','myinterviews','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],team:['inbox','comms'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
 
 /* ---------- Third navigation level ----------
    A pill listed here is a parent rather than a page: clicking it opens its
@@ -8516,7 +8514,7 @@ const CC_RETIRED_TABS={ /* 2026-12-11 (her "Yes, start", simplify the Hub): thes
      Campaigns: GoHighLevel sends the partner emails. Background Checks, Training Platform: AxisCare holds checks and training.
      Schedule planner, Open shifts, How scheduling works: AxisCare holds scheduling. Family Circles stays (2026-12-11 her word: it checks texts-ok and the AxisCare login email).
      Team Meetings: last used in the fall. Calendar: My interviews. Client Goals: inside Owner Overview. */
-  campaigns:'referrers', cgcompliance:'cgdir', trainhub:'cgdir', teambuilder:'mywork', coverage:'mywork', schedguide:'howto',
+  campaigns:'referrers', callfollowups:'inbox', /* 2026-12-11: AI call reader gone; Ask Cara reads every call */ cgcompliance:'cgdir', trainhub:'cgdir', teambuilder:'mywork', coverage:'mywork', schedguide:'howto',
   teammeetings:'mywork', calendar:'myinterviews', clientgoals:'owneroverview', playbook:'sops',
   hr:'cgdir', /* 2026-12-11 (her word, "remove it all"): the HR / Performance section is gone; old links open Caregivers */ first90:'cgbackground', cgorient:'orientprog', /* 2026-12-11 (her word, simplify the Hub): First 90 is gone (old links open Onboarding); the hidden Orientations page is gone (old links open Orientation) */ carematch:'clientcheckins', htorders:'referrers', htsupport:'referrers', htlocal:'referrers', /* 2026-12-11 (her word, simplify the Hub): Care Match and the HomeTogether pages are gone; old links land on Clients > Check-ins or Referral Sources. Their records stay in the database. */ supervisory:'cgdir', cgcheckins:'cgdir', /* 2026-12-06 (her word): caregiver check-ins live in AxisCare now; the tab is gone and old links land on Caregivers */ cgtraining:'cgdir', /* 2026-12-06 (her word): the Orientation & Training tab is gone; old links land on Caregivers */ /* 2026-11-14 (her word): supervisory visits are no longer required; the tab is gone and old links land on Caregivers */ leads:'leadsstarts', assessments:'leadsstarts', clients:'clientsboard',
   /* R4 (2026-09-29): the older Client Care lists are gone; their jobs live in the profile, the Clients board and
@@ -11303,15 +11301,12 @@ function renderTodayStrip(){
   const ov=todayOvernight(), nOv=ov.ops.length+ov.leads.length;
   const names=[...ov.ops.map(i=>first(i.about||i.title)), ...ov.leads.map(l=>first(l.first_name||l.name))].filter(Boolean);
   const t1=tile('Since you left', nOv?nOv+' came in':'Nothing new', nOv?names.slice(0,3).join(', ')+(names.length>3?'…':''):'Quiet since '+heroAfterHoursStart().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Chicago'}), 'tsToggle()');
-  /* 2 · coverage */
-  const cov=(DATA.coverage_cases||[]).filter(c=>c.status==='open'&&String(c.kind)!=='interest')
-    .sort((a,b)=>String((a.shift_date||'')+(a.shift_time||'')).localeCompare(String((b.shift_date||'')+(b.shift_time||''))));
-  const t2=tile('Coverage', cov.length?cov.length+' open case'+(cov.length===1?'':'s'):'No open cases', cov.length?(cov[0].client||'a client')+', '+(cov[0].shift_date?new Date(cov[0].shift_date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):'')+(cov[0].shift_time?' '+String(cov[0].shift_time).split('-')[0]:''):'Every case is settled', "switchTab('coverage')", cov.length>0);
+  /* 2 · coverage: removed 2026-12-11 (her "remove all you suggest"): shifts are filled in AxisCare, not Hub coverage cases */
   /* 3 · today in AxisCare */
   const d=(TB_CACHE && Date.now()-TB_AT<5*60000)?TB_CACHE:null; if(!d) tsShifts();
-  const t3=!d?tile('Today in AxisCare','Checking…','',"schedGo('coverage')")
-    : d.error?tile('Today in AxisCare','Not answering','AxisCare did not answer just now',"schedGo('coverage')",true)
-    : tile('Today in AxisCare', (d.total||0)+' visits', (d.open||[]).length?(d.open.length+' open shift'+(d.open.length===1?'':'s')+': '+first(d.open[0].client)+', '+(d.open[0].time||'')):'Every visit has a caregiver', (d.open||[]).length?"switchTab('coverage')":"schedGo('coverage')", (d.open||[]).length>0);
+  const t3=!d?tile('Today in AxisCare','Checking…','','')
+    : d.error?tile('Today in AxisCare','Not answering','AxisCare did not answer just now','',true)
+    : tile('Today in AxisCare', (d.total||0)+' visits', (d.open||[]).length?(d.open.length+' open shift'+(d.open.length===1?'':'s')+': '+first(d.open[0].client)+', '+(d.open[0].time||'')):'Every visit has a caregiver', '', (d.open||[]).length>0);
   /* 4 · booked today */
   let iv=null, as=0;
   try{ if(BT_IV && !BT_IV.error) iv=btInterviewsOn(btChiToday(), BT_IV.bookings, BT_IV.applicants, btAfternoonRule(DATA.ops_settings)).length; }catch(e){}
@@ -11336,7 +11331,7 @@ function renderTodayStrip(){
   }
   /* Calmer My Work: one line, and a yellow note only when the Hub could not read something */
   if(window.CMW&&CMW.on()){ box.innerHTML=CMW.lineHtml({ since:nOv, cov:cov.length, axisErr:!!(d&&d.error), ivErr:!!(BT_IV&&BT_IV.error) })+panel; return; }
-  box.innerHTML=(window.MWTidy&&MWTidy.on()?MWTidy.stripHtml(parts):'<div class="ts-strip">'+t1+t2+t3+t4+t5+'</div>')+panel;
+  box.innerHTML=(window.MWTidy&&MWTidy.on()?MWTidy.stripHtml(parts):'<div class="ts-strip">'+t1+t3+t4+t5+'</div>')+panel;
 }
 
 async function heroLoadShifts(){
