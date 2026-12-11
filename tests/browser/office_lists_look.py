@@ -35,42 +35,29 @@ async()=>{
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   OFL.render(); await wait(50);
   const card=id=>document.querySelector('.ofl-c[data-list="'+id+'"]'), txt=id=>(card(id)||{}).textContent||'';
-  ok('three cards: drivers, badges, write-ups', ['drivers','badges','writeups'].every(card));
-  ok('drivers: only people not complete, placeholder left out, one plain next step, full list on hover', /Dana D\.\s*Office: check license/.test(txt('drivers')) && card('drivers').querySelector('[title*="insurance expired 11/15/26"]') && /Fay N\.\s*Not set up: ask if they drive/.test(txt('drivers')) && !/Eli|Canceled/.test(txt('drivers')), txt('drivers'));
-  const drvNames=[...card('drivers').querySelectorAll('.ofl-i b')].map(b=>b.textContent);
-  ok('drivers: expired first, then expiring soon, then A to Z', drvNames[0]==='Hal E.' && drvNames[1]==='Ivy S.', drvNames);
-  ok('expired insurance says so with the date and the ask', /Hal E\.\s*Insurance expired [A-Z][a-z]{2} \d+\. Ask them for the new one\./.test(txt('drivers')), txt('drivers'));
-  ok('license expiring in 10 days says so, then the next step', /Ivy S\.\s*License expires [A-Z][a-z]{2} \d+ \(10 days\)\. Office: check/.test(txt('drivers')), txt('drivers'));
+  /* 2026-12-11 (her "Yes, cut them"): Driver license and insurance + Write-ups to do left the board; Badges stays */
+  ok('one built card: badges (drivers and write-ups are gone)', card('badges') && !card('drivers') && !card('writeups'), [...document.querySelectorAll('.ofl-c')].map(c=>c.dataset.list));
   ok('badges: same list as Onboarding, oldest first, mailed lately shown', /Ava M\.[\s\S]*Ben S\./.test(txt('badges')) && /Checked lately: Cy T\./.test(txt('badges')), txt('badges'));
-  ok('write-ups: start date not set says nothing counts yet', /start date is not set/.test(txt('writeups')), txt('writeups'));
   ok('no New list button for a coordinator', !/\+ New list/.test(document.getElementById('oflWrap').textContent));
   /* badge check = Mailed, the existing save */
   card('badges').querySelector('input[type=checkbox]').click(); await wait(30);
   ok('checking a badge records Mailed through the badge record', MAILED[0]==='o1' && !/Ava M\.\s*Added/.test(txt('badges')), [MAILED, txt('badges')]);
-  /* driver check: saved with name + time, moves to Checked lately, Undo brings it back */
-  [...card('drivers').querySelectorAll('.ofl-i')].find(r=>/Dana/.test(r.textContent)).querySelector('input').click(); await wait(30);
-  const mk=DATA.ops_settings.office_lists.marks['drivers|11'];
-  ok('driver check saves who and when and what was missing', mk && mk.by==='Krystal' && /^insurance expired 11\/15\/26/.test(mk.sig), mk);
-  ok('checked driver moves to Checked lately', /Checked lately: Dana D\. \(Krystal/.test(txt('drivers')), txt('drivers'));
-  /* the server later says something new is missing: back on the list */
-  DRV._call=async()=>({ok:true,data:{rows:[{name:'Dana Driver',axiscare_id:'11',status:'pending',done:false,left:['license expired 1/2/27']}]}});
-  await OFL.refresh(); await wait(30);
-  ok('a new missing item brings the driver back unchecked', card('drivers').querySelector('[title*="license expired"]') && !/Checked lately: Dana/.test(txt('drivers')), txt('drivers'));
   /* hand item */
-  OFL.addOpen('writeups'); const inp=document.getElementById('oflAddIn'); inp.value='Talk to Gina about Friday'; await OFL.add('writeups', inp); await wait(20);
-  ok('anyone can add a hand item; it shows with who added it', /Talk to Gina about Friday/.test(txt('writeups')) && /Added by Krystal/.test(txt('writeups')), txt('writeups'));
+  OFL.addOpen('badges'); const inp=document.getElementById('oflAddIn'); inp.value='Talk to Gina about Friday'; await OFL.add('badges', inp); await wait(20);
+  ok('anyone can add a hand item; it shows with who added it', /Talk to Gina about Friday/.test(txt('badges')) && /Added by Krystal/.test(txt('badges')), txt('badges'));
   /* failed save is never silent */
-  SAVE_FAIL=true; card('writeups').querySelector('input[type=checkbox]').click(); await wait(20);
-  ok('a failed save says so and the item stays open', /Not saved: network down/.test(document.getElementById('oflWrap').textContent) && /Talk to Gina about Friday/.test(card('writeups').querySelector('.ofl-i').textContent), document.getElementById('oflWrap').textContent);
+  const gina=()=>[...card('badges').querySelectorAll('.ofl-i')].find(r=>/Talk to Gina/.test(r.textContent));
+  SAVE_FAIL=true; gina().querySelector('input[type=checkbox]').click(); await wait(20);
+  ok('a failed save says so and the item stays open', /Not saved: network down/.test(document.getElementById('oflWrap').textContent) && !!gina(), document.getElementById('oflWrap').textContent);
   SAVE_FAIL=false;
-  card('writeups').querySelector('input[type=checkbox]').click(); await wait(20);
-  ok('checked hand item goes to Checked lately', /Checked lately: Talk to Gina/.test(txt('writeups')), txt('writeups'));
-  [...card('writeups').querySelectorAll('.ofl-done .ofl-a')].find(b=>b.textContent==='Undo').click(); await wait(20);
-  ok('Undo puts it back', /Talk to Gina/.test(card('writeups').querySelector('.ofl-i').textContent));
+  gina().querySelector('input[type=checkbox]').click(); await wait(20);
+  ok('checked hand item goes to Checked lately', /Checked lately: Talk to Gina/.test(txt('badges')), txt('badges'));
+  [...card('badges').querySelectorAll('.ofl-done .ofl-a')].find(b=>b.textContent==='Undo').click(); await wait(20);
+  ok('Undo puts it back', !!gina());
   /* owner: new list */
   ME.shift='manager'; OFL.draw(); ok('owners see + New list', /\+ New list/.test(document.getElementById('oflWrap').textContent));
   await OFL.newList(); await wait(20);
-  ok('a new list shows as a fourth card for everyone', /Holiday cards to send/.test(document.getElementById('oflWrap').textContent) && document.querySelectorAll('.ofl-c').length===4);
+  ok('a new list shows as a second card for everyone', /Holiday cards to send/.test(document.getElementById('oflWrap').textContent) && document.querySelectorAll('.ofl-c').length===2);
   /* write-up rules */
   const D0='2026-11-01', ev=(i,t,d,x)=>Object.assign({id:'e'+i,caregiver:'Gina Late',type:t,shift_date:d,shift_time:'10:00'},x||{});
   const s=OFL._steps([ev(1,'tardy','2026-10-20',{minutes_late:20}),ev(2,'tardy','2026-11-02',{minutes_late:5}),ev(3,'tardy','2026-11-03',{minutes_late:9}),ev(4,'tardy','2026-11-05',{minutes_late:12}),ev(5,'tardy','2026-11-07',{minutes_late:8})],D0);
@@ -80,8 +67,6 @@ async()=>{
   const s3=OFL._steps([ev(1,'callin','2026-11-10',{notice_hours:2}),ev(2,'ncns','2026-11-11'),ev(3,'callin','2026-11-13',{shift_time:'08:00',notice_hours:14,reported_at:'2026-11-12T23:30:00Z'})],D0);
   ok('short notice, no call no show, and after 5 PM the day before a 7-9 AM shift are each a step', s3.length===3, s3.map(x=>x.why));
   ok('no start date: nothing counts', OFL._steps([ev(1,'ncns','2026-11-11')],'').length===0);
-  SETTINGS.attendance.standard_start='2026-11-01'; OFL.state.start=undefined; OFL.draw(); await wait(30); DATA.attendance_events=[ev(9,'ncns',new Date().toISOString().slice(0,10),{axiscare_caregiver_id:'77'})]; OFL.draw();
-  ok('write-up row links to the caregiver in AxisCare', /No call, no show/.test(txt('writeups')) && card('writeups').querySelector('a[href*="caregivers-profile.php&id=77"]'), txt('writeups'));
   return R;
 }"""
 PAGE = '<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:-apple-system,sans-serif;padding:16px;background:#F7F4EE}.ckd-go{background:#0D365F;color:#fff;border:0;border-radius:6px;padding:3px 10px}</style></head><body><div id="oflWrap"></div></body></html>'
