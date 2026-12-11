@@ -29,13 +29,16 @@ async()=>{
   try{ localStorage.removeItem('cch_howto_view'); }catch(e){}
 
   as('krystal@mo-care.com','Krystal Land');
+  /* 2026-12-11 (her "Yes, do it"): How-to moved off My Work's row into "How we do it" with Procedures and Coordinator Training */
   switchTab('mywork'); await sleep(200);
   const row=()=>[...document.querySelectorAll('#fsub2 .fpill2')].map(p=>p.textContent.trim());
-  ok('the Operations Board row has a How-to pill for a coordinator', row().includes('How-to'), row());
-  ok('the first pill on the row is still the board itself', (0,eval)('CC_SUBTABS.myworkgrp[0].t')==='mywork');
-  document.querySelector('#fsub2 [data-tab="howto"]').click(); await sleep(200);
-  ok('the pill opens the How-to page', (0,eval)('activeTab')==='howto' && $('tab-howto').classList.contains('active'), (0,eval)('activeTab'));
-  ok('the Operations Board pill on the Today row stays lit', !!document.querySelector('.fpill[data-parent="myworkgrp"].active'));
+  ok('My Work\'s row no longer carries How-to or Coordinator Training', !row().includes('How-to') && !row().includes('Coordinator Training'), row());
+  ok('the first pill on the My Work row is still the board itself', (0,eval)('CC_SUBTABS.myworkgrp[0].t')==='mywork');
+  ok('How we do it holds How-to, Procedures and Coordinator Training, in that order', (0,eval)('CC_SUBTABS.howgrp.map(k=>k.l).join("|")')==='How-to|Procedures|Coordinator Training');
+  ccParentClick('howgrp'); await sleep(200);
+  ok('the How we do it pill opens the How-to page first', (0,eval)('activeTab')==='howto' && $('tab-howto').classList.contains('active'), (0,eval)('activeTab'));
+  ok('the How we do it pill stays lit', !!document.querySelector('.fpill[data-parent="howgrp"].active'));
+  ok('its row shows the three pills', row().join('|')==='How-to|Procedures|Coordinator Training', row());
   const page=()=>$('htWrap').innerText;
   ok('it opens on Your day', HT.view()==='day' && /When your shift starts/.test(page()) && /End my shift/.test($('htWrap').textContent), page().slice(0,200));
   ok('eight sub tabs (Reports added 2026-12-11)', [...document.querySelectorAll('#htPills .ht-pill')].map(b=>b.textContent).join('|')==='Your day|New families|Scheduling|Clients|Caregivers|When something goes wrong|Programs|Reports', [...document.querySelectorAll('#htPills .ht-pill')].map(b=>b.textContent));

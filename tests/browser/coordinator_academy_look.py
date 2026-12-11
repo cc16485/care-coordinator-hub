@@ -44,9 +44,10 @@ async()=>{
 
   /* Mary, a new coordinator with no plan yet */
   as('mary@mo-care.com','Mary Test');
-  switchTab('mywork'); await sleep(150);
+  switchTab('howto'); await sleep(150);
   const row=()=>[...document.querySelectorAll('#fsub2 .fpill2')].map(p=>p.textContent.trim());
-  ok('the Coordinator Training pill is still beside How-to', row().indexOf('Coordinator Training')===row().indexOf('How-to')+1, row());
+  /* 2026-12-11: How-to, Procedures and Coordinator Training are one row under How we do it */
+  ok('the Coordinator Training pill is on the How we do it row, after Procedures', row().indexOf('Coordinator Training')===row().indexOf('Procedures')+1 && row()[0]==='How-to', row());
   document.querySelector('#fsub2 [data-tab="cctraining"]').click(); await sleep(400);
   ok('the pill opens the Academy inside the Coordinator Training page', (0,eval)('activeTab')==='cctraining' && !!document.querySelector('#tab-cctraining #acad .mast') && /Coordinator Academy/.test(txt()));
   ok('six tabs for a trainee, Trainer view hidden', [...document.querySelectorAll('#ac-tabs a')].filter(a=>!a.hidden).map(a=>a.textContent).join('|')==='4-week plan|Lessons and drills|Practice calls|Ask the coach|Skills|Quick card');

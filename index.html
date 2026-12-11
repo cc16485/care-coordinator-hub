@@ -1260,7 +1260,8 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
          "they don't stay in the tab and subtab structure"): all three open INSIDE the Hub, so this row and the header
          never change; Client Folders is a procedure under Assessment and start of care. Who Handles What is a
          settings grid, so it opens from Settings (Right person first) and #routing; GUIDE opens from Payors & Programs. -->
-    <div class="fpill" data-tab="sops" onclick="switchTab('sops')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-compass"/></svg> Procedures</div>
+    <!-- 2026-12-11 (her "Yes, do it"): How-to, Procedures and Coordinator Training are one pill, How we do it (howgrp) -->
+    <div class="fpill" data-parent="howgrp" onclick="ccParentClick('howgrp')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-compass"/></svg> How we do it</div>
     <div class="fpill" data-tab="sopref" onclick="switchTab('sopref')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-shield"/></svg> Payors &amp; Programs</div>
     <!-- 2026-10-17 (her "I dont think we need the scripts tab"): Scripts (#playbook) is off the SOPs row; its tab and content
          stay in place, reachable at #playbook, nothing deleted. -->
@@ -7944,7 +7945,7 @@ document.addEventListener('click', e=>{ const m=document.getElementById('moreMen
 /* ---------------- TABS ---------------- */
 /* The old "Grow" section is gone; everything it held now lives under Care
    Coordinator, nested one level deeper. Order here is the order of the pills. */
-const CC_GROUPS={today:['myweek','owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','howto','cctraining','myinterviews','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],team:['inbox','comms','callfollowups'],htorders:['htorders','htsupport','htlocal'],sops:['sops','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
+const CC_GROUPS={today:['myweek','owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','myinterviews','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],team:['inbox','comms','callfollowups'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
 
 /* ---------- Third navigation level ----------
    A pill listed here is a parent rather than a page: clicking it opens its
@@ -7959,14 +7960,14 @@ const CC_SUBTABS = {
   /* 2026-10-19: To talk about retired (a flag is a chip on its card; Team Meetings' Prepare a meeting lists every flag) */
   myworkgrp:[ { t:'mywork', l:'My Work', i:'i-clipboard' }, { t:'mydesk', l:'My Desk', i:'i-desk' },
     /* 2026-12-11 (her "Yes, start"): Client Goals moved into Owner Overview (client-goals.js draws it there) */
-    /* 2026-11-13 (her ask): the care coordinators' How-to, one pill with its own sub tabs inside (howto.js) */
-    { t:'howto', l:'How-to', i:'i-book' },
-    /* 2026-11-14 (her ask): Coordinator Training. Since 2026-12-02 it opens the Coordinator Academy (coordinator-academy.js) */
-    { t:'cctraining', l:'Coordinator Training', i:'i-grad' },
+    /* 2026-12-11 (her "Yes, do it"): How-to and Coordinator Training moved to "How we do it" (howgrp), beside Procedures */
     /* 2026-11-23 (her ask): "Make samantha and krystals video interview setup like katlins": each interviewer's own
        interview calendar with Join video and About the applicant (my-interviews.js; only interviewers and owners see it) */
     { t:'myinterviews', l:'My interviews', i:'i-calendar' } ],
   /* 2026-11-15 (her ask, "move this into the marketing material tab"): Videos & Photos lives inside Marketing Materials */
+  /* 2026-12-11 (her "Yes, do it", simplify the Hub): one place for how we do things. How-to (the AxisCare manual's steps),
+     Procedures and Coordinator Training sit together under one pill instead of three places. */
+  howgrp:[ { t:'howto', l:'How-to', i:'i-book' }, { t:'sops', l:'Procedures', i:'i-compass' }, { t:'cctraining', l:'Coordinator Training', i:'i-grad' } ],
   mktgrp:[ { t:'materials', l:'Marketing Materials', i:'i-book' }, { t:'videos', l:'Videos & Photos', i:'i-video' },
     /* 2026-12-11 (her "Yes, start", simplify the Hub): the Care Library moved here from Client Care, beside Videos & Photos */
     { t:'carelibrary', l:'Care Library', i:'i-video' } ],
