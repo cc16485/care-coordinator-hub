@@ -6,13 +6,17 @@
    it happens, the steps with the Hub's own button names, our rules, and what done looks like.
    It is NOT a second procedure library. The written procedures stay in SOPs > Procedures (app_data sop_library, the
    owner publishes them); each sub tab lists the published ones for its moment and opens them there. The full
-   scheduling guide stays on Scheduling > How scheduling works; the payor steps stay on SOPs > Payors & Programs.
+   payor steps stay on SOPs > Payors & Programs.
+   2026-12-11 (her "Yes, start", simplify the Hub): rewritten for how the office works now. Shifts, open shifts, call-offs,
+   write-ups, caregiver check-ins and training records are in AxisCare; the Hub no longer fills shifts. Scheduling cards now
+   say what to do in AxisCare, and links to removed tabs (Caregiver Matching, How scheduling works, Care Match, Training
+   Platform, Team Meetings) are gone.
    Reads only; nothing here sends or saves. The rules quoted are hers (dates in the comments beside each).
    ============================================================================= */
 (function () {
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const go = (tab, label) => '<a href="javascript:void(0)" onclick="switchTab(\'' + tab + '\')" style="font-weight:700;color:var(--teal);">' + label + '</a>';
-  const cov = (sub, label) => '<a href="javascript:void(0)" onclick="schedGo(\'coverage\');covSubGo(\'' + sub + '\')" style="font-weight:700;color:var(--teal);">' + label + '</a>';
+  const ax = (label) => '<b>AxisCare: ' + label + '</b>';   /* 2026-12-11: scheduling steps happen in AxisCare, not the Hub */
   const b = (s) => '<b>' + s + '</b>';
 
   const VIEWS = [
@@ -25,9 +29,9 @@
   const LEAD = {
     day: 'Start on the Operations Board and work it top to bottom. Care or safety comes first. If something needs a person, it is on the board.',
     families: 'From the first call to the first shift. Sound like us: warm, local and helpful. Never promise what we do not control, such as a start date or a certain caregiver.',
-    scheduling: 'The short version. The full guide, with the exact texts caregivers get, is on ' + go('schedguide', 'Scheduling: How scheduling works') + '.',
+    scheduling: 'Shifts, open shifts, call-offs and finding cover all happen in AxisCare. The Hub does not fill shifts. Caregivers see open shifts in their AxisCare app and ask for the ones they want.',
     clients: 'Keeping every client well looked after between visits. Families should trust Caring Companions, not one caregiver.',
-    caregivers: 'From applicant to working caregiver, and looking after the ones we have.',
+    caregivers: 'From applicant to working caregiver, and looking after the ones we have. Once someone is hired, their training, certifications, check-ins and write-ups live in AxisCare.',
     wrong: 'Safety first, then tell the right people, then write it down the same day.',
     programs: 'Knowing who pays is your job. You help each family sign up for the right program.',
   };
@@ -38,12 +42,12 @@
       { t: 'When your shift starts', when: 'First thing, before anything else.', steps: [
           'Open ' + go('mywork', 'Today: Operations Board') + '.',
           'Read the handoff from the last shift at the top and tap ' + b('Got it') + '.',
-          'Look at ' + b('Open shifts, next 7 days') + '. Anything in the next two days comes first.',
+          'Check ' + ax('open shifts') + ' for the next two days. Those come first.',
           'Work the lanes in this order: ' + b('Care today') + ', then ' + b('Waiting on us') + ', then ' + b('Batches') + '.',
           'Open ' + go('callfollowups', 'Conversations: AI call reader') + ' and ' + go('inbox', 'Inbox') + ' for anything that came in overnight.' ],
         done: 'Nothing is left in Care today, and everyone in Waiting on us has heard from us or has a day we will call.' },
       { t: 'Working a card', when: 'Every card on the board.', steps: [
-          'Each card has one button that says what to do: ' + b('Call back') + ', ' + b('Find cover') + ', ' + b('Confirm times') + ', ' + b('Read the note') + ', ' + b('Countersign') + ', ' + b('Fix the send') + ' and so on. Press it and do that one thing.',
+          'Each card has one button that says what to do: ' + b('Call back') + ', ' + b('Confirm times') + ', ' + b('Read the note') + ', ' + b('Countersign') + ', ' + b('Fix the send') + ' and so on. Press it and do that one thing.',
           'When it is finished, press ' + b('Done') + '.',
           'It is nobody\'s yet and you can do it: press ' + b('Take it') + '.',
           'It cannot be done today: press ' + b('Later this week') + ' so it comes back.',
@@ -71,9 +75,8 @@
           'Press ' + b('Post my handoff') + '.' ],
         done: 'The next person can pick up without calling you.' },
       { t: 'Every week', when: 'Mondays, and before the team meeting.', steps: [
-          'Monday: open ' + cov('hours', 'Cara: Hours & matching') + '. Text the availability link to any caregiver whose availability is missing.',
-          'Look at ' + b('Older than a week') + ' at the bottom of the board and clear it.',
-          'Before the meeting: ' + go('teammeetings', 'Team Meetings') + ' lists everything flagged to talk about.' ] },
+          'Monday: look at ' + ax('open shifts') + ' for the whole week, so nothing is a surprise on Friday.',
+          'Look at ' + b('Older than a week') + ' at the bottom of the board and clear it.' ] },
     ],
 
     families: [
@@ -110,46 +113,50 @@
       { t: 'They said yes', when: 'The family wants to start.', steps: [
           'Press ' + b('They said yes') + ' on the lead.',
           'They move to ' + go('soc', 'Client Care: Getting ready, Before staffing') + '. Finish each step listed there.',
-          'Find caregivers on ' + go('teambuilder', 'Scheduling: Caregiver Matching') + '. Press ' + b('Ask the whole team') + ', then pencil in the green names.',
-          'Call the family with who is coming and when.' ],
+          'Put the first shifts on the schedule in AxisCare. Shifts with nobody on them show as open shifts in the caregivers\' AxisCare app.',
+          'Call caregivers who fit and confirm the one who says yes in AxisCare.',
+          'Call the family with who is coming and when. Then send the family the caregiver\'s profile: on the caregiver\'s page in ' + go('cgdir', 'Caregivers: Directory') + ', press ' + b('Introduce to a family') + '.' ],
         rules: [ 'Introduce the team, not one person. On low-hour clients never promise the same caregiver every time.' ],
         done: 'Every Before staffing step is done and the first shift is on the schedule.' },
       { t: 'The first shift, and the days after', when: 'A new client\'s first week.', steps: [
           'Watch ' + go('clientqueue', 'Client Care: Getting ready, First shift') + ' on the day.',
           'Call the family 1 to 3 days after the first shift. It shows on the board as a first shift follow-up.',
-          'Caregivers get the first-shift text and families get the first-week check-in on their own. Read the answers in Check-ins. When someone tells you something about a match, write it in ' + go('carematch', 'Clients: Care Match') + '.' ],
+          'Read any family check-in answers in ' + go('clientcheckins', 'Client Care: Check-ins') + '. Anything about how the caregiver and client are getting along goes in a note on the client in AxisCare.' ],
         done: 'The first shift happened, the family has been called, and the check-in is logged.' },
     ],
 
     scheduling: [
       { t: 'A caregiver calls off', when: 'Any time a caregiver cannot work a shift.', steps: [
-          'Open ' + cov('calloffs', 'Cara: Call-offs & open shifts') + ' and press ' + b('Open a coverage case') + '.',
-          'Press ' + b('Send Cara\'s list') + '. Cara texts the caregivers who fit.',
-          'Confirm the best yes on the board, then tell the client who is coming.',
-          'Nobody yet: press ' + b('Ask the whole team') + ' or ' + b('Ask caregivers') + '.',
-          'Still nobody: the PRN team first. After that, the coordinator on duty covers it in person. Tell an owner.' ],
-        rules: [ 'Never ask a caregiver to cover a shift when AxisCare shows them working or scheduled at that time. The Hub blocks it. Do not go around it by hand.',
-                 'Taking a caregiver off a shift is not a call-off. The client may have cancelled, or time off was approved. Pick the right reason in AxisCare.',
-                 'A caregiver with no availability on file is unknown, not free. Ask them.' ],
-        done: 'The shift has a caregiver, the client knows, and AxisCare is right.' },
-      { t: 'Nobody clocked in, or out', when: 'A shift started and there is no clock-in.', steps: [
-          'Open ' + cov('clockins', 'Cara: Missed clock-ins & outs') + '.',
+          'Thank them for calling and make sure the client is safe today.',
+          'In ' + ax('the visit') + ', record the call-off with the right reason. The shift becomes an open shift that caregivers see in their app.',
+          'Call caregivers who fit from the office line. When one says yes, put them on the visit in AxisCare.',
+          'Tell the client or family who is coming and when.',
+          'Still nobody: tell an owner. The coordinator on duty may need to cover it in person.' ],
+        rules: [ 'Never ask a caregiver to cover a shift when AxisCare shows them working or scheduled at that time.',
+                 'Taking a caregiver off a shift is not a call-off. The client may have cancelled, or time off was approved. Unassign them in AxisCare with the right reason.',
+                 'A caregiver with no availability on file is unknown, not free. Ask them.',
+                 'Caregivers call (417) 234-8494, day or night. There is no separate after-hours number.' ],
+        done: 'The shift has a caregiver in AxisCare, and the client knows.' },
+      { t: 'Nobody clocked in, or out', when: 'A shift started and there is no clock-in, or it ended with no clock-out.', steps: [
+          'Find the visit in AxisCare.',
           'Call the caregiver from the office line.',
-          'They cannot work: open a coverage case, the same as a call-off.',
-          'The visit happened but the times are missing: call the client to confirm the times on the card, then fix the visit in AxisCare.' ],
+          'They cannot work: treat it as a call-off (the card above).',
+          'The visit happened but the times are missing: call the client to confirm the times, then fix the visit in AxisCare.' ],
         done: 'The visit has real times, or it has cover.' },
       { t: 'A visit needs to change', when: 'A different day, time or caregiver.', steps: [
           'Ask the client or family first. Many changes need their yes.',
           'Then change the visit in AxisCare.',
-          'Then confirm with the caregiver.' ],
-        done: 'The client agreed, AxisCare shows it, and the caregiver knows.' },
+          'Then confirm with the caregiver.',
+          'A new caregiver for this client: send the family their profile with ' + b('Introduce to a family') + ' on the caregiver\'s page in ' + go('cgdir', 'Caregivers: Directory') + '.' ],
+        done: 'The client agreed, AxisCare shows it, the caregiver knows, and the family has met the new caregiver\'s profile.' },
       { t: 'A new client, or regular hours to fill', when: 'A new start, or a regular shift with nobody on it.', steps: [
-          'Open ' + go('teambuilder', 'Scheduling: Caregiver Matching') + '.',
-          'Press ' + b('Ask the whole team') + '. Pencil in the green names.',
-          'A regular shift that lost its caregiver is on ' + cov('ongoing', 'Cara: Ongoing shifts') + '. Ask who wants it the same way.' ],
-        done: 'Every regular shift has a name on it.' },
-      { t: 'Everything else in scheduling', when: 'Which AxisCare reason to pick, cancelled visits, the exact texts, what Cara does by herself.', steps: [
-          'It is all on ' + go('schedguide', 'Scheduling: How scheduling works') + '.' ] },
+          'Put the shifts on the schedule in AxisCare. Unfilled shifts show as open shifts in the caregivers\' app.',
+          'Call caregivers who fit. PRN caregivers look at AxisCare open shifts too.',
+          'Confirm the caregiver in AxisCare and tell the family.' ],
+        done: 'Every regular shift has a name on it in AxisCare.' },
+      { t: 'Everything else in scheduling', when: 'Which AxisCare reason to pick, cancelled visits, and anything not on these cards.', steps: [
+          'Check the written procedures on ' + go('sops', 'SOPs: Procedures') + '.',
+          'Still not sure: ask an owner before you change the schedule.' ] },
     ],
 
     clients: [
@@ -166,6 +173,7 @@
         done: 'The family has an answer and the client\'s history shows it.' },
       { t: 'Family Circles and feedback', when: 'The board shows "Family Circles need a look" or new feedback.', steps: [
           'Press ' + b('Open Family Circles') + ' or ' + b('Open Feedback') + ' on the board row.',
+          'On ' + go('fccheck', 'Client Care: Family Circles') + ', tick ' + b('texts ok') + ' for each family member who agreed to texts, and check that everyone with HIPAA has had the AxisCare login email.',
           'Read each one. Answer the family, or pass praise to the Kind Words jar.',
           'A happy family: on ' + go('feedback', 'Referrals & Marketing: Feedback') + ' press ' + b('Copy message') + ', send it from the office line, then press ' + b('I asked') + '.' ],
         done: 'The board row is gone.' },
@@ -186,20 +194,24 @@
                  'Never talk about pay on the screens that ask about their experience.' ],
         done: 'The applicant has an interview time, or a clear no.' },
       { t: 'Interview, offer and checks', when: 'After they apply.', steps: [
-          'The row runs left to right: ' + go('interviews', 'Interviews') + ', ' + go('offers', 'Offers') + ', ' + go('cgbackground', 'Onboarding') + ', ' + go('orientprog', 'Orientation') + '.',
-          'After the interview, record how it went and make the offer on Offers.',
+          'The row runs left to right: ' + go('interviews', 'Interviews') + ', ' + go('cgbackground', 'Onboarding') + ', ' + go('orientprog', 'Orientation') + '.',
+          'After the interview, record how it went and make the offer from Onboarding.',
           'Run the background checks from Onboarding. Anyone in the office can show an applicant\'s Social Security number or birth date when a check needs it. Every time is logged.',
           'Office steps that are waiting show on the board under ' + b('Hiring steps waiting on the office') + '. Press ' + b('Countersign') + ' or ' + b('Next step') + '.' ],
         done: 'Every check is back clear and every office step is signed.' },
       { t: 'Orientation and training', when: 'Before their first shift.', steps: [
           'Only the 2-hour Agency Orientation is required.',
-          'Other courses are optional. Send the ones that fit the client they will care for, from ' + go('trainhub', 'Caregivers: Training Platform') + '.' ],
-        done: 'Orientation is finished and shows on their record.' },
+          'Orientation, training, driving and every certification are recorded in AxisCare, on the caregiver\'s Compliance tab.' ],
+        done: 'Orientation is finished and shows on their AxisCare Compliance tab.' },
       { t: 'A concern about a caregiver', when: 'Lateness, a complaint, something a client said.', steps: [
           'Write it as a Caregiver Coaching note on their AxisCare profile (Notes), starting with CAREGIVER COACHING. Write what happened and what you agreed.',
-          'A write-up needs an owner\'s approval. You write it; an owner approves it.',
+          'Write-ups are done by the owners in AxisCare. Tell Samantha or Zachary what happened.',
           'Hurt at work: press ' + b('+ New work injury report') + ' the same day.' ],
         done: 'It is written down and the caregiver knows where they stand.' },
+      { t: 'Where caregiver records live', when: 'You need a caregiver\'s details.', steps: [
+          'AxisCare: the schedule, availability, certifications, driving, training, check-ins and write-ups.',
+          go('cgdir', 'Caregivers: Directory') + ' in the Hub: their profile for families, texts and emails, and their history with us.',
+          'When the two disagree, AxisCare is right. Fix the Hub to match.' ] },
       { t: 'Praise for a caregiver', when: 'A family or a teammate says something kind.', steps: [
           'Put it in the Kind Words jar. It is never a work card.' ] },
     ],
@@ -322,5 +334,31 @@
     render();
   }
 
-  window.HT = { VIEWS, CARDS, MOMENTS, render, show, procedures, openProcedure, view: () => view };
+  /* ---- "How this page works": a short box at the top of the busiest pages (2026-12-11, her "Yes, start") ----
+     One or two sentences each, in the office's own words, with a link to the matching How-to tab. Open the first time a
+     person sees it; once they close it, it stays closed for them (this browser). Reads only. */
+  const TAB_HELP = {
+    mywork: { v: 'day', t: 'Work it top to bottom: ' + b('Care today') + ', then ' + b('Waiting on us') + ', then ' + b('Batches') + '. Each card has one button that says what to do; press ' + b('Done') + ' when it is finished. Shifts and open shifts are handled in AxisCare, not here.' },
+    soc: { v: 'families', t: 'A new client before their first shift. Finish every step on the card. Put the shifts on the schedule in AxisCare, then send the family the caregiver\'s profile with ' + b('Introduce to a family') + ' on the caregiver\'s page.' },
+    clientqueue: { v: 'families', t: 'New clients in their first week. Call the family 1 to 3 days after the first shift, and write down what they said.' },
+    clientsboard: { v: 'clients', t: 'Every active client. Open a client to see their family, check-ins and history. Visits and the schedule are in AxisCare. When the caregiver changes, send the family the new caregiver\'s profile with ' + b('Introduce to a family') + ' on the caregiver\'s page.' },
+    inbox: { v: 'day', t: 'Office texts and calls. Answer from here so it goes out from the office line. A new family: press ' + b('Make this a lead') + '. Press ' + b('Done') + ' when they have their answer.' },
+    comms: { v: 'day', t: 'Send a text or email from the office line to a client, a family or a caregiver. Check who it is going to before you press send. Schedule changes are made in AxisCare, not here.' },
+    cgdir: { v: 'caregivers', t: 'Every caregiver. Their profile for families, texts and history are here. Their schedule, availability, certifications, training, check-ins and write-ups are in AxisCare, and AxisCare is right when the two disagree.' },
+  };
+  function tabHelp(tab) {
+    const h = TAB_HELP[tab]; if (!h) return;
+    const panel = document.getElementById('tab-' + tab); if (!panel || panel.querySelector(':scope > .ht-tabhelp')) return;
+    let closed = false; try { closed = localStorage.getItem('cch_tabhelp_' + tab) === 'closed'; } catch (e) { /* private window */ }
+    const d = document.createElement('details');
+    d.className = 'card ht-tabhelp'; if (!closed) d.open = true;
+    d.style.cssText = 'padding:10px 14px;margin:0 0 12px;background:#F4F8FA;border:1px solid #DCE6EC;';
+    d.innerHTML = '<summary style="cursor:pointer;font-weight:800;color:var(--navy);font-size:13.5px;">How this page works</summary>'
+      + '<div style="font-size:13.5px;line-height:1.55;margin-top:6px;max-width:90ch;">' + h.t
+      + ' <a href="javascript:void(0)" onclick="HT.show(\'' + h.v + '\');switchTab(\'howto\')" style="font-weight:700;color:var(--teal);white-space:nowrap;">Step by step in How-to</a></div>';
+    d.addEventListener('toggle', function () { try { localStorage.setItem('cch_tabhelp_' + tab, d.open ? 'open' : 'closed'); } catch (e) { /* private window */ } });
+    panel.prepend(d);
+  }
+
+  window.HT = { VIEWS, CARDS, MOMENTS, TAB_HELP, render, show, procedures, openProcedure, tabHelp, view: () => view };
 })();

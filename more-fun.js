@@ -63,8 +63,12 @@
     const P = CGO.plan('client_hours', hrsRow), C = CGO.plan('cds_consumers', cdsRow || {});
     const pc = w && P.goal ? Math.min(100, w.hours / P.goal * 100) : 0;
     const cdsLine = hasC ? 'CDS: ' + (Number(cdsRow.count) || 0) + ' of ' + C.goal + ' consumers' : '';
-    el.className = 'card fun-mini'; el.setAttribute('role', 'link'); el.setAttribute('tabindex', '0'); el.title = 'Open Client Goals';
-    el.onclick = () => switchTab('clientgoals'); el.onkeydown = e => { if(e.key === 'Enter') switchTab('clientgoals'); };
+    /* 2026-12-11: Client Goals lives inside Owner Overview now, so only the owners' card opens it; everyone else just sees it */
+    const canOpen = !!(window.OV && typeof OV.allowed === 'function' && OV.allowed());
+    el.className = 'card fun-mini';
+    if(canOpen){ el.setAttribute('role', 'link'); el.setAttribute('tabindex', '0'); el.title = 'Open Client Goals in Owner Overview';
+      el.onclick = () => switchTab('owneroverview'); el.onkeydown = e => { if(e.key === 'Enter') switchTab('owneroverview'); }; }
+    else { el.removeAttribute('role'); el.removeAttribute('tabindex'); el.title = ''; el.onclick = null; el.onkeydown = null; el.style.cursor = 'default'; }
     const t = Math.max(.04, pc / 100), px = 8 + 110 * t, py = 72 - 54 * t;
     el.innerHTML = '<svg viewBox="0 0 130 80" aria-hidden="true"><rect width="130" height="80" rx="10" fill="' + P_bg() + '"/><path d="M0 80 L0 60 Q 40 46 70 54 T 130 22 L130 80 Z" fill="' + L + '"/>'
       + '<path d="M8 72 C 30 72 40 56 62 54 S 100 40 118 18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'
