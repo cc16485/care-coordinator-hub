@@ -1215,9 +1215,6 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
     <div class="fpill" data-tab="cgbackground" onclick="switchTab('cgbackground')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-search"/></svg> Onboarding<span class="subtab-badge red" id="bgrPillBadge" style="display:none;"></span><span class="subtab-badge red" id="orpOnbBadge" style="display:none;margin-left:3px"></span></div>
     <!-- 2026-11-01 (Samantha): who was invited to orientation and when, the unit they are on, who is stuck, who finished (orient-progress.js) -->
     <div class="fpill" data-tab="orientprog" onclick="switchTab('orientprog')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-grad"/></svg> Orientation<span class="subtab-badge red" id="orpPillBadge" style="display:none;"></span></div>
-    <!-- 2026-12-05 (Samantha): First 90, new caregivers from approval to day 90 (first90-tab.js). Owners only until ops_settings.first90_live -->
-    <div class="fpill" id="f90Pill" data-tab="first90" onclick="switchTab('first90')" style="display:none"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-heart"/></svg> First 90</div>
-    <div class="fpill" data-tab="cgorient" onclick="switchTab('cgorient')" style="display:none" title="Folded into Onboarding (2026-10-21); open it from Onboarding, More"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-calendar"/></svg> Orientations</div>
     <!-- 2026-10-01 (Samantha): the reference page sits at the far right, apart from the working tabs -->
     <span style="flex:1 1 auto;"></span>
     <div class="fpill" style="margin-left:auto;" data-tab="apjourney" onclick="switchTab('apjourney')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-send"/></svg> Applicant journey</div>
@@ -1960,15 +1957,7 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
       </div>
       <div id="orpMount"><div class="field-note">Loading…</div></div>
     </section>
-    <!-- FIRST 90 (2026-12-05, Samantha): a caregiver success and retention program, read only in phase 1 (first90-tab.js) -->
-    <section class="tabpanel" id="tab-first90">
-      <div style="margin-bottom:14px;">
-        <div style="font-size:12.5px;font-weight:700;color:#2F6FB0;text-transform:uppercase;letter-spacing:.04em;">Recruit &amp; Onboard</div>
-        <h2 style="margin:2px 0 0;font-size:27px;font-weight:800;letter-spacing:-0.02em;color:var(--navy);">First 90</h2>
-        <div class="field-note" style="font-size:14px;margin-top:3px;">Our newest caregivers, from approval to their first 90 days of work: who is waiting for a first client, who is finding their rhythm, and who needs a little extra support.</div>
-      </div>
-      <div id="f90Mount"><div class="field-note">Loading…</div></div>
-    </section>
+    <!-- First 90 tab removed 2026-12-11 (her word: simplify the Hub) -->
     <section class="tabpanel" id="tab-apjourney">
       <!-- 2026-10-21 (Samantha): the "Applicant journey & messages" search box and the "See a real applicant's journey"
            finder were removed from the top of this tab. A person's journey still opens from their offer. -->
@@ -7325,7 +7314,7 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
 <script src="bonus.js?v=2"></script>
 <script src="new-clients.js?v=2"></script><!-- New clients scoreboard + bonus v2 settings (2026-10-22): behind ops_settings.bonus_v2_live --><!-- Stage 4 of the Care Coordinator Leads and Bonus plan (2026-10-18): the Bonuses window; the records stay on the server -->
 <script src="team.js?v=5"></script><!-- Stage 5 of the Care Coordinator Leads and Bonus plan (2026-10-18): My month / Team and management reviews; the records stay on the server -->
-<script src="owner-overview.js?v=8"></script><script src="owners-inbox.js?v=2"></script><!-- 2026-11-14 Care & Connection: owners' private inbox + Message the owners --><!-- audit step 9 (2026-10-18): the Owner Overview, owners only, switched by ops_settings.owner_overview_live -->
+<script src="owner-overview.js?v=9"></script><script src="owners-inbox.js?v=2"></script><!-- 2026-11-14 Care & Connection: owners' private inbox + Message the owners --><!-- audit step 9 (2026-10-18): the Owner Overview, owners only, switched by ops_settings.owner_overview_live -->
 <script src="promise-engine.js"></script>
 <script src="client-start.js"></script>
 <!-- Caregiver profile panel (part 2, slice 2a): shared by the Orientation Video Calls (caregivers engine) and the employee page. -->
@@ -7360,7 +7349,7 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
 </script>
 <script src="shift-flags.js?v=4"></script>
 <script src="incidents.js?v=9"></script>
-<script src="checkins-tab.js?v=10"></script><script src="first90-talk.js?v=3"></script><script src="first90-tab.js?v=7"></script><script src="orientation-proof.js?v=1"></script><script src="orient-progress.js?v=13"></script><script src="hire-strip.js?v=2"></script><script src="hire-remind.js?v=3"></script><script src="hire-shifts.js?v=1"></script><script src="gone-quiet.js?v=2"></script><script src="caregivers-glance.js?v=1"></script><script src="clients-glance.js?v=3"></script><script src="calloff-answers.js?v=2"></script><script src="hiring-fold.js?v=1"></script><script src="onboarding-availability.js?v=3"></script><script src="step1-progress.js?v=1"></script><!-- 2026-11-11 Step 1 box: forms signed until fully done --><script src="falloff.js?v=1"></script><!-- 2026-11-04: Caregivers at a glance (tiles, labeled columns), behind ops_settings.caregivers_glance_live --><!-- 2026-11-04: onboarding fall-offs, AxisCare line + Put back --><!-- 2026-11-04: Caregivers > Gone quiet --><!-- 2026-11-03: Tell them about shifts on onboarding rows --><!-- 2026-11-02: Send reminder on every Recruit & Onboard row --><!-- 2026-11-02: the hiring strip on every Recruit & Onboard tab --><!-- 2026-11-01: the Orientation tab and its stuck count --><!-- 2026-10-28: verified orientation (profile section, cleanup list, settings) -->
+<script src="checkins-tab.js?v=10"></script><script src="orientation-proof.js?v=1"></script><script src="orient-progress.js?v=13"></script><script src="hire-strip.js?v=2"></script><script src="hire-remind.js?v=3"></script><script src="hire-shifts.js?v=1"></script><script src="gone-quiet.js?v=2"></script><script src="caregivers-glance.js?v=1"></script><script src="clients-glance.js?v=3"></script><script src="calloff-answers.js?v=2"></script><script src="hiring-fold.js?v=1"></script><script src="onboarding-availability.js?v=3"></script><script src="step1-progress.js?v=1"></script><!-- 2026-11-11 Step 1 box: forms signed until fully done --><script src="falloff.js?v=1"></script><!-- 2026-11-04: Caregivers at a glance (tiles, labeled columns), behind ops_settings.caregivers_glance_live --><!-- 2026-11-04: onboarding fall-offs, AxisCare line + Put back --><!-- 2026-11-04: Caregivers > Gone quiet --><!-- 2026-11-03: Tell them about shifts on onboarding rows --><!-- 2026-11-02: Send reminder on every Recruit & Onboard row --><!-- 2026-11-02: the hiring strip on every Recruit & Onboard tab --><!-- 2026-11-01: the Orientation tab and its stuck count --><!-- 2026-10-28: verified orientation (profile section, cleanup list, settings) -->
 <script src="prn-week.js?v=21"></script><script src="oncall-now.js?v=2"></script><script src="gap-mentor.js?v=5"></script><!-- PRN step 2 (2026-10-28): This week + on call on the PRN Teams page -->
 <script src="projects.js?v=7"></script>
 <script src="match-rules.js?v=20261121"></script><!-- the one match rule; Team Builder, the Staffing sheet and the new-hire card read its driving rule (Driver Compliance, 2026-10-13) -->
@@ -8673,13 +8662,13 @@ function ccSetSectionTitle(tab){
    gotoTab replaces the one here once it loads, and both end in switchTab. Here those tabs have other names, so switchTab
    maps them; an unknown name used to throw "null is not an object" (the Previous offers row, 2026-10-11). */
 /* evv: the EVV tab is gone (2026-10-17); its work is the confirm-times cards in Needs Attention */
-const GOTO_ALIAS={ onboarding:'cgbackground', orientations:'cgorient', home:'today', evv:'ops' };
+const GOTO_ALIAS={ onboarding:'cgbackground', orientations:'orientprog', home:'today', evv:'ops' };
 function gotoTab(tab){ return switchTab(tab); }
 
 /* Profile First (2026-09-28): the old Leads and Care Assessments tabs are gone; anything still asking for
    them lands on Leads & Starts instead of failing. */
 /* Active Clients retired 2026-09-29 (her call, ahead of Oct 12): old links and saved last-tabs land on the Clients board */
-const CC_RETIRED_TABS={ carematch:'clientcheckins', htorders:'referrers', htsupport:'referrers', htlocal:'referrers', /* 2026-12-11 (her word, simplify the Hub): Care Match and the HomeTogether pages are gone; old links land on Clients > Check-ins or Referral Sources. Their records stay in the database. */ supervisory:'cgdir', cgcheckins:'cgdir', /* 2026-12-06 (her word): caregiver check-ins live in AxisCare now; the tab is gone and old links land on Caregivers */ cgtraining:'cgdir', /* 2026-12-06 (her word): the Orientation & Training tab is gone; old links land on Caregivers */ /* 2026-11-14 (her word): supervisory visits are no longer required; the tab is gone and old links land on Caregivers */ leads:'leadsstarts', assessments:'leadsstarts', clients:'clientsboard',
+const CC_RETIRED_TABS={ first90:'cgbackground', cgorient:'orientprog', /* 2026-12-11 (her word, simplify the Hub): First 90 is gone (old links open Onboarding); the hidden Orientations page is gone (old links open Orientation) */ carematch:'clientcheckins', htorders:'referrers', htsupport:'referrers', htlocal:'referrers', /* 2026-12-11 (her word, simplify the Hub): Care Match and the HomeTogether pages are gone; old links land on Clients > Check-ins or Referral Sources. Their records stay in the database. */ supervisory:'cgdir', cgcheckins:'cgdir', /* 2026-12-06 (her word): caregiver check-ins live in AxisCare now; the tab is gone and old links land on Caregivers */ cgtraining:'cgdir', /* 2026-12-06 (her word): the Orientation & Training tab is gone; old links land on Caregivers */ /* 2026-11-14 (her word): supervisory visits are no longer required; the tab is gone and old links land on Caregivers */ leads:'leadsstarts', assessments:'leadsstarts', clients:'clientsboard',
   /* R4 (2026-09-29): the older Client Care lists are gone; their jobs live in the profile, the Clients board and
      Needs Attention. Old links land on the board, on the matching filter. */
   circles:'clientsboard', checkins:'clientsboard', careplans:'clientsboard',
@@ -8822,7 +8811,6 @@ function renderActiveTab(){
   if(activeTab==='applicants') apLoad();
   if(activeTab==='apjourney') apjOpen();
   if(activeTab==='orientprog' && window.OPR) OPR.mount();
-  if(activeTab==='first90' && window.F90) F90.mount();   /* 2026-12-05: First 90, read only */
   if(activeTab==='schedguide'&&typeof SG!=='undefined') SG.render();
   if(activeTab==='interviews') ivqLoad();
   if(activeTab==='coverage'){ renderCoverage(); }
@@ -19883,12 +19871,12 @@ function cgdBackToList(){
   cgdRenderList();
 }
 const CGD_SECTIONS=[['overview','Overview'],['profile','Caregiver profile'],['hiring','Hiring & Experience'],['compliance','Compliance'],['driving','Driving'],
-  ['skills','Skills'],['performance','Performance'],['first90','First 90'],['work','Work'],['conversations','Conversations'],['history','History'],
+  ['skills','Skills'],['performance','Performance'],['work','Work'],['conversations','Conversations'],['history','History'],
   ['apphalf','Application'],['hire','Hiring']];
 /* One profile, step 2 (2026-10-12): the tabs, in the same names and order as the applicant page. Each tab shows the
    sections that used to be their own buttons; a section name still works, and opens the tab that holds it. */
 const CGD_TABS=[['overview',['overview']],['interview',['apphalf','hiring']],['hiring',['hire']],['checks',['compliance']],['driving',['driving']],['family',['profile']],
-  ['work',['skills','work']],['performance',['performance']],['first90',['first90']],['messages',['conversations']],['history',['history']]];
+  ['work',['skills','work']],['performance',['performance']],['messages',['conversations']],['history',['history']]];
 function cgdSection(name){
   let tab=CGD_TABS.find(t=>t[0]===name)||CGD_TABS.find(t=>t[1].includes(name))||CGD_TABS[0];
   if(tab[0]==='hiring'&&!(CGD_APP&&CGD_APP.axid===String(CGD.openId))&&!(CGD_APP_HINT&&CGD_APP_HINT.axid===String(CGD.openId))) tab=CGD_TABS[0];   /* no application on file: no Hiring tab */
@@ -19896,7 +19884,6 @@ function cgdSection(name){
   CGD_SECTIONS.forEach(([k])=>{ const el=document.getElementById('cgdSec-'+k); if(el) el.style.display=(tab[1].includes(k)?'block':'none'); });
   CGD_TABS.forEach(([k])=>{ const b=document.getElementById('cgdSecBtn-'+k); if(b){ b.classList.toggle('active',k===tab[0]); b.setAttribute('aria-selected',String(k===tab[0])); } });
   if(tab[0]==='history') cgdHistoryMount();
-  if(tab[0]==='first90'&&window.F90) F90.profileDraw();
   if(tab[0]==='driving'&&window.DRV&&DRV.shown) setTimeout(()=>DRV.shown(),0);   /* 2026-11-21: the license and insurance pictures load only when the tab is open */
 }
 /* One profile, step 2 piece 2 (2026-10-12): a hired caregiver's page carries their application and hiring. The
@@ -20250,8 +20237,6 @@ async function cgdOpenProfile(axid, tab){
     +'<div id="cgdSec-performance" style="display:none;"><div id="cgdKind"></div>'+cgdPerformanceHtml(c,nm)+'<div id="cgdMissedNotes"></div><div id="cgdLate"></div><div id="cgdEvvForms"></div><div id="cgdIncidents"></div></div>'
 
     +'<div id="cgdSec-work" style="display:none;">'+cgdWorkHtml(c,g,nm)+'</div>'
-    /* 2026-12-06 (Samantha: "make sure it goes into their ongoing profile too"): their First 90 journey, kept with them (first90-tab.js) */
-    +'<div id="cgdSec-first90" style="display:none;"><div id="cgdF90" data-ax="'+esc(String(c.id))+'"><div class="field-note">Loading…</div></div></div>'
 
     +'<div id="cgdSec-conversations" style="display:none;">'
     +card('Conversation <span class="field-note" style="font-weight:400;">(their actual texts &amp; emails, via GHL)</span>',
@@ -26248,7 +26233,7 @@ async function apCgLinkFill(r){
    along. Every box below is the same one the page drew before, moved onto its tab; saving goes where it always went.
    Tab keys are shared with the caregiver page so a name anywhere can open on the tab that matches where it was clicked. */
 const PP_TABS = [['overview','Overview'],['interview','Application & interview'],['hiring','Hiring'],['checks','Training & checks'],['driving','Driving'],
-  ['family','Family profile'],['work','Work'],['performance','Performance'],['first90','First 90'],['messages','Messages'],['history','History']];
+  ['family','Family profile'],['work','Work'],['performance','Performance'],['messages','Messages'],['history','History']];
 const PP_STAGES = ['Applied','Interview','Offered','Working'];
 /* Back goes where you came from (step 2 piece 3, 2026-10-12). Remembered when a person's page opens from somewhere
    else; moving from one person page to another keeps the first place. */

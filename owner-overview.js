@@ -226,7 +226,7 @@
       else if(typeof ccToast === 'function') ccToast('It is on My Work under Escalated to you or Team work.'); }, 350);
   }
   function postCall(){ try{ LS.view = 'followups'; activeLeadsSubtab = 'followups'; }catch(_){} go('leadsstarts'); try{ lsShowView(); }catch(_){} }
-  function atw(offerId){ if(offerId && window.CRX && typeof CRX.open === 'function') CRX.open(offerId); else go('cgorient'); }
+  function atw(offerId){ if(offerId && window.CRX && typeof CRX.open === 'function') CRX.open(offerId); else go('orientprog'); }
   /* helping: the team actions, then this screen redraws (the popups finish on their own, so wait for them to close) */
   let showAll = false;
   const redraw = () => { try{ draw(showAll); }catch(e){} };
