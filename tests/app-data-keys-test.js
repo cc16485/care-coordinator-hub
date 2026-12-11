@@ -14,7 +14,7 @@ const LIST = path.join(ROOT, 'app-data-keys.json');
 
 /* Every way a page names an app_data key. A new save helper that takes the key as its first argument goes in WRITERS. */
 const WRITERS = ['persist', 'removeItem', 'attPersist', 'ccMergeSave', 'readKey', 'wholeSave', 'hlSetStatus', 'hlSeen', 'hlNote', 'hlDelete'];
-const SIDE_PAGE_HELPERS = ['save', 'load', 'del', 'list'];   // game.html, guide.html, series417.html: own small helpers
+const SIDE_PAGE_HELPERS = ['save', 'load', 'del', 'list'];   // guide.html: its own small helpers (game.html, series417.html removed 2026-12-11)
 const K = "'([a-z][a-z0-9_]*)'";
 function extract() {
   const found = {};
@@ -59,7 +59,7 @@ if (require.main === module) {
   ck('the list is sorted and has no repeats', JSON.stringify(listed) === JSON.stringify([...new Set(listed)].sort()));
   ck('the keys that broke on 2026-10-17 are found (ghe_watch left with GHE, 2026-11-09)', ['medicaid_plans', 'visit_watch', 'call_lead_marks'].every((k) => keys.includes(k)));
   ck('another table\'s key column is not mistaken for app_data (activity_types "interview")', !keys.includes('interview'));
-  ck('the side pages\' own slots are found (game, guide, series)', ['memory_clients', 'guide_screens', 'pro_videos', 'ht_included'].every((k) => keys.includes(k)));
+  ck('the side page\'s own slot is found (guide)', ['guide_screens'].every((k) => keys.includes(k)));   /* 2026-12-11: game, series417 and the playbook pages were removed */
   const idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   ck('the Hub checks the live map at sign-in', /app_data_keys_unmapped/.test(idx) && /app-data-keys\.json/.test(idx));
   console.log(`app-data-keys: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

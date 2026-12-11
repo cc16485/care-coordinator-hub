@@ -68,7 +68,7 @@ async()=>{
   HT.show('caregivers'); await sleep(60);
   ok('a sub tab with none published says so', /None published yet/.test(page()));
   HT.show('scheduling'); await sleep(60);
-  ok('Scheduling points to the full guide and has no procedures box', /How scheduling works/.test(page()) && !/Written procedures for this/.test(page()));
+  ok('Scheduling says it all happens in AxisCare and has no procedures box (2026-12-11)', /happen in AxisCare/.test(page()) && !/How scheduling works/.test(page()) && !/Written procedures for this/.test(page()));
   HT.show('wrong'); await sleep(60);
   [...$('htWrap').querySelectorAll('a')].find(a=>/A fall, injury/.test(a.textContent)).click(); await sleep(400);
   ok('a procedure opens in SOPs > Procedures', (0,eval)('activeTab')==='sops' && /Made-up step/.test(($('sop-viewer-body')||{}).innerText||''), [(0,eval)('activeTab'), (($('sop-viewer-body')||{}).innerText||'').slice(0,120)]);
@@ -86,7 +86,7 @@ async()=>{
   switchTab('mywork'); await sleep(100); location.hash='#howto'; await sleep(300);
   ok('#howto opens it', (0,eval)('activeTab')==='howto', (0,eval)('activeTab'));
   ok('it comes back on the sub tab you were last on', HT.view()==='scheduling', HT.view());
-  ok('Client Goals is still on the row', row().includes('Client Goals'), row());
+  ok('Client Goals left the row for Owner Overview (2026-12-11)', !row().includes('Client Goals') && row().includes('How-to'), row());
   ok('nothing was saved, texted, emailed or called', !(L.writes||[]).length && !(L.fn||[]).some(f=>/sms|text|email|send|call/i.test(String(f))), [L.writes,L.fn]);
   return R;
 }

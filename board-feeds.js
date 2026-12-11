@@ -10,7 +10,6 @@
   /* key, title for one / many, what it is, the tab its work is done on, the button word */
   const FEEDS = [
     { key:'feedback', label:'Feedback', one:'piece of feedback nobody has opened', many:'pieces of feedback nobody has opened', sub:'From families and caregivers', tab:'feedback', go:'Open Feedback' },
-    { key:'circles', label:'Family Circles', one:'Family Circle needs a look', many:'Family Circles need a look', sub:'Nobody with HIPAA, nobody we can text, or a welcome not sent', tab:'fccheck', go:'Open Family Circles' },
     { key:'partner_owner', label:'Referral Sources', one:'referral partner needs an owner', many:'referral partners need an owner', sub:'Pick a Care Coordinator for each', tab:'referrers', go:'Open Referral Sources' },
     { key:'partner_updates', label:'Referral Sources', one:'referral partner is owed an update', many:'referral partners are owed an update', sub:'Thank them and say how it went, once the family says OK', tab:'referrers', go:'Open Referral Sources' },
     { key:'partner_link', label:'Referral Sources', one:'referral to link to a partner', many:'referrals to link to a partner', sub:'So they count for the right partner', tab:'referrers', go:'Open Referral Sources' },

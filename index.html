@@ -1131,7 +1131,6 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
     <div class="ftab" data-g="interviews" onclick="ccGroupClick('interviews')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-users"/></svg> Recruit &amp; Onboard</div>
     <div class="ftab" data-g="cgdir" onclick="ccGroupClick('cgdir')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-users"/></svg> Caregivers</div>
     <!-- 2026-11-14 (Samantha): Performance is a tab inside Caregivers now, not its own section (see fsub-cgdir) -->
-    <div class="ftab" data-g="scheduling" onclick="ccGroupClick('scheduling')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-clock"/></svg> Scheduling</div>
     <span class="navrule"></span>
     <span class="navsec">Clients</span>
     <div class="ftab" data-g="leads" onclick="ccGroupClick('leads')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-phone"/></svg> Leads</div>
@@ -1163,8 +1162,6 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
          (Team, #myteam/role/<email>) and from "Open role" on the whole-team list; #myrole still works as a link. -->
     <!-- 2026-10-05 (her call): no My Team tab. The team tools open from the Owners Hub Admin page (Team), which links
          here: #myteam, #myteam/add, #myteam/access/<email>, #myteam/role/<email>. -->
-    <div class="fpill" data-tab="teammeetings" onclick="switchTab('teammeetings')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-video"/></svg> Team Meetings<span class="subtab-badge red" id="mtgTabBadge" style="display:none;"></span></div>
-    <div class="fpill" data-tab="calendar" onclick="switchTab('calendar')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-calendar"/></svg> Calendar</div>
   </div>
   <!-- Winning the work is its own section (her call, 2026-09-19): leads were
        two clicks deep under a heading that reads as current clients only.
@@ -1183,12 +1180,10 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
     <div class="fpill" data-parent="gettingready" onclick="ccParentClick('gettingready')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-hospital"/></svg> Getting ready</div>
     <div class="fpill" data-tab="clientsboard" onclick="switchTab('clientsboard')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-heart"/></svg> Clients</div>
     <!-- 2026-10-18 her ask: every active client's Family Circle on one page to check (family-check.js); fixing stays on the profile -->
-    <div class="fpill" data-tab="fccheck" onclick="switchTab('fccheck')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-heart"/></svg> Family Circles</div>
     <!-- 2026-11-14 (Samantha, "yes build it and show me"): family and client check-in answers (Care & Connection) live here,
          next to the clients; Caregivers > Check-ins is caregivers only (checkins-tab.js, one load for both) -->
     <div class="fpill" data-tab="clientcheckins" onclick="switchTab('clientcheckins')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-inbox"/></svg> Check-ins<span class="subtab-badge red" id="cchkBadge" style="display:none"></span></div>
     <!-- 2026-10-12 (her call): the Care Library, how-to videos for caregivers she approves one by one (care-library.js) -->
-    <div class="fpill" data-tab="carelibrary" onclick="switchTab('carelibrary')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-video"/></svg> Care Library</div>
     <span style="flex:1"></span>
     <!-- One hub, one truth, a lens per person: filters Leads, State
          Submissions, Check-ins, and Active Clients to one coordinator's
@@ -1229,8 +1224,6 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
     <!-- 2026-11-14 (Samantha): one place for caregiver check-ins, the first 90 days and ongoing (checkins-tab.js) -->
     <!-- 2026-10-28 (Samantha): Training & Compliance folded into Caregivers. With orientation the only required training,
          it no longer needs its own section; background checks and training are facts about each current caregiver. -->
-    <div class="fpill" data-tab="cgcompliance" onclick="switchTab('cgcompliance')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-shield"/></svg> Background Checks</div>
-    <div class="fpill" data-tab="trainhub" onclick="switchTab('trainhub')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-grad"/></svg> Training Platform</div>
   </div>
   <!-- Three views of one scheduling operation (IA revised 2026-09-15):
        Cara owns coverage and, since 2026-10-12 (her call), what Schedule Watch
@@ -1247,7 +1240,6 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
          showing what needs a person now, or every shift still looking for someone. -->
     <!-- 2026-10-17 (her names, Start of Care stage C): Team Builder is now Caregiver Matching, in Scheduling after Cara.
          The tab id stays 'teambuilder' so every link, bookmark and saved plan keeps working. -->
-    <div class="fpill" data-tab="teambuilder" onclick="switchTab('teambuilder')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-users"/></svg> Schedule planner</div>
     <!-- Care Match Check-ins moved to Client Care 2026-11-14 (Simpler Scheduling): it is client relations. -->
     <!-- 2026-10-12 (scheduling review step 5, her ask): the reference page sits at the far right, like Applicant journey -->
     <span style="flex:1 1 auto;"></span>
@@ -1255,7 +1247,6 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
   <div class="fsubbar" id="fsub-partners">
     <div class="fpill" data-tab="referrers" onclick="switchTab('referrers')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-handshake"/></svg> Referral Sources</div>
     <div class="fpill" data-tab="friendsfamily" onclick="switchTab('friendsfamily')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-family"/></svg> Friends &amp; Family</div>
-    <div class="fpill" data-tab="campaigns" onclick="switchTab('campaigns')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-target"/></svg> Campaigns</div>
     <div class="fpill" data-tab="feedback" onclick="switchTab('feedback')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-star"/></svg> Feedback<span class="subtab-badge red" id="fbPillBadge" style="display:none;"></span></div>
     <!-- 2026-11-15 (her ask): Videos & Photos moved INSIDE Marketing Materials (a second row), and Client Folders moved here from SOPs -->
     <div class="fpill" data-parent="mktgrp" onclick="ccParentClick('mktgrp')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-book"/></svg> Marketing Materials</div>
@@ -1621,7 +1612,7 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
          Samantha or Zachary sets. client-goals.js draws it; saved in app_data cc_goals. Nothing is sent to anyone. -->
     <!-- New clients scoreboard (bonus v2, 2026-10-22: moved here from the top of My Work, her call): the team goal and each Care
          Coordinator's new clients this month, dollars only for her own and owners. new-clients.js. -->
-    <section class="tabpanel" id="tab-clientgoals"><div id="cgoNewClients"></div><div id="cgoWrap"></div></section>
+    
     <section class="tabpanel" id="tab-myweek"><div id="t100Week"></div><div id="mwWrap"></div></section><!-- 2026-11-17: My Week (my-week.js) -->
     <section class="tabpanel" id="tab-howto"><div id="htWrap"></div></section><!-- 2026-11-13: How-to for care coordinators (howto.js) -->
     <section class="tabpanel" id="tab-myinterviews"><div id="mivWrap"></div></section><!-- 2026-11-23: My interviews, each interviewer's own interview calendar (my-interviews.js) -->
@@ -1631,7 +1622,7 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
          Meeting notes and action items (moved in from the Team Hub; each action item is a
          Stand-Up item with an owner and a due date), the team video room, and the old
          Meetings tab's "Request a meeting" (same ids, so its code did not change). -->
-    <section class="tabpanel" id="tab-owneroverview"><div id="ovWrap"></div></section>
+    <section class="tabpanel" id="tab-owneroverview"><div id="ovWrap"></div><!-- 2026-12-11: Client Goals moved here from My Work --><div id="cgoNewClients" style="margin-top:22px;"></div><div id="cgoWrap"></div></section>
     <section class="tabpanel" id="tab-ownersinbox"><div id="oixWrap"></div></section>
     <section class="tabpanel" id="tab-teammeetings">
       <div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
@@ -6356,152 +6347,7 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
 
 <!-- ltcpolicy retired 2026-10-26 (her call) -->
 
-<section class="tabpanel" id="tab-playbook">
-  <style>
-    #tab-playbook h2.pb2-h{font-size:22px;margin:0 0 4px;color:var(--navy);}
-    #tab-playbook .pb2-sub{color:var(--text-muted);font-size:14px;margin:0 0 16px;max-width:70ch;}
-    #tab-playbook .pb2-nav{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 20px;}
-    #tab-playbook .pb2-nav a{font-size:12.5px;font-weight:600;color:var(--navy);background:var(--card);border:1px solid var(--border);border-radius:999px;padding:6px 13px;text-decoration:none;}
-    #tab-playbook .pb2-nav a:hover{border-color:var(--gold);}
-    #tab-playbook .pb2-sec{margin:0 0 26px;}
-    #tab-playbook .pb2-sec>h3{font-size:16px;color:var(--navy);margin:0 0 4px;display:flex;align-items:center;gap:8px;}
-    #tab-playbook .pb2-sec>.hint{color:var(--text-muted);font-size:13px;margin:0 0 12px;}
-    #tab-playbook .pb2-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:0 0 10px;box-shadow:0 1px 2px rgba(16,24,40,.03);}
-    #tab-playbook details.pb2-card>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;color:var(--text);font-size:15px;}
-    #tab-playbook details.pb2-card>summary::-webkit-details-marker{display:none;}
-    #tab-playbook details.pb2-card>summary .chev{color:var(--gold-text);font-size:13px;transition:transform .15s ease;}
-    #tab-playbook details.pb2-card[open]>summary .chev{transform:rotate(90deg);}
-    #tab-playbook details.pb2-card[open]>summary{margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:11px;}
-    #tab-playbook .pb2-tag{display:inline-block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:5px;vertical-align:middle;margin-left:6px;}
-    #tab-playbook .t-green{color:var(--green);background:var(--green-bg);}
-    #tab-playbook .t-blue{color:var(--blue);background:var(--blue-bg);}
-    #tab-playbook .t-amber{color:var(--amber);background:var(--amber-bg);}
-    #tab-playbook .t-purple{color:var(--purple);background:var(--purple-bg);}
-    #tab-playbook .t-slate{color:var(--slate);background:var(--slate-bg);}
-    #tab-playbook .pb2-kv{margin:10px 0 0;font-size:13.5px;line-height:1.6;color:var(--text);}
-    #tab-playbook .pb2-kv b{color:var(--navy);}
-    #tab-playbook .pb2-rate{width:100%;border-collapse:collapse;margin:6px 0 2px;font-size:13.5px;}
-    #tab-playbook .pb2-rate td{padding:7px 10px;border-bottom:1px solid var(--border);}
-    #tab-playbook .pb2-rate td:last-child{text-align:right;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap;}
-    #tab-playbook .pb2-rate tr:last-child td{border-bottom:none;}
-    #tab-playbook .pb2-flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px;}
-    #tab-playbook .pb2-flow .step{background:var(--slate-bg);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;color:var(--text);}
-    #tab-playbook .pb2-flow .arr{color:var(--text-muted);font-weight:700;}
-    #tab-playbook .pb2-script{background:#FAF9F6;border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:12px 15px;margin:10px 0;font-size:13.5px;line-height:1.62;color:var(--text);}
-    #tab-playbook .pb2-script .who{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--gold-text);margin-bottom:5px;}
-    #tab-playbook .pb2-math{background:var(--navy);color:#fff;border-radius:12px;padding:16px 18px;margin:12px 0;font-size:14px;line-height:1.65;}
-    #tab-playbook .pb2-math b{color:var(--gold);}
-    #tab-playbook ul.pb2-list{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.65;color:var(--text);}
-    #tab-playbook ul.pb2-list li{margin-bottom:5px;}
-    #tab-playbook .pb2-note{font-size:12.5px;color:var(--text-muted);font-style:italic;margin-top:8px;}
-  </style>
-
-  <div class="pb2-wrap">
-    <h2 class="pb2-h">📚 Scripts</h2>
-    <p class="pb2-sub">The intake process and word-for-word scripts for talking with families. How each payor works is on <a href="#" onclick="return ccOpenRef()">Payors &amp; Programs</a>. When in doubt, verify eligibility before promising anything.</p>
-    <div class="pb2-nav">
-      <a href="#pb-payors">Payors</a>
-      <a href="#pb-process">Intake process</a>
-      <a href="#pb-scripts">Sales scripts</a>
-      <a href="#pb-blended">Blended care</a>
-      <a href="#pb-objections">Objections</a>
-    </div>
-
-    <!-- PAYORS: moved to programs.html on 2026-10-17 so there is one place for how each payor works -->
-    <div class="pb2-sec" id="pb-payors">
-      <h3>How families pay</h3>
-      <p class="pb2-kv">Rates, who qualifies and how to start for every payor now live on one page: <a href="#" onclick="return ccOpenRef()"><b>Payors &amp; Programs</b></a>.</p>
-      <p class="pb2-kv"><a href="#" onclick="return ccOpenRef('private')">Private pay</a> &nbsp;&middot;&nbsp; <a href="#" onclick="return ccOpenRef('guide')">Medicare GUIDE</a> &nbsp;&middot;&nbsp; <a href="#" onclick="return ccOpenRef('ltc')">LTC insurance</a> &nbsp;&middot;&nbsp; <a href="#" onclick="return ccOpenRef('va')">VA</a> &nbsp;&middot;&nbsp; <a href="#" onclick="return ccOpenRef('cds')">CDS</a> &nbsp;&middot;&nbsp; <a href="#" onclick="return ccOpenRef('medicaid')">Medicaid (ending 11/16)</a></p>
-    </div>
-
-    <!-- PROCESS -->
-    <div class="pb2-sec" id="pb-process">
-      <h3>The intake process (every lead)</h3>
-      <p class="hint">The hub tabs walk you through each step. This is the shape of it.</p>
-      <div class="pb2-card">
-        <div class="pb2-flow">
-          <span class="step">1 · Lead</span><span class="arr">→</span>
-          <span class="step">2 · Identify payor</span><span class="arr">→</span>
-          <span class="step">3 · Assessment</span><span class="arr">→</span>
-          <span class="step">4 · Verify / authorize</span><span class="arr">→</span>
-          <span class="step">5 · Start of Care</span><span class="arr">→</span>
-          <span class="step">6 · Ongoing</span>
-        </div>
-        <ul class="pb2-list">
-          <li><b>Identify payor early.</b> On the first call, find out how they plan to pay, and always screen for VA, a long-term care policy, and a dementia diagnosis (GUIDE) even if they lead with private pay. On Medicaid? We no longer take agency Medicaid; send them to Caring Companions CDS, (417) 218-2888.</li>
-          <li><b>Verify before you promise.</b> For VA-paid and LTC, get the authorization or policy details in hand <em>before</em> the start date.</li>
-          <li><b>Assessment sets the plan.</b> The in-home Care Assessment drives the care plan and satisfies documentation for LTC and GUIDE.</li>
-          <li><b>Start of Care</b> is where private pay can begin same/next day, one of our biggest advantages. Say so.</li>
-        </ul>
-      </div>
-    </div>
-
-    <!-- SCRIPTS -->
-    <div class="pb2-sec" id="pb-scripts">
-      <h3>Sales scripts</h3>
-      <p class="hint">Say it warm, not salesy. You're relieving stress, not closing a deal.</p>
-
-      <div class="pb2-card">
-        <p class="pb2-kv" style="margin-top:0"><b>Discovery questions</b>: ask these before pitching anything:</p>
-        <ul class="pb2-list">
-          <li>"Tell me what a hard day looks like right now for you and your mom/dad."</li>
-          <li>"What's prompting the call today? Was there a fall, a hospital stay, or just a slow build?"</li>
-          <li>"Who's helping right now, and how are <em>you</em> holding up?"</li>
-          <li>"Did your loved one ever serve in the military?" &nbsp;·&nbsp; "Are they on Medicaid, or do you think they might qualify?"<span data-m2c="new" style="display:none"><br>If yes: "Our sister company, Caring Companions Consumer Directed Services, can help with that. They can hire someone the family already knows, or help them find caregivers to choose from. I'll pass you their number: (417) 218-2888, or caringcds.com."</span></li>
-          <li>"Has a doctor mentioned memory issues or a dementia diagnosis?" <span class="pb2-note" style="display:inline">(opens the GUIDE benefit)</span></li>
-        </ul>
-      </div>
-    </div>
-
-    <!-- BLENDED CARE -->
-    <div class="pb2-sec" id="pb-blended">
-      <h3>Selling blended care <span class="pb2-tag t-green">Your best tool</span></h3>
-      <p class="hint">In-home hours + HomeTogether virtual check-ins = whole-day coverage for closer to half the cost. This wins the families who think they can't afford care.</p>
-
-      <div class="pb2-math">
-        <b>The math that changes the conversation:</b><br>
-        A family thinks they need <b>8 hours/day</b> of hands-on care → 8 × $32 = <b>~$7,600/mo</b>. Out of reach for most.<br><br>
-        Blend it: <b>4 hours</b> of morning Personal Care (bathing, meals, getting the day started) = ~$3,900/mo, <b>plus HomeTogether at $75/mo</b> for eyes-on wellness checks and video visits the rest of the day.<br><br>
-        → <b>Whole-day peace of mind for roughly half the cost, and Mom is never truly alone.</b>
-      </div>
-
-      <div class="pb2-script">
-        <span class="who">Blended-care pitch</span>
-        "I hear you. Around-the-clock hands-on care adds up fast, and most families can't sustain it. Here's how a lot of our families make it work and actually feel <em>safer</em>: we put a caregiver in the home for the hours that matter most, usually mornings, for bathing, meals, and getting the day going. Then HomeTogether keeps a gentle eye on things the rest of the day, right through the TV: video check-ins and wellness awareness, nothing complicated for your mom to use. You get coverage across the whole day for closer to half the cost of full in-home hours. Could I show you what that would look like around your mom's routine?"
-      </div>
-      <p class="pb2-note">HomeTogether is simple for the senior (works through the TV they already use), reduces isolation, and gives the family alerts and check-ins between caregiver visits. It's the natural add-on to every in-home plan.</p>
-    </div>
-
-    <!-- OBJECTIONS -->
-    <div class="pb2-sec" id="pb-objections">
-      <h3>Handling objections</h3>
-      <p class="hint">Agree, reframe, offer a next step. Never argue.</p>
-
-      <details class="pb2-card">
-        <summary>"It's too expensive." <span class="chev">▸</span></summary>
-        <div class="pb2-script"><span class="who">Say</span>"Totally fair. Let's not start with full days. Most families begin with just the hours that relieve the most stress and add HomeTogether so there's coverage the rest of the day for $75 a month. Let's also make sure we've checked every source that could help pay: VA benefits, a long-term care policy, and, if there's a dementia diagnosis, Medicare respite. Can I run those with you? It's free to find out."</div>
-      </details>
-      <details class="pb2-card">
-        <summary>"Doesn't Medicare pay for this?" <span class="chev">▸</span></summary>
-        <div class="pb2-script"><span class="who">Say</span>"Great question. Regular Medicare doesn't cover ongoing personal care at home, and that catches a lot of families off guard. But there are real options: if there's a dementia diagnosis, Medicare's GUIDE program covers respite visits and we're an approved provider. And many families have VA benefits or a long-term care policy that helps. Let's see which fits. I'll help you check at no cost."</div>
-      </details>
-      <details class="pb2-card">
-        <summary>"We're not ready yet." <span class="chev">▸</span></summary>
-        <div class="pb2-script"><span class="who">Say</span>"That's completely understandable, and there's no pressure. A lot of families start small. Every visit is at least four hours, at least once a week. If once a week is more than you need, our Early Support Visits are a four-hour visit once a month or every other week, at our hourly rate plus five dollars. Some start with just HomeTogether for peace of mind. Either way, support is already in place before there's a crisis. Would it help if I did a free assessment now, so you have a plan ready the moment you need it?"</div>
-      </details>
-      <details class="pb2-card">
-        <summary>"I can take care of Mom myself." <span class="chev">▸</span></summary>
-        <div class="pb2-script"><span class="who">Say</span>"You clearly love her, and no one will ever replace that. This is about protecting <em>you</em> too. Burnout is real, and even a few respite hours or HomeTogether checking in keeps you from carrying it all alone. Think of us as backup for the moments you can't be there. Want to start with just a little and see how it feels?"</div>
-      </details>
-      <details class="pb2-card">
-        <summary>"Let me talk to the family / think about it." <span class="chev">▸</span></summary>
-        <div class="pb2-script"><span class="who">Say</span>"Of course, this is a family decision. Let me make it easy: I'll email a simple summary with the plan and the costs so everyone's looking at the same thing. Could we put a quick call on the calendar for after you've talked, so I can answer their questions directly? What day works?"</div>
-      </details>
-    </div>
-
-    <p class="pb2-note" style="margin-top:22px;">Rates and program rules change. Confirm current details with Samantha before quoting anything unusual. Payor eligibility must always be verified before care is promised.</p>
-  </div>
-</section>
+<!-- 2026-12-11: the retired Scripts page (playbook, retired 10-17) was removed; #playbook opens Procedures -->
 </main>
   </div><!-- /.appmain -->
 </div>
@@ -7359,7 +7205,7 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
 <script src="celebrate.js?v=2"></script>
 <script src="progress-paths.js?v=3"></script>
 <script src="seasons.js?v=1"></script>
-<script src="more-fun.js?v=2"></script><!-- 2026-10-18: Client Goals on the Dashboard, sunshine, Friday wins, the garden, client anniversaries --><!-- 2026-10-18: seasons on the Dashboard and work anniversaries (two owner switches) --><!-- 2026-10-18: progress you can see (stepping stones, the road, the suns) --><!-- 2026-10-18: celebrations where work finishes (first visit, oriented, full house, end of shift) --><!-- 2026-10-18: the Hub's drawing kit (good-news scenes for lists that are done) -->
+<script src="more-fun.js?v=3"></script><!-- 2026-10-18: Client Goals on the Dashboard, sunshine, Friday wins, the garden, client anniversaries --><!-- 2026-10-18: seasons on the Dashboard and work anniversaries (two owner switches) --><!-- 2026-10-18: progress you can see (stepping stones, the road, the suns) --><!-- 2026-10-18: celebrations where work finishes (first visit, oriented, full house, end of shift) --><!-- 2026-10-18: the Hub's drawing kit (good-news scenes for lists that are done) -->
 <script src="visit-reasons.js?v=2"></script>
 <script src="journey-rules.js?v=6"></script><!-- 3b: the caregiver subject, applicability facts, expiry, due-from -->
 <script src="caregiver-readiness.js?v=20"></script><!-- 3b: the one new-hire readiness card -->
@@ -7412,13 +7258,13 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
 <script src="my-interviews.js?v=3"></script><!-- 2026-11-23: My interviews (every interviewer, like Katlin's calendar) -->
 <script src="video-interviews.js?v=2"></script><script src="interview-handover.js?v=1"></script><!-- 1547 (2026-11-18): Hand an interview to someone else --><!-- Katlin video interviews, Stage A (2026-11-17); Video per block of hours (1541) -->
 <script src="overnight-handoff.js?v=2"></script><!-- Overnight Handoff (2026-10-29): behind ops_settings.overnight_handoff_live --><!-- My Work, tidier (2026-10-22, her mockup): behind ops_settings.mywork_tidy_live -->
-<script src="team-work.js?v=8"></script><script src="cc-followups.js?v=1"></script><script src="ops-board.js?v=11"></script><script src="cara-steps.js?v=2"></script><!-- 2026-11-18 Cara's ready steps on call cards (switch cara_steps_live) --><script src="board-feeds.js?v=8"></script><script src="ask-panel.js?v=4"></script><script src="ask-start.js?v=1"></script><script src="card-threads.js?v=3"></script><!-- 2026-11-08 Card conversations (switch card_threads_live) --><!-- 2026-11-05 Operations Board (switch ops_board_live); 2026-11-07 new layout (switch ops_board_lanes_live) --><script src="calmer-mywork.js?v=3"></script><!-- 2026-11-05 Calmer My Work (switch calmer_mywork_live) --><!-- 2026-11-05 Follow-ups (switch cc_followups_live) --><script src="cara-p1.js?v=9"></script><script src="last-minute.js?v=2"></script><script src="cara-board.js?v=7"></script><script src="cara-run.js?v=2"></script><script src="caregiver-preview.js?v=6"></script><script src="client-driving.js?v=2"></script><script src="family-notes.js?v=1"></script><script src="profile-cards.js?v=1"></script><script src="shift-link-pilot.js?v=1"></script><script src="life-story.js?v=1b"></script><script src="rec-parts.js?v=2"></script><script src="axis-followups.js?v=2"></script><!-- 2026-12-01 AxisCare call follow-ups on Today (switch axis_followups_live) -->
+<script src="team-work.js?v=8"></script><script src="cc-followups.js?v=1"></script><script src="ops-board.js?v=11"></script><script src="cara-steps.js?v=2"></script><!-- 2026-11-18 Cara's ready steps on call cards (switch cara_steps_live) --><script src="board-feeds.js?v=9"></script><script src="ask-panel.js?v=4"></script><script src="ask-start.js?v=1"></script><script src="card-threads.js?v=3"></script><!-- 2026-11-08 Card conversations (switch card_threads_live) --><!-- 2026-11-05 Operations Board (switch ops_board_live); 2026-11-07 new layout (switch ops_board_lanes_live) --><script src="calmer-mywork.js?v=3"></script><!-- 2026-11-05 Calmer My Work (switch calmer_mywork_live) --><!-- 2026-11-05 Follow-ups (switch cc_followups_live) --><script src="cara-p1.js?v=9"></script><script src="last-minute.js?v=2"></script><script src="cara-board.js?v=7"></script><script src="cara-run.js?v=2"></script><script src="caregiver-preview.js?v=6"></script><script src="client-driving.js?v=2"></script><script src="family-notes.js?v=1"></script><script src="profile-cards.js?v=1"></script><script src="shift-link-pilot.js?v=1"></script><script src="life-story.js?v=1b"></script><script src="rec-parts.js?v=2"></script><script src="axis-followups.js?v=2"></script><!-- 2026-12-01 AxisCare call follow-ups on Today (switch axis_followups_live) -->
 <script src="careplan-v.js?v=9"></script><script src="health-update.js?v=5"></script><script src="ask-cara.js?v=3"></script><!-- health news from calls, reviewed and sent to AxisCare (2026-11-07) --><script src="home-visit.js?v=19"></script><!-- Cara response board (2026-10-24), switched by ops_settings.cara_board_live --><!-- Let Cara run it (Cara Phase 2 Part A, 2026-10-24), switched by ops_settings.cara_run_live --><!-- Cara Phase 1 (2026-10-23): the new Today, Cara recommends, Send Cara's list; switched by ops_settings.cara_today_live --><!-- Team Work (Stage 1, 2026-10-18): the on-duty pile, switched by ops_settings.team_work_live -->
 <script src="my-work-tiers.js?v=2"></script><!-- My Work tiers (Stage 2, 2026-10-18): grouped Today, switched by ops_settings.my_work_tiers_live -->
 <script src="team-actions.js?v=3"></script><script src="ask-help.js?v=1"></script><!-- tracked Ask for help (Stage 2, 2026-10-19), ops_settings.ask_help_live --><!-- Springfield structure (2026-10-17): help, team support, decision, transfer -->
 <script src="desk.js?v=18"></script>
 <script src="client-goals.js?v=4"></script><!-- 2026-10-18: Client Goals on My Work -->
-<script src="howto.js?v=4"></script>
+<script src="howto.js?v=5"></script>
 <script src="my-week.js?v=20261117n"></script><script src="todays-100.js?v=20261203a"></script><script src="office-lists.js?v=2"></script><!-- 2026-12-02: Office lists --><!-- 2026-11-25: Today's 100 --><!-- 2026-11-17: My Week, Samantha only --><!-- 2026-11-13: How-to for care coordinators, a pill on the Operations Board row -->
 <script src="coordinator-academy.js?v=16"></script><!-- 2026-12-02 (her ask): the Coordinator Academy on the Coordinator Training pill: 4-week plan, lessons and drills, practice calls, Ask the coach, skills, trainer sign-offs. Built from ~/Claude/Coordinator Academy (build.py). -->
 <script src="send-to-cds.js?v=1"></script><!-- Send to Caring CDS (2026-11-01): behind ops_settings.send_to_cds_live -->
@@ -8100,7 +7946,7 @@ document.addEventListener('click', e=>{ const m=document.getElementById('moreMen
 /* ---------------- TABS ---------------- */
 /* The old "Grow" section is gone; everything it held now lives under Care
    Coordinator, nested one level deeper. Order here is the order of the pills. */
-const CC_GROUPS={today:['myweek','owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','clientgoals','howto','cctraining','myinterviews','teammeetings','ops','calls','calendar'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','apjourney'],cgdir:['cgdir','hr','cgcompliance','trainhub'],scheduling:['teambuilder'],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch','carelibrary'],partners:['referrers','friendsfamily','campaigns','feedback','materials','videos','docfolders'],team:['inbox','comms','callfollowups'],htorders:['htorders','htsupport','htlocal'],sops:['sops','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
+const CC_GROUPS={today:['myweek','owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','howto','cctraining','myinterviews','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],team:['inbox','comms','callfollowups'],htorders:['htorders','htsupport','htlocal'],sops:['sops','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
 
 /* ---------- Third navigation level ----------
    A pill listed here is a parent rather than a page: clicking it opens its
@@ -8114,8 +7960,7 @@ const CC_SUBTABS = {
   /* 2026-10-14 (her call): My Desk and To talk about live inside My Work */
   /* 2026-10-19: To talk about retired (a flag is a chip on its card; Team Meetings' Prepare a meeting lists every flag) */
   myworkgrp:[ { t:'mywork', l:'My Work', i:'i-clipboard' }, { t:'mydesk', l:'My Desk', i:'i-desk' },
-    /* 2026-10-18 (her ask): Client Goals, weekly care hours and CDS consumers; owners set the goals (client-goals.js) */
-    { t:'clientgoals', l:'Client Goals', i:'i-target' },
+    /* 2026-12-11 (her "Yes, start"): Client Goals moved into Owner Overview (client-goals.js draws it there) */
     /* 2026-11-13 (her ask): the care coordinators' How-to, one pill with its own sub tabs inside (howto.js) */
     { t:'howto', l:'How-to', i:'i-book' },
     /* 2026-11-14 (her ask): Coordinator Training. Since 2026-12-02 it opens the Coordinator Academy (coordinator-academy.js) */
@@ -8124,7 +7969,9 @@ const CC_SUBTABS = {
        interview calendar with Join video and About the applicant (my-interviews.js; only interviewers and owners see it) */
     { t:'myinterviews', l:'My interviews', i:'i-calendar' } ],
   /* 2026-11-15 (her ask, "move this into the marketing material tab"): Videos & Photos lives inside Marketing Materials */
-  mktgrp:[ { t:'materials', l:'Marketing Materials', i:'i-book' }, { t:'videos', l:'Videos & Photos', i:'i-video' } ],
+  mktgrp:[ { t:'materials', l:'Marketing Materials', i:'i-book' }, { t:'videos', l:'Videos & Photos', i:'i-video' },
+    /* 2026-12-11 (her "Yes, start", simplify the Hub): the Care Library moved here from Client Care, beside Videos & Photos */
+    { t:'carelibrary', l:'Care Library', i:'i-video' } ],
 };
 /* page -> parent, derived so the two can never drift apart */
 const CC_PARENT_OF = (() => {
@@ -8666,7 +8513,13 @@ function gotoTab(tab){ return switchTab(tab); }
 /* Profile First (2026-09-28): the old Leads and Care Assessments tabs are gone; anything still asking for
    them lands on Leads & Starts instead of failing. */
 /* Active Clients retired 2026-09-29 (her call, ahead of Oct 12): old links and saved last-tabs land on the Clients board */
-const CC_RETIRED_TABS={ hr:'cgdir', /* 2026-12-11 (her word, "remove it all"): the HR / Performance section is gone; old links open Caregivers */ first90:'cgbackground', cgorient:'orientprog', /* 2026-12-11 (her word, simplify the Hub): First 90 is gone (old links open Onboarding); the hidden Orientations page is gone (old links open Orientation) */ carematch:'clientcheckins', htorders:'referrers', htsupport:'referrers', htlocal:'referrers', /* 2026-12-11 (her word, simplify the Hub): Care Match and the HomeTogether pages are gone; old links land on Clients > Check-ins or Referral Sources. Their records stay in the database. */ supervisory:'cgdir', cgcheckins:'cgdir', /* 2026-12-06 (her word): caregiver check-ins live in AxisCare now; the tab is gone and old links land on Caregivers */ cgtraining:'cgdir', /* 2026-12-06 (her word): the Orientation & Training tab is gone; old links land on Caregivers */ /* 2026-11-14 (her word): supervisory visits are no longer required; the tab is gone and old links land on Caregivers */ leads:'leadsstarts', assessments:'leadsstarts', clients:'clientsboard',
+const CC_RETIRED_TABS={ /* 2026-12-11 (her "Yes, start", simplify the Hub): these tabs are gone; old links land here.
+     Campaigns: GoHighLevel sends the partner emails. Background Checks, Training Platform: AxisCare holds checks and training.
+     Schedule planner, Open shifts, How scheduling works: AxisCare holds scheduling. Family Circles: one ever saved.
+     Team Meetings: last used in the fall. Calendar: My interviews. Client Goals: inside Owner Overview. */
+  campaigns:'referrers', cgcompliance:'cgdir', trainhub:'cgdir', teambuilder:'mywork', coverage:'mywork', schedguide:'howto',
+  fccheck:'clientsboard', teammeetings:'mywork', calendar:'myinterviews', clientgoals:'owneroverview', playbook:'sops',
+  hr:'cgdir', /* 2026-12-11 (her word, "remove it all"): the HR / Performance section is gone; old links open Caregivers */ first90:'cgbackground', cgorient:'orientprog', /* 2026-12-11 (her word, simplify the Hub): First 90 is gone (old links open Onboarding); the hidden Orientations page is gone (old links open Orientation) */ carematch:'clientcheckins', htorders:'referrers', htsupport:'referrers', htlocal:'referrers', /* 2026-12-11 (her word, simplify the Hub): Care Match and the HomeTogether pages are gone; old links land on Clients > Check-ins or Referral Sources. Their records stay in the database. */ supervisory:'cgdir', cgcheckins:'cgdir', /* 2026-12-06 (her word): caregiver check-ins live in AxisCare now; the tab is gone and old links land on Caregivers */ cgtraining:'cgdir', /* 2026-12-06 (her word): the Orientation & Training tab is gone; old links land on Caregivers */ /* 2026-11-14 (her word): supervisory visits are no longer required; the tab is gone and old links land on Caregivers */ leads:'leadsstarts', assessments:'leadsstarts', clients:'clientsboard',
   /* R4 (2026-09-29): the older Client Care lists are gone; their jobs live in the profile, the Clients board and
      Needs Attention. Old links land on the board, on the matching filter. */
   circles:'clientsboard', checkins:'clientsboard', careplans:'clientsboard',
@@ -8674,9 +8527,9 @@ const CC_RETIRED_TABS={ hr:'cgdir', /* 2026-12-11 (her word, "remove it all"): t
      "State submissions" filter, with the same people (Getting ready included) and the same aging. */
   statesubs:'leadsstarts',
   /* 2026-10-05: one-to-one meeting requests moved into Team Meetings (Today) */
-  meetings:'teammeetings',
+  meetings:'mywork',
   /* NEW TODAY (2026-10-19): the Dashboard is the strip on top of My Work; To talk about lives in Team Meetings */
-  today:'mywork', standup:'teammeetings',
+  today:'mywork', standup:'mywork',
   /* 2026-10-31 (her call): the Live Schedule tab is gone, nobody in the office used it. Old links land on Cara.
      The coverage-shifts live_schedule read stays: Client Goals, the Staffing view and Today still use it. */
   liveschedule:'coverage',
@@ -8784,6 +8637,7 @@ function ccRenderPulse(){
   if(tb){ tb.style.display=L.act?'inline-flex':'none'; tb.textContent=L.act||''; }
 }
 function renderActiveTab(){
+  try{ if(window.HT && HT.tabHelp) HT.tabHelp(activeTab); }catch(e){ console.warn('tab help', e); }   /* 2026-12-11: "How this page works" on the busiest pages (howto.js) */
   if(window.HSTRIP) HSTRIP.soon();   /* the hiring strip on top (hire-strip.js, 2026-11-02) */
   svApplyDateText();
   ccRenderViewAs();
@@ -8793,6 +8647,7 @@ function renderActiveTab(){
   try{ if(window.OV) OV.pillSync(); }catch(e){}
   try{ if(window.MW) MW.pillSync(); }catch(e){}
   if(activeTab==='owneroverview' && window.OV) OV.render();
+  if(activeTab==='owneroverview' && typeof cgoOpen==='function') cgoOpen();   /* 2026-12-11: Client Goals sits under Owner Overview */
   try{ if(window.OIX) OIX.pillSync(); }catch(e){}
   if(activeTab==='ownersinbox' && window.OIX) OIX.render();
   try{ if(window.MIV) MIV.pillSync(); }catch(e){}   /* 2026-11-23: My interviews pill, interviewers and owners only */
