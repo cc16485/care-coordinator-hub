@@ -23,9 +23,9 @@ with sync_playwright() as pw:
     pg = b.new_page(viewport={'width': 390, 'height': 844})
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:160]))
     pg.route('**/*', lambda r: r.abort() if ('supabase.co' in r.request.url or 'leadconnectorhq' in r.request.url or 'hub.mo-care.com' in r.request.url) else r.continue_())
-    pg.goto(BASE + '/index.html?m=hr'); pg.wait_for_timeout(1500)
+    pg.goto(BASE + '/index.html?m=1'); pg.wait_for_timeout(1500)
     pg.evaluate(FAKE); pg.evaluate("phStart()"); pg.wait_for_timeout(500)
-    pg.evaluate("HR.go('formal')"); pg.wait_for_timeout(2500)
+    pg.evaluate("scxEnsure('cgcompliance')"); pg.wait_for_timeout(2500)
     R.append(['PASS' if pg.evaluate("!!window.SCX") else 'FAIL', 'the engine is loaded', ''])
     for name, html in (('toggleACSelect', '<input type="checkbox" id="t1" onchange="toggleACSelect(1,this.checked)">'),
                        ('updateOrientGenPreview', '<select id="t2" onchange="updateOrientGenPreview()"><option>a</option><option>b</option></select>'),
