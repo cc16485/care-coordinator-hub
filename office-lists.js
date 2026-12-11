@@ -178,9 +178,9 @@
 
   /* ---------------- the lists ---------------- */
   const BUILT = [
-    { id:'drivers',  name:'Driver license and insurance', get:driverItems, empty:'Every active caregiver is complete on the Driving tab.' },
+    /* 2026-12-11 (her "Yes, cut them"): "Driver license and insurance" (driving lives in AxisCare certifications now) and
+       "Write-ups to do" (Samantha owns write-ups, skill daily-writeups) left the board. Their item builders stay below, unused. */
     { id:'badges',   name:'Badges to mail',               get:badgeItems,  empty:'Every badge is mailed.' },
-    { id:'writeups', name:'Write-ups to do',              get:writeupItems, empty:'Nobody has reached a step.' },
   ];
   function allLists(){
     const st = store();
