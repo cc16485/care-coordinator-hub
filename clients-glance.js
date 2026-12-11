@@ -349,7 +349,8 @@
         + its.map(it => { const v = it.v;
           return '<tr><td>' + esc(v.client) + '</td><td>' + esc(dayName(v.date).replace(/,.*/, '') + ' ' + t12(v.time) + ' to ' + t12(v.end)) + '</td><td>' + (it.open ? '<span class="clg-open">Open</span>' : esc(v.caregiver)) + '</td>'
             + '<td>' + hrs(it.min) + (it.min !== it.of ? ' <span class="field-note">of ' + hrs(it.of) + '</span>' : '') + '</td>'
-            + '<td>' + (it.open ? '<button class="secondary" style="font-size:12px;padding:3px 10px;" onclick="CLG.toCoverage(\'' + esc(v.visit_id) + '\')">' + (caseFor(v.visit_id) ? 'Go to its coverage case' : 'Start a coverage case') + '</button>' : '') + '</td></tr>'; }).join('')
+            /* 2026-12-11: the Hub no longer fills shifts (Coverage left in #1129); an open visit is filled in AxisCare */
+            + '<td>' + (it.open ? '<span class="field-note" style="font-size:12px;">Fill it in AxisCare</span>' : '') + '</td></tr>'; }).join('')
         + '</tbody></table></div>'; }
     return '<div class="clg-panel">' + close + '<h4>Care this week, by time of day</h4>'
       + '<div class="field-note" style="margin-bottom:8px;">' + esc(dayName(days[0])) + ', 6 am, to ' + esc(dayName(addDays(ST.start, 7))) + ', 6 am. Each care day runs 6 am to 6 am, so an overnight visit sits on the night it starts. A visit that crosses blocks is split at the block edges, never counted twice.</div>'
@@ -397,12 +398,13 @@
     if(ST.famLoading) return; ST.famLoading = true; ST.famErr = '';
     try{
       const sbc = get('sb');
-      const [c, m] = await Promise.all([sbc.from('care_circles').select('id,axiscare_client_id').eq('active', true), sbc.from('circle_contacts').select('circle_id,phone,sms_consent,wants_late,stopped_at,axiscare_removed_at')]);
+      const [c, m] = await Promise.all([sbc.from('care_circles').select('id,axiscare_client_id').eq('active', true), sbc.from('circle_contacts').select('circle_id,phone,sms_consent,wants_late,hipaa_authorized,stopped_at,axiscare_removed_at')]);
       if(c.error || m.error) throw (c.error || m.error);
       const byCircle = {}; (c.data || []).forEach(k => { if(k.axiscare_client_id != null) byCircle[k.id] = String(k.axiscare_client_id); });
       const linked = new Set(Object.values(byCircle)), textable = new Set();
       (m.data || []).forEach(x => { const ax = byCircle[x.circle_id];
-        if(ax && x.sms_consent === true && x.wants_late !== false && !x.stopped_at && !x.axiscare_removed_at && String(x.phone || '').replace(/\D/g, '').length >= 10) textable.add(ax); });
+        /* 2026-12-11 her "Yes, all recommended": running-late texts go only to HIPAA-authorized people (server: eligibleMembers 'late') */
+        if(ax && x.sms_consent === true && x.wants_late !== false && x.hipaa_authorized === true && !x.stopped_at && !x.axiscare_removed_at && String(x.phone || '').replace(/\D/g, '').length >= 10) textable.add(ax); });
       ST.fam = { linked, textable };
     }catch(e){ ST.famErr = (e && e.message) || 'could not read the Family Circles'; }
     ST.famLoading = false; redraw();
