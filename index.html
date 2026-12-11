@@ -1197,7 +1197,7 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
     <div class="fpill" data-tab="inbox" onclick="switchTab('inbox')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-inbox"/></svg> Inbox<span class="subtab-badge red" id="commsTabBadge" style="display:none;"></span></div>
     <div class="fpill" data-tab="comms" onclick="switchTab('comms')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-send"/></svg> Send a Message</div>
     <!-- 2026-10-19: the AI's reading of each call and text, for checking its work (was Call Follow Ups on Today) -->
-    <div class="fpill" data-tab="callfollowups" onclick="switchTab('callfollowups')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-phone"/></svg> AI call reader</div>
+    <!-- 2026-12-11 (her ask): AI call reader moved into My Work (Operations Board), beside My Desk and My interviews -->
 </div>
   <div class="fsubbar" id="fsub-interviews">
     <div class="fpill" data-tab="recruit" onclick="switchTab('recruit')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-search"/></svg> Recruit</div>
@@ -7945,7 +7945,7 @@ document.addEventListener('click', e=>{ const m=document.getElementById('moreMen
 /* ---------------- TABS ---------------- */
 /* The old "Grow" section is gone; everything it held now lives under Care
    Coordinator, nested one level deeper. Order here is the order of the pills. */
-const CC_GROUPS={today:['myweek','owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','myinterviews','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],team:['inbox','comms','callfollowups'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
+const CC_GROUPS={today:['myweek','owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','myinterviews','callfollowups','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],team:['inbox','comms'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
 
 /* ---------- Third navigation level ----------
    A pill listed here is a parent rather than a page: clicking it opens its
@@ -7963,7 +7963,10 @@ const CC_SUBTABS = {
     /* 2026-12-11 (her "Yes, do it"): How-to and Coordinator Training moved to "How we do it" (howgrp), beside Procedures */
     /* 2026-11-23 (her ask): "Make samantha and krystals video interview setup like katlins": each interviewer's own
        interview calendar with Join video and About the applicant (my-interviews.js; only interviewers and owners see it) */
-    { t:'myinterviews', l:'My interviews', i:'i-calendar' } ],
+    { t:'myinterviews', l:'My interviews', i:'i-calendar' },
+    /* 2026-12-11 (her ask, "make it a sub tab inside operations board"): the AI call reader lives here now, so it can be
+       reached from GoHighLevel's Operations Board link (Conversations has no GoHighLevel link) */
+    { t:'callfollowups', l:'AI call reader', i:'i-phone' } ],
   /* 2026-11-15 (her ask, "move this into the marketing material tab"): Videos & Photos lives inside Marketing Materials */
   /* 2026-12-11 (her "Yes, do it", simplify the Hub): one place for how we do things. How-to (the AxisCare manual's steps),
      Procedures and Coordinator Training sit together under one pill instead of three places. */
