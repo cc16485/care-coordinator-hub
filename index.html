@@ -1188,7 +1188,6 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
          next to the clients; Caregivers > Check-ins is caregivers only (checkins-tab.js, one load for both) -->
     <div class="fpill" data-tab="clientcheckins" onclick="switchTab('clientcheckins')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-inbox"/></svg> Check-ins<span class="subtab-badge red" id="cchkBadge" style="display:none"></span></div>
     <!-- 2026-10-12 (her call): the Care Library, how-to videos for caregivers she approves one by one (care-library.js) -->
-    <div class="fpill" data-tab="carematch" onclick="switchTab('carematch')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-heart-honey"/></svg> Care Match</div><!-- from Scheduling, 2026-11-14 -->
     <div class="fpill" data-tab="carelibrary" onclick="switchTab('carelibrary')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-video"/></svg> Care Library</div>
     <span style="flex:1"></span>
     <!-- One hub, one truth, a lens per person: filters Leads, State
@@ -1257,11 +1256,6 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
     <!-- Care Match Check-ins moved to Client Care 2026-11-14 (Simpler Scheduling): it is client relations. -->
     <!-- 2026-10-12 (scheduling review step 5, her ask): the reference page sits at the far right, like Applicant journey -->
     <span style="flex:1 1 auto;"></span>
-  </div>
-  <div class="fsubbar" id="fsub-htorders">
-    <div class="fpill" data-tab="htorders" onclick="switchTab('htorders')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-box"/></svg> Orders<span class="subtab-badge red" id="htOrdPillBadge" style="display:none;"></span></div>
-    <div class="fpill" data-tab="htsupport" onclick="switchTab('htsupport')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-ticket"/></svg> Support<span class="subtab-badge red" id="tkPillBadge" style="display:none;"></span></div>
-    <div class="fpill" data-tab="htlocal" onclick="switchTab('htlocal')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-handshake"/></svg> Local<span class="subtab-badge red" id="hlPillBadge" style="display:none;"></span></div>
   </div>
   <div class="fsubbar" id="fsub-partners">
     <div class="fpill" data-tab="referrers" onclick="switchTab('referrers')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-handshake"/></svg> Referral Sources</div>
@@ -5691,99 +5685,7 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
 <div id="rt-board"><div class="field-note">Loading…</div></div>
 </section>
 
-<!-- ===================== TAB: CARE MATCH CHECK-INS =====================
-     Moved from the Staffing hub's "Client Check-Ins" tab on 2026-07-31 and
-     renamed so it stops sharing a name with the monthly Client Check-ins.
-     Same records, same shared storage — the Staffing hub copy still works. -->
-<section class="tabpanel" id="tab-carematch">
-<!-- 2026-11-15 Samantha: the 60-day "who to call" list was too much. The caregiver already gets
-     "How did your first shift with ___ go?" (carematch-watch) and the family gets a first-week
-     check-in (checkin-run). Their answers show in Caregivers > Check-ins and Clients > Check-ins.
-     This tab keeps only the form (for when a family or caregiver tells us something) and the log. -->
-<div class="card" style="padding:.85rem 1.1rem;margin-bottom:1rem;font-size:.85rem;color:var(--text)">
-  💛 <b>No calling list here any more.</b> Families get the first-week check-in automatically and their answers show in
-  <a href="#" onclick="switchTab('clientcheckins');return false;">Clients › Check-ins</a>. Caregiver check-ins are in AxisCare.
-  Use the form below only when someone tells you something about a match: a favorite, a small thing to pass along, or a caregiver not to send back.
-</div>
-
-<!-- Log a check-in -->
-<div id="ci-form" class="card" style="padding:1rem 1.25rem;margin-bottom:1.25rem">
-  <div style="font-size:.92rem;font-weight:700;color:var(--navy);margin-bottom:.6rem">📞 Note about a match</div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.6rem;margin-bottom:.6rem">
-    <div><label style="font-size:.72rem;font-weight:700;color:var(--text-muted)">Client</label><input id="ci-client" type="text" list="ci-client-list" autocomplete="off" placeholder="Pick the client" onfocus="ccPickFill('ci-client-list')"><datalist id="ci-client-list"></datalist><input type="hidden" id="ci-client-ax"></div>
-    <div><label style="font-size:.72rem;font-weight:700;color:var(--text-muted)">Caregiver</label><input id="ci-caregiver" type="text" placeholder="Caregiver name"></div>
-    <div><label style="font-size:.72rem;font-weight:700;color:var(--text-muted)">Spoke with</label><input id="ci-spoke" type="text" placeholder="Client / daughter / son…"></div>
-  </div>
-  <div style="margin-bottom:.6rem">
-    <label style="font-size:.72rem;font-weight:700;color:var(--text-muted)">Client's side: how's it going with this caregiver?</label>
-    <select id="ci-rating" style="max-width:340px;display:block">
-      <option value="">Pick one</option>
-      <option value="love">⭐ They love them</option>
-      <option value="good">👍 Going fine</option>
-      <option value="concern">🚩 Some concerns</option>
-    </select>
-  </div>
-  <div style="margin-bottom:.6rem">
-    <label style="font-size:.72rem;font-weight:700;color:var(--text-muted)">What they said</label>
-    <textarea id="ci-notes" rows="2" placeholder="In their words: the good, the small stuff, anything off" style="resize:vertical"></textarea>
-  </div>
-  <!-- The caregiver's side of the same match: a good match for the client is
-       not automatically a good match for the caregiver, and a caregiver who
-       dreads a shift will drift away from it. Their answer usually arrives as
-       a reply to the automatic morning text — log it on this same check-in. -->
-  <div style="display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:.6rem;margin-bottom:.6rem;align-items:start">
-    <div>
-      <label style="font-size:.72rem;font-weight:700;color:var(--text-muted)">Caregiver's side: good match for them?</label>
-      <select id="ci-cg-rating" style="display:block">
-        <option value="">Haven't heard back yet</option>
-        <option value="love">⭐ They love this match</option>
-        <option value="good">👍 Good on their side</option>
-        <option value="concern">🚩 Not a fit for them</option>
-      </select>
-    </div>
-    <div>
-      <label style="font-size:.72rem;font-weight:700;color:var(--text-muted)">What the caregiver said</label>
-      <textarea id="ci-cg-notes" rows="2" placeholder="Their reply to the morning text, or what they told you" style="resize:vertical"></textarea>
-    </div>
-  </div>
-  <div style="margin-bottom:.6rem">
-    <label style="font-size:.72rem;font-weight:700;color:var(--text-muted)">💬 Small thing to pass along to the caregiver (optional)</label>
-    <textarea id="ci-coaching" rows="2" placeholder="e.g. Mrs. K likes the dishes hand-dried and put away, not left in the rack" style="resize:vertical"></textarea>
-  </div>
-  <div style="display:flex;gap:1.2rem;flex-wrap:wrap;margin-bottom:.8rem;font-size:.82rem">
-    <label style="display:flex;align-items:center;gap:.35rem;cursor:pointer"><input type="checkbox" id="ci-fav" style="width:auto"> ⭐ Make this caregiver a favorite for this client</label>
-    <label style="display:flex;align-items:center;gap:.35rem;cursor:pointer;color:#b91c1c"><input type="checkbox" id="ci-excl" style="width:auto"> 🚫 Client doesn't want them back (goes on the permanent Do-Not-Return log)</label>
-  </div>
-  <button class="primary" onclick="cmSave()">Save check-in ✓</button>
-</div>
-
-<!-- History (permanent) — collapsible + searchable (2026-09-18): the record
-     grows forever, so it folds away by default and opens to a search box. -->
-<details id="ci-hist-wrap" style="margin-top:1.25rem;padding:0 0 2rem">
-  <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;gap:.6rem;margin-bottom:.65rem">
-    <span style="font-size:1.1rem">📒</span>
-    <div>
-      <div style="font-size:.92rem;font-weight:700;color:var(--navy)">Check-in history<span id="ci-hist-count" style="font-weight:600;color:var(--text-muted);font-size:.78rem"></span> <span style="font-weight:500;color:var(--text-muted);font-size:.75rem">Permanent record · tap to open ▾</span></div>
-      <div style="font-size:.72rem;color:var(--text-muted)">Every call, what the client said, what the caregiver said, and what we did about it. Feeds favorites, coaching notes, and the Do-Not-Return log.</div>
-    </div>
-  </summary>
-  <input id="ci-hist-search" type="text" placeholder="🔎 Search by client, caregiver, or anything that was said…" oninput="cmHistSearch(this.value)" style="max-width:440px;display:block;margin-bottom:.6rem;font-size:.85rem">
-  <div id="ci-history"><div style="color:var(--text-muted);font-size:.85rem">No check-ins logged yet. The first one appears here.</div></div>
-</details>
-
-<!-- Do-Not-Return Log — moved in from the Staffing hub's Scheduling tab
-     2026-07-31; exclusions logged on check-ins land here. Permanent. -->
-<div style="margin-top:.5rem;padding:0 0 2rem">
-  <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.65rem">
-    <span style="font-size:1.1rem">🚫</span>
-    <div>
-      <div style="font-size:.92rem;font-weight:700;color:var(--navy)">Do-Not-Return Log <span style="font-weight:500;color:var(--text-muted);font-size:.75rem">(permanent record)</span></div>
-      <div style="font-size:.72rem;color:var(--text-muted)">Every client request that a caregiver not come back. Check this before assigning anyone. Entries can't be deleted. Enter each one as a client-caregiver exclusion in AxisCare so the schedule physically can't pair them.</div>
-    </div>
-  </div>
-  <div id="ci-dnr-list"><div style="color:var(--text-muted);font-size:.85rem">Nothing on the log.</div></div>
-</div>
-</section>
+<!-- carematch tab removed 2026-12-11 (her word: simplify the Hub) -->
 
 <!-- ===================== TAB: CARE PLAN REVIEWS =======================
      Built 2026-08-01 after two real stale-plan catches: a client's plan
@@ -6386,70 +6288,7 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
 </section>
 
 <!-- ===================== TAB: PLAYBOOK ===================== -->
-<!-- ===================== TAB: HOMETOGETHER ORDERS ===================== -->
-<section class="tabpanel" id="tab-htorders">
-  <style>
-    #tab-htorders .hto-head h2{font-size:22px;margin:0 0 4px;color:var(--navy);}
-    #tab-htorders .hto-sub{color:var(--text-muted);font-size:14px;margin:0 0 16px;max-width:76ch;line-height:1.55;}
-    #tab-htorders .ht-card{background:var(--card);border:1px solid var(--border);border-radius:14px;margin:0 0 12px;box-shadow:0 1px 2px rgba(16,24,40,.03);overflow:hidden;}
-    #tab-htorders .ht-card>summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
-    #tab-htorders .ht-card>summary::-webkit-details-marker{display:none;}
-    #tab-htorders .ht-card>summary:hover{background:rgba(16,24,40,.02);}
-    #tab-htorders .ht-when{font-size:12px;color:var(--text-muted);min-width:60px;}
-    #tab-htorders .ht-name{font-weight:700;color:var(--navy);font-size:15.5px;}
-    #tab-htorders .ht-sub{color:var(--text-muted);font-size:13.5px;flex:1;min-width:150px;}
-    #tab-htorders .ht-body{padding:2px 18px 18px;border-top:1px solid var(--border);}
-    #tab-htorders .ht-sec{margin:16px 0 0;}
-    #tab-htorders .ht-sec>h4{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--navy);margin:0 0 8px;}
-    #tab-htorders .ht-row{display:flex;gap:8px;font-size:14px;margin:0 0 5px;line-height:1.5;}
-    #tab-htorders .ht-row .k{color:var(--text-muted);min-width:150px;flex:0 0 150px;font-weight:600;}
-    #tab-htorders .ht-row .v{color:var(--text);white-space:pre-wrap;}
-    #tab-htorders .ht-know{background:#FBEFE0;border:1px solid #F0DBBE;border-radius:12px;padding:14px 16px;margin-top:16px;}
-    #tab-htorders .ht-know>h4{color:#7a5410;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px;}
-    #tab-htorders .ht-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px dashed var(--border);}
-    #tab-htorders .ht-actions select{border:1px solid var(--border);border-radius:8px;padding:7px 10px;font:inherit;background:#fff;color:var(--text);}
-    #tab-htorders .ht-del{margin-left:auto;background:none;border:none;color:#b23b2e;font-weight:600;cursor:pointer;font-size:13px;}
-    #tab-htorders .ht-del:hover{text-decoration:underline;}
-  </style>
-  <div class="hto-head">
-    <h2>🏡 HomeTogether Orders</h2>
-    <p class="hto-sub">Every order from the HomeTogether website lands here automatically, the shipping details, emergency contacts, care preferences, and a personal profile of the senior so a caregiver's very first virtual visit already feels like time with a friend. Click any order to open it.</p>
-  </div>
-  <div id="htOrdersFilters" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"></div>
-  <div id="htOrdersList"></div>
-
-  <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;margin:18px 0 0;padding:16px 18px;">
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-      <b style="color:var(--navy);font-size:16px;">🖥 Device tracker</b>
-      <span id="dvChips" style="display:flex;gap:8px;flex-wrap:wrap;"></span>
-    </div>
-    <div id="dvReorder" style="display:none;background:var(--amber-bg);color:var(--amber);border-radius:9px;padding:9px 13px;font-size:13.5px;font-weight:600;margin:0 0 10px;">Shelf is getting low. Place the next Vantiva order: help.homesight.care → Submit Request → Order Request (minimum 2 Hubs).</div>
-    <div id="dvList" style="display:flex;flex-direction:column;gap:8px;"></div>
-    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
-      <input id="dvSerial" placeholder="Serial number (white sticker on the bottom)" style="flex:1;min-width:220px;padding:9px 12px;border:1px solid var(--border);border-radius:9px;font-size:14px;">
-      <button class="btn btn-secondary" onclick="dvAdd()">+ Add device to shelf</button>
-    </div>
-  </div>
-  <details style="background:var(--card);border:1px solid var(--border);border-radius:14px;margin:18px 0 0;">
-    <summary style="cursor:pointer;padding:14px 18px;font-weight:700;color:var(--navy);">📋 New-order runbook: ship a HomeTogether device</summary>
-    <div style="padding:2px 18px 18px;font-size:14px;line-height:1.65;color:var(--text);">
-      <p style="color:var(--text-muted);margin:0 0 10px;"><b>Golden rule: assign the Hub in the HomeSight Care Portal BEFORE it ships.</b> An unassigned Hub will not set itself up when the family plugs it in.</p>
-      <ol style="margin:0 0 12px 20px;">
-        <li><b>Order arrives</b> (this tab + Stripe email). Note their shipping address and any add-ons.</li>
-        <li><b>Care Portal &rarr; Accounts &rarr; Add:</b> create the senior's account. First/last name, language <b>English (en-US)</b>, <b>Imperial</b> units, their <b>ZIP code</b> (powers the weather on their TV), <b>Central</b> time zone.</li>
-        <li><b>Open the account &rarr; Assign Wellness Hub:</b> pick a Hub from the shelf by serial number (white sticker on the bottom). Icon turns from red to black when assigned.</li>
-        <li><b>Write the serial on the order</b> here in the hub, that serial is how we track the device for returns.</li>
-        <li><b>Add-ons:</b> channels are on by default (included). If they bought sensors / LTE / health readings, enable those modules on the account and pack the extra hardware.</li>
-        <li><b>Invite the family:</b> add their family contacts on the account, each gets a welcome email to register for the app and portal. Do this now so the app works the day the box arrives.</li>
-        <li><b>Box and ship:</b> Hub, remote (batteries in), HDMI cable, quick-start sheet. Same-day if ordered by early afternoon.</li>
-        <li><b>They plug it in:</b> Hub connects to Wi-Fi, registers with the cloud, updates itself, and their account comes alive. Offer the setup phone call from the order email.</li>
-        <li><b>If they bought caregiver visits:</b> coordinator calls within one business day to lock standing times, then schedule the recurring calls in the Care Portal.</li>
-      </ol>
-      <p style="color:var(--text-muted);margin:0 0 6px;"><b>When a customer cancels:</b> send the return-label email (templates in 🎫 Support), and when the device comes back: Care Portal &rarr; set deployment status to not deployed, purge the unit with their tools, back on the shelf for the next customer.</p>
-      <p style="color:var(--text-muted);margin:0;"><b>Reorder devices</b> when the shelf drops to ~3 spares: help.homesight.care &rarr; Submit Request &rarr; Order Request (min 2 Hubs; SIM choice T-Mobile or AT&T; ships to our office).</p>
-    </div>
-  </details>
-</section>
+<!-- htorders tab removed 2026-12-11 (her word: simplify the Hub) -->
 
 <section class="tabpanel" id="tab-feedback">
   <style>
@@ -6473,29 +6312,7 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
   <div id="fbList"></div>
 </section>
 <!-- community retired 2026-10-26 (her call) -->
-<section class="tabpanel" id="tab-htlocal">
-  <style>
-    #tab-htlocal h2{font-size:22px;margin:0 0 4px;color:var(--navy);}
-    #tab-htlocal .hl-sub{color:var(--text-muted);font-size:14px;margin:0 0 16px;max-width:80ch;}
-    #tab-htlocal .hl-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin:0 0 12px;box-shadow:0 1px 2px rgba(16,24,40,.03);}
-    #tab-htlocal .hl-card.unseen{border-left:4px solid #F0A63A;}
-    #tab-htlocal .hl-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;}
-    #tab-htlocal .hl-nm{font-weight:700;color:var(--navy);font-size:15px;}
-    #tab-htlocal .hl-st{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;border-radius:999px;padding:3px 10px;}
-    #tab-htlocal .hl-when{margin-left:auto;color:var(--text-muted);font-size:12.5px;}
-    #tab-htlocal .hl-meta{font-size:13.5px;color:var(--text);margin:2px 0 0;line-height:1.6;}
-    #tab-htlocal .hl-actions{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
-    #tab-htlocal .hl-lab{font-size:12.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.03em;margin:18px 0 8px;}
-    #tab-htlocal textarea{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;min-height:44px;margin-top:8px;}
-    #tab-htlocal select{padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;background:#fff;}
-  </style>
-  <h2><svg class="navi" aria-hidden="true"><use href="icons.svg#i-handshake"/></svg> HomeTogether Hire</h2>
-  <p class="hl-sub">Concierge matching. Caregivers apply and families request at tryhometogether.com/local; you interview + background-check caregivers, then personally introduce matches by phone or email. Nothing is ever public.</p>
-  <p class="hl-lab">Caregiver applications</p>
-  <div id="hlCaregivers"></div>
-  <p class="hl-lab">Family requests</p>
-  <div id="hlFamilies"></div>
-</section>
+<!-- htlocal tab removed 2026-12-11 (her word: simplify the Hub) -->
 <section class="tabpanel" id="tab-campaigns">
   <style>
     #tab-campaigns .cmp-head h2{font-size:22px;margin:0 0 4px;color:var(--navy);}
@@ -6548,93 +6365,7 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
   <div class="cmp-detail" id="cmpDetail"></div>
 </section>
 
-<section class="tabpanel" id="tab-htsupport">
-  <style>
-    #tab-htsupport .tk-head h2{font-size:22px;margin:0 0 4px;color:var(--navy);}
-    #tab-htsupport .tk-sub{color:var(--text-muted);font-size:14px;margin:0 0 18px;max-width:72ch;}
-    #tab-htsupport details.tk{background:var(--card);border:1px solid var(--border);border-radius:14px;margin:0 0 12px;box-shadow:0 1px 2px rgba(16,24,40,.03);}
-    #tab-htsupport details.tk>summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
-    #tab-htsupport details.tk>summary::-webkit-details-marker{display:none;}
-    #tab-htsupport .tk-no{font-weight:800;color:var(--navy);font-size:14px;white-space:nowrap;}
-    #tab-htsupport .tk-topic{font-weight:700;font-size:14.5px;color:var(--text);}
-    #tab-htsupport .tk-who{color:var(--text-muted);font-size:13px;}
-    #tab-htsupport .tk-when{margin-left:auto;color:var(--text-muted);font-size:12.5px;white-space:nowrap;}
-    #tab-htsupport .tk-pill{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;border-radius:999px;padding:3px 9px;white-space:nowrap;}
-    #tab-htsupport .tk-pill.s-New{background:#FDE8E8;color:#B23B2E;}
-    #tab-htsupport .tk-pill.s-Open{background:#FFF4DE;color:#8a5a1a;}
-    #tab-htsupport .tk-pill.s-Waiting{background:#E8F0FE;color:#2b5aa5;}
-    #tab-htsupport .tk-pill.s-Solved{background:#E6F4EA;color:#227a46;}
-    #tab-htsupport .tk-body{padding:2px 18px 16px;border-top:1px solid var(--border);}
-    #tab-htsupport .tk-msg{background:#FAF9F6;border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:14px;white-space:pre-wrap;line-height:1.55;margin:12px 0;}
-    #tab-htsupport .tk-meta{font-size:13px;color:var(--text-muted);margin:0 0 4px;}
-    #tab-htsupport .tk-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);}
-    #tab-htsupport .tk-actions select{border:1px solid var(--border);border-radius:8px;padding:7px 10px;font:inherit;background:#fff;color:var(--text);}
-    #tab-htsupport .tk-reply{background:var(--navy);color:#fff;border:none;border-radius:9px;padding:9px 16px;font-size:13.5px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;}
-    #tab-htsupport .tk-del{margin-left:auto;background:none;border:none;color:#b23b2e;font-weight:600;cursor:pointer;font-size:13px;}
-  </style>
-  <div class="tk-head">
-    <h2>🎫 HomeTogether Support</h2>
-    <p class="tk-sub">Every "Submit a request" from the HomeTogether websites lands here. Open a ticket, click Reply to answer by email (the ticket number stays in the subject so the thread is easy to find), and set the status so nothing slips.</p>
-  </div>
-  <div id="tkFilters" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"></div>
-  <div id="tkList"></div>
-
-  <details style="background:var(--card);border:1px solid var(--border);border-radius:14px;margin:18px 0 0;">
-    <summary style="cursor:pointer;padding:14px 18px;font-weight:700;color:var(--navy);">📦 Device return emails (cancellation flow)</summary>
-    <div style="padding:2px 18px 18px;font-size:14px;line-height:1.6;color:var(--text);">
-      <p style="color:var(--text-muted);margin:0 0 12px;">When someone cancels HomeTogether: send #1 right away with the prepaid label. If the device hasn't arrived, #2 goes out around day 14 and #3 around day 25. The $300 fee only ever applies after all three, and it's waived the moment the device shows up.</p>
-      <div style="border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:0 0 10px;">
-        <b>1 · Right after cancellation</b> <button class="btn btn-secondary" style="float:right;" onclick="fbCopyTpl(this,'rt1')">Copy</button>
-        <pre id="rt1" style="white-space:pre-wrap;font-family:inherit;margin:8px 0 0;color:var(--text-muted);">Subject: Your HomeTogether return label (prepaid, takes 5 minutes)
-
-Hi {First},
-
-Your cancellation is all set, no further charges. The only thing left is sending the Wellness Hub home to us, and we've made it easy:
-
-1. Put the Wellness Hub, remote, and cables in any sturdy box
-2. Print the attached prepaid label and stick it on (no postage needed)
-3. Drop it off at any carrier location within 30 days
-
-That's it. We'll email you a confirmation the moment it arrives and your account will be fully closed.
-
-Thank you for letting us be part of your family's story, truly.
-
-Warmly,
-The HomeTogether team</pre>
-      </div>
-      <div style="border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:0 0 10px;">
-        <b>2 · Day 14 nudge</b> <button class="btn btn-secondary" style="float:right;" onclick="fbCopyTpl(this,'rt2')">Copy</button>
-        <pre id="rt2" style="white-space:pre-wrap;font-family:inherit;margin:8px 0 0;color:var(--text-muted);">Subject: Friendly reminder: your HomeTogether return label
-
-Hi {First},
-
-Just a gentle nudge, we haven't received the Wellness Hub yet. No worries at all, life gets busy!
-
-Your prepaid label is attached again. Any sturdy box works, and any carrier location will take it, no postage needed.
-
-If the label gives you any trouble, or the box already shipped, just reply to this email and we'll sort it out.
-
-Warmly,
-The HomeTogether team</pre>
-      </div>
-      <div style="border:1px solid var(--border);border-radius:10px;padding:12px 14px;">
-        <b>3 · Day 25 final notice</b> <button class="btn btn-secondary" style="float:right;" onclick="fbCopyTpl(this,'rt3')">Copy</button>
-        <pre id="rt3" style="white-space:pre-wrap;font-family:inherit;margin:8px 0 0;color:var(--text-muted);">Subject: Heads up: device return needed by {date} to avoid the $300 fee
-
-Hi {First},
-
-We want to make sure this doesn't cost you anything: the Wellness Hub needs to be dropped off by {date} (30 days after your cancellation). After that date, the $300 device replacement fee from our Terms of Service applies to the card on file.
-
-The good news: dropping it off any time before then means no fee at all, and if it's already on its way, you can ignore this note entirely.
-
-Your prepaid label is attached one more time. Questions or a hiccup with shipping? Just reply, we're happy to help.
-
-Warmly,
-The HomeTogether team</pre>
-      </div>
-    </div>
-  </details>
-</section>
+<!-- htsupport tab removed 2026-12-11 (her word: simplify the Hub) -->
 
 <!-- ltcpolicy retired 2026-10-26 (her call) -->
 
@@ -7694,7 +7425,7 @@ The HomeTogether team</pre>
 <script src="my-interviews.js?v=3"></script><!-- 2026-11-23: My interviews (every interviewer, like Katlin's calendar) -->
 <script src="video-interviews.js?v=2"></script><script src="interview-handover.js?v=1"></script><!-- 1547 (2026-11-18): Hand an interview to someone else --><!-- Katlin video interviews, Stage A (2026-11-17); Video per block of hours (1541) -->
 <script src="overnight-handoff.js?v=2"></script><!-- Overnight Handoff (2026-10-29): behind ops_settings.overnight_handoff_live --><!-- My Work, tidier (2026-10-22, her mockup): behind ops_settings.mywork_tidy_live -->
-<script src="team-work.js?v=8"></script><script src="cc-followups.js?v=1"></script><script src="ops-board.js?v=11"></script><script src="cara-steps.js?v=2"></script><!-- 2026-11-18 Cara's ready steps on call cards (switch cara_steps_live) --><script src="board-feeds.js?v=7"></script><script src="ask-panel.js?v=4"></script><script src="ask-start.js?v=1"></script><script src="card-threads.js?v=3"></script><!-- 2026-11-08 Card conversations (switch card_threads_live) --><!-- 2026-11-05 Operations Board (switch ops_board_live); 2026-11-07 new layout (switch ops_board_lanes_live) --><script src="calmer-mywork.js?v=3"></script><!-- 2026-11-05 Calmer My Work (switch calmer_mywork_live) --><!-- 2026-11-05 Follow-ups (switch cc_followups_live) --><script src="cara-p1.js?v=9"></script><script src="last-minute.js?v=2"></script><script src="cara-board.js?v=7"></script><script src="cara-run.js?v=2"></script><script src="caregiver-preview.js?v=6"></script><script src="client-driving.js?v=2"></script><script src="family-notes.js?v=1"></script><script src="profile-cards.js?v=1"></script><script src="shift-link-pilot.js?v=1"></script><script src="life-story.js?v=1b"></script><script src="rec-parts.js?v=2"></script><script src="axis-followups.js?v=2"></script><!-- 2026-12-01 AxisCare call follow-ups on Today (switch axis_followups_live) -->
+<script src="team-work.js?v=8"></script><script src="cc-followups.js?v=1"></script><script src="ops-board.js?v=11"></script><script src="cara-steps.js?v=2"></script><!-- 2026-11-18 Cara's ready steps on call cards (switch cara_steps_live) --><script src="board-feeds.js?v=8"></script><script src="ask-panel.js?v=4"></script><script src="ask-start.js?v=1"></script><script src="card-threads.js?v=3"></script><!-- 2026-11-08 Card conversations (switch card_threads_live) --><!-- 2026-11-05 Operations Board (switch ops_board_live); 2026-11-07 new layout (switch ops_board_lanes_live) --><script src="calmer-mywork.js?v=3"></script><!-- 2026-11-05 Calmer My Work (switch calmer_mywork_live) --><!-- 2026-11-05 Follow-ups (switch cc_followups_live) --><script src="cara-p1.js?v=9"></script><script src="last-minute.js?v=2"></script><script src="cara-board.js?v=7"></script><script src="cara-run.js?v=2"></script><script src="caregiver-preview.js?v=6"></script><script src="client-driving.js?v=2"></script><script src="family-notes.js?v=1"></script><script src="profile-cards.js?v=1"></script><script src="shift-link-pilot.js?v=1"></script><script src="life-story.js?v=1b"></script><script src="rec-parts.js?v=2"></script><script src="axis-followups.js?v=2"></script><!-- 2026-12-01 AxisCare call follow-ups on Today (switch axis_followups_live) -->
 <script src="careplan-v.js?v=9"></script><script src="health-update.js?v=5"></script><script src="ask-cara.js?v=3"></script><!-- health news from calls, reviewed and sent to AxisCare (2026-11-07) --><script src="home-visit.js?v=19"></script><!-- Cara response board (2026-10-24), switched by ops_settings.cara_board_live --><!-- Let Cara run it (Cara Phase 2 Part A, 2026-10-24), switched by ops_settings.cara_run_live --><!-- Cara Phase 1 (2026-10-23): the new Today, Cara recommends, Send Cara's list; switched by ops_settings.cara_today_live --><!-- Team Work (Stage 1, 2026-10-18): the on-duty pile, switched by ops_settings.team_work_live -->
 <script src="my-work-tiers.js?v=2"></script><!-- My Work tiers (Stage 2, 2026-10-18): grouped Today, switched by ops_settings.my_work_tiers_live -->
 <script src="team-actions.js?v=3"></script><script src="ask-help.js?v=1"></script><!-- tracked Ask for help (Stage 2, 2026-10-19), ops_settings.ask_help_live --><!-- Springfield structure (2026-10-17): help, team support, decision, transfer -->
@@ -8948,7 +8679,7 @@ function gotoTab(tab){ return switchTab(tab); }
 /* Profile First (2026-09-28): the old Leads and Care Assessments tabs are gone; anything still asking for
    them lands on Leads & Starts instead of failing. */
 /* Active Clients retired 2026-09-29 (her call, ahead of Oct 12): old links and saved last-tabs land on the Clients board */
-const CC_RETIRED_TABS={ supervisory:'cgdir', cgcheckins:'cgdir', /* 2026-12-06 (her word): caregiver check-ins live in AxisCare now; the tab is gone and old links land on Caregivers */ cgtraining:'cgdir', /* 2026-12-06 (her word): the Orientation & Training tab is gone; old links land on Caregivers */ /* 2026-11-14 (her word): supervisory visits are no longer required; the tab is gone and old links land on Caregivers */ leads:'leadsstarts', assessments:'leadsstarts', clients:'clientsboard',
+const CC_RETIRED_TABS={ carematch:'clientcheckins', htorders:'referrers', htsupport:'referrers', htlocal:'referrers', /* 2026-12-11 (her word, simplify the Hub): Care Match and the HomeTogether pages are gone; old links land on Clients > Check-ins or Referral Sources. Their records stay in the database. */ supervisory:'cgdir', cgcheckins:'cgdir', /* 2026-12-06 (her word): caregiver check-ins live in AxisCare now; the tab is gone and old links land on Caregivers */ cgtraining:'cgdir', /* 2026-12-06 (her word): the Orientation & Training tab is gone; old links land on Caregivers */ /* 2026-11-14 (her word): supervisory visits are no longer required; the tab is gone and old links land on Caregivers */ leads:'leadsstarts', assessments:'leadsstarts', clients:'clientsboard',
   /* R4 (2026-09-29): the older Client Care lists are gone; their jobs live in the profile, the Clients board and
      Needs Attention. Old links land on the board, on the matching filter. */
   circles:'clientsboard', checkins:'clientsboard', careplans:'clientsboard',
@@ -9111,9 +8842,7 @@ function renderActiveTab(){
   if(activeTab==='leadsstarts') renderLeadsStarts();
   if(activeTab==='clientsboard') renderClientsBoard();
   if(activeTab==='community') renderCommunity();
-  if(activeTab==='htlocal') renderHtLocal();
   if(activeTab==='checkins') renderCheckins();
-  if(activeTab==='carematch') cmRenderAll();
   if(activeTab==='routing') rtRender();
   if(activeTab==='sops') sopRender();
   if(activeTab==='sopref') sopRefShow();
@@ -9148,9 +8877,6 @@ function renderActiveTab(){
   if(activeTab==='calls') renderCalls();
   if(activeTab==='ops') renderOps();
   if(activeTab==='settings') fillSettingsPanel();
-  if(activeTab==='htorders') renderHTOrders();
-  if(activeTab==='htorders') renderDevices();
-  if(activeTab==='htsupport') renderTickets();
   if(activeTab==='campaigns') renderCampaigns();
   if(activeTab==='feedback') renderFeedback();
   updateHTBadge(); fbBadges(); cmBadges(); hlBadges();
@@ -44388,15 +44114,14 @@ window.covLoadShifts=function(){};
           return '<div style="padding:.5rem .7rem;border-radius:8px;border:1.5px solid '+(done?'#86efac':'var(--border)')+';background:'+(done?'#f0fdf4':'#fafafa')+(gated&&!done?';opacity:.55':'')+'">'
             +'<div style="display:flex;align-items:flex-start;gap:.65rem">'
             +'<span style="display:inline-flex;align-items:center;justify-content:center;width:1rem;height:1rem;border-radius:50%;flex-shrink:0;margin-top:.15rem;font-size:.62rem;font-weight:700;background:'+(done?'#22c55e':'#E8E2D8')+';color:#fff">'+(done?'✓':'')+'</span>'
-            +'<div style="flex:1"><div style="font-size:.8rem;font-weight:600;color:var(--navy)">'+E(s.label)+' <span style="font-size:.64rem;font-weight:700;color:#0F5E73;background:#E4F2F0;border-radius:4px;padding:.05rem .3rem;margin-left:.2rem">from Care Match</span></div>'
+            +'<div style="flex:1"><div style="font-size:.8rem;font-weight:600;color:var(--navy)">'+E(s.label)+'</div>'
             +'<div style="font-size:.72rem;color:var(--text-muted);margin-top:.1rem">'+s.sub+'</div>'
             +(done
               ? (ev?'<div style="font-size:.67rem;color:#166534;margin-top:.15rem">✓ Care Match call '+fmtTs(ev.at)+(ev.by?' by '+E(ev.by):'')+(ev.spoke_with&&side==='client'?' · spoke with '+E(ev.spoke_with):'')+'</div>'
                    :(ts?'<div style="font-size:.67rem;color:var(--text-muted);margin-top:.15rem">✓ ticked by hand '+fmtTs(ts)+' (before Care Match took this over)</div>':''))
               : ev ? '<button class="linklike" style="font-size:.74rem;margin-top:.2rem" onclick="event.stopPropagation();cqStep(\''+E(c.id)+'\',\''+s.f+'\',true)">✓ Use the Care Match call from '+fmtTs(ev.at)+'</button>'
               : (gated?'<div style="font-size:.7rem;color:var(--text-muted);margin-top:.2rem">After the first shift.</div>'
-                 :'<button class="linklike" style="font-size:.74rem;margin-top:.2rem" onclick="event.stopPropagation();cqFollowupGo(\''+E(c.id)+'\')">📞 Log the call in Care Match</button>'
-                  +(c.caregiver_assigned_name?'':'<div style="font-size:.68rem;color:#92400E;margin-top:.15rem">Add the caregiver\'s name above first, so the call is matched to this launch.</div>')))
+                 :'<button class="linklike" style="font-size:.74rem;margin-top:.2rem" onclick="event.stopPropagation();cqStep(\''+E(c.id)+'\',\''+s.f+'\',true)">✓ Mark the call done</button>'))
             +'</div></div></div>';
         }
         if(leLive(c)&&LE_READOUT[s.f]){

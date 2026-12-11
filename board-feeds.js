@@ -14,8 +14,7 @@
     { key:'partner_owner', label:'Referral Sources', one:'referral partner needs an owner', many:'referral partners need an owner', sub:'Pick a Care Coordinator for each', tab:'referrers', go:'Open Referral Sources' },
     { key:'partner_updates', label:'Referral Sources', one:'referral partner is owed an update', many:'referral partners are owed an update', sub:'Thank them and say how it went, once the family says OK', tab:'referrers', go:'Open Referral Sources' },
     { key:'partner_link', label:'Referral Sources', one:'referral to link to a partner', many:'referrals to link to a partner', sub:'So they count for the right partner', tab:'referrers', go:'Open Referral Sources' },
-    /* Care Match calls removed 2026-11-15 (Samantha: "too much"): the first-shift text and the family first-week check-in cover it */
-    { key:'carematch_removed', label:'Care Match Check-ins', one:'care match call due', many:'care match calls due', sub:'First shift together, good-fit follow-up, or a concern to check again', tab:'carematch', go:'Open Care Match' },
+    /* Care Match calls removed 2026-11-15; the Care Match tab itself removed 2026-12-11 (her word: simplify the Hub) */
     { key:'first_shift', label:'First shift', one:'new client waiting on a first-shift follow-up call', many:'new clients waiting on a first-shift follow-up call', sub:'The 24 to 72 hour calls to the family and the caregiver', tab:'clientqueue', go:'Open First shift' },
     { key:'no_checkin', label:'Clients', one:'client with no check-in yet', many:'clients with no check-in yet', sub:'Their first monthly check-in', tab:'clientsboard', go:'Open Clients' },
     { key:'no_review', label:'Clients', one:'client needs a first plan review', many:'clients need a first plan review', sub:'No care plan review on file', tab:'clientsboard', go:'Open Clients' },
