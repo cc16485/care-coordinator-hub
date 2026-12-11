@@ -112,24 +112,15 @@ CHART = r"""async()=>{
   cells[3*7+0].click(); await sleep(120);
   let P=document.querySelector('.clg-panel').innerText;
   ok('an open square lists its visits: Rose, 10 pm to 6 am, Open, 8 h', /Rose Example/.test(P) && /10 pm to 6 am/.test(P) && /Open/.test(P), P.slice(-400));
-  ok('...with a way into Coverage (no case yet: Start a coverage case)', /Start a coverage case/.test(P));
+  ok('...and says to fill it in AxisCare (2026-12-11: no Hub coverage case)', /Fill it in AxisCare/.test(P) && !/coverage case/.test(P), P.slice(-300));
   window.__shot='chart';
   return R; }"""
 COV = r"""async()=>{
   const R=[], ok=(n,c,d)=>R.push([c?'PASS':'FAIL',n,c?'':JSON.stringify(d===undefined?'':d).slice(0,700)]); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  const before=(DATA.coverage_cases||[]).length;
-  [...document.querySelectorAll('.clg-panel button')].find(b=>/Start a coverage case/.test(b.innerText)).click(); await sleep(250);
-  const v=id=>(document.getElementById(id)||{}).value||'';
-  ok('Start a coverage case: Coverage opens with the form filled in (client, date, time)', activeTab==='coverage' && document.getElementById('covAddBackdrop').classList.contains('open') && v('covClient')==='Rose Example' && v('covDate')===CLG._.ST.start && v('covTime')==='10 pm to 6 am', [activeTab, v('covClient'), v('covDate'), v('covTime')]);
-  ok('...and nothing is saved until a person presses Open case', (DATA.coverage_cases||[]).length===before);
-  covShowAdd(false); switchTab('clientsboard'); renderClientsBoard(); await sleep(100);
+  /* 2026-12-11: open visits are filled in AxisCare; the chart has no Coverage buttons any more */
   CLG.cellGo(0,4); await sleep(100);
   const P=document.querySelector('.clg-panel').innerText;
-  ok('June\'s open visit already has a case: Go to its coverage case', /June Testcase/.test(P) && /Go to its coverage case/.test(P), P.slice(-300));
-  let shown=null; const o=window.caraShowCase; window.caraShowCase=id=>{ shown=id; };
-  [...document.querySelectorAll('.clg-panel button')].find(b=>/Go to its coverage case/.test(b.innerText)).click(); await sleep(100);
-  window.caraShowCase=o;
-  ok('...which opens that case in Coverage', shown==='c4' && activeTab==='coverage', [shown, activeTab]);
+  ok('June\'s open visit says to fill it in AxisCare too, with no button into Coverage', /June Testcase/.test(P) && /Fill it in AxisCare/.test(P) && ![...document.querySelectorAll('.clg-panel button')].some(b=>/coverage case/i.test(b.innerText)), P.slice(-300));
   switchTab('clientsboard'); CLG.panelGo('coverage'); renderClientsBoard(); await sleep(80);
   return R; }"""
 NEEDS = r"""async()=>{
