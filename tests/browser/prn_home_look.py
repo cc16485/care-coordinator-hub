@@ -33,8 +33,8 @@ async()=>{
   ok('...the Recruit heading is gone', !vis('rcHead'));
   ok('...Recruit\'s own menu is gone', ![...document.querySelectorAll('#tab-recruit .offnav:not(.prn-nav)')].some(x=>x.offsetParent));
   const nav=[...document.querySelectorAll('#tab-recruit .prn-nav .offnav-b')].filter(b=>b.offsetParent).map(b=>b.innerText.trim());
-  ok('a PRN Teams heading and five tabs of its own', /PRN Teams/.test(document.querySelector('.prn-home-head h2').innerText) && JSON.stringify(nav)===JSON.stringify(['This week','Our teams','On call','Recruiting','What they see']), nav);
-  ok('opens on This week: the welcome call, and nothing else', vis('prnWeek') && /Welcome call with Grace/.test(document.getElementById('prnWeek').innerText) && !vis('prnDash') && !vis('prnTeams') && !vis('prnOnCall') && !vis('prnSee') && !/Familiar clients/.test(document.getElementById('prnWeek').innerText));
+  ok('a PRN Teams heading and its tabs (What they see is gone 2026-12-11)', /PRN Teams/.test(document.querySelector('.prn-home-head h2').innerText) && JSON.stringify(nav)===JSON.stringify(['This week','Our teams','On call','Field Support Visits','Recruiting']), nav);
+  ok('opens on This week: the welcome call, and nothing else', vis('prnWeek') && /Welcome call with Grace/.test(document.getElementById('prnWeek').innerText) && !vis('prnDash') && !vis('prnTeams') && !vis('prnOnCall') && !/Familiar clients/.test(document.getElementById('prnWeek').innerText));
   PW.tab('teams'); await sleep(80);
   const tt=document.getElementById('prnTeams').innerText;
   ok('Our teams: both teams, counts and goals', /PRN CNA Team\s*2 on the team · goal 20/.test(tt) && /PRN Caregiver Team\s*1 on the team · goal 10/.test(tt), tt.slice(0,300));
@@ -46,21 +46,20 @@ async()=>{
   ok('On call: the calendar, its open shifts', vis('prnOnCall') && /2 open shifts in the next 4 weeks/.test(document.getElementById('prnOnCall').innerText) && !!document.querySelector('#prnOnCall .oc-s.gap'));
   PW.tab('recruiting'); await sleep(60);
   ok('Recruiting: the goal numbers live here now', vis('prnDash') && /ALWAYS ON/.test(document.getElementById('prnDash').innerText) && !vis('prnOnCall'));
-  PW.tab('see'); await sleep(400);
-  const fr=document.querySelector('#prnSee iframe');
-  ok("What they see: the first member's real page (step 5a), with the approved sample one tap away", vis('prnSee') && fr && /prn\.html\?preview=g$/.test(fr.src) && !!document.querySelector('#prnSee a[href^="prn-team-page-sample.html"]'));
+  /* 2026-12-11 HER WORD: no PRN Team page; everyone looks in AxisCare for open shifts */
+  ok('no What they see tab, no See what / Copy page link buttons', !document.getElementById('prnt-see') && !document.getElementById('prnSee') && ![...document.querySelectorAll('#prnTeams button')].some(b=>/What they see|Copy page link/.test(b.innerText)));
   /* someone who isn't an owner, while This week is off: told so plainly; Our teams still shows */
   WEEK.live=false; CC_ROLES=['care_coordinator']; CC_ROLE_BY_EMAIL['samantha@mo-care.com']=['care_coordinator']; PW.tab('week'); await PW.load(); await sleep(100);
   ok('not an owner, This week off: says it shows to owners only until it is turned on', /owners only until "This week" is turned on/.test(document.getElementById('prnWeek').innerText) && !/Welcome call with Grace/.test(document.getElementById('prnWeek').innerText));
   PW.tab('teams'); await sleep(60);
   ok('...Our teams still shows them the team', /Grace Hill/.test(document.getElementById('prnTeams').innerText));
-  WEEK.live=true; CC_ROLES=['owner_admin']; CC_ROLE_BY_EMAIL['samantha@mo-care.com']=['owner_admin']; PW.tab('see');
+  WEEK.live=true; CC_ROLES=['owner_admin']; CC_ROLE_BY_EMAIL['samantha@mo-care.com']=['owner_admin']; PW.tab('recruiting');
   /* from inside Recruit: unchanged */
   location.hash='#recruit'; await sleep(500); rcView('prn'); await sleep(400);
   ok('from inside Recruit: the hiring tabs and Recruit heading are back', vis('fsub-interviews') && vis('rcHead'));
   ok('...and the PRN Teams view is the stacked one as before (no home tabs)', !document.querySelector('.prn-home-head').offsetParent && vis('prnWeek') && vis('prnDash') && /Familiar clients/.test(document.getElementById('prnWeek').innerText) && /On call/.test(document.getElementById('prnWeek').innerText));
   location.hash='#prnteams'; await sleep(600); await PW.load(); await sleep(100);
-  ok('back to the link: the tab you were on stays', vis('prnSee') && document.getElementById('prnt-see').classList.contains('on'));
+  ok('back to the link: the tab you were on stays', vis('prnDash') && document.getElementById('prnt-recruiting').classList.contains('on'));
   return R;
 }
 """
