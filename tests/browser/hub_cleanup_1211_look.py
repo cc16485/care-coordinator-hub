@@ -86,6 +86,8 @@ with sync_playwright() as pw:
         pg.screenshot(path=os.path.join(SHOTS, '2-caregivers.png'))
         pg.evaluate("()=>{ switchTab('howto'); HT.show('scheduling'); document.querySelectorAll('#htCards details').forEach(d=>d.open=true); }"); pg.wait_for_timeout(300)
         pg.screenshot(path=os.path.join(SHOTS, '3-howto-scheduling.png'), full_page=True)
+        pg.evaluate("()=>{ HT.show('reports'); document.querySelectorAll('#htCards details').forEach(d=>d.open=true); }"); pg.wait_for_timeout(300)
+        pg.screenshot(path=os.path.join(SHOTS, '4-howto-reports.png'), full_page=True)
     b.close()
 for s_, n, d in R: print(s_, '·', n, '' if s_ == 'PASS' else d)
 print(sum(r[0] == 'PASS' for r in R), '/', len(R))
