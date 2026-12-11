@@ -2850,6 +2850,9 @@ function trainStatus(c){ return __elig().trainStatus(c); }
 function refPolicy(c){ return __elig().refPolicy(c); }
 function refDecisionCovers(c){ return __elig().refDecisionCovers(c); }
 function obDeriveStatus(c){ return __elig().obDeriveStatus(c); }
+/* 2026-12-11: EDL is no longer its own step for In-Home; a clear FCSR covers it, an EDL finding still blocks (eligibility-rules.js) */
+function edlCovered(edl,fcsr){ return __elig().edlCovered(edl,fcsr); }
+function edlFlagged(edl){ return __elig().edlFlagged(edl); }
 function fcsrRegStatus(c){ return __elig().fcsrRegStatus(c); }
 function eligibility(c){ return __elig().eligibility(c); }
 function eligibilityFacts(c){ return __elig().eligibilityFacts(c); }
@@ -4958,7 +4961,7 @@ function renderOBStats(){
         const st = obDeriveStatus(c);
         const blocking = [];
         if(!['CLEAR'].includes(c.oig)) blocking.push('OIG');
-        if(!['Clear'].includes(c.edl)) blocking.push('EDL');
+        if(edlFlagged(c.edl)) blocking.push('EDL issues');   /* 2026-12-11: a clear FCSR covers the EDL; only a finding blocks */
         if(!['Clear'].includes(c.fcsr)) blocking.push('FCSR');
         if(!['Clear'].includes(c.casenet)) blocking.push('Case.net');
         /* Asks the one authoritative rule rather than counting positives again
@@ -5733,7 +5736,7 @@ function sdRender(){
   };
   let h = '<div style="font-weight:800;color:#0D365F;font-size:1rem">&#128274; Screening desk · ' + sdEsc(((c.first||'') + ' ' + (c.last||'')).trim()) + '</div>'
     + '<div style="font-size:.76rem;color:#6E6559;margin:.15rem 0 .4rem">The locked details are kept encrypted on the server; the Social Security number and date of birth show here for any active office user, and every showing is logged with who and when.</div>'
-    + '<div style="background:#FFF7ED;border:1px solid #FCD9A8;border-radius:8px;padding:.5rem .7rem;font-size:.8rem">FCSR registration and every required screening (EDL, FCSR, OIG, fingerprints if they lived outside Missouri) must <b>clear before this person has any participant contact</b>. The 15-day registration deadline is never permission to work.</div>';
+    + '<div style="background:#FFF7ED;border:1px solid #FCD9A8;border-radius:8px;padding:.5rem .7rem;font-size:.8rem">FCSR registration and every required screening (OIG, FCSR and Case.net; FCSR results include the EDL) must <b>clear before this person has any participant contact</b>. The 15-day registration deadline is never permission to work.</div>';
   if(!d.may_reveal) h += '<div style="font-size:.78rem;color:#8A7F70;margin-top:.5rem">Your sign-in is not an active office account, so the details stay locked for you.</div>';
   h += '<div style="' + lbl + '">On the locked record' + (I && I.captured_at ? ' <span style="font-weight:400;text-transform:none;letter-spacing:0">· captured ' + sdEsc(sdWhen(I.captured_at)) + ' · ' + (I.reveals||0) + ' reveal' + ((I.reveals||0)===1?'':'s') + ' so far</span>' : '') + '</div>';
   if(!I) h += '<div style="font-size:.84rem;color:#6E6559">Nothing on file yet: they have not reached the background check screen of Step 1.' + (d.consent_signed_at ? '' : ' The EDL and FCSR consent is not signed yet.') + '</div>';
@@ -5767,8 +5770,8 @@ function sdRender(){
     + line('Telephone (no dashes)', sdEsc(digits) + cp(digits)) + line('Email (required)', sdEsc(F.email) + cp(F.email))
     + line('Lived outside Missouri', F.lived_outside_mo === 'yes' ? 'Yes: ' + sdEsc((F.states_lived||[]).join(', ')) : F.lived_outside_mo === 'no' ? 'No' : '')
     + line('EDL/FCSR consent signed', d.consent_signed_at ? sdEsc(sdWhen(d.consent_signed_at)) : '<span style="color:#B91C1C">not yet: no check may be ordered before the consent</span>');
-  h += '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0"><a class="ibtn" style="text-decoration:none" target="_blank" rel="noopener" href="https://health.mo.gov/safety/fcsr/">Open the FCSR site (DHSS)</a><a class="ibtn" style="text-decoration:none" target="_blank" rel="noopener" href="https://health.mo.gov/business-professionals/employee-disqualification-list-edl">Open the EDL portal (DHSS)</a></div>'
-    + '<div style="font-size:.74rem;color:#8A7F70">The Hub never sends anything to these sites. Record each result with its document through Record EDL and Record FCSR.</div>';
+  h += '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0"><a class="ibtn" style="text-decoration:none" target="_blank" rel="noopener" href="https://health.mo.gov/safety/fcsr/">Open the FCSR site (DHSS)</a></div>'
+    + '<div style="font-size:.74rem;color:#8A7F70">The Hub never sends anything to these sites. Record the result with its document through Record FCSR. FCSR results include the EDL, so there is no separate EDL search.</div>';
   h += '<div style="' + lbl + '">Reveal log</div>' + ((d.reveals_log||[]).length ? (d.reveals_log||[]).map(l => '<div style="font-size:.8rem;padding:.15rem 0">' + sdEsc(sdWhen(l.at)) + ' · ' + sdEsc(String(l.doc||'').replace('identity:','')) + ' · ' + sdEsc(l.by_name || l.by_email) + (l.reason ? ' · "' + sdEsc(l.reason) + '"' : '') + '</div>').join('') : '<div style="font-size:.8rem;color:#A89C8B">No reveals yet.</div>');
   h += '<div style="margin-top:1rem;text-align:right"><button class="ibtn" onclick="sdClose()">Close</button></div>';
   document.getElementById('sdBody').innerHTML = h;
@@ -5854,7 +5857,7 @@ function bgrChecksSummary(board){
     return ran ? bgrWarn(label + ' pending') : bgrOff(label + ' not started');
   };
   chips.push(mk('OIG', board.oig, ['CLEAR'], !!board.oig_date));
-  chips.push(mk('EDL', board.edl, ['Clear'], !!board.edl_date));
+  if(edlFlagged(board.edl)) chips.push(mk('EDL', board.edl, ['Clear'], true));   /* 2026-12-11: no EDL step; a recorded finding still shows */
   chips.push(mk('FCSR', board.fcsr, ['Clear'], !!board.fcsr_date));
   chips.push(mk('Case.net', board.casenet, ['Clear'], !!board.casenet_date));
   return { chips, problem };
@@ -5906,7 +5909,6 @@ function bgrTriage(r){
     const fcsrOrdered = !!(board.fcsr_sent_date || board.fcsr_date) && board.fcsr !== 'Clear';
     if(fcsrOrdered) return { stage:'Checks in progress', waitingOn:'External check', why:'FCSR ordered, awaiting the result', next:'Awaiting FCSR result', group:'others' };
     if(board.oig !== 'CLEAR' && !board.oig_date)  return { stage:'Checks in progress', waitingOn:'Us', why:'OIG check not run yet', next:'Run OIG', group:'nextstep' };
-    if(board.edl !== 'Clear' && !board.edl_date)  return { stage:'Checks in progress', waitingOn:'Us', why:'EDL result not recorded', next:'Record EDL', group:'nextstep' };
     if(board.fcsr !== 'Clear' && !board.fcsr_date && !board.fcsr_sent_date) return { stage:'Checks in progress', waitingOn:'Us', why:'FCSR not ordered yet', next:'Order FCSR', group:'nextstep' };
     /* No fingerprints from 2026-10-21 (IHS ending). */
     return { stage:'Checks in progress', waitingOn:'Unknown', why:'Needs review', next:'Needs review', group:'others' };
@@ -5999,7 +6001,7 @@ function bgrTimelineHTML(r, t){
       return bgrTLrow(dot, label, text, color);
     };
     h += chk('OIG', board.oig, board.oig==='CLEAR', !!board.oig_date, board.oig_date);
-    h += chk('EDL', board.edl, board.edl==='Clear', !!board.edl_date, board.edl_date);
+    if(edlFlagged(board.edl)) h += chk('EDL', board.edl, false, true, board.edl_date);   /* 2026-12-11: FCSR results include the EDL */
     h += chk('FCSR', board.fcsr, board.fcsr==='Clear', !!board.fcsr_date, board.fcsr_date);
     h += chk('Case.net', board.casenet, board.casenet==='Clear', !!board.casenet_date, board.casenet_date);
     if(board.oos==='yes') h += chk('Fingerprint', board.fp, board.fp==='Clear', !!board.fp_date, board.fp_date);
@@ -6211,7 +6213,6 @@ function bgrDrawerHTML(r, t){
     if(sdEligible(b)) bgBtns.push('<button class="ibtn" onclick="bgrScreeningDesk('+b.id+')" title="The locked identity details, the FCSR registration sheet and the reveal log">&#128274; Screening desk</button>');
     if(sdEligible(b) && window.CRX) bgBtns.push(CRX.chip(b.offer_id));   /* 3b: the one readiness card */
     if(window.HP) bgBtns.push(HP.chip({candidate_id:b.id}));   /* the main profile */
-    bgBtns.push('<button class="ibtn" onclick="bgrRecordCheck('+b.id+',\'edl\')">Record EDL</button>');
     bgBtns.push('<button class="ibtn" onclick="bgrRecordCheck('+b.id+',\'fcsr\')">Record FCSR</button>');
     /* CASE.NET: the court site opens in its own tab (the Hub never types into it); the office records what it found */
     bgBtns.push('<a class="ibtn" style="text-decoration:none" href="https://www.courts.mo.gov/casenet/nameSearch.do?newSearch=Y" target="_blank" rel="noopener" title="Missouri Case.net name search: search their full name, save the result page as a PDF">Search Case.net &#8599;</a>');
@@ -6816,7 +6817,7 @@ function preHireRows(){
 function preHireStatus(r){
   const issue = r.oig.s==='FLAGGED' || r.edl.s==='Issues Found' || r.fcsr.s==='Issues Found' || r.fp.s==='Issues Found';
   const fpOk = !r.fp.applicable || r.fp.s==='Clear' || r.fp.s==='N/A';
-  const complete = r.oig.s==='CLEAR' && r.edl.s==='Clear' && r.fcsr.s==='Clear' && fpOk;
+  const complete = r.oig.s==='CLEAR' && edlCovered(r.edl.s, r.fcsr.s) && r.fcsr.s==='Clear' && fpOk;   /* a clear FCSR covers the EDL (2026-12-11) */
   return issue ? 'attention' : complete ? 'complete' : 'progress';
 }
 function bgrAuditHTML(forPrint){
@@ -6833,6 +6834,8 @@ function bgrAuditHTML(forPrint){
     const isClear = obj.s===clearVal || obj.s==='N/A';
     const isBad = obj.s==='FLAGGED' || obj.s==='Issues Found';
     const naFp = (label==='FP' && obj.applicable===false && !obj.s);
+    /* 2026-12-11: an EDL never run is covered by a clear FCSR (FCSR results include the EDL) */
+    if(label==='EDL' && !isClear && !isBad && r && r.fcsr && r.fcsr.s==='Clear') return '<td style="padding:.4rem .5rem;vertical-align:top">'+bgrOn('Covered by FCSR')+'<div style="font-size:.62rem;color:#8A7F70">FCSR results include the EDL</div></td>';
     const badge = naFp ? bgrOff('n/a') : (isClear ? bgrOn(st) : isBad ? bgrBad(st) : bgrOff(st));
     const date = obj.d ? '<div style="font-size:.66rem;color:#8A7F70">'+bgrD(obj.d)+'</div>' : '';
     if(obj.p) docsHub++;
@@ -7514,10 +7517,13 @@ function ckdName(c){ return ((c.first||'') + ' ' + (c.last||'')).trim(); }
 function ckdActive(c){ return !!c && !c.not_hired && (CKD_SHOW_TEST || !ckdIsTest(c.first, c.last)); }
 const CKD_CHECKS = [
   { k:'oig',     label:'OIG',      ok:'CLEAR', bad:'FLAGGED',      how:'One click: the Hub searches the federal list' },
-  { k:'edl',     label:'EDL',      ok:'Clear', bad:'Issues Found', how:'Search the state EDL list, attach the PDF' },
-  { k:'fcsr',    label:'FCSR',     ok:'Clear', bad:'Issues Found', how:'Order it in the state system, then record the result' },
+  { k:'fcsr',    label:'FCSR',     ok:'Clear', bad:'Issues Found', how:'Order it in the state system, then record the result. FCSR results include the EDL' },
   { k:'casenet', label:'Case.net', ok:'Clear', bad:'Issues Found', how:'Search Missouri courts, attach the PDF' },
 ];
+/* EDL IS NO LONGER ITS OWN STEP (Samantha 2026-12-11: "EDL is no longer required for us, since we arent taking medicaid").
+   FCSR results include the EDL. An EDL already recorded as Issues Found still shows, and still blocks (edlFlagged). */
+const CKD_EDL = { k:'edl', label:'EDL', ok:'Clear', bad:'Issues Found', how:'FCSR results include the EDL' };
+function ckdCheckList(c){ return c && edlFlagged(c.edl) ? CKD_CHECKS.concat([CKD_EDL]) : CKD_CHECKS; }
 /* FCSR ordered (Samantha 2026-11-02: "put in when we ordered the FCSR and show that has been done and its pending, because it
    can take 1 day or sometimes a week"). The day it was ordered is fcsr_sent_date (Mark as ordered); older records kept it as a
    Pending result with a date. Only while no result is recorded. */
@@ -7535,7 +7541,7 @@ function ckdFcsrWaitText(c){
 }
 function ckdRefSlots(c){ return [1,2,3,4].filter(n => String(c['r'+n+'n']||'').trim() || c['r'+n+'_phone'] || c['r'+n+'_email']); }
 function ckdGoodRefs(c){ return [1,2,3,4].filter(n => c['r'+n+'s'] === 'Positive').length; }
-function ckdChecksLeft(c){ return CKD_CHECKS.filter(x => c[x.k] !== x.ok); }
+function ckdChecksLeft(c){ return ckdCheckList(c).filter(x => c[x.k] !== x.ok); }
 /* 2026-11-11 (Samantha: the background check forms come first in Step 1, "so we can start on that immediately"): the server
    puts them in Background & References when both background forms are signed (step1_landed.bg). The checks open then;
    references, Step 2 and orientation still wait for all of Step 1. */
@@ -7551,7 +7557,7 @@ function ckdSteps(c){
   const rp = refPolicy(c), good = ckdGoodRefs(c);
   const refLabel = (good >= 2 && !rp.ok && !rp.blocked) ? 'References: 1 from work needed' : 'References ' + Math.min(good, 2) + ' of 2';
   const out = [{ k:'refs', label:refLabel, state: rp.ok ? 'done' : rp.blocked ? 'bad' : good ? 'half' : 'todo' }];
-  CKD_CHECKS.forEach(x => { const ord = x.k === 'fcsr' && ckdFcsrOrdered(c), n = ord ? ckdFcsrDays(c) : null;
+  ckdCheckList(c).forEach(x => { const ord = x.k === 'fcsr' && ckdFcsrOrdered(c), n = ord ? ckdFcsrDays(c) : null;
     out.push({ k:x.k, label: ord ? 'FCSR ordered' + (n ? ', ' + n + 'd' : '') : x.label,
     state: c[x.k] === x.ok ? 'done' : c[x.k] === x.bad ? 'bad' : ord ? 'half' : 'todo' }); });
   return out;
@@ -7579,7 +7585,6 @@ function ckdCheckNext(c){
   if(c.oig !== 'CLEAR' && c.oig !== 'FLAGGED')
     return c.oig_date ? { text:'Record the OIG result.', label:'Record OIG', on:'bgrRecordCheck('+id+',\'oig\')' }
                       : { text:'Run the OIG check. It takes one click.', label:'Run OIG', on:'bgrRunOIG('+id+',this)' };
-  if(c.edl !== 'Clear' && c.edl !== 'Issues Found') return { text:'Search the EDL list and record what you find.', label:'Record EDL', on:'bgrRecordCheck('+id+',\'edl\')' };
   const fcsrOpen = c.fcsr !== 'Clear' && c.fcsr !== 'Issues Found';
   if(fcsrOpen && !ckdFcsrOrdered(c)) return { text:'Order FCSR in the state system, then press Mark as ordered.', label:'Mark as ordered', on:'obFcsrSent('+id+')', how:'fcsr' };
   if(c.casenet !== 'Clear' && c.casenet !== 'Issues Found') return { text:'Search Case.net and record what you find.', label:'Record Case.net', on:'bgrRecordCheck('+id+',\'casenet\')' };
@@ -7679,7 +7684,7 @@ function ckdOrientSent(c){ const inv = (c && c.step2_invite) || {}; return !!(in
 /* 2026-11-02 (Samantha: "Send orientation once the four checks are clear, references still required before Approve to Work"):
    on the new path orientation waits for the four checks only; the references carry on alongside (their own line) and Approve to
    Advance and Approve to Work still wait for them. A flagged check or a reference with a concern still stops here. */
-function ckdChecksClear(c){ return c.oig === 'CLEAR' && c.edl === 'Clear' && c.fcsr === 'Clear' && c.casenet === 'Clear' && obDeriveStatus(c) !== 'Needs Review'; }
+function ckdChecksClear(c){ return c.oig === 'CLEAR' && edlCovered(c.edl, c.fcsr) && c.fcsr === 'Clear' && c.casenet === 'Clear' && obDeriveStatus(c) !== 'Needs Review'; }
 function ckdStopOf(c){
   if(ckdChecksWaiting(c)) return 0;
   /* 11-11: checks may clear before the rest of Step 1 is signed: they stay at the checks stop until Step 1 is done */
@@ -8073,7 +8078,7 @@ function renderCkd(){
    a reference 5 days without an answer, Step 2 8 days without DONE, orientation stuck (Orientation tab setting), a missed
    video call, and 10 days on the list. ── */
 const OBT_KEY = 'ckd_table_queue';
-let OBT_Q = (() => { try{ return localStorage.getItem(OBT_KEY) || 'all'; }catch(e){ return 'all'; } })();
+let OBT_Q = (() => { try{ const q = localStorage.getItem(OBT_KEY) || 'all'; return q === 'edl' ? 'all' : q; }catch(e){ return 'all'; } })();   /* 2026-12-11: no EDL queue */
 function obtOn(){ return !!(typeof DATA !== 'undefined' && DATA && DATA.ops_settings && DATA.ops_settings.onboarding_table_live === true); }
 function obtQueue(k){ OBT_Q = (OBT_Q === k && k !== 'all') ? 'all' : k; try{ localStorage.setItem(OBT_KEY, OBT_Q); }catch(e){} renderCkd(); }
 /* 2026-11-03 Orientation inside Onboarding: open Onboarding on one queue (from the Orientation column, or a link elsewhere) */
@@ -8084,8 +8089,8 @@ const obtFolded = () => !!(window.OPR && typeof OPR.folded === 'function' && OPR
 /* 2026-11-04 (Samantha, from the CDS attendant table): dates on done steps, a short why line under anything waiting or late,
    labels over related columns, a red (overdue) or gold (10+ days on the list) edge on the name, references always as a count,
    "Viventium (Step 2)", and an I-9 in Viventium column read from the readiness card's own I-9 Section 2 row */
-const OBT_BASE_COLS = [['step1', 'Step 1'], ['oig', 'OIG'], ['edl', 'EDL'], ['fcsr', 'FCSR'], ['casenet', 'Case.net'], ['refs', 'References'], ['step2', 'Viventium (Step 2)'], ['i9', 'I-9 in Viventium'], ['orient', 'Orientation'], ['finish', 'Finish']];
-const OBT_BASE_HEADS = [['Application', ['step1']], ['Background checks', ['oig', 'edl', 'fcsr', 'casenet']], ['References and Viventium', ['refs', 'step2', 'i9']], ['Getting ready to work', ['orient', 'finish']]];
+const OBT_BASE_COLS = [['step1', 'Step 1'], ['oig', 'OIG'], ['fcsr', 'FCSR'], ['casenet', 'Case.net'], ['refs', 'References'], ['step2', 'Viventium (Step 2)'], ['i9', 'I-9 in Viventium'], ['orient', 'Orientation'], ['finish', 'Finish']];
+const OBT_BASE_HEADS = [['Application', ['step1']], ['Background checks', ['oig', 'fcsr', 'casenet']], ['References and Viventium', ['refs', 'step2', 'i9']], ['Getting ready to work', ['orient', 'finish']]];
 /* OFFER INSIDE ONBOARDING (Samantha 2026-11-04: "removing the offers tab, and make offer the first step in the chart of onboarding
    tab - need to not let it get bogged down if people are rejecting the offer...but want to see everyone on the onboarding chart").
    Admin switch offers_in_onboarding_live (needs the table): an Offer column first, offers not signed yet as rows, and anything
@@ -8099,7 +8104,6 @@ const obtGroupStart = k => OBT_HEADS.some(h => h[1][0] === k);
 const obtDay = v => { const s = String(v || ''); return !s ? '' : ckdDay(/^\d{4}-\d{2}-\d{2}$/.test(s.slice(0, 10)) && s.length <= 10 ? s.slice(0, 10) + 'T12:00:00' : s); };
 const OBT_GROUPS = {
   oig:    ['Record the OIG result', '', 'Flagged: Samantha or Zachary decide'],
-  edl:    ['Search the EDL list and record it', '', 'Issues found: Samantha or Zachary decide'],
   fcsr:   ['Order now', 'Ordered, waiting on the state', 'Issues found: Samantha or Zachary decide'],
   casenet:['Search Case.net and record it', '', 'Issues found: Samantha or Zachary decide'],
   refs:   ['Call or add a reference', 'Form sent, waiting on the reference', 'A reference with a concern: Samantha or Zachary decide'],
@@ -8188,6 +8192,8 @@ function obtChecks(c){
   const out = {}, id = c.id, wait1 = ckdChecksWaiting(c);
   CKD_CHECKS.forEach(x => {
     const v = c[x.k];
+    /* 2026-12-11: no EDL column (FCSR results include the EDL); an EDL already recorded as Issues Found shows here and holds them */
+    if(x.k === 'fcsr' && edlFlagged(c.edl)){ out.fcsr = obtCell('rev', 'Review', { who:'review', b:obtReview(c), tip:'EDL: Issues Found. Samantha or Zachary decide.' }); return; }
     if(v === x.ok){ out[x.k] = obtCell('ok', '', { d:obtDay(c[x.k + '_date']), tip:x.label + ' clear' + (c[x.k + '_date'] ? ' ' + fmtD(String(c[x.k + '_date']).slice(0, 10)) : '') }); return; }
     if(v === x.bad){ out[x.k] = obtCell('rev', 'Review', { who:'review', b:obtReview(c), tip:x.label + ': ' + v + '. Samantha or Zachary decide.' }); return; }
     if(wait1){ out[x.k] = obtCell('none', '', { tip:'Waits for Step 1, which holds their signed permission' }); return; }
@@ -8228,7 +8234,7 @@ function obtStep2(c){
   return obtCell('todo', '', { who:'office', b:{ label:'I sent it', on:'step2Sent(' + id + ')' }, tip:v.text });
 }
 function obtOrient(c, stop){
-  if(stop < 2) return obtCell('none', '', { tip:c.onboarding_path === 'new' ? 'After OIG, EDL, FCSR and Case.net are clear' : 'After the checks and references are clear' });
+  if(stop < 2) return obtCell('none', '', { tip:c.onboarding_path === 'new' ? 'After OIG, FCSR and Case.net are clear (FCSR results include the EDL)' : 'After the checks and references are clear' });
   const inv = c.step2_invite || {};
   if(c.onboarding_path === 'new' && stop === 2){
     const failed = inv.orientation && inv.state === 'failed';
@@ -8389,7 +8395,7 @@ function obtModel(p){
     else if(p.stop === 0) cells.step1 = obtCell('wait', 'Waiting', { who:'applicant', tip:'Waiting on their Step 1 forms' });
     else cells.step1 = obtCell('ok', '', { tip:'Step 1 done' });
     const card = 'On their readiness card';
-    ['oig', 'edl', 'fcsr', 'casenet', 'refs', 'step2'].forEach(k => { cells[k] = obtCell(p.stop >= 3 ? 'ok' : 'na', p.stop >= 3 && k === 'refs' ? '2/2' : '', { tip:card }); });
+    ['oig', 'fcsr', 'casenet', 'refs', 'step2'].forEach(k => { cells[k] = obtCell(p.stop >= 3 ? 'ok' : 'na', p.stop >= 3 && k === 'refs' ? '2/2' : '', { tip:card }); });
     if(p.stop >= 1 && p.stop < 3){ const nx = ckdRosterNext(j); cells.refs = obtCell(nx.warn ? 'rev' : 'na', '', { who:nx.warn ? 'review' : '', b:{ label:'Open card', on:obtOpenCard(j), quiet:true }, tip:nx.text }); }
     cells.orient = p.stop >= 3 ? obtOrientProgress(p) : obtCell('none', '', { tip:'After the checks' });
   }
@@ -8534,7 +8540,7 @@ function obtRender(box){
     +   sum('nearly', 'Nearly ready', 'near', 'One step from Approve to Work')
     +   sum('late', 'Overdue', 'late', 'Past the times the Hub already uses (Step 1 stuck, 5 days without a reference answer, 8 days without Step 2 DONE, stuck in orientation, a missed video call, 10 days on the list' + (obtOio() ? ', an offer not signed in 7 days' : '') + ')') + '</div>'
     + (start ? '<div class="obt-start"><span class="ckd-kick">Start here</span> <b>' + bgrEsc(start.p.name) + ':</b> ' + bgrEsc(start.a.text) + ' ' + obtBtn({ label:start.a.label, on:start.a.on }) + '</div>' : '')
-    + '<div class="obt-qs"><span class="obt-ql">Work queue:</span>' + (obtOio() ? chip('offer', 'Offer') : '') + chip('fcsr', 'FCSR') + chip('edl', 'EDL') + chip('casenet', 'Case.net') + chip('oig', 'OIG') + chip('refs', 'References') + chip('step2', 'Viventium (Step 2)') + chip('i9', 'I-9 in Viventium') + chip('orient', 'Orientation') + chip('finish', 'Finish') + chip('step1', 'Step 1') + '</div>'
+    + '<div class="obt-qs"><span class="obt-ql">Work queue:</span>' + (obtOio() ? chip('offer', 'Offer') : '') + chip('fcsr', 'FCSR') + chip('casenet', 'Case.net') + chip('oig', 'OIG') + chip('refs', 'References') + chip('step2', 'Viventium (Step 2)') + chip('i9', 'I-9 in Viventium') + chip('orient', 'Orientation') + chip('finish', 'Finish') + chip('step1', 'Step 1') + '</div>'
     + run.join('')
     + (window.OAV ? OAV.panel(models) : '')   /* 2026-11-04 Onboarding availability chart (onboarding-availability.js) */
     + (OBT_Q === 'orient' && obtFolded() ? '<div id="obtOrient"></div>' :
@@ -8573,7 +8579,7 @@ function ckdCelebrate(ppl){
     + '<g transform="translate(220 92)"><g class="ckd-rosette"><path d="M-24 30 L-38 82 L-22 74 L-14 90 L-4 38 Z" fill="#1F7A8C" stroke="#0D365F" stroke-width="2"/><path d="M24 30 L38 82 L22 74 L14 90 L4 38 Z" fill="#1F7A8C" stroke="#0D365F" stroke-width="2"/>'
     + '<circle r="52" fill="#F0A63A" stroke="#0D365F" stroke-width="2.5"/><circle r="40" fill="#fff" stroke="#0D365F" stroke-width="2"/><path d="M-18 2 L-6 14 L20 -14" fill="none" stroke="#1F7A8C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>'
     + '<div class="ckd-party-in"><span class="ckd-kick">Checks and references done</span><h3>' + bgrEsc(firstName) + ' is cleared!</h3>'
-    + '<p>OIG, EDL, FCSR and Case.net are clear, with two good references and one from work. Nice work getting here.</p>'
+    + '<p>OIG, FCSR and Case.net are clear, with two good references and one from work. Nice work getting here.</p>'
     + '<div class="ckd-party-btns"><button type="button" class="ckd-go ckd-go-big" id="ckdPartyGo">Next: send orientation</button><button type="button" class="ckd-link" id="ckdPartyX">Close</button></div>'
     + '<span class="ckd-party-note">Plays once for you. Then a small ribbon stays on their row. Nothing is sent to ' + bgrEsc(firstName) + '.</span></div></div>';
   document.body.appendChild(sh);
@@ -8931,7 +8937,7 @@ function ckdPersonHTML(c){
     +   (rp.blocked ? '<div class="ckd-msg ckd-err">' + bgrEsc(rp.why) + '</div>' : '')
     +   (slots.length ? slots.map(refBox).join('') : '<div class="ckd-box-sub">No references given yet.</div>')
     +   (slots.length < 4 ? '<button type="button" class="ckd-link" style="align-self:flex-start" onclick="ckdRefForm(' + id + ')">+ Add a reference</button>' : '') + '</div>'
-    + '<div class="ckd-sec"><div class="ckd-sec-h"><h3>Background checks</h3></div>' + CKD_CHECKS.map(chkBox).join('') + '</div>'
+    + '<div class="ckd-sec"><div class="ckd-sec-h"><h3>Background checks</h3><span>FCSR results include the EDL</span></div>' + ckdCheckList(c).map(chkBox).join('') + '</div>'
     + (ckdStep1Waiting(c) ? '' : (() => { const v = ckdStep2Lane(c);   /* 2026-11-02: Step 2 right after Step 1 */
         return '<div class="ckd-sec"><div class="ckd-sec-h"><h3>Viventium Step 2</h3><span>Needed before they can work</span></div><div class="ckd-box' + (v.done ? ' ckd-box-ok' : '') + '"><div class="ckd-box-top"><div><div class="ckd-box-sub">' + bgrEsc(v.text) + '</div></div>'
           + (v.label ? '<span style="display:flex;gap:12px;align-items:center;flex-shrink:0"><button type="button" class="ckd-go' + (v.wait ? ' ckd-go-line' : '') + '" onclick="' + v.on + '">' + bgrEsc(v.label) + '</button></span>' : '') + '</div></div></div>'; })())
@@ -8999,7 +9005,7 @@ function renderOB(){
     else if(c.not_hired)            return false; // hide not-hired from all other views
     else if(obFilterVal==='ready')  matchF=st==='Ready for Orientation';
     else if(obFilterVal==='refs')   matchF=[c.r1s,c.r2s,c.r3s,c.r4s].some(r=>r==='Pending');
-    else if(obFilterVal==='bg')     matchF=(!c.oig||c.oig==='Pending')||(!c.edl||c.edl==='Pending')||(!c.fcsr||c.fcsr==='Pending');
+    else if(obFilterVal==='bg')     matchF=(!c.oig||c.oig==='Pending')||(!c.fcsr||c.fcsr==='Pending');   /* EDL: covered by the FCSR (2026-12-11) */
     else if(obFilterVal==='review') matchF=st==='Needs Review';
     return (!q||n.includes(q)||obRefMatchSlots(c,q).length>0)&&matchF;
   });
@@ -9028,7 +9034,7 @@ function renderOB(){
       <td class="cand-td"><div>${personName({candidate_id:c.id}, `${c.first} ${c.last}`, '', 'hiring', 'checks')}${c.onboarding_path?' '+pathChip(c.onboarding_path):''}</div>${c.oos==='yes'?'<div><span class="cand-chip">Out of state</span></div>':''}${addedLabel?`<div class="cand-meta">Added ${addedTs?new Date(addedTs).toLocaleDateString('en-US',{month:'short',day:'numeric'}):''}${daysPending!==null&&st==='Awaiting'?` · <b style="color:${urgencyColor}">${daysPending}d in pipeline</b>`:''}</div>`:''}${staleBadge?`<div style="margin-top:2px">${staleBadge}</div>`:''}</td>
       ${(()=>{ const hits=q?obRefMatchSlots(c,q):[]; return [1,2,3,4].map(n=>obRefCellHTML(c,n,hits.includes(n))).join(''); })()}
       <td><div class="chk"><span onclick="${(c.oig==='CLEAR'||c.oig==='FLAGGED')?`bgrRecordCheck(${c.id},'oig')`:`bgrRunOIG(${c.id})`}" title="${(c.oig==='CLEAR'||c.oig==='FLAGGED')?'Update the OIG result or attach the proof':'Run the OIG exclusion check now'}" style="cursor:pointer;display:inline-block;border-radius:6px;padding:1px 4px" onmouseover="this.style.background='#EEF2F7'" onmouseout="this.style.background=''"><span class="badge ${c.oig==='CLEAR'?'b-green':c.oig==='FLAGGED'?'b-red':'b-gray'}">${c.oig||'Pending'}</span> <span style="color:var(--teal);font-size:.62rem;font-weight:700">${(c.oig==='CLEAR'||c.oig==='FLAGGED')?'✎':'▸ run'}</span></span>${c.oig_date?`<span class="chk-date">${fmtD(c.oig_date)}</span>`:''}${bgrCheckProofHtml(c.oig_proof)}${typeof phdCellHtml==='function'?phdCellHtml(c.id,'oig'):''}</div></td>
-      <td><div class="chk"><span onclick="bgrRecordCheck(${c.id},'edl')" title="Record the EDL result" style="cursor:pointer;display:inline-block;border-radius:6px;padding:1px 4px" onmouseover="this.style.background='#EEF2F7'" onmouseout="this.style.background=''"><span class="badge ${c.edl==='Clear'?'b-green':c.edl==='Issues Found'?'b-red':'b-gray'}">${c.edl||'Pending'}</span> <span style="color:var(--teal);font-size:.62rem;font-weight:700">✎</span></span>${c.edl_date?`<span class="chk-date">${fmtD(c.edl_date)}</span>`:''}${bgrCheckProofHtml(c.edl_proof)}${typeof phdCellHtml==='function'?phdCellHtml(c.id,'edl'):''}</div></td>
+      <td><div class="chk"><span onclick="bgrRecordCheck(${c.id},'edl')" title="Record the EDL result" style="cursor:pointer;display:inline-block;border-radius:6px;padding:1px 4px" onmouseover="this.style.background='#EEF2F7'" onmouseout="this.style.background=''"><span class="badge ${(c.edl==='Clear'||edlCovered(c.edl,c.fcsr))?'b-green':c.edl==='Issues Found'?'b-red':'b-gray'}" title="FCSR results include the EDL">${c.edl==='Clear'||c.edl==='Issues Found'?c.edl:edlCovered(c.edl,c.fcsr)?'Covered by FCSR':'In FCSR'}</span> <span style="color:var(--teal);font-size:.62rem;font-weight:700">✎</span></span>${c.edl_date?`<span class="chk-date">${fmtD(c.edl_date)}</span>`:''}${bgrCheckProofHtml(c.edl_proof)}${typeof phdCellHtml==='function'?phdCellHtml(c.id,'edl'):''}</div></td>
       <td><div class="chk"><span onclick="bgrRecordCheck(${c.id},'fcsr')" title="Record the FCSR result" style="cursor:pointer;display:inline-block;border-radius:6px;padding:1px 4px" onmouseover="this.style.background='#EEF2F7'" onmouseout="this.style.background=''"><span class="badge ${c.fcsr==='Clear'?'b-green':c.fcsr==='Issues Found'?'b-red':'b-gray'}">${c.fcsr||'Pending'}</span> <span style="color:var(--teal);font-size:.62rem;font-weight:700">✎</span></span>${c.fcsr_date?`<span class="chk-date">${fmtD(c.fcsr_date)}</span>`:''}${bgrCheckProofHtml(c.fcsr_proof)}${typeof phdCellHtml==='function'?phdCellHtml(c.id,'fcsr'):''}</div></td>
       <td><div class="chk"><span onclick="bgrRecordCheck(${c.id},'casenet')" title="Record the Case.net result" style="cursor:pointer;display:inline-block;border-radius:6px;padding:1px 4px" onmouseover="this.style.background='#EEF2F7'" onmouseout="this.style.background=''"><span class="badge ${c.casenet==='Clear'?'b-green':c.casenet==='Issues Found'?'b-red':'b-gray'}">${c.casenet||'Pending'}</span> <span style="color:var(--teal);font-size:.62rem;font-weight:700">✎</span></span>${c.casenet_date?`<span class="chk-date">${fmtD(c.casenet_date)}</span>`:''}${bgrCheckProofHtml(c.casenet_proof)}</div></td>
       <td>
@@ -12008,7 +12014,7 @@ function openProfile(first, last){
     html+=`</div>`;
     // Background checks
     html+=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:.4rem;margin-bottom:.75rem">`;
-    [{label:'OIG',val:cand.oig,date:cand.oig_date,ok:'CLEAR'},{label:'EDL',val:cand.edl,date:cand.edl_date,ok:'Clear'},{label:'FCSR',val:cand.fcsr,date:cand.fcsr_date,ok:'Clear'},{label:'Case.net',val:cand.casenet,date:cand.casenet_date,ok:'Clear'},{label:'Fingerprint',val:cand.fp,date:cand.fp_date,ok:'Clear'}].forEach(({label,val,date,ok})=>{
+    [{label:'OIG',val:cand.oig,date:cand.oig_date,ok:'CLEAR'},{label:'EDL',val:(cand.edl!=='Clear'&&edlCovered(cand.edl,cand.fcsr))?'Covered by FCSR':cand.edl,date:cand.edl_date,ok:(cand.edl!=='Clear'&&edlCovered(cand.edl,cand.fcsr))?'Covered by FCSR':'Clear'},{label:'FCSR',val:cand.fcsr,date:cand.fcsr_date,ok:'Clear'},{label:'Case.net',val:cand.casenet,date:cand.casenet_date,ok:'Clear'},{label:'Fingerprint',val:cand.fp,date:cand.fp_date,ok:'Clear'}].forEach(({label,val,date,ok})=>{
       const b=val===ok?'b-green':(!val||val==='Pending'||val==='N/A')?'b-gray':'b-red';
       html+=`<div style="background:var(--slate-bg);border-radius:8px;padding:.45rem .6rem;text-align:center"><div style="font-size:.68rem;font-weight:600;color:var(--gray)">${label}</div><span class="badge ${b}" style="font-size:.65rem;margin-top:.2rem">${val||'Pending'}</span>${date?`<div style="font-size:.65rem;color:var(--gray);margin-top:.15rem">${fmtD(date)}</div>`:''}</div>`;
     });

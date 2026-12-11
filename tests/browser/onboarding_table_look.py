@@ -19,7 +19,7 @@ def cut(a, b):
 day = lambda n: (datetime.date.today() - datetime.timedelta(days=n)).isoformat()
 ts = lambda n: (datetime.datetime.utcnow() - datetime.timedelta(days=n)).strftime('%Y-%m-%dT%H:%M:%SZ')
 CODE = RULES + """
-const refPolicy = c => CCElig.refPolicy(c), obDeriveStatus = c => CCElig.obDeriveStatus(c), refDecisionCovers = c => CCElig.refDecisionCovers(c);
+const refPolicy = c => CCElig.refPolicy(c), obDeriveStatus = c => CCElig.obDeriveStatus(c), refDecisionCovers = c => CCElig.refDecisionCovers(c); const edlCovered = (e, f) => CCElig.edlCovered(e, f), edlFlagged = e => CCElig.edlFlagged(e);   /* 2026-12-11 */
 const bgrEsc = t => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const fmtD = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '';
 const bgrD = d => d ? new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '';
@@ -99,9 +99,9 @@ async(CODE)=>{
     ava:{ who:txt(cell('Ava Fake', 2)), orient:txt(cell('Ava Fake', col('Orientation'))), refs:txt(cell('Ava Fake', col('References'))), refsCall: !!cell('Ava Fake', col('References')).querySelector('a.obt-call') },
     beaName:txt(rowOf('Bea Sample').querySelector('.obt-n')), avaName:txt(rowOf('Ava Fake').querySelector('.obt-n')), ivyName:txt(rowOf('Ivy Example').querySelector('.obt-n')),
     bea:{ fcsr:txt(cell('Bea Sample', col('FCSR'))), step2:txt(cell('Bea Sample', col('Viventium (Step 2)'))), step2Late: !!cell('Bea Sample', col('Viventium (Step 2)')).querySelector('.obt-late'), who:txt(cell('Bea Sample', 2)) },
-    cora:{ edl:txt(cell('Cora Sampleton', col('EDL'))), refs:txt(cell('Cora Sampleton', col('References'))), who:txt(cell('Cora Sampleton', 2)) },
+    cora:{ fcsr:txt(cell('Cora Sampleton', col('FCSR'))), noEdlCol: col('EDL') < 0, refs:txt(cell('Cora Sampleton', col('References'))), who:txt(cell('Cora Sampleton', 2)) },
     dana:{ fcsr:txt(cell('Dana Demo', col('FCSR'))), step2:txt(cell('Dana Demo', col('Viventium (Step 2)'))), refs:txt(cell('Dana Demo', col('References'))), refsLate: !!cell('Dana Demo', col('References')).querySelector('.obt-late') },
-    gia:{ edl:txt(cell('Gia Pretend', col('EDL'))), rev: !!cell('Gia Pretend', col('EDL')).querySelector('.obt-rev'), late: !!cell('Gia Pretend', col('EDL')).querySelector('.obt-late'), who:txt(cell('Gia Pretend', 2)), orient:txt(cell('Gia Pretend', col('Orientation'))) },
+    gia:{ fcsr:txt(cell('Gia Pretend', col('FCSR'))), rev: !!cell('Gia Pretend', col('FCSR')).querySelector('.obt-rev'), late: !!cell('Gia Pretend', col('FCSR')).querySelector('.obt-late'), who:txt(cell('Gia Pretend', 2)), orient:txt(cell('Gia Pretend', col('Orientation'))) },
     hal:{ refs:txt(cell('Hal Mock', col('References'))), orient:txt(cell('Hal Mock', col('Orientation'))) },
     ivy:{ orient:txt(cell('Ivy Example', col('Orientation'))), late: !!cell('Ivy Example', col('Orientation')).querySelector('.obt-late'), finish:txt(cell('Ivy Example', col('Finish'))) },
     jo:{ finish:txt(cell('Jo Placeholder', col('Finish'))), name:txt(rowOf('Jo Placeholder').querySelector('.obt-n')) },
@@ -165,16 +165,16 @@ with sync_playwright() as pw:
     ck('I-9 done when the card still has I-9 Section 1 open (2026-11-19): it asks, then records Section 1 and Section 2 in order, with no error box', I9['yes']['calls'] == ['cg.i9.section2', 'cg.step2.i9_s1', 'cg.i9.section2'] and I9['yes']['asks'] == 2 and 'Section 1' in I9['yes']['second'] and not I9['yes']['alerts'], I9)
     ck('I-9 done: saying no to the Section 1 question records nothing more; any other refusal still shows as Not recorded', I9['no']['calls'] == ['cg.i9.section2'] and not I9['no']['alerts'] and I9['other']['calls'] == ['cg.i9.section2'] and len(I9['other']['alerts']) == 1 and 'Not recorded' in I9['other']['alerts'][0], I9)
     s = R['sum']
-    ck('columns: name, days, then every step to Finish (no Holding up: Samantha 2026-11-04)', R['H'] == ['Name', 'Days', 'Step 1', 'OIG', 'EDL', 'FCSR', 'Case.net', 'References', 'Viventium (Step 2)', 'I-9 in Viventium', 'Orientation', 'Finish'], R['H'])
+    ck('columns: name, days, then every step to Finish (no Holding up: Samantha 2026-11-04; no EDL column since 2026-12-11, FCSR results include the EDL)', R['H'] == ['Name', 'Days', 'Step 1', 'OIG', 'FCSR', 'Case.net', 'References', 'Viventium (Step 2)', 'I-9 in Viventium', 'Orientation', 'Finish'], R['H'])
     ck('the name column stays put when the table scrolls sideways', R['sticky'] == 'sticky', R['sticky'])
     ck('summary: 13 active, review 2 (flagged EDL, negative reference), nearly ready 2', s.get('Active') == 13 and s.get('Need review') == 2 and s.get('Nearly ready') == 2, s)
     ck('summary: "waiting" never counts someone the office or a review owes a move (the two never overlap)', s.get('Need office action', 0) + s.get('Waiting on applicants or outside', 0) <= 13 and s.get('Need office action', 0) >= 6, s)
     ck('Ava: checks clear, references 0/2 with a call link: Send orientation in its own column', 'Send' in R['ava']['orient'] and '0/2' in R['ava']['refs'] and R['ava']['refsCall'], R['ava'])
     ck('Bea: FCSR ordered 9 days, waiting on the state (Outside), Record button; Step 2 9 days overdue (no DONE in 8)', __import__('re').search(r'\dd', R['bea']['fcsr']) and 'Record' in R['bea']['fcsr'] and R['bea']['step2Late'], R['bea'])
     ck('Step 2 out and not done: Send reminder and the reminder history under the name, as on today\'s rows (Bea, Ava); none once Step 2 is checked (Ivy)', 'Send reminder' in R['beaName'] and 'Step 2 sent' in R['beaName'] and 'Send reminder' in R['avaName'] and 'Send reminder' not in R['ivyName'], [R['beaName'], R['avaName'], R['ivyName']])
-    ck('Cora: EDL Record, FCSR Order, reference form sent 2 days ago is waiting on the reference, not overdue', 'Record' in R['cora']['edl'], R['cora'])
+    ck('Cora: no EDL step (2026-12-11), FCSR Order, reference form sent 2 days ago is waiting on the reference, not overdue', R['cora']['noEdlCol'] and 'Order' in R['cora']['fcsr'], R['cora'])
     ck('Dana: FCSR Order; Step 2 said done: Check; reference with no answer in 7 days is overdue', 'Order' in R['dana']['fcsr'] and 'Check' in R['dana']['step2'] and R['dana']['refsLate'], R['dana'])
-    ck('Gia: EDL Issues Found is Review (shield), never shown as overdue; no Send orientation', R['gia']['rev'] and not R['gia']['late'] and 'Send' not in R['gia']['orient'], R['gia'])
+    ck('Gia: EDL Issues Found still blocks: Review (shield) in the FCSR column, never shown as overdue; no Send orientation', R['gia']['rev'] and not R['gia']['late'] and 'Send' not in R['gia']['orient'], R['gia'])
     ck('Hal: a Negative reference is Review; orientation can still go (the four checks are clear, references before Approve to Work)', 'Review' in R['hal']['refs'], R['hal'])
     ck('Ivy: stuck in orientation shows U3/11 as overdue; Finish shows the video call invited', 'U3/11' in R['ivy']['orient'] and R['ivy']['late'], R['ivy'])
     ck('Jo: finished orientation, on the list, profile not published: Finish asks for the badge; nearly ready names the one thing left', 'Mark badge mailed' in R['jo']['finish'] and 'Only Caregiver profile published left' in R['jo']['name'], R['jo'])
@@ -183,7 +183,8 @@ with sync_playwright() as pw:
     ck('Max: Step 1 not finished: Step 1 waiting on the applicant, checks wait for Step 1 (no buttons)', 'Waiting' in R['max']['step1'] and 'Run' not in R['max']['oig'], R['max'])
     ck('Tia: stuck in Step 1 for 14 days, with a call link from the office line', 'Stuck 14d' in R['tia']['step1'] and R['tia']['call'], R['tia'])
     ck('Nia: PRN offered shows as a tag by the name', 'PRN offered' in R['nia']['name'], R['nia'])
-    ck('FCSR queue: highlighted column, "Order now" before "Ordered, waiting on the state", oldest first, only people who need FCSR', R['fcsrHi'] == 'FCSR' and R['fcsrRows'][0].startswith('# Order now') and any(x.startswith('# Ordered, waiting on the state') for x in R['fcsrRows'])
+    _fq = [x for x in R['fcsrRows'] if x.startswith('# ')]
+    ck('FCSR queue: highlighted column, a recorded EDL finding (Gia, 2026-12-11) under Issues found first, then "Order now" before "Ordered, waiting on the state", oldest first, only people who need FCSR', R['fcsrHi'] == 'FCSR' and _fq[0].startswith('# Issues found') and 'Gia Pretend' in R['fcsrRows'][1] and _fq[1].startswith('# Order now') and any(x.startswith('# Ordered, waiting on the state') for x in R['fcsrRows'])
        and 'Bea Sample' in ' '.join(R['fcsrRows']) and not any('Ava Fake' in x for x in R['fcsrRows']), R['fcsrRows'])
     ck('the last queue is remembered in this browser', R['remembered'] == 'fcsr', R['remembered'])
     ck('References queue: review first, then calls and adds, then forms waiting on the reference', R['refsRows'][0].startswith('# A reference with a concern') and any(x.startswith('# Form sent, waiting on the reference') for x in R['refsRows']), R['refsRows'])

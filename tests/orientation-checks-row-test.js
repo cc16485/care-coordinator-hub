@@ -11,6 +11,7 @@ const ctx = { console, Date, JSON, Math, String, Number, Array, Object, Promise,
 vm.runInContext(rules, ctx);
 vm.runInContext(`
 const refPolicy = c => CCElig.refPolicy(c), obDeriveStatus = c => CCElig.obDeriveStatus(c);
+const edlCovered = (e, f) => CCElig.edlCovered(e, f), edlFlagged = e => CCElig.edlFlagged(e);
 const bgrEsc = t => String(t == null ? '' : t);
 const fmtD = d => d || '';
 let CKD_FILTER = 'all';
@@ -23,6 +24,7 @@ function wcRowFor(){ return null; } function ckdRosterFor(){ return null; }
 const clear = { oig: 'CLEAR', oig_date: '2026-10-30', edl: 'Clear', edl_date: '2026-10-30', fcsr: 'Clear', fcsr_date: '2026-10-30', casenet: 'Clear', casenet_date: '2026-10-30' };
 const ava = { id: 1, first: 'Ava', last: 'Fake', onboarding_path: 'new', step1_done_at: '2026-10-30T15:00:00Z', step2_sent_at: '2026-11-02T15:00:00Z', ...clear,
   r1n: 'Ref One Fake', r1_phone: '3465550100', r1s: 'Pending', r2n: 'Kim Fake', r2s: 'Pending' };
+const CCEligStatus = (c) => ctx.CCElig.obDeriveStatus(c);
 const stop = (c) => ctx.ckdStopOf(c), acts = (c) => ctx.ckdActsFor({ c, stop: stop(c) });
 
 ck('four checks clear, references 0 of 2: the row is at Send orientation', stop(ava) === 2, stop(ava));
@@ -43,6 +45,12 @@ ck('references done too: Send orientation, no references line', stop(refsDone) =
 ck('FCSR not back yet: still at Checks and references', stop({ ...ava, fcsr: 'Pending', fcsr_date: '' }) === 1);
 ck('Case.net not recorded: still at Checks and references', stop({ ...ava, casenet: '' }) === 1);
 ck('a flagged check: still at Checks and references, for review', stop({ ...ava, edl: 'Issues Found' }) === 1);
+/* 2026-12-11 (Samantha: EDL no longer required for In-Home; FCSR results include the EDL) */
+ck('EDL Pending with FCSR clear does not hold the row: Send orientation', stop({ ...ava, edl: 'Pending', edl_date: '' }) === 2 && acts({ ...ava, edl: 'Pending', edl_date: '' })[0].label === 'Send orientation');
+ck('EDL never recorded (blank) with FCSR clear: Send orientation', stop({ ...ava, edl: undefined, edl_date: undefined }) === 2);
+ck('EDL Pending and FCSR not back: still at Checks and references', stop({ ...ava, edl: 'Pending', edl_date: '', fcsr: 'Pending', fcsr_date: '' }) === 1);
+ck('EDL Issues Found still holds them though the FCSR is clear', stop({ ...ava, edl: 'Issues Found' }) === 1 && CCEligStatus({ ...ava, edl: 'Issues Found' }) === 'Needs Review');
+ck('no next step asks anyone to search the EDL list', !acts({ ...ava, edl: 'Pending', edl_date: '', fcsr: 'Pending', fcsr_date: '' }).some((x) => /EDL/.test(x.label + ' ' + x.text)));
 ck('a Negative reference: stays at Checks and references for the owners to decide', stop({ ...ava, r1s: 'Negative' }) === 1);
 ck('Step 1 not finished: Step 1', stop({ ...ava, step1_done_at: null, step1_landed: null, step1_status: 'waiting' }) === 0 || ctx.ckdStep1Waiting({ ...ava, step1_done_at: null }) === false);
 const old = { ...ava, onboarding_path: 'old' };

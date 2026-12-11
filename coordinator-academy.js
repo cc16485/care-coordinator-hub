@@ -866,7 +866,7 @@ const TRACKS = [
       talk: [
         "Hiring has its own row in the Hub, left to right: Applicants, Interviews, Offers, Onboarding, Orientation. Every new caregiver moves through it in order.",
         "Our rules: new caregivers are 21 or older. Say \"interview\", with no place or format (some are by video). Say \"background checks\". Never talk about pay where they tell us their experience: pay belongs only to the offer.",
-        "Before a first shift: background checks are clear (OIG, EDL and FCSR), orientation is done, and they've sent in their profile (a photo, three quick answers and permission). Families are promised a profile before the first visit.",
+        "Before a first shift: background checks are clear (OIG, FCSR and Case.net), orientation is done, and they've sent in their profile (a photo, three quick answers and permission). Families are promised a profile before the first visit.",
         "Sit in on every interview you can in your first weeks. Watch how the trainer records how it went."
       ],
       steps: ["Applicants: look over the new ones", "Interviews: interview and record how it went", "Offers: send the offer", "Onboarding: background checks and paperwork", "Orientation: the Agency Orientation", "Profile sent in, then the first shift"],
@@ -1747,7 +1747,7 @@ const STAFF_TRACKS = [
   lessons: [
     { id: "sc-bg", title: "The background checks",
       talk: [
-        "Every new caregiver needs clear background checks before a first shift: OIG (the federal exclusion list), EDL (Missouri's Employee Disqualification List) and FCSR (the Family Care Safety Registry). Case.net is reviewed too.",
+        "Every new caregiver needs clear background checks before a first shift: OIG (the federal exclusion list), FCSR (the Family Care Safety Registry) and Case.net (Missouri court records). FCSR results include the EDL (Missouri's Employee Disqualification List), so there is no separate EDL search.",
         "Run them and record each result with the date in AxisCare, on the caregiver's Compliance tab. A hit or anything unclear goes to Samantha the same day. You don't decide a background result on your own.",
         "Say \"background checks\" to applicants and families, every time."
       ],
@@ -1932,7 +1932,7 @@ const STAFF_SKILLS = SHARED_SKILLS.concat([
   ["sc-interview", "Uses Hand over and handles a no-show kindly"],
   ["sc-offer", "Sends an offer and keeps pay talk to the offer"],
   ["sc-offer", "Follows up until the profile is sent in"],
-  ["sc-checks", "Runs OIG, EDL and FCSR and records each result"],
+  ["sc-checks", "Runs OIG, FCSR and Case.net and records each result"],
   ["sc-checks", "Calls a reference and writes the answers in their words"],
   ["sc-checks", "Sets the care level right and never lets it slow hiring"],
   ["sc-onboard", "Sends and checks Step 2 in Viventium"],
@@ -2042,11 +2042,11 @@ const STAFF_DAYS = [
     ["Logins for the check sites", "A new hire whose checks are due"],
     [
       { at: "8:00 to 9:00 AM", k: "shadow", who: "Krystal", t: "Watch Krystal run background checks and record them.", lesson: "sc-bg" },
-      { at: "9:00 to 10:00 AM", k: "do", who: "Krystal", t: "You run the next one: OIG, EDL, FCSR, Case.net. Record each with the date." },
+      { at: "9:00 to 10:00 AM", k: "do", who: "Krystal", t: "You run the next one: OIG, FCSR, Case.net. Record each with the date." },
       { at: "10:00 to 10:45 AM", k: "academy", t: "Lesson: Experience and care level.", lesson: "sc-level" },
       { at: "10:45 to 12:15 PM", k: "do", t: "Applicants and interviews on your own." },
       { at: "12:15 to 1:00 PM", k: "check", t: "Drills: Background checks and references. End my shift.", track: "sc-checks" }
-    ], ["Runs OIG, EDL and FCSR and records each result"]),
+    ], ["Runs OIG, FCSR and Case.net and records each result"]),
   d(1, "References",
     ["Two Call cards for references"],
     [
@@ -2145,7 +2145,7 @@ const STAFF_QUICK = [
   ["Office line, 24/7", OFFICE],
   ["New caregivers", "21 or older"],
   ["Wording", "Say \"interview\" and \"background checks\""],
-  ["Background checks", "OIG, EDL, FCSR, plus Case.net"],
+  ["Background checks", "OIG, FCSR and Case.net (FCSR results include the EDL)"],
   ["References", "Texts and emails at Step 1, reminder day 2, applicant nudge day 5, you call day 9"],
   ["Pay talk", "Only in the offer"],
   ["Required training", "The 2-hour Agency Orientation"],

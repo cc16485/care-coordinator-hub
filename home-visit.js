@@ -456,7 +456,8 @@
      approved the draft: "put the six promises on the About us screen with bold headlines, the opener and close, and the
      background check detail under Not just anybody"). Each promise is "Headline | what to say". Every line is something
      the folder, the website or the Hub really does; the checks are the Hub's own hiring rules (eligibility-rules.js:
-     FCSR, EDL, OIG, Case.net and two references before hire; OIG monthly, EDL every 90 days, FCSR yearly). */
+     FCSR, OIG, Case.net and two references before hire; since 2026-12-11 FCSR results cover the EDL before hire; OIG monthly,
+     EDL every 90 days for current caregivers, FCSR yearly). */
   const ABOUT_OPENER = '"Before we talk about care, let me tell you a little about who we are, so you know who you\'d be letting into your home."';
   const ABOUT_POINTS = [
     'Our people, not contractors | "Every caregiver is our employee: screened, insured and bonded. We handle the taxes, the insurance and the backup if someone is sick."',
