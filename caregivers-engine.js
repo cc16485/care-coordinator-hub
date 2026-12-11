@@ -11684,8 +11684,11 @@ function exportComplianceCSV(){
      otherwise  -> the Whole profile panel, which reads every record for them by id. */
 async function openPerson(k, apTab, cgTab){   /* the tab to open on (2026-10-12 step 2): applicant page, caregiver page */
   k = k || {};
-  const rec  = (k.caregiver_id != null && k.caregiver_id !== '') ? caregivers.find(c => String(c.id) === String(k.caregiver_id)) : null;
   const cand = (k.candidate_id != null && k.candidate_id !== '') ? candidates.find(c => String(c.id) === String(k.candidate_id)) : null;
+  /* 2026-12-11 (Krystal 12-07, Amy Mayberry): a candidate who has since moved onto the roster is found by the candidate_id
+     their roster record keeps */
+  const rec  = (k.caregiver_id != null && k.caregiver_id !== '') ? caregivers.find(c => String(c.id) === String(k.caregiver_id))
+             : (!cand && k.candidate_id != null && k.candidate_id !== '') ? (caregivers.find(c => String(c.candidate_id ?? '') === String(k.candidate_id)) || null) : null;
   if (rec && rec.axiscare_id && typeof cgdCensus === 'function' && typeof openCaregiverProfile === 'function') {
     try {
       const census = await cgdCensus();
