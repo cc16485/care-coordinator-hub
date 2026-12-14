@@ -26918,20 +26918,53 @@ async function apBookFor(id, askFirst){
       byDay.get(k).times.push({ iso: s.starts_at, video: video.has(d.getTime()),
         label: d.toLocaleTimeString('en-US',{timeZone:CT, hour:'numeric', minute:'2-digit'}) });
     });
-    box.innerHTML = '<div class="field-note" style="margin:0 0 10px;">All times are <b>Central (Missouri) time</b>, the time the applicant sees.'
+    /* 2026-12-14 (Samantha's build pick from 12-04, Krystal: moving an interview by phone needs a "video or in person"
+       choice). With any video hours set, the office asks the applicant first and sees only those times. Moving starts
+       on the way they were booked; Either shows every time. Nothing is saved: the time picked decides it, the same as
+       on the apply page. */
+    const days = [...byDay.values()];
+    const hasVid = days.some(d=>d.times.some(t=>t.video)), hasOff = days.some(d=>d.times.some(t=>!t.video));
+    const cur = moving ? AP_BOOK[id].video : undefined;
+    const want = (hasVid && hasOff) ? (cur===true ? 'video' : cur===false ? 'office' : 'either') : 'either';
+    const pick = (k, label) => '<button type="button" class="fb apHowBtn" data-how="'+k+'" onclick="apBookHow(\''+k+'\')"'
+      + ' aria-pressed="'+(k===want)+'" style="'+(k===want ? 'background:var(--navy);color:#fff;' : '')+'">'+label+'</button>';
+    box.innerHTML = ((hasVid && hasOff)
+        ? '<div style="margin:0 0 10px;"><div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:5px;">'
+          + 'Ask them: video or in person?' + (cur===true ? ' (booked as video now)' : cur===false ? ' (booked in person now)' : '') + '</div>'
+          + '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + pick('video','🎥 Video') + pick('office','🏢 In person') + pick('either','Either') + '</div></div>'
+        : '')
+      + '<div class="field-note" style="margin:0 0 10px;">All times are <b>Central (Missouri) time</b>, the time the applicant sees.'
       + (video.size ? ' 🎥 marks a video interview time.' : '') + '</div>'
-      + [...byDay.values()].map(day =>
-      '<div style="margin:0 0 12px;">'
+      + days.map(day =>
+      '<div class="apHowDay" style="margin:0 0 12px;">'
       + '<div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:5px;">'+esc(day.label)+'</div>'
       + '<div style="display:flex;gap:6px;flex-wrap:wrap;">'
-      + day.times.map(t=>'<button type="button" class="fb" onclick="apBookTake(\''+esc(t.iso)+'\',this)"'
+      + day.times.map(t=>'<button type="button" class="fb apHowTime" data-video="'+(t.video?1:0)+'" onclick="apBookTake(\''+esc(t.iso)+'\',this)"'
         + (t.video ? ' title="Video interview time"' : '') + '>'+esc(t.label)+(t.video ? ' 🎥' : '')+'</button>').join('')
-      + '</div></div>').join('');
+      + '</div></div>').join('')
+      + '<div id="apHowNone" class="field-note" style="display:none;">No free times that way right now. Try Either, or add hours under <b>Today &rarr; Calendar</b>.</div>';
+    apBookHow(want);
   }catch(e){
     box.innerHTML = '<div class="field-note" style="color:var(--red);">Could not load times: '
       + escapeHtmlComms(e && e.message || 'error') + '</div>';
   }
 }
+
+/* Shows only the times that match the choice above the list (video, in person or either). */
+function apBookHow(k){
+  const box = document.getElementById('apBookSlots'); if(!box) return;
+  box.querySelectorAll('.apHowBtn').forEach(b=>{ const on = b.dataset.how===k;
+    b.setAttribute('aria-pressed', String(on)); b.style.background = on ? 'var(--navy)' : ''; b.style.color = on ? '#fff' : ''; });
+  let any = false;
+  box.querySelectorAll('.apHowDay').forEach(day=>{
+    let shown = 0;
+    day.querySelectorAll('.apHowTime').forEach(t=>{ const v = t.dataset.video==='1';
+      const ok = k==='either' || (k==='video' ? v : !v); t.style.display = ok ? '' : 'none'; if(ok) shown++; });
+    day.style.display = shown ? '' : 'none'; if(shown) any = true;
+  });
+  const none = document.getElementById('apHowNone'); if(none) none.style.display = any ? 'none' : 'block';
+}
+window.apBookHow = apBookHow;
 
 /* null = nothing missing. Before the 586 database step is installed the question cannot be asked, so nothing changes. */
 async function apScreenGap(id){
@@ -27086,12 +27119,13 @@ async function apBookTake(iso, btn){
   const moving = !!(b && b.status==='booked');
   const esc = escapeHtmlComms, name = (r.first_name||'').trim();
   err.style.display = 'none';
+  const how = btn && btn.dataset && btn.dataset.video!=null ? (btn.dataset.video==='1' ? ' (🎥 video)' : ' (🏢 in person)') : '';
   const ask = document.getElementById('apBookAsk') || (()=>{ const d = document.createElement('div'); d.id = 'apBookAsk';
     document.getElementById('apBookSlots').before(d); return d; })();
   ask.innerHTML = '<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-top:12px;">'
     + '<b style="font-size:14px;color:var(--navy);">' + (moving
-      ? 'Move ' + esc(name ? name + '\'s' : 'their') + ' interview from ' + esc(fmt(b.starts_at)) + ' to ' + esc(when) + '?'
-      : 'Book ' + esc(name || 'them') + ' in for ' + esc(when) + '?') + '</b>'
+      ? 'Move ' + esc(name ? name + '\'s' : 'their') + ' interview from ' + esc(fmt(b.starts_at)) + ' to ' + esc(when) + how + '?'
+      : 'Book ' + esc(name || 'them') + ' in for ' + esc(when) + how + '?') + '</b>'
     + '<div class="field-note" style="margin:4px 0 10px;">' + (moving
       ? 'The old time opens back up, and they get a fresh confirmation and reminders for the new one.'
       : 'They get the confirmation and the reminders the same as if they had booked it themselves.') + '</div>'
