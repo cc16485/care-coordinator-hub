@@ -62,6 +62,9 @@ async()=>{
   ok('the Hub address bar did not change', location.hash===hash0, location.hash);
 
   /* lessons: live published procedures, Hub buttons */
+  ACADEMY.nav('lessons'); await sleep(150);
+  { const tb=[...document.querySelectorAll('#acad .tracklist .trk')]; tb[2].click(); await sleep(200);
+    ok('clicking a topic in the Lessons list opens that topic', document.querySelector('#ac-v-lessons h2').textContent===tb[2].querySelector('b').textContent, document.querySelector('#ac-v-lessons h2').textContent); }
   ACADEMY.nav('lessons-pay--pay-guide'); await sleep(200);
   const les=$('ac-L-pay-guide');
   ok('How families pay: Medicare GUIDE lesson is open', les && les.open && /traditional Medicare/.test(les.textContent));
