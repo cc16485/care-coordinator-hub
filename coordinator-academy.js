@@ -2236,9 +2236,14 @@ function parseISO(s){ const [y,m,d] = s.split("-").map(Number); return new Date(
 function skipSet(){ return new Set(String(S.skip||"").split(/[ ,;]+/).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x))); }
 function isOff(d){ return d.getDay()===0 || d.getDay()===6 || skipSet().has(iso(d)); }
 function workday(start, n){ const d = new Date(start); let c = 0; while (isOff(d)) d.setDate(d.getDate()+1); while (c < n){ d.setDate(d.getDate()+1); if (!isOff(d)) c++; } return d; }
-function dayDate(i){ if (!S.startDate) return null; return workday(parseISO(S.startDate), i); }
+/* Samantha 2026-12-17: "let her type the date at the top, not assume its every day". Training is not every weekday, so a
+   day's date is the one typed on that day's card (S.dates[i]). Day 1 falls back to the first day the plan was started
+   with. No other date is guessed. */
+function typedDate(i){ const v = (S.dates || {})[i]; if (/^\d{4}-\d{2}-\d{2}$/.test(v || "")) return v; return (i === 0 && /^\d{4}-\d{2}-\d{2}$/.test(S.startDate || "")) ? S.startDate : ""; }
+function dayDate(i){ const v = typedDate(i); return v ? parseISO(v) : null; }
+function setDayDate(i, v){ S.dates = Object.assign({}, S.dates || {}); if (v) S.dates[i] = v; else delete S.dates[i]; if (i === 0 && v) S.startDate = v; save(); }
 function fmt(d){ return d.toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric"}); }
-function todayIndex(){ if (!S.startDate) return -1; const t = new Date(); t.setHours(0,0,0,0); for (let i=0;i<A.DAYS.length;i++){ const d = dayDate(i); if (d.getTime() === t.getTime()) return i; } return -1; }
+function todayIndex(){ const t = new Date(); t.setHours(0,0,0,0); for (let i=0;i<A.DAYS.length;i++){ const d = dayDate(i); if (d && d.getTime() === t.getTime()) return i; } return -1; }
 
 /* ---------------- progress ---------------- */
 function drillKey(tid, i){ return tid + ":" + i; }
@@ -2274,22 +2279,17 @@ render.plan = function(){
   const v = $("#ac-v-plan"); v.replaceChildren();
   const ti = todayIndex();
   if (planWeek === null) planWeek = ti >= 0 ? A.DAYS[ti].w : 0;
-  const startIn = h("input", {type:"date", id:"ac-start", value: S.startDate || ""});
-  const skipIn = h("input", {type:"text", id:"ac-skip", value: S.skip || "", placeholder:"2026-12-25, 2027-01-01"});
-  skipIn.addEventListener("change", ()=>{ S.skip = skipIn.value; save(); render.plan(); });
-  startIn.addEventListener("change", ()=>{ S.startDate = startIn.value; save(); planWeek = null; render.plan(); });
   v.append(
     h("div", {class:"plantop"},
       h("div", null, h("h2", {text:"The 4-week plan"}),
         h("p", {class:"lede", text: A.lede || ""})),
-      h("div", {class:"row"}, h("label", {class:"field", for:"ac-start"}, "First day", startIn), h("label", {class:"field", for:"ac-skip"}, "Office closed (skipped)", skipIn))
+      h("p", {class:"note", id:"ac-datenote", style:"margin:0;max-width:300px", text:"Type the date on each day when you know it. Training days do not have to be back to back."})
     ),
     h("div", {class:"legend"}, Object.keys(KIND).map(k=>h("span", {class:"kind k-"+k, text:KIND[k]})))
   );
   if (isTrainer && BASE.ROLES) v.append(h("div", {class:"weeks", role:"group", "aria-label":"Which plan", id:"ac-roles", style:"margin-top:12px"},
     h("span", {class:"small muted", text:"Show the plan for: "}),
     Object.keys(BASE.ROLES).map(r=>h("button", {class:"chip", "data-role":r, "aria-pressed": String(r===ROLE), onclick:()=>{ setRole(r); render.plan(); }}, BASE.ROLES[r].name))));
-  if (!S.startDate) v.append(h("p", {class:"note"}, "Pick the first day to see real dates. Weekends and office-closed days are skipped. ", h("button", {class:"btn small", onclick:()=>{ S.startDate = iso(nextMonday()); save(); render.plan(); }}, "Start next Monday")));
   const wk = h("div", {class:"weeks", role:"group", "aria-label":"Week"});
   A.WEEKS.forEach((w,i)=>{
     const days = A.DAYS.map((d,j)=>({d,j})).filter(x=>x.d.w===i);
@@ -2302,6 +2302,8 @@ render.plan = function(){
   A.DAYS.forEach((d, i)=>{
     if (d.w !== planWeek) return;
     const dt = dayDate(i);
+    const dateIn = h("input", {type:"date", class:"ddate", id:"ac-date-"+i, value: typedDate(i), "aria-label":"Date of day " + (i+1), title:"The date of this training day", style:"width:160px;max-width:100%;justify-self:start;font:inherit;font-size:12.5px;padding:3px 6px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);"});
+    dateIn.addEventListener("change", ()=>{ setDayDate(i, dateIn.value); render.plan(); });
     const done = d.blocks.filter((_,b)=>S.blocks["d"+i+"b"+b]).length;
     const ul = h("ul", {class:"blocks"});
     d.blocks.forEach((b, bi)=>{
@@ -2325,7 +2327,7 @@ render.plan = function(){
       d.skills.length ? h("div", {class:"signs"}, d.skills.map(si=>h("span", {class:"sign" + (signoffs[si] ? " on" : ""), text:(signoffs[si] ? "✓ " : "") + A.SKILLS[si][1]}))) : null
     );
     list.append(h("article", {class:"day" + (i===ti ? " today" : "")},
-      h("div", {class:"dayhead"}, h("span", {class:"dnum", text:"Day " + (i+1) + (dt ? " · " + fmt(dt) : "")}), h("div", {class:"dtitle"}, h("h3", {text:d.title}), h("span", {class:"hours", text:(d.hours || A.DAY_HOURS) + " Central" + (A.hoursNote ? " (" + A.hoursNote + ")" : "") + (d.light ? " · a light overview, not a test" : "")})), i===ti ? h("span", {class:"todaytag", text:"Today"}) : null, h("span", {class:"dprog", text: done + " of " + d.blocks.length + " done"})),
+      h("div", {class:"dayhead"}, h("span", {class:"dnum", text:"Day " + (i+1) + (dt ? " · " + fmt(dt) : "")}), dateIn, h("div", {class:"dtitle"}, h("h3", {text:d.title}), h("span", {class:"hours", text:(d.hours || A.DAY_HOURS) + " Central" + (A.hoursNote ? " (" + A.hoursNote + ")" : "") + (d.light ? " · a light overview, not a test" : "")})), i===ti ? h("span", {class:"todaytag", text:"Today"}) : null, h("span", {class:"dprog", text: done + " of " + d.blocks.length + " done"})),
       h("div", {class:"daybody"}, ul, prep)
     ));
   });

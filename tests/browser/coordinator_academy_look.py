@@ -61,6 +61,20 @@ async()=>{
   ok('a tick saves one row: call_coaching academy:mary', L.writes.join()==='call_coaching:academy:mary@mo-care.com' && mine && mine.kind==='academy' && mine.state.blocks.d0b0===true && mine.name==='Mary Test', [L.writes, mine]);
   ok('the Hub address bar did not change', location.hash===hash0, location.hash);
 
+  /* 2026-12-17 (her word: "let her type the date at the top, not assume its every day") */
+  { const nums=()=>[...document.querySelectorAll('#ac-v-plan .dnum')].map(x=>x.textContent);
+    ok('only Day 1 has a date; no other day is guessed', nums()[0]==='Day 1 · Wed, Dec 16' && nums()[1]==='Day 2' && nums()[2]==='Day 3', nums().slice(0,4));
+    ok('every day has its own date box; the First day and Office closed boxes are gone', document.querySelectorAll('#ac-v-plan .day .ddate').length===document.querySelectorAll('#ac-v-plan .day').length && $('ac-date-0').value==='2026-12-16' && $('ac-date-1').value==='' && !$('ac-start') && !$('ac-skip') && /Type the date on each day/.test($('ac-datenote').textContent));
+    const d2=$('ac-date-1'); d2.value='2026-12-21'; d2.dispatchEvent(new Event('change',{bubbles:true})); await sleep(1200);
+    const row=DATA.call_coaching.find(x=>x.id==='academy:mary@mo-care.com');
+    ok('typing a date on Day 2 shows it and saves it, even with days off in between', nums()[1]==='Day 2 · Mon, Dec 21' && $('ac-date-1').value==='2026-12-21' && row.state.dates && row.state.dates[1]==='2026-12-21' && row.state.startDate==='2026-12-16', [nums()[1], row.state.dates, row.state.startDate]);
+    const d1=$('ac-date-0'); d1.value='2026-12-18'; d1.dispatchEvent(new Event('change',{bubbles:true})); await sleep(1200);
+    const row2=DATA.call_coaching.find(x=>x.id==='academy:mary@mo-care.com');
+    ok('changing Day 1 moves the first day too, and nothing else', nums()[0]==='Day 1 · Fri, Dec 18' && row2.state.startDate==='2026-12-18' && nums()[1]==='Day 2 · Mon, Dec 21' && nums()[2]==='Day 3', [nums().slice(0,3), row2.state.startDate]);
+    const d2b=$('ac-date-1'); d2b.value=''; d2b.dispatchEvent(new Event('change',{bubbles:true})); await sleep(1200);
+    ok('clearing a date takes it off', nums()[1]==='Day 2' && !(DATA.call_coaching.find(x=>x.id==='academy:mary@mo-care.com').state.dates||{})[1]);
+    const d1b=$('ac-date-0'); d1b.value='2026-12-16'; d1b.dispatchEvent(new Event('change',{bubbles:true})); await sleep(1200); }
+
   /* lessons: live published procedures, Hub buttons */
   ACADEMY.nav('lessons'); await sleep(150);
   { const tb=[...document.querySelectorAll('#acad .tracklist .trk')]; tb[2].click(); await sleep(200);
