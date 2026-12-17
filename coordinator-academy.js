@@ -960,7 +960,7 @@ const TRACKS = [
     { id: "rhythm-systems", title: "Which system for what",
       talk: [
         "AxisCare: the schedule, open shifts, call-offs and covering shifts, clients, caregivers, forms, notes, incidents, write-ups and attendance, caregiver check-ins, certifications, driving and training records (the caregiver's Compliance tab). The record.",
-        "The Hub (cc.mo-care.com): support texts and calls (Inbox, Send a Message, call summaries), leads and getting new clients ready (Before staffing, First shift), booking home visits, Medicaid and VA intake, the caregiver packet, Caregiver Preview, sending families the new caregiver's profile when the caregiver changes, client and family check-ins, recruiting and onboarding, referral partners and SOPs.",
+        "The Hub (cc.mo-care.com): support texts and calls (Send a Message, call summaries), leads and getting new clients ready (Before staffing, First shift), booking home visits, Medicaid and VA intake, the caregiver packet, Caregiver Preview, sending families the new caregiver's profile when the caregiver changes, client and family check-ins, recruiting and onboarding, referral partners and SOPs.",
         "WellSky is only for CDS. AxisCare is everyone else.",
         "Visit Verification errors: missing clock-in or out (call the caregiver; overnight or 24 hours with no clock-out is a missed clock-out and isn't paid until sorted), far from home, ran long or short (daytime over 8 hours: confirm, then pay and bill), tasks or care note missing, chained visits (verify by hand)."
       ]

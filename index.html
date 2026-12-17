@@ -1583,14 +1583,7 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
       </div>
     </section>
 
-    <!-- ===================== TAB: INBOX ===================== -->
-    <section class="tabpanel" id="tab-inbox">
-      <div style="margin-bottom:14px;">
-        <h2 style="margin:2px 0 0;font-size:24px;font-weight:800;letter-spacing:-0.02em;color:var(--navy);">Inbox</h2>
-        <div class="field-note" style="font-size:13.5px;margin-top:3px;">Messages sent to the coordinators (and to the Owners, if that's you). Done items stay on the record below.</div>
-      </div>
-      <div class="card" style="padding:18px;"><div id="inboxList"></div></div>
-    </section>
+    <!-- 2026-12-16 (her "Yes, remove it"): the Inbox tab is gone (never used; messages to the coordinators still become My Work cards and show on Send a Message). Old #inbox links open Send a Message. -->
 
     <!-- ===================== TAB: STAND-UP (Today, 2026-10-05) =====================
          The team's handoff board, moved in from the Team Hub. standup-board.js draws it.
@@ -7260,9 +7253,9 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
 <script src="team-actions.js?v=3"></script><script src="ask-help.js?v=1"></script><!-- tracked Ask for help (Stage 2, 2026-10-19), ops_settings.ask_help_live --><!-- Springfield structure (2026-10-17): help, team support, decision, transfer -->
 <script src="desk.js?v=18"></script>
 <script src="client-goals.js?v=4"></script><!-- 2026-10-18: Client Goals on My Work -->
-<script src="howto.js?v=6"></script>
+<script src="howto.js?v=7"></script>
 <script src="todays-100.js?v=20261203a"></script><script src="office-lists.js?v=3"></script><!-- 2026-12-02: Office lists --><!-- 2026-11-25: Today's 100 --><!-- 2026-11-17: My Week, Samantha only --><!-- 2026-11-13: How-to for care coordinators, a pill on the Operations Board row -->
-<script src="coordinator-academy.js?v=18"></script><!-- 2026-12-02 (her ask): the Coordinator Academy on the Coordinator Training pill: 4-week plan, lessons and drills, practice calls, Ask the coach, skills, trainer sign-offs. Built from ~/Claude/Coordinator Academy (build.py). -->
+<script src="coordinator-academy.js?v=19"></script><!-- 2026-12-02 (her ask): the Coordinator Academy on the Coordinator Training pill: 4-week plan, lessons and drills, practice calls, Ask the coach, skills, trainer sign-offs. Built from ~/Claude/Coordinator Academy (build.py). -->
 <script src="send-to-cds.js?v=1"></script><!-- Send to Caring CDS (2026-11-01): behind ops_settings.send_to_cds_live -->
 <script src="call-lead.js?v=11"></script><!-- Make this a lead (2026-10-14); v4 the New family? card on Today (2026-10-18); v8 one card per family, v9 leads made by themselves (2026-11-23); v10 no name heard still makes the lead (2026-12-01); v11 a call with no next step with us is never made a lead by itself (2026-12-02) -->
 <script src="call-coach.js?v=1"></script><!-- Taking a call + call coaching (2026-10-18) -->
@@ -7942,7 +7935,7 @@ document.addEventListener('click', e=>{ const m=document.getElementById('moreMen
 /* ---------------- TABS ---------------- */
 /* The old "Grow" section is gone; everything it held now lives under Care
    Coordinator, nested one level deeper. Order here is the order of the pills. */
-const CC_GROUPS={today:['owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','myinterviews','inbox','comms','callfollowups','office','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
+const CC_GROUPS={today:['owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','myinterviews','comms','callfollowups','office','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
 
 /* ---------- Third navigation level ----------
    A pill listed here is a parent rather than a page: clicking it opens its
@@ -7964,7 +7957,7 @@ const CC_SUBTABS = {
     /* 2026-12-11 (her ask, "make it a sub tab inside operations board"): the AI call reader lives here now, so it can be
        reached from GoHighLevel's Operations Board link (Conversations has no GoHighLevel link) */
     /* 2026-12-11 (her ask, "move inbox and send message there too") */
-    { t:'inbox', l:'Inbox', i:'i-inbox' }, { t:'comms', l:'Send a Message', i:'i-send' },
+    { t:'comms', l:'Send a Message', i:'i-send' },
     { t:'callfollowups', l:'AI call reader', i:'i-phone' },
     /* 2026-12-16 (her ask, "a tab in operations board"): Our Office, the office structure chart (office.html) */
     { t:'office', l:'Our Office', i:'i-family' } ],
@@ -8080,7 +8073,7 @@ function ccRenderSub2(tab){
     return k.t!=='mydesk' || k.t===tab || (typeof dkAllowed==='function' && dkAllowed()); }).map(function(k){
     return '<div class="fpill2'+(k.t===tab?' active':'')+'" data-tab="'+k.t+'" onclick="switchTab(\''+k.t+'\')">'
          + '<svg class="navi" aria-hidden="true"><use href="icons.svg#'+k.i+'"/></svg> '+k.l
-         + (k.t==='inbox'?'<span class="subtab-badge red" id="commsTabBadge" style="display:none;"></span>':'')+'</div>';
+         + (k.t==='comms'?'<span class="subtab-badge red" id="commsTabBadge" style="display:none;"></span>':'')+'</div>';
   }).join('');
   bar.classList.add('on');
   try{ if(typeof updateCommsTabBadge==='function') updateCommsTabBadge(); }catch(e){}
@@ -8699,7 +8692,6 @@ function renderActiveTab(){
   if(activeTab==='clients') renderClients();
   if(activeTab==='soc') renderSocTab();
   if(activeTab==='comms') renderCommsPage();
-  if(activeTab==='inbox') renderInboxCc();
   /* standup-board.js: guarded, so the rest of the Hub never depends on that file loading */
   if(activeTab==='teammeetings'){ renderMeetingsPage(); if(typeof tmOpen==='function') tmOpen(); try{ renderStandup(); }catch(e){} try{ renderCommLog(); }catch(e){} }   /* 2026-10-19: scorecard + log moved here */
   if(activeTab==='standup' && typeof suOpen==='function') suOpen();
@@ -44835,7 +44827,7 @@ function ccOpenRef(sub){
                         /* 'leads' stopped being an alias 2026-09-19: it is a
                            real top-level group now, found without help. */
                         'leads-marketing':'campaigns', 'email-results':'emailresults',
-                        communication:'inbox', conversations:'inbox', messages:'inbox', team:'inbox', /* Conversations moved under Operations Board 2026-12-11 */
+                        inbox:'comms', communication:'comms', conversations:'comms', messages:'comms', team:'comms', /* Inbox removed 2026-12-16 */ /* Conversations moved under Operations Board 2026-12-11 */
                         hiring:'interviews', recruit:'interviews', onboard:'interviews',
                         'recruit-onboard':'interviews', recruiting:'interviews',
                         /* Training & Compliance folded into Caregivers 2026-10-28: its old

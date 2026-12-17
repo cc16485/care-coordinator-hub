@@ -22,6 +22,7 @@ async()=>{
   ok('the strip stays open with Our Office lit', !!$('fsub2').querySelector('.fpill2.active[data-tab="office"]'));
   ok('Today is the lit section', !!document.querySelector('.ftab.active[data-g="today"]') || !!document.querySelector('.ftab[data-g="today"].on'), [...document.querySelectorAll('.ftab')].filter(t=>/active|on/.test(t.className)).map(t=>t.dataset.g));
   ok('no My Week pill or page', !document.querySelector('[data-tab="myweek"]') && !$('tab-myweek'));
+  ok('no Inbox on the Operations Board (2026-12-16)', !sub().includes('inbox') && !$('tab-inbox') && sub().includes('comms'), sub());
   return R;
 }
 """
@@ -36,7 +37,7 @@ def serve(route):
 with sync_playwright() as pw:
     b = pw.chromium.launch(); cx = b.new_context(viewport={'width': 1280, 'height': 900}, timezone_id='America/Chicago')
     R = []
-    for h in ['', '#myweek', '#our-office']:
+    for h in ['', '#myweek', '#our-office', '#inbox']:
         pg = cx.new_page(); pg.route('**/*', serve); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
         pg.goto('http://teamwork.local/index.html' + h); pg.wait_for_timeout(1500)
         pg.evaluate('s=>(0,eval)(s)', STUB)
@@ -47,7 +48,7 @@ with sync_playwright() as pw:
             pg.evaluate("()=>{ document.getElementById('appScreen').classList.add('on'); (0,eval)(\"ME={ email:'krystal@mo-care.com', name:'Krystal', shift:'day' };\"); }")
             pg.evaluate("()=>{ try{ ccOpenFromHash && ccOpenFromHash(); }catch(e){} }")
             pg.wait_for_timeout(300)
-            want = 'mywork' if h == '#myweek' else 'office'
+            want = {'#myweek':'mywork', '#our-office':'office', '#inbox':'comms'}[h]
             got = pg.evaluate("()=>{ try{ return (0,eval)('activeTab'); }catch(e){ return ''; } }")
             R.append(['PASS' if got == want else 'FAIL', f'old link {h} opens {want}', got])
         pg.close()
