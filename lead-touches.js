@@ -291,7 +291,10 @@
     const rows = (ss.people.length ? ss.people : [{ name:'Krystal', start:'06:00', end:'12:00', days:[1, 2, 3, 4, 5] }, { name:'Mary', start:'12:00', end:'17:00', days:[1, 2, 3, 4, 5] }]);
     const emailAt = n => { const p = em.find(x => x && first(x.name).toLowerCase() === first(n).toLowerCase()); return p && p.at || ''; };
     return '<details style="margin-top:10px;"><summary class="ltu-muted" style="cursor:pointer;">Settings (owners): who gets new leads, the emails, the switches</summary><div class="ltu-card" style="padding:14px 16px;margin-top:6px;">'
-      + '<div class="ltu-line" style="margin-bottom:6px;"><b>New leads go to whoever is working when they come in.</b> Nights and weekends take turns. When someone is off, the other covers. Weekdays only.</div>'
+      /* 2026-12-17 (her words: "I would like the leads to be Mary's responsibility - she is growth", then "B"): one person can own every new lead */
+      + '<div class="ltu-line" style="margin-bottom:6px;"><label><b>Every new lead belongs to</b> <select id="ltuSOwner" onchange="LTU.ownerNote()" style="font:inherit;padding:3px 6px;"><option value="">whoever is working when it comes in</option>'
+        + rows.map(p => '<option value="' + esc(p.name) + '"' + (ss.owner && first(ss.owner).toLowerCase() === first(p.name).toLowerCase() ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('') + '</select></label></div>'
+      + '<div class="ltu-line ltu-muted" id="ltuSOwnerNote" style="margin-bottom:6px;">' + esc(ownerWords(ss.owner)) + '</div>'
       + '<table style="border-collapse:collapse;font-size:13px;"><thead><tr><th style="text-align:left;padding:4px 8px;">Name</th><th style="padding:4px 8px;">From</th><th style="padding:4px 8px;">To</th><th style="padding:4px 8px;">Her lead email at</th></tr></thead><tbody>'
       + rows.map((p, i) => '<tr><td style="padding:4px 8px;"><input id="ltuSN' + i + '" value="' + esc(p.name) + '" style="width:110px;" aria-label="Name ' + (i + 1) + '"></td>'
         + '<td style="padding:4px 8px;"><input id="ltuSS' + i + '" type="time" value="' + esc(p.start) + '" aria-label="From"></td><td style="padding:4px 8px;"><input id="ltuSE' + i + '" type="time" value="' + esc(p.end) + '" aria-label="To"></td>'
@@ -303,6 +306,11 @@
       + SW.map(w => '<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;"><input type="checkbox"' + (s[w[0]] === true ? ' checked' : '') + ' onchange="LTU.toggle(\'' + w[0] + '\', this)"><span><b>' + esc(w[1]) + '</b><br><span class="ltu-muted">' + esc(w[2]) + '</span></span></label>').join('')
       + '</div></div></details>';
   }
+  function ownerWords(name){
+    return name ? 'The hours below say who makes the first call. When ' + name + ' is not in, whoever is working gets the 5-minute text and calls. The lead stays ' + name + '\'s and nothing counts against ' + name + '. With nobody in, the text goes to ' + name + '. When ' + name + ' is marked out, new leads go to whoever is working.'
+      : 'New leads go to whoever is working when they come in. Nights and weekends take turns. When someone is off, the other covers. Weekdays only.';
+  }
+  function ownerNote(){ const s = document.getElementById('ltuSOwner'), n = document.getElementById('ltuSOwnerNote'); if(s && n) n.textContent = ownerWords(s.value); }
   async function saveShifts(btn){
     const msg = document.getElementById('ltuSMsg'), people = [], emails = [];
     for(let i = 0; i < 6; i++){
@@ -317,12 +325,13 @@
     }
     if(!people.length){ if(msg) msg.textContent = 'Add at least one person.'; return; }
     const live = !!(document.getElementById('ltuSLive') || {}).checked;
+    const pick = first((document.getElementById('ltuSOwner') || {}).value || ''), owner = people.some(p => p.name.toLowerCase() === pick.toLowerCase()) ? pick : '';
     btn.disabled = true;
     const out = await root.tkMerge(m => {
-      m.lead_shifts = { live, people, set_by:actor().name || '', set_at:new Date().toISOString() };
+      m.lead_shifts = Object.assign({ live, people }, owner ? { owner } : {}, { set_by:actor().name || '', set_at:new Date().toISOString() });
       if(live && !m.lead_shifts_live_since) m.lead_shifts_live_since = new Date().toISOString();
       m.lead_touch_emails = Object.assign({}, m.lead_touch_emails || {}, { people:emails, owner_check:(m.lead_touch_emails && m.lead_touch_emails.owner_check) || { email:'samantha@mo-care.com', at:'16:30' } });
-      return ['lead hours: ' + people.map(p => p.name + ' ' + p.start + '-' + p.end).join(', ') + (live ? ' (on)' : ' (off)')];
+      return ['lead hours: ' + people.map(p => p.name + ' ' + p.start + '-' + p.end).join(', ') + (owner ? '; every new lead is ' + owner + '\'s' : '') + (live ? ' (on)' : ' (off)')];
     }, 'lead hours');
     btn.disabled = false; if(msg) msg.textContent = out.error ? 'Not saved: ' + out.error : 'Saved.'; redraw();
   }
@@ -331,6 +340,6 @@
     if(out.error){ box.checked = !v; alert('Not saved: ' + out.error); } redraw();
   }
 
-  const api = { on, liveOn, mount, leadHtml, sendText, logCall, email, closeUnable, stop, restart, open, view, preview:setPreview, editWish, promiseDone, closeAsSuggested, notNow, undo, saveShifts, toggle, _listHtml:listHtml };
+  const api = { on, liveOn, mount, leadHtml, sendText, logCall, email, closeUnable, stop, restart, open, view, preview:setPreview, editWish, promiseDone, closeAsSuggested, notNow, undo, saveShifts, ownerNote, toggle, _listHtml:listHtml };
   root.LTU = api;
 })(typeof window !== 'undefined' ? window : globalThis);

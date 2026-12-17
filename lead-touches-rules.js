@@ -80,7 +80,29 @@
       start:isHm(p && p.start) ? p.start : null, end:isHm(p && p.end) ? p.end : null,
       days:Array.isArray(p && p.days) && p.days.length ? p.days.map(Number) : [1, 2, 3, 4, 5], on:!(p && p.on === false)
     })).filter(p => p.name && p.start && p.end && hmMin(p.end) > hmMin(p.start));
-    return { live:!!(s.live === true), people };
+    /* one person owns every new lead (Samantha 2026-12-17: "I would like the leads to be Mary's responsibility - she is
+       growth"; then "B": when she is not in, whoever is working gets the first-call text and the lead stays hers).
+       lead_shifts.owner = a first name on the list; the hours then say who makes the first call, not who owns it. */
+    const own = people.find(p => p.on && same(p.name, s.owner));
+    return { live:!!(s.live === true), people, owner:own ? own.name : '' };
+  }
+  /* who owns a lead that came in at iso: the one owner when set and not out, else whoever was working */
+  function ownerFor(settings, iso, opts){
+    const ss = shiftSettings(settings), isOut = (opts && opts.isOut) || (() => false);
+    return ss.owner && !isOut(ss.owner) ? ss.owner : onShift(settings, iso, opts);
+  }
+  /* is this person inside their own hours at iso (time off is asked separately) */
+  function working(settings, name, iso){
+    const ss = shiftSettings(settings), c = chicago(iso || new Date().toISOString());
+    return ss.people.some(x => x.on && same(x.name, name) && x.days.indexOf(c.dow) > -1 && hmMin(c.hm) >= hmMin(x.start) && hmMin(c.hm) < hmMin(x.end));
+  }
+  /* the first call on the one owner's lead, right now: { off:true } when the owner is not in (nothing counts against
+     them), and cover = whoever is working now, '' when nobody is (the text then goes to the owner, as before). */
+  function firstCall(settings, owner, iso, opts){
+    const ss = shiftSettings(settings);
+    if(!ss.live || !ss.owner || !same(owner, ss.owner) || working(settings, owner, iso)) return { off:false, cover:'' };
+    const c = onShift(settings, iso, opts);
+    return { off:true, cover:c && !same(c, owner) ? c : '' };
   }
   function onShift(settings, iso, opts){
     const ss = shiftSettings(settings), c = chicago(iso || new Date().toISOString()), isOut = (opts && opts.isOut) || (() => false);
@@ -406,7 +428,7 @@
   }
 
   const api = { TZ, GAPS, MAX_TRIES, MERGE_MIN, HOWS, AUTO_CLOSE, TEMPS, chicago, at, addDays, daysBetween, clock, dayWords,
-    shiftSettings, onShift, coveredBy, wish, wishWords, fits, nextFit, resetPoint, triesSince, channelFor, replyWaiting, touch,
+    shiftSettings, onShift, ownerFor, working, firstCall, coveredBy, wish, wishWords, fits, nextFit, resetPoint, triesSince, channelFor, replyWaiting, touch,
     touchesFor, untouchedToday, who, ended, promise, PAGES, PAGE_DEFAULT, pageFor, pageLine, draftText, applyRead, undoClose, setWish, closed,
     stopped, stopFollowUp, restartFollowUp, QUIET_DAYS, inactive, bringBack };
   if(typeof module !== 'undefined' && module.exports) module.exports = api;

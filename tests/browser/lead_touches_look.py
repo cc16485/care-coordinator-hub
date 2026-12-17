@@ -91,6 +91,14 @@ async()=>{
   const ls=DATA.ops_settings.lead_shifts;
   ok('settings · hours save, with each person\'s email from the Team page', ls && ls.live===true && ls.people.length===2 && ls.people[1].start==='12:30' && ls.people[0].email==='kry@mo-care.com', ls);
   ok('settings · each person\'s email time saves', (DATA.ops_settings.lead_touch_emails.people||[]).map(p=>p.name+' '+p.at).join()==='Krystal 06:00,Mary 12:45', DATA.ops_settings.lead_touch_emails);
+  /* 2026-12-17: one person can own every new lead */
+  ok('settings · the owner picker starts on "whoever is working" and no owner is saved', $('ltuSOwner').value==='' && !('owner' in ls) && /whoever is working when they come in/.test($('ltuSOwnerNote').textContent), [ls, $('ltuSOwnerNote').textContent]);
+  $('ltuSOwner').value='Mary'; $('ltuSOwner').dispatchEvent(new Event('change'));
+  ok('settings · picking Mary says what changes, in plain words', /When Mary is not in, whoever is working gets the 5-minute text/.test($('ltuSOwnerNote').textContent) && /stays Mary's/.test($('ltuSOwnerNote').textContent), $('ltuSOwnerNote').textContent);
+  await LTU.saveShifts(document.querySelector('#ltuBox button.primary')); await sleep(200);
+  ok('settings · the owner saves with the hours, and the picker shows it after', DATA.ops_settings.lead_shifts.owner==='Mary' && DATA.ops_settings.lead_shifts.people.length===2 && $('ltuSOwner').value==='Mary', DATA.ops_settings.lead_shifts);
+  $('ltuSOwner').value=''; await LTU.saveShifts(document.querySelector('#ltuBox button.primary')); await sleep(200);
+  ok('settings · back to "whoever is working" takes the owner away', !('owner' in DATA.ops_settings.lead_shifts), DATA.ops_settings.lead_shifts);
   const cb=[...document.querySelectorAll('#ltuBox input[type=checkbox]')].find(c=>/lead_touches_live/.test(c.getAttribute('onchange')||''));
   cb.checked=true; await LTU.toggle('lead_touches_live', cb); await sleep(200);
   ok('settings · the switch saves with a since', DATA.ops_settings.lead_touches_live===true && !!DATA.ops_settings.lead_touches_live_since);
