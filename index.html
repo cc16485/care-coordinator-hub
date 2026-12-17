@@ -4132,9 +4132,11 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
         <div id="ivBlockForm" style="display:none;background:#FFF8E8;border:1px solid #F5D9A0;border-radius:10px;padding:14px 16px;margin-top:6px;">
           <b style="font-size:13.5px;color:var(--navy);">Add to the calendar</b>
           <div class="field-note">Nobody can be booked for a home visit or an interview during this time.</div>
-          <div style="margin-top:6px;"><label>What kind?</label><select id="ivBlockKind">
+          <div style="margin-top:6px;"><label>What kind?</label><select id="ivBlockKind" onchange="calOffNote()">
             <option value="marketing">Marketing visit or event</option><option value="client">Client or family meeting</option>
             <option value="team">Team meeting</option><option value="off">Time off</option><option value="other">Something else</option></select></div>
+          <!-- 2026-12-17 (her ask: "we dont have a place to mark someone out", "or should it be in calendar"): whole days off for one person also mark them out for new leads -->
+          <div class="field-note" id="ivBlockOffNote" style="display:none;margin-top:6px;border-left:3px solid #B91C1C;padding-left:8px;">Whole days off for one person also mark them <b>out for new leads</b>. From the first day through the last, their new leads go to the other coordinator. It starts and ends by itself. Allow up to 10 minutes after you add it.</div>
           <div class="grid2" style="margin-top:6px;">
             <div><label>Who</label><select id="ivBlockWho"></select></div>
             <div><label>What is it?</label><input id="ivBlockWhy" placeholder="Annual leave, marketing visits, Chamber event"></div>
@@ -28406,6 +28408,10 @@ function calKindOf(r){ if(r.source!=='manual') return r.source; const m=/^manual
 function calTone(r){ return CAL_TONE[calKindOf(r)] || ['#6E6559','#F4F2ED']; }
 function calKindPick(){ const k=(document.getElementById('ivBlockKind')||{}).value||'other'; return CAL_ADD_KINDS.indexOf(k)>-1?k:'other'; }
 /* + Add: the same form that blocks time, opened from the calendar's own bar, on the day in view and the person picked */
+/* Time off marks the person out (2026-12-17). The server job ghl-calendar reads whole-day Time off for one person and keeps
+   coordinator_staff.out_from / out_until in step (the one place everything reads who is out). Here: the note, and who is out each day. */
+function calOffNote(){ const n=document.getElementById('ivBlockOffNote'), k=document.getElementById('ivBlockKind'); if(n) n.style.display=(k&&k.value==='off')?'block':'none'; }
+function calOutNames(d){ const y=calYmd(d); return (DATA.coordinator_staff||[]).filter(s=>s&&s.active!==false&&s.name&&String(s.out_until||'').slice(0,10)>=y&&!(String(s.out_from||'').slice(0,10)>y)).map(s=>calFirst(s.name)); }
 function calAdd(){ const who=(document.getElementById('calWho')||{}).value||''; ivBlockOff(who||undefined);
   try{ if(calView==='day'){ const y=calYmd(calMid(calAnchor)); document.getElementById('ivBlockFrom').value=y; document.getElementById('ivBlockTo').value=y; } }catch(e){} }
 /* ---- who is on call (2026-12-16, her ask) ----
@@ -28542,7 +28548,8 @@ function calGrid(days){
           + d.toLocaleDateString('en-US',{weekday:'short'}) + ' '
           + '<span style="'+(isToday?'background:var(--navy);color:#fff;border-radius:999px;padding:1px 7px;':'')+'">'
           + d.getDate() + '</span>'
-          + '<div class="cal-oncall" style="font-size:11px;font-weight:600;color:#6E6559;margin-top:3px;min-height:16px;">'+calOnCallCell(d)+'</div></div>';
+          + '<div class="cal-oncall" style="font-size:11px;font-weight:600;color:#6E6559;margin-top:3px;min-height:16px;">'+calOnCallCell(d)+'</div>'
+          + (calOutNames(d).length ? '<div class="cal-out" title="Out: new leads go to the other coordinator" style="font-size:11px;font-weight:700;color:#B91C1C;">Out: '+escapeHtmlComms(calOutNames(d).join(', '))+'</div>' : '')+'</div>';
       }).join('') + '</div>';
 
   let body = '<div style="display:grid;grid-template-columns:52px repeat('+days+',1fr);border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#fff;">'
@@ -28911,6 +28918,7 @@ function ivBlockOff(hostId){
   ivFillTime('ivBlockEnd',   '17:00');
   ivBlockToggle();
   document.getElementById('ivBlockErr').style.display='none';
+  calOffNote();
   const f = document.getElementById('ivBlockForm');
   f.style.display='block';
   f.scrollIntoView({behavior:'smooth', block:'center'});
@@ -28919,7 +28927,7 @@ function ivBlockOff(hostId){
 async function ivBlockSave(btn){
   const g = id => document.getElementById(id);
   const err = g('ivBlockErr');
-  const why = g('ivBlockWhy').value.trim();
+  const why = g('ivBlockWhy').value.trim() || (calKindPick()==='off' ? 'Time off' : '');   /* time off needs no name */
   const from = g('ivBlockFrom').value, to = g('ivBlockTo').value || g('ivBlockFrom').value;
   const allDay = g('ivBlockAllDay').checked;
   const s = allDay ? '00:00' : g('ivBlockStart').value;

@@ -74,6 +74,20 @@ async()=>{
   await ivBlockSave(document.createElement('button')); await sleep(200);
   const w=(window.__w.find(x=>x[0]==='coordinator_busy')||[])[1]||[];
   ok('it saves one item for Mary with its kind, 1 to 2 PM Missouri', w.length===1 && w[0].coordinator_id==='co_m' && /^manual-client-co_m-2026-12-21-13:00$/.test(w[0].source_id) && w[0].starts_at==='2026-12-21T19:00:00.000Z' && w[0].ends_at==='2026-12-21T20:00:00.000Z', w);
+  /* 2026-12-17: Time off marks the person out */
+  calAdd(); await sleep(80);
+  ok('the out-for-leads note is hidden for other kinds', $('ivBlockOffNote').style.display==='none');
+  $('ivBlockKind').value='off'; $('ivBlockKind').dispatchEvent(new Event('change'));
+  ok('Time off says it marks the person out for new leads', $('ivBlockOffNote').style.display==='block' && /out for new leads/.test($('ivBlockOffNote').innerText), $('ivBlockOffNote').innerText);
+  $('ivBlockWho').value='co_k'; $('ivBlockWhy').value=''; $('ivBlockFrom').value='2026-12-22'; $('ivBlockTo').value='2026-12-23'; $('ivBlockAllDay').checked=true; ivBlockToggle();
+  window.__w.length=0; await ivBlockSave(document.createElement('button')); await sleep(200);
+  const wo=(window.__w.find(x=>x[0]==='coordinator_busy')||[])[1]||[];
+  ok('time off saves with no name typed, one whole day each, in the shape the server reads', wo.length===2 && wo[0].source_id==='manual-off-co_k-2026-12-22-00:00' && wo[1].source_id==='manual-off-co_k-2026-12-23-00:00' && /^Time off: Krystal/.test(wo[0].label) && (Date.parse(wo[0].ends_at)-Date.parse(wo[0].starts_at))===864e5, wo);
+  ok('nobody shows as out before the team list says so', !$('calBody').querySelector('.cal-out'));
+  DATA.coordinator_staff[0].out_from='2026-12-17'; DATA.coordinator_staff[0].out_until='2026-12-18'; calRender(); await sleep(60);
+  const outs=[...$('calBody').querySelectorAll('.cal-out')].map(e=>e.innerText.trim());
+  ok('the days someone is out say so on the calendar (Thu and Fri only)', outs.length===2 && outs.every(x=>x==='Out: Krystal'), outs);
+  delete DATA.coordinator_staff[0].out_from; delete DATA.coordinator_staff[0].out_until;
   ok('My interviews sits under the calendar', !!$('tab-calendar').querySelector('#mivWrap') && /interviews/i.test($('mivWrap').innerText), $('mivWrap').innerText.slice(0,120));
   return R;
 }
