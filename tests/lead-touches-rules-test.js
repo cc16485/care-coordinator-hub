@@ -181,5 +181,24 @@ ok('bring back: the 30 days start again from then', T.inactive(q, { now:C('2026-
 T.bringBack(st2, 'm@example.com', C('2026-12-02', '09:00'));
 ok('bring back: clears a stopped follow-up and keeps its history', !st2.touch_stop && st2.touch_stop_history.length === 1 && T.inactive(st2, { now:C('2026-12-02', '09:01') }) === null);
 
+/* one owner for every new lead, and first-call cover (2026-12-17, her "B") */
+{
+  const SH = { lead_shifts:{ live:true, owner:'mary', people:[{ name:'Krystal', start:'06:00', end:'12:00', days:[1, 2, 3, 4, 5] }, { name:'Mary', start:'12:00', end:'17:00', days:[1, 2, 3, 4, 5] }] } };
+  const NO = { lead_shifts:Object.assign({}, SH.lead_shifts, { owner:'' }) };
+  const maryOut = { isOut:n => /^mary/i.test(n) }, kOut = { isOut:n => /^krystal/i.test(n) };
+  ok('owner: read from the settings, by first name, any case', T.shiftSettings(SH).owner === 'Mary' && T.shiftSettings(NO).owner === '' && T.shiftSettings({ lead_shifts:Object.assign({}, SH.lead_shifts, { owner:'Zed' }) }).owner === '');
+  ok('owner: every new lead is hers, morning, afternoon, night and weekend', ['2026-12-22T15:00:00Z', '2026-12-22T20:00:00Z', '2026-12-23T04:00:00Z', '2026-12-26T16:00:00Z'].every(t => T.ownerFor(SH, t) === 'Mary'));
+  ok('owner: when she is out, whoever is working (or nobody: the caller takes turns)', T.ownerFor(SH, '2026-12-22T15:00:00Z', maryOut) === 'Krystal' && T.ownerFor(SH, '2026-12-26T16:00:00Z', maryOut) === null);
+  ok('owner: none set = whoever is working, as before', T.ownerFor(NO, '2026-12-22T15:00:00Z') === 'Krystal' && T.ownerFor(NO, '2026-12-22T20:00:00Z') === 'Mary');
+  ok('working: inside her own hours only', T.working(SH, 'Mary', '2026-12-22T20:00:00Z') && !T.working(SH, 'Mary', '2026-12-22T15:00:00Z') && !T.working(SH, 'Mary', '2026-12-26T20:00:00Z') && !T.working(SH, 'Zed', '2026-12-22T20:00:00Z'));
+  const fc = (t, o, who) => T.firstCall(SH, who || 'Mary', t, o);
+  ok('first call: Tue 9 AM she is not in, Krystal covers', fc('2026-12-22T15:00:00Z').off === true && fc('2026-12-22T15:00:00Z').cover === 'Krystal');
+  ok('first call: Tue 1 PM she is in, no cover', fc('2026-12-22T19:00:00Z').off === false && fc('2026-12-22T19:00:00Z').cover === '');
+  ok('first call: Tue 5:30 PM and Saturday nobody is in: off, no cover', fc('2026-12-22T23:30:00Z').off === true && fc('2026-12-22T23:30:00Z').cover === '' && fc('2026-12-26T16:00:00Z').off === true && fc('2026-12-26T16:00:00Z').cover === '');
+  ok('first call: Krystal out at 9 AM: off, no cover', fc('2026-12-22T15:00:00Z', kOut).off === true && fc('2026-12-22T15:00:00Z', kOut).cover === '');
+  ok('first call: a lead that is Krystal\'s is never covered this way', fc('2026-12-22T19:00:00Z', null, 'Krystal').off === false);
+  ok('first call: no one owner set, or the switch off = nothing changes', T.firstCall(NO, 'Mary', '2026-12-22T15:00:00Z').off === false && T.firstCall({ lead_shifts:Object.assign({}, SH.lead_shifts, { live:false }) }, 'Mary', '2026-12-22T15:00:00Z').off === false);
+}
+
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
