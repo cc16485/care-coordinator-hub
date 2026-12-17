@@ -383,7 +383,6 @@
     soc: { v: 'families', t: 'A new client before their first shift. Finish every step on the card. Put the shifts on the schedule in AxisCare, then send the family the caregiver\'s profile with ' + b('Introduce to a family') + ' on the caregiver\'s page.' },
     clientqueue: { v: 'families', t: 'New clients in their first week. Call the family 1 to 3 days after the first shift, and write down what they said.' },
     clientsboard: { v: 'clients', t: 'Every active client. Open a client to see their family, check-ins and history. Visits and the schedule are in AxisCare. When the caregiver changes, send the family the new caregiver\'s profile with ' + b('Introduce to a family') + ' on the caregiver\'s page.' },
-    comms: { v: 'day', t: 'Send a text or email from the office line to a client, a family or a caregiver. Check who it is going to before you press send. Schedule changes are made in AxisCare, not here.' },
     cgdir: { v: 'caregivers', t: 'Every caregiver. Their profile for families, texts and history are here. Their schedule, availability, certifications, training, check-ins and write-ups are in AxisCare, and AxisCare is right when the two disagree.' },
   };
   function tabHelp(tab) {
