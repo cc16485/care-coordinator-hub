@@ -52,6 +52,22 @@ with sync_playwright() as p:
     pg.add_script_tag(content=src); pg.evaluate("RON.load()"); pg.wait_for_timeout(300)
     t = pg.evaluate("()=>document.getElementById('ronBox').innerText")
     ck('AxisCare missing days past day 21: never the all-clear', 'No ongoing openings' not in t and 'NOT COMPLETE' in t and 'Could not read enough of AxisCare' in t, t)
+    pg = b.new_page(viewport={'width': 1100, 'height': 900}); pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.set_content(HTML)
+    pg.evaluate("""([V,W])=>{ window.trainHubTok=async()=>'t'; window.TRAINING_HUB_ANON='a'; window.CN=0;
+      window.cgdCensus=async()=>{ if(++CN===1) throw new Error('blip'); return { caregivers:[{id:'p1',classes:['PRN TEAM - CNA']}] }; };
+      window.fetch=async()=>({ json:async()=>({ window:W+'..x', visits:V, incomplete_dates:[] }) }); }""", [V, str(mon)])
+    pg.add_script_tag(content=src); pg.evaluate("RON.load()"); pg.wait_for_timeout(2500)
+    t = pg.evaluate("()=>({ txt:document.getElementById('ronBox').innerText, n:CN })")
+    ck('census blip is retried: PRN tag kept, no class warning', t['n'] == 2 and 'Pat Prn (PRN)' in t['txt'] and 'classes could not be read' not in t['txt'], t)
+    pg = b.new_page(viewport={'width': 1100, 'height': 900}); pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.set_content(HTML)
+    pg.evaluate("""([V,W])=>{ window.trainHubTok=async()=>'t'; window.TRAINING_HUB_ANON='a';
+      window.cgdCensus=async()=>{ throw new Error('down'); };
+      window.fetch=async()=>({ json:async()=>({ window:W+'..x', visits:V, incomplete_dates:[] }) }); }""", [V, str(mon)])
+    pg.add_script_tag(content=src); pg.evaluate("RON.load()"); pg.wait_for_timeout(2500)
+    t = pg.evaluate("()=>document.getElementById('ronBox').innerText")
+    ck('census down: says so, openings still listed', 'classes could not be read' in t and 'Rose Example' in t, t)
     ck('no page errors', not errs, errs)
     b.close()
 for n, ok, x in res: print(('PASS  ' if ok else 'FAIL  ') + n + ('' if ok else '  ' + x))

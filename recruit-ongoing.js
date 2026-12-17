@@ -83,7 +83,11 @@
   /* who is PRN: an AxisCare class with PRN in it, or on the Hub's PRN Teams list with an AxisCare id */
   async function prnIdsNow(){
     const ids = new Set(); let census = false;
-    try{ const c = await get('cgdCensus')(); ((c && c.caregivers) || []).forEach(g => { if((g.classes || []).some(x => /\bprn\b/i.test(String(x)))) ids.add(String(g.id)); }); census = true; }catch(e){}
+    /* 12-17: the census read failed once on a live load and PRN tags quietly fell back to PRN Teams only: try twice */
+    for(let tryN = 0; tryN < 2 && !census; tryN++){
+      try{ const c = await get('cgdCensus')(); if(!c || !Array.isArray(c.caregivers)) throw new Error('no census');
+        c.caregivers.forEach(g => { if((g.classes || []).some(x => /\bprn\b/i.test(String(x)))) ids.add(String(g.id)); }); census = true; }
+      catch(e){ if(!tryN) await new Promise(r => setTimeout(r, 1500)); } }
     try{ const T = typeof get('prnLoad') === 'function' ? await get('prnLoad')() : get('PRN_T');
       ((T && T.tracks) || []).forEach(t => { if(t && t.track === 'prn_team' && t.axiscare_caregiver_id) ids.add(String(t.axiscare_caregiver_id)); }); }catch(e){}
     return { ids, census };
@@ -133,6 +137,7 @@
     const farMissing = (ST.data.incomplete_dates || []).filter(d => t0d && dayMs(d) - dayMs(t0d) >= WINDOW * 864e5);
     if(farMissing.length) warn.push('NOT COMPLETE: AxisCare did not answer for ' + farMissing.length + ' day' + (farMissing.length === 1 ? '' : 's') + ' past day 21, so openings may be missing from this list. Press Refresh to read AxisCare again.');
     else if((ST.data.incomplete_dates || []).length) warn.push('AxisCare did not answer for ' + ST.data.incomplete_dates.length + ' day' + (ST.data.incomplete_dates.length === 1 ? '' : 's') + ' (' + ST.data.incomplete_dates.join(', ') + '), so a shift on ' + (ST.data.incomplete_dates.length === 1 ? 'it' : 'them') + ' may be missing.');
+    if(!ST.census) warn.push('AxisCare classes could not be read, so (PRN) marks come from the PRN Teams list only and may miss someone. The openings themselves are not affected. Press Refresh.');
     if(M.visits && !M.farVisits) warn.push('AxisCare has no visits on the schedule past day 21 yet, so no opening can show. The repeating schedules may not run that far ahead.');
     const tiles = '<div class="ron-tiles"><div class="ron-t"><b>' + t.perWeek + ' h</b><span>a week to hire for</span></div>'
       + '<div class="ron-t"><b>' + t.shifts + '</b><span>shifts a week, ' + t.clients + ' client' + (t.clients === 1 ? '' : 's') + '</span></div>'
