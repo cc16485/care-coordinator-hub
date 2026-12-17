@@ -44,6 +44,14 @@ with sync_playwright() as p:
         else:
             ck('phone: no sideways scroll', not t['wide'], t)
         pg.screenshot(path=os.path.join(OUT, shot), full_page=True)
+    pg = b.new_page(viewport={'width': 1100, 'height': 900}); pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.set_content(HTML)
+    miss = [d(4, k) for k in range(1, 7)]
+    pg.evaluate("""([W,M])=>{ window.trainHubTok=async()=>'t'; window.TRAINING_HUB_ANON='a';
+      window.fetch=async()=>({ json:async()=>({ window:W+'..x', visits:[], incomplete_dates:M }) }); }""", [str(mon), miss])
+    pg.add_script_tag(content=src); pg.evaluate("RON.load()"); pg.wait_for_timeout(300)
+    t = pg.evaluate("()=>document.getElementById('ronBox').innerText")
+    ck('AxisCare missing days past day 21: never the all-clear', 'No ongoing openings' not in t and 'NOT COMPLETE' in t and 'Could not read enough of AxisCare' in t, t)
     ck('no page errors', not errs, errs)
     b.close()
 for n, ok, x in res: print(('PASS  ' if ok else 'FAIL  ') + n + ('' if ok else '  ' + x))
