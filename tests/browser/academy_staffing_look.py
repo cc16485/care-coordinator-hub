@@ -66,7 +66,7 @@ async()=>{
   $('ac-roles').querySelector('[data-role="staffing"]').click(); await sleep(150);
   ok('the preview shows the staffing plan', /Staffing Coordinator onboarding/.test($('ac-kick').textContent) && /The Staffing Coordinator job|What a Staffing Coordinator owns|Staffing Coordinator owns/.test(txt()), $('ac-kick').textContent);
   $('ac-roles').querySelector('[data-role="care"]').click(); await sleep(150);
-  ok('...and back to the care plan', /Care Coordinator onboarding/.test($('ac-kick').textContent) && /12:00 PM to 5:00 PM/.test(txt()), [$('ac-kick').textContent, ($('ac-v-plan').textContent.match(/.{80}5:00 PM.{20}/)||['none'])[0], $('ac-v-plan').textContent.slice(0,300)]);
+  ok('...and back to the care plan', /Care Coordinator onboarding/.test($('ac-kick').textContent) && /9:00 AM to 1:00 PM/.test(txt()), [$('ac-kick').textContent, ($('ac-v-plan').textContent.match(/.{80}5:00 PM.{20}/)||['none'])[0], $('ac-v-plan').textContent.slice(0,300)]);
 
   /* Sam, the new Staffing Coordinator */
   as('staff@mo-care.com','Sam Staff'); await open();
@@ -105,7 +105,7 @@ async()=>{
 
   /* Mary, a care coordinator with no role on her plan, still gets the care plan */
   as('mary@mo-care.com','Mary Test'); await open();
-  ok('a care coordinator still sees the care plan', /Care Coordinator onboarding/.test($('ac-kick').textContent) && /10:00 AM to 2:00 PM Central/.test(txt()), $('ac-kick').textContent);
+  ok('a care coordinator still sees the care plan', /Care Coordinator onboarding/.test($('ac-kick').textContent) && /9:00 AM to 1:00 PM Central/.test(txt()), $('ac-kick').textContent);
 
   ok('no em or en dash anywhere', !/[—–]/.test(txt()) && !/[—–]/.test(S));
   ok('nothing was texted, emailed or called', !(L.fn||[]).some(f=>/sms|text|email|send|call/i.test(String(f))), L.fn);
