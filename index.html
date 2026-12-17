@@ -1556,7 +1556,7 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
     
     <!-- 2026-11-17: My Week (my-week.js) -->
     <section class="tabpanel" id="tab-howto"><div id="htWrap"></div></section><!-- 2026-11-13: How-to for care coordinators (howto.js) -->
-    <section class="tabpanel" id="tab-myinterviews"><div id="mivWrap"></div></section><!-- 2026-11-23: My interviews, each interviewer's own interview calendar (my-interviews.js) -->
+    <!-- 2026-12-16: My interviews (my-interviews.js) draws inside the Calendar tab (#mivWrap there) -->
     <section class="tabpanel" id="tab-cctraining"><div id="ctWrap"></div></section><!-- 2026-12-02: Coordinator Training is now the Coordinator Academy (coordinator-academy.js; replaced the 2026-11-14 eight-week program) -->
 
     <!-- ===================== TAB: TEAM MEETINGS (Today, 2026-10-05) =====================
@@ -4043,7 +4043,7 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
     <section class="tabpanel" id="tab-calendar">
       <div style="margin-bottom:14px;">
         <h2 style="margin:2px 0 0;font-size:24px;font-weight:800;letter-spacing:-0.02em;color:var(--navy);">Team Calendar</h2>
-        <div class="field-note" style="font-size:13.5px;margin-top:3px;">Interviews, orientations and care assessments all spend the same day. This is the one place that knows about all three.</div>
+        <div class="field-note" style="font-size:13.5px;margin-top:3px;">The whole team or one person: interviews, new client home visits, marketing, meetings, time off and who is on call.</div>
       </div>
       <!-- The coordinator's own day. Everything else on this page is settings;
            this is the bit they actually open in the morning. -->
@@ -4054,16 +4054,20 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
           <button class="fb" onclick="calStep(1)" title="Forward">›</button>
           <b id="calTitle" style="font-size:15px;color:var(--navy);margin-left:4px;"></b>
           <span style="flex:1;"></span>
-          <select id="calWho" onchange="calRender()" style="font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:#fff;"></select>
+          <select id="calWho" onchange="calRender()" title="Whose calendar" style="width:auto;font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:#fff;"></select>
           <div style="display:flex;gap:4px;">
             <button class="fb" id="calv-day"   onclick="calSetView('day')">Day</button>
             <button class="fb" id="calv-week"  onclick="calSetView('week')">Week</button>
             <button class="fb" id="calv-month" onclick="calSetView('month')">Month</button>
           </div>
+          <button class="fb" onclick="calAdd()" style="background:var(--navy);color:#fff;border-color:var(--navy);">＋ Add</button>
           <button class="fb" onclick="calBookAssessment()" title="Opens the GHL booking calendar; the booking flows back onto this calendar by itself" style="background:var(--teal);color:#fff;border-color:var(--teal);">📅 Book assessment</button>
         </div>
+        <div id="calLegend" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:#6E6559;"></div>
         <div id="calBody" style="margin-top:12px;"><div class="field-note">Loading…</div></div>
       </div>
+      <!-- 2026-12-16: My interviews lives here now: Join video, About the applicant, How did it go, and nights off -->
+      <div class="card" style="padding:16px 18px;margin-bottom:14px;"><div id="mivWrap"></div></div>
 
       <!-- One calendar under interviews, orientations, care assessments and
            consultations. Availability belongs to a coordinator AND an activity
@@ -4119,7 +4123,11 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
         <!-- Time off, marketing mornings, events. Anything that means do not
              offer this time to anybody. -->
         <div id="ivBlockForm" style="display:none;background:#FFF8E8;border:1px solid #F5D9A0;border-radius:10px;padding:14px 16px;margin-top:6px;">
-          <b style="font-size:13.5px;color:var(--navy);">Block off time</b>
+          <b style="font-size:13.5px;color:var(--navy);">Add to the calendar</b>
+          <div class="field-note">Nobody can be booked for a home visit or an interview during this time.</div>
+          <div style="margin-top:6px;"><label>What kind?</label><select id="ivBlockKind">
+            <option value="marketing">Marketing visit or event</option><option value="client">Client or family meeting</option>
+            <option value="team">Team meeting</option><option value="off">Time off</option><option value="other">Something else</option></select></div>
           <div class="grid2" style="margin-top:6px;">
             <div><label>Who</label><select id="ivBlockWho"></select></div>
             <div><label>What is it?</label><input id="ivBlockWhy" placeholder="Annual leave, marketing visits, Chamber event"></div>
@@ -4138,7 +4146,7 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
           </div>
           <div id="ivBlockErr" style="display:none;color:var(--red);font-size:13px;margin-top:6px;"></div>
           <div style="display:flex;gap:9px;margin-top:12px;flex-wrap:wrap;">
-            <button class="primary" onclick="ivBlockSave(this)">Block this time</button>
+            <button class="primary" onclick="ivBlockSave(this)">Add it</button>
             <button class="ghost" onclick="ivBlockClose()">Cancel</button>
           </div>
         </div>
@@ -7196,7 +7204,7 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
 <script src="mywork-tidy.js?v=5"></script>
 <script src="axis-connection.js?v=1"></script><script src="escalated-simple.js?v=1"></script><!-- 2026-10-30: Escalated to you, made simple --><!-- 2026-10-29: Settings > AxisCare connection -->
 <script src="after-hours.js?v=2"></script><!-- After-Hours shift card (2026-11-09) -->
-<script src="my-interviews.js?v=3"></script><!-- 2026-11-23: My interviews (every interviewer, like Katlin's calendar) -->
+<script src="my-interviews.js?v=4"></script><!-- 2026-11-23: My interviews (every interviewer, like Katlin's calendar) -->
 <script src="video-interviews.js?v=2"></script><script src="interview-handover.js?v=1"></script><!-- 1547 (2026-11-18): Hand an interview to someone else --><!-- Katlin video interviews, Stage A (2026-11-17); Video per block of hours (1541) -->
 <script src="overnight-handoff.js?v=2"></script><!-- Overnight Handoff (2026-10-29): behind ops_settings.overnight_handoff_live --><!-- My Work, tidier (2026-10-22, her mockup): behind ops_settings.mywork_tidy_live -->
 <script src="team-work.js?v=8"></script><script src="cc-followups.js?v=1"></script><script src="ops-board.js?v=11"></script><script src="cara-steps.js?v=2"></script><!-- 2026-11-18 Cara's ready steps on call cards (switch cara_steps_live) --><script src="board-feeds.js?v=9"></script><script src="ask-panel.js?v=4"></script><script src="ask-start.js?v=1"></script><script src="card-threads.js?v=3"></script><!-- 2026-11-08 Card conversations (switch card_threads_live) --><!-- 2026-11-05 Operations Board (switch ops_board_live); 2026-11-07 new layout (switch ops_board_lanes_live) --><script src="calmer-mywork.js?v=3"></script><!-- 2026-11-05 Calmer My Work (switch calmer_mywork_live) --><!-- 2026-11-05 Follow-ups (switch cc_followups_live) --><script src="cara-p1.js?v=9"></script><script src="last-minute.js?v=2"></script><script src="cara-board.js?v=7"></script><script src="cara-run.js?v=2"></script><script src="caregiver-preview.js?v=6"></script><script src="client-driving.js?v=2"></script><script src="family-notes.js?v=1"></script><script src="profile-cards.js?v=1"></script><script src="shift-link-pilot.js?v=1"></script><script src="life-story.js?v=1b"></script><script src="rec-parts.js?v=2"></script><!-- 2026-12-01 AxisCare call follow-ups card removed 2026-12-11 (her "Yes, cut them"): the daily AxisCare check gives open Alerts calendar follow-ups to Krystal and Mary as AxisCare Tasks -->
@@ -7887,7 +7895,7 @@ document.addEventListener('click', e=>{ const m=document.getElementById('moreMen
 /* ---------------- TABS ---------------- */
 /* The old "Grow" section is gone; everything it held now lives under Care
    Coordinator, nested one level deeper. Order here is the order of the pills. */
-const CC_GROUPS={today:['owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','myinterviews','callfollowups','office','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
+const CC_GROUPS={today:['owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','calendar','callfollowups','office','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
 
 /* ---------- Third navigation level ----------
    A pill listed here is a parent rather than a page: clicking it opens its
@@ -7900,12 +7908,13 @@ const CC_SUBTABS = {
   gettingready:[ { t:'soc', l:'Before staffing', i:'i-hospital' }, { t:'clientqueue', l:'First shift', i:'i-family' } ],
   /* 2026-10-14 (her call): My Desk and To talk about live inside My Work */
   /* 2026-10-19: To talk about retired (a flag is a chip on its card; Team Meetings' Prepare a meeting lists every flag) */
-  myworkgrp:[ { t:'mywork', l:'My Work', i:'i-clipboard' }, { t:'mydesk', l:'My Desk', i:'i-desk' },
+  /* 2026-12-16 (her ask): Calendar is back, as the second tab here: the whole team or one person; interviews, home visits,
+     marketing, meetings, time off and who is on call. My interviews is a section of it now. */
+  myworkgrp:[ { t:'mywork', l:'My Work', i:'i-clipboard' }, { t:'calendar', l:'Calendar', i:'i-calendar' }, { t:'mydesk', l:'My Desk', i:'i-desk' },
     /* 2026-12-11 (her "Yes, start"): Client Goals moved into Owner Overview (client-goals.js draws it there) */
     /* 2026-12-11 (her "Yes, do it"): How-to and Coordinator Training moved to "How we do it" (howgrp), beside Procedures */
     /* 2026-11-23 (her ask): "Make samantha and krystals video interview setup like katlins": each interviewer's own
        interview calendar with Join video and About the applicant (my-interviews.js; only interviewers and owners see it) */
-    { t:'myinterviews', l:'My interviews', i:'i-calendar' },
     /* 2026-12-11 (her ask, "make it a sub tab inside operations board"): the AI call reader lives here now, so it can be
        reached from GoHighLevel's Operations Board link (Conversations has no GoHighLevel link) */
     /* 2026-12-11 (her ask, "move inbox and send message there too") */
@@ -8020,7 +8029,7 @@ function ccRenderSub2(tab){
   if(!parent){ bar.classList.remove('on'); bar.innerHTML=''; return; }
   localStorage.setItem('cch_lastsub_'+parent, tab);
   /* My Desk shows only for the people it is switched on for (desk.js) */
-  bar.innerHTML = CC_SUBTABS[parent].filter(function(k){ if(k.t==='myinterviews') return k.t===tab || (window.MIV && MIV.allowed());
+  bar.innerHTML = CC_SUBTABS[parent].filter(function(k){
     return k.t!=='mydesk' || k.t===tab || (typeof dkAllowed==='function' && dkAllowed()); }).map(function(k){
     return '<div class="fpill2'+(k.t===tab?' active':'')+'" data-tab="'+k.t+'" onclick="switchTab(\''+k.t+'\')">'
          + '<svg class="navi" aria-hidden="true"><use href="icons.svg#'+k.i+'"/></svg> '+k.l
@@ -8466,7 +8475,7 @@ const CC_RETIRED_TABS={ /* 2026-12-11 (her "Yes, start", simplify the Hub): thes
      Schedule planner, Open shifts, How scheduling works: AxisCare holds scheduling. Family Circles stays (2026-12-11 her word: it checks texts-ok and the AxisCare login email).
      Team Meetings: last used in the fall. Calendar: My interviews. Client Goals: inside Owner Overview. */
   campaigns:'referrers', cgcompliance:'cgdir', trainhub:'cgdir', teambuilder:'mywork', coverage:'mywork', schedguide:'howto',
-  teammeetings:'mywork', calendar:'myinterviews', clientgoals:'owneroverview', playbook:'sops',
+  teammeetings:'mywork', myinterviews:'calendar', /* 2026-12-16: Calendar is back; My interviews is inside it */ clientgoals:'owneroverview', playbook:'sops',
   hr:'cgdir', /* 2026-12-11 (her word, "remove it all"): the HR / Performance section is gone; old links open Caregivers */ first90:'cgbackground', cgorient:'orientprog', /* 2026-12-11 (her word, simplify the Hub): First 90 is gone (old links open Onboarding); the hidden Orientations page is gone (old links open Orientation) */ carematch:'clientcheckins', htorders:'referrers', htsupport:'referrers', htlocal:'referrers', /* 2026-12-11 (her word, simplify the Hub): Care Match and the HomeTogether pages are gone; old links land on Clients > Check-ins or Referral Sources. Their records stay in the database. */ supervisory:'cgdir', cgcheckins:'cgdir', /* 2026-12-06 (her word): caregiver check-ins live in AxisCare now; the tab is gone and old links land on Caregivers */ cgtraining:'cgdir', /* 2026-12-06 (her word): the Orientation & Training tab is gone; old links land on Caregivers */ /* 2026-11-14 (her word): supervisory visits are no longer required; the tab is gone and old links land on Caregivers */ leads:'leadsstarts', assessments:'leadsstarts', clients:'clientsboard',
   /* R4 (2026-09-29): the older Client Care lists are gone; their jobs live in the profile, the Clients board and
      Needs Attention. Old links land on the board, on the matching filter. */
@@ -8591,7 +8600,7 @@ function renderActiveTab(){
   ccRenderViewAs();
   ccRenderPulse();
   if(activeTab==='recruit'){ renderPayRates(); jpLoad(); jtLoad(); pbLoad(); rcView(rcCurrent); }
-  if(activeTab==='calendar') ivLoad();
+  if(activeTab==='calendar'){ ivLoad(); if(window.MIV) MIV.render(); }
   try{ if(window.OV) OV.pillSync(); }catch(e){}
   try{ if(window.MW) MW.pillSync(); }catch(e){}
   if(activeTab==='owneroverview' && window.OV) OV.render();
@@ -8651,7 +8660,6 @@ function renderActiveTab(){
   if(activeTab==='clientgoals' && typeof cgoOpen==='function') cgoOpen();
   if(activeTab==='howto' && window.HT) HT.render();
   if(activeTab==='cctraining' && window.ACADH) ACADH.render();
-  if(activeTab==='myinterviews' && window.MIV) MIV.render();
   /* the Augusta interview feed was removed 2026-10-01 */
   if(activeTab==='offers'){ offView(offCurrentView); renderInterviews(); }
   /* 2026-11-04 Offers inside Onboarding: an old link to Offers (not the offer form) opens Onboarding's Offer queue */
@@ -23760,7 +23768,7 @@ function ivqRender(){
       + (overdue ? (()=>{ const n=Math.floor((Date.now()-d.getTime())/864e5); return n>=1 ? '<span class="tag-chip" style="background:'+(n>=3?'#FEE2E2;color:#B91C1C':'#FEF3C7;color:#92400E')+';">'+n+' day'+(n===1?'':'s')+' ago, no outcome yet</span>' : ''; })() : '')
       + '<b style="color:var(--navy);cursor:pointer;" role="link" tabindex="0" title="Open their page" data-open-applicant="'+esc(b.applicant_id)+'" data-open-tab="interview">'+esc(name)+' <span style="font-size:.65rem;color:var(--teal);">↗</span></b>'
       /* 2026-11-26 (Samantha: "not showing us video vs in person"): how this interview happens, from the booking itself */
-      + (b.video===true ? '<span class="tag-chip iv-how" style="background:#E6F0F8;color:#1F5E8C;" title="Video interview (Join from My interviews)">🎥 Video</span>'
+      + (b.video===true ? '<span class="tag-chip iv-how" style="background:#E6F0F8;color:#1F5E8C;" title="Video interview (Join from the Calendar)">🎥 Video</span>'
                         : b.video===false ? '<span class="tag-chip iv-how" style="background:#F3EEE4;color:#6E5A3A;" title="In person at the office">🏢 In person</span>' : '')
       /* 2026-11-19 (Samantha: "take Samantha name off of Katlin's interviews in the interview tab"): every booking names its
          real interviewer ("· with Katlin"), so the old afternoon label shows only on a booking with no interviewer */
@@ -28380,7 +28388,57 @@ async function apReSend(btn){
 let calView = 'week', calAnchor = new Date(), CAL_ROWS = [];
 
 const CAL_TONE = { interview:['#1D4ED8','#DBEAFE'], orientation:['#7C3AED','#EDE9FE'],
-  assessment:['#B45309','#FEF3C7'], consultation:['#15803D','#DCFCE7'], manual:['#B91C1C','#FEE2E2'] };
+  assessment:['#B45309','#FEF3C7'], hub_assessment:['#B45309','#FEF3C7'], consultation:['#15803D','#DCFCE7'], manual:['#6E6559','#F4F2ED'],
+  /* 2026-12-16: the kinds a person adds with + Add (kept in source_id: manual-<kind>-...) */
+  marketing:['#15803D','#DCFCE7'], client:['#0E7490','#CFFAFE'], team:['#7C3AED','#EDE9FE'], off:['#B91C1C','#FEE2E2'], other:['#6E6559','#F4F2ED'] };
+const CAL_KINDS = { interview:'Interviews', hub_assessment:'New client home visits', marketing:'Marketing', client:'Client or family meetings', team:'Team meetings', off:'Time off' };
+const CAL_ADD_KINDS = ['marketing','client','team','off','other'];
+function calKindOf(r){ if(r.source!=='manual') return r.source; const m=/^manual-(marketing|client|team|off|other)-/.exec(String(r.source_id||'')); return m?m[1]:(/night|off|leave|vacation/i.test(String(r.label||''))?'off':'other'); }
+function calTone(r){ return CAL_TONE[calKindOf(r)] || ['#6E6559','#F4F2ED']; }
+function calKindPick(){ const k=(document.getElementById('ivBlockKind')||{}).value||'other'; return CAL_ADD_KINDS.indexOf(k)>-1?k:'other'; }
+/* + Add: the same form that blocks time, opened from the calendar's own bar, on the day in view and the person picked */
+function calAdd(){ const who=(document.getElementById('calWho')||{}).value||''; ivBlockOff(who||undefined);
+  try{ if(calView==='day'){ const y=calYmd(calMid(calAnchor)); document.getElementById('ivBlockFrom').value=y; document.getElementById('ivBlockTo').value=y; } }catch(e){} }
+/* ---- who is on call (2026-12-16, her ask) ----
+   Weeknights: whoever is on ops_settings.after_hours_weeknights_only (Mon to Fri, 5 PM to 6 AM).
+   Weekends: ops_settings.weekend_oncall['YYYY-MM-DD' of the Saturday] = { name, email }, set here by an owner; with none set,
+   the standing on-call person (on_call_schedule). It is a note of who is on call: it does not change who gets the alert texts. */
+function calYmd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function calFirst(n){ return String(n||'').trim().split(/[\s@]/)[0].replace(/^./,c=>c.toUpperCase()); }
+function calStaffName(email){ const e=String(email||'').toLowerCase(); const s=(DATA.coordinator_staff||[]).find(x=>x&&String(x.email||'').toLowerCase()===e); return calFirst(s&&s.name||e); }
+function calOnCall(d){
+  const S=DATA.ops_settings||{}, dow=d.getDay();
+  if(dow===0||dow===6){ const sat=calYmd(dow===6?d:calAddDays(d,-1)); const w=(S.weekend_oncall||{})[sat];
+    if(w&&w.name) return { who:calFirst(w.name), when:'Weekend', sat, set:true };
+    const y=calYmd(d), m=(DATA.on_call_schedule||[]).filter(e=>e&&e.start_date&&e.end_date&&e.start_date<=y&&y<=e.end_date).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')))[0];
+    return { who:m?calFirst(m.name):'', when:'Weekend', sat, set:false }; }
+  const n=(Array.isArray(S.after_hours_weeknights_only)?S.after_hours_weeknights_only:[]).map(calStaffName).filter(Boolean);
+  return { who:n.join(', '), when:'Night', sat:'', set:true };
+}
+function calOnCallPeople(){ const seen={}; return (DATA.coordinator_staff||[]).filter(s=>s&&s.active!==false&&s.name&&s.email).map(s=>({ name:calFirst(s.name), email:String(s.email).toLowerCase() })).filter(p=>!seen[p.email]&&(seen[p.email]=1)); }
+async function calSetWeekend(sat, email){
+  const p=calOnCallPeople().find(x=>x.email===String(email||'').toLowerCase());
+  const cutoff=calYmd(calAddDays(new Date(),-60));
+  const apply=m=>{ m.weekend_oncall=Object.assign({}, m.weekend_oncall||{});
+    Object.keys(m.weekend_oncall).forEach(k=>{ if(k<cutoff) delete m.weekend_oncall[k]; });
+    if(p) m.weekend_oncall[sat]={ name:p.name, email:p.email, by:(typeof ME!=='undefined'&&ME.email)||'', at:new Date().toISOString() }; else delete m.weekend_oncall[sat];
+    return ['weekend on call '+sat+': '+(p?p.name:'not set')]; };
+  const out=await ccMergeSave('ops_settings', apply);
+  if(out&&out.error){ alert('Not saved: '+(out.error.message||'error')); calRender(); return; }
+  const local=JSON.parse(JSON.stringify(DATA.ops_settings||{})); apply(local); DATA.ops_settings=local;
+  calRender();
+}
+function calOnCallCell(d){
+  const esc=escapeHtmlComms, o=calOnCall(d), owner=(typeof ccIsOwner==='function'&&ccIsOwner());
+  if(d.getDay()===6&&owner){ const cur=((DATA.ops_settings||{}).weekend_oncall||{})[o.sat];
+    return '<select title="Who is on call this weekend" onchange="calSetWeekend(\''+o.sat+'\', this.value)" style="font:inherit;font-size:11px;padding:1px 3px;border:1px solid var(--border);border-radius:6px;max-width:100%;background:#fff;">'
+      + '<option value="">'+(o.set?'Not set':'☎ '+esc(o.who||'Not set'))+'</option>'
+      + calOnCallPeople().map(p=>'<option value="'+esc(p.email)+'"'+(cur&&cur.email===p.email?' selected':'')+'>☎ '+esc(p.name)+'</option>').join('')+'</select>'; }
+  return o.who ? '<span title="'+esc(o.when+' on call')+'">☎ '+esc(o.who)+'</span>' : ((d.getDay()===0||d.getDay()===6)?'<span style="color:#B91C1C;">☎ Not set</span>':'');
+}
+function calLegend(){ const el=document.getElementById('calLegend'); if(!el) return;
+  el.innerHTML=Object.keys(CAL_KINDS).map(k=>'<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:'+CAL_TONE[k][1]+';border-left:3px solid '+CAL_TONE[k][0]+';margin-right:5px;vertical-align:-1px;"></i>'+CAL_KINDS[k]+'</span>').join('')
+    +'<span>☎ On call: nights Mon to Fri, weekends Sat 6 AM to Mon 6 AM</span>'; }
 const calMid = d => { const x=new Date(d); x.setHours(0,0,0,0); return x; };
 const calAddDays = (d,n) => { const x=new Date(d); x.setDate(x.getDate()+n); return x; };
 const calStartOfWeek = d => calAddDays(calMid(d), -calMid(d).getDay());
@@ -28422,7 +28480,7 @@ async function calLoad(){
 function calFillWho(){
   const sel = document.getElementById('calWho'); if(!sel || sel.dataset.filled) return;
   const mine = (IV_HOSTS||[]).find(function(h){
-    return String(h.name||'').trim().toLowerCase() === String((typeof ME!=='undefined' && ME.name)||'').trim().toLowerCase(); });
+    return String(h.name||'').trim().split(/\s+/)[0].toLowerCase() === String((typeof ME!=='undefined' && ME.name)||'').trim().split(/\s+/)[0].toLowerCase(); });
   sel.innerHTML = '<option value="">Everyone</option>'
     + (IV_HOSTS||[]).map(function(h){ return '<option value="'+escapeHtmlComms(h.id)+'">'+escapeHtmlComms(h.name)+'</option>'; }).join('');
   /* Open on your own book if we can tell which one is yours. */
@@ -28450,6 +28508,7 @@ function calRender(){
       ? from.toLocaleDateString('en-US',{month:'short', day:'numeric'}) + ' – '
         + calAddDays(from,6).toLocaleDateString('en-US',{month:'short', day:'numeric'})
       : calAnchor.toLocaleDateString('en-US',{month:'long', year:'numeric'});
+  calLegend();
   box.innerHTML = calView==='month' ? calMonth() : calGrid(calView==='day' ? 1 : 7);
 }
 
@@ -28473,7 +28532,8 @@ function calGrid(days){
           + (isToday?'var(--navy)':'#6E6559')+';">'
           + d.toLocaleDateString('en-US',{weekday:'short'}) + ' '
           + '<span style="'+(isToday?'background:var(--navy);color:#fff;border-radius:999px;padding:1px 7px;':'')+'">'
-          + d.getDate() + '</span></div>';
+          + d.getDate() + '</span>'
+          + '<div class="cal-oncall" style="font-size:11px;font-weight:600;color:#6E6559;margin-top:3px;min-height:16px;">'+calOnCallCell(d)+'</div></div>';
       }).join('') + '</div>';
 
   let body = '<div style="display:grid;grid-template-columns:52px repeat('+days+',1fr);border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#fff;">'
@@ -28491,7 +28551,7 @@ function calGrid(days){
           const st = new Date(r.starts_at), en = new Date(r.ends_at);
           const top = Math.max(0, (st - dayStart)/36e5 * PX);
           const h   = Math.max(18, (en - st)/36e5 * PX - 2);
-          const tone = CAL_TONE[r.source] || ['#6E6559','#F4F2ED'];
+          const tone = calTone(r);
           return '<div title="'+esc((r.label||'')+' · '+calHM(st)+'–'+calHM(en))+'" '
             + 'style="position:absolute;left:3px;right:3px;top:'+top+'px;height:'+h+'px;overflow:hidden;'
             + 'background:'+tone[1]+';border-left:3px solid '+tone[0]+';border-radius:6px;padding:2px 6px;'
@@ -28528,9 +28588,10 @@ function calMonth(){
     const dim = d.getMonth() !== month;
     html += '<div style="min-height:82px;border:1px solid '+(k===today?'var(--navy)':'var(--border)')+';border-radius:8px;'
       + 'background:'+(dim?'#FAF9F6':'#fff')+';padding:5px 6px;'+(dim?'opacity:.55;':'')+'">'
-      + '<div style="font-size:11.5px;font-weight:700;color:'+(k===today?'var(--navy)':'#6E6559')+';">'+d.getDate()+'</div>'
+      + '<div style="font-size:11.5px;font-weight:700;color:'+(k===today?'var(--navy)':'#6E6559')+';">'+d.getDate()
+        + ((d.getDay()===0||d.getDay()===6) ? ' <span class="cal-oncall" style="font-weight:600;font-size:10.5px;float:right;">'+(function(){ const o=calOnCall(d); return o.who?'☎ '+esc(o.who):'<span style="color:#B91C1C;">☎ Not set</span>'; })()+'</span>' : '')+'</div>'
       + items.slice(0,3).map(function(r){
-          const tone = CAL_TONE[r.source] || ['#6E6559','#F4F2ED'];
+          const tone = calTone(r);
           return '<div title="'+esc((r.label||'')+' · '+calHM(new Date(r.starts_at)))+'" style="margin-top:2px;font-size:10.5px;'
             + 'background:'+tone[1]+';color:'+tone[0]+';border-radius:4px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'
             + esc(calHM(new Date(r.starts_at))) + ' ' + esc(r.label||actLabel(r.source)) + '</div>'; }).join('')
@@ -28859,7 +28920,7 @@ async function ivBlockSave(btn){
   if(to < from){ err.textContent='The last day is before the first day.'; err.style.display='block'; return; }
   if(!allDay && (!s || !e || e <= s)){ err.textContent='The end time has to be after the start time.'; err.style.display='block'; return; }
   err.style.display='none';
-  btn.disabled = true; btn.textContent = 'Blocking…';
+  btn.disabled = true; btn.textContent = 'Adding…';
 
   const hostId = g('ivBlockWho').value || null;
   const who = IV_HOSTS.find(x=>String(x.id)===String(hostId));
@@ -28870,7 +28931,7 @@ async function ivBlockSave(btn){
   const nextDay = ymd => { const x = new Date(ymd+'T12:00:00Z'); x.setUTCDate(x.getUTCDate()+1); return x.toISOString().slice(0,10); };
   for(let ymd = from; ymd <= to; ymd = nextDay(ymd)){
     rows.push({ coordinator_id: hostId, source: 'manual',
-      source_id: 'manual-'+(hostId||'all')+'-'+ymd+'-'+s,
+      source_id: 'manual-'+calKindPick()+'-'+(hostId||'all')+'-'+ymd+'-'+s,
       starts_at: mo(ymd, s),
       ends_at:   (e === '24:00' ? mo(nextDay(ymd), '00:00') : mo(ymd, e)),
       label: why + (who ? ': '+who.name : ': everyone') });
@@ -28879,7 +28940,7 @@ async function ivBlockSave(btn){
     const { error } = await sb.from('coordinator_busy').upsert(rows, { onConflict: 'source,source_id' });
     if(error) throw error;
     ivBlockClose();
-    await ivLoadBusy();
+    await ivLoadBusy(); calLoad();
   }catch(e){
     err.textContent = 'Could not block that time: ' + (e&&e.message||'error');
     err.style.display='block';

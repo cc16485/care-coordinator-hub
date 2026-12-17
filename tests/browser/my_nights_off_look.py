@@ -49,7 +49,7 @@ async()=>{
   const night=d=>[...document.querySelectorAll('#mivWrap .mv-night')].find(x=>x.innerText.includes(d));
   ok('this computer really is on Vietnam time', new Date().getTimezoneOffset()===-420);
   MIV._s.coords=null; MIV._s.who=''; MIV._s.list=null; MIV._s.loadedFor='';
-  switchTab('myinterviews'); await sleep(500);
+  switchTab('calendar'); await sleep(500);
   ok('My nights shows, with how to take a night off', /My nights, next 4 weeks/.test(txt()) && /Take this night off ahead of time/.test(txt()), txt().slice(-900));
   ok('tonight (Wed Dec 9, 4:30 to 7:00 PM Missouri) is still listed, with her Vietnam morning', /Wednesday, Dec 9 · 4:30 PM to 7:00 PM Missouri/.test(txt()) && /Thu, Dec 10, 5:30 AM in Vietnam/.test(txt()), txt().slice(-1500));
   ok('Friday and Saturday are not her nights', !/Friday, Dec 11|Saturday, Dec 12/.test(txt()));

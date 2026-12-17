@@ -53,8 +53,8 @@ async()=>{
     MIV._s.coords=null; MIV._s.who=''; MIV._s.list=null; MIV._s.loadedFor=''; MIV.pillSync(); await sleep(150); };
   await asWho('krystal@mo-care.com','Krystal Fake',false);
   switchTab('mywork'); await sleep(300); MIV.pillSync(); await sleep(100);
-  ok('Krystal sees the My interviews pill on the My Work row', !!document.querySelector('#fsub2 [data-tab="myinterviews"]'), ($('fsub2')||{}).innerText);
-  switchTab('myinterviews'); await sleep(400);
+  ok('Krystal sees the Calendar pill on the My Work row (My interviews is inside it, 2026-12-16)', !!document.querySelector('#fsub2 [data-tab="calendar"]') && !document.querySelector('#fsub2 [data-tab="myinterviews"]'), ($('fsub2')||{}).innerText);
+  switchTab('calendar'); await sleep(400);
   ok('the title is My interviews', /My interviews/.test(txt()), txt().slice(0,300));
   const wed=[...document.querySelectorAll('#mivWrap .mv-col')].find(c=>/Wed/.test(c.innerText));
   ok('Wednesday shows her 10 AM video and 11 AM in person', wed && /10:00 AM Rosa F\./.test(wed.innerText) && /11:00 AM Pat I\./.test(wed.innerText), wed && wed.innerText);
@@ -88,7 +88,7 @@ async()=>{
   /* not an interviewer, not an owner */
   await asWho('someone@mo-care.com','Some One',false);
   switchTab('mywork'); await sleep(200); MIV.pillSync(); await sleep(100);
-  ok('someone who is not an interviewer does not see the pill', !document.querySelector('#fsub2 [data-tab="myinterviews"]'));
+  ok('there is no My interviews pill for anyone', !document.querySelector('#fsub2 [data-tab="myinterviews"]'));
   ok('a Missouri computer shows no second clock', !/in Vietnam|your time/.test(txt()));
   ok('reads the interviewers, their bookings and the applications', ['coordinators','interview_bookings','job_applicants'].every(t=>window.__q.includes(t)), window.__q);
   ok('nothing written', window.__w.length===0, window.__w);
@@ -105,8 +105,8 @@ async()=>{
   await asWho('katlin@mo-care.com','Katlin Fake',false);
   switchTab('mywork'); await sleep(300); MIV.pillSync(); await sleep(100);
   ok('there is no Katlin\'s page anywhere', !document.querySelector('[data-parent="katlingrp"]') && !$('tab-kpcal') && !window.KP && !window.KPC && !/Katlin's page|My page/.test(($('fsub2')||{}).innerText||''), ($('fsub2')||{}).innerText);
-  ok('Katlin gets My interviews like every interviewer', !!document.querySelector('#fsub2 [data-tab="myinterviews"]'));
-  switchTab('myinterviews'); await sleep(400); MIV.pick('2026-11-18'); await sleep(50);
+  ok('Katlin gets the Calendar like every interviewer', !!document.querySelector('#fsub2 [data-tab="calendar"]'));
+  switchTab('calendar'); await sleep(400); MIV.pick('2026-11-18'); await sleep(50);
   ok('her evening video is on her My interviews with her own link', /Kat E\./.test(txt()) && !/Rosa F\./.test(txt()) && [...document.querySelectorAll('#mivWrap a.mv-join')].some(a=>a.href==='https://meet.google.com/kat-kat-kat'), txt().slice(0,600));
   switchTab('interviews'); await ivqLoad(); await sleep(100);
   const iv=($('ivqList')||{}).innerText||'';
@@ -126,14 +126,14 @@ with sync_playwright() as pw:
     R = pg.evaluate(T); R.append(['PASS' if not errs else 'FAIL', 'no page errors', errs[:3]])
     if SHOTS:
         os.makedirs(SHOTS, exist_ok=True)
-        pg.evaluate("async()=>{ (0,eval)(\"ME={ email:'krystal@mo-care.com', name:'Krystal Fake', shift:'day' };\"); (0,eval)('ccIsOwner=function(){return false;}'); MIV._s.coords=null; MIV._s.who=''; MIV._s.list=null; MIV._s.loadedFor=''; switchTab('myinterviews'); await new Promise(r=>setTimeout(r,400)); MIV.toggle('iv:b1'); }"); pg.wait_for_timeout(300)
+        pg.evaluate("async()=>{ (0,eval)(\"ME={ email:'krystal@mo-care.com', name:'Krystal Fake', shift:'day' };\"); (0,eval)('ccIsOwner=function(){return false;}'); MIV._s.coords=null; MIV._s.who=''; MIV._s.list=null; MIV._s.loadedFor=''; switchTab('calendar'); await new Promise(r=>setTimeout(r,400)); MIV.toggle('iv:b1'); }"); pg.wait_for_timeout(300)
         pg.locator('#mivWrap').screenshot(path=os.path.join(SHOTS, 'my-interviews.png'))
     b.close()
     b, pg, errs2 = g['page'](pw, '2026-11-18T09:50:00-06:00')   # Katlin's computer, in Vietnam
     pg.evaluate(SETUP)
     R += pg.evaluate(T2); R.append(['PASS' if not errs2 else 'FAIL', 'no page errors (Vietnam computer)', errs2[:3]])
     if SHOTS:
-        pg.evaluate("async()=>{ switchTab('myinterviews'); await new Promise(r=>setTimeout(r,400)); MIV.pick('2026-11-18'); }"); pg.wait_for_timeout(300)
+        pg.evaluate("async()=>{ switchTab('calendar'); await new Promise(r=>setTimeout(r,400)); MIV.pick('2026-11-18'); }"); pg.wait_for_timeout(300)
         pg.locator('#mivWrap').screenshot(path=os.path.join(SHOTS, 'katlin-my-interviews.png'))
         pg.evaluate("async()=>{ switchTab('interviews'); await ivqLoad(); }"); pg.wait_for_timeout(300)
         pg.locator('#ivqList').screenshot(path=os.path.join(SHOTS, 'interviews-tab-vietnam.png'))
