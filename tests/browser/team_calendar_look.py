@@ -88,6 +88,10 @@ async()=>{
   const outs=[...$('calBody').querySelectorAll('.cal-out')].map(e=>e.innerText.trim());
   ok('the days someone is out say so on the calendar (Thu and Fri only)', outs.length===2 && outs.every(x=>x==='Out: Krystal'), outs);
   delete DATA.coordinator_staff[0].out_from; delete DATA.coordinator_staff[0].out_until;
+  DATA.coordinator_staff[1].out_from='2026-12-15'; DATA.coordinator_staff[1].out_until='2026-12-15'; calRender(); await sleep(60);
+  const oc3=[...$('calBody').querySelectorAll('.cal-oncall')].map(e=>e.innerText.trim());
+  ok('a day off covers that night: Tuesday shows the standing on-call person, not Mary', /Samantha/.test(oc3[2]) && !/Mary/.test(oc3[2]) && /Mary/.test(oc3[1]) && /Mary/.test(oc3[3]), oc3);
+  delete DATA.coordinator_staff[1].out_from; delete DATA.coordinator_staff[1].out_until;
   ok('My interviews sits under the calendar', !!$('tab-calendar').querySelector('#mivWrap') && /interviews/i.test($('mivWrap').innerText), $('mivWrap').innerText.slice(0,120));
   return R;
 }
