@@ -1,14 +1,15 @@
 /* =====================================================================================================================
-   RECRUIT > ONGOING OPENINGS (2026-12-16, Krystal via Samantha: "the PRN team is doing great at picking up shifts in
+   RECRUIT & ONBOARD > ONGOING OPENINGS (2026-12-16, Krystal via Samantha: "the PRN team is doing great at picking up shifts in
    AxisCare, but it makes it hard for her to see what is actually open ongoing").
-   Once a PRN Team member picks up a shift in AxisCare it no longer looks open, so a regular weekly shift that only PRN keeps
-   covering hides. This view reads the next 4 weeks of AxisCare visits (axiscare-open-shifts, mode 'ongoing', office sign-in)
-   and finds the regular weekly shifts (same client, same day, same time, in 2 or more weeks) that no regular caregiver holds:
-   PRN is covering them, or nobody is. Those are the hours to hire for.
-     · PRN = an AxisCare class with PRN in it (PRN TEAM - CNA, PRN TEAM - CAREGIVER), or on the Hub's PRN Teams list
-     · a shift a regular caregiver holds in any of the weeks is left out (PRN covering a call-off is not an opening)
-     · a shift seen only once in the 4 weeks is listed apart, as one-time
-   Read only: nothing is sent, saved or changed. Shifts are still filled in AxisCare (her rule 2026-12-04).
+   THE RULE (Samantha 2026-12-17): PRN can pick up shifts only up to 21 days out (the AxisCare pick-up window), and "we have
+   PRNs who are accepting ongoing shifts sometimes, so just because a prn is assigned doesnt mean they didnt pick the shift up
+   ongoing". A shift someone took on for good is on the repeating schedule past day 21; a shift PRN only picks up week to week
+   is still OPEN past day 21. So an ongoing opening = a regular weekly shift (same client, day and time in 2 or more weeks of
+   the next 5 weeks) with nobody on ANY of its visits from day 22 to day 36 (2 weeks of each weekday past the window). Who is on it, PRN or not, does not decide anything.
+   Checked against live AxisCare 2026-12-17: these are exactly the repeating schedule lines that say Unassigned (15 shifts,
+   8 clients); one open week inside a covered shift (Office Changed Caregiver, a call-in) is left out.
+   Each opening also says who is holding it in the next 3 weeks (PRN marked), so Krystal knows who is covering meanwhile.
+   Reads AxisCare through axiscare-open-shifts mode 'ongoing' (office sign-in). Read only: shifts are filled in AxisCare.
    ===================================================================================================================== */
 (function(root){
   'use strict';
@@ -30,47 +31,53 @@
     return runs.map(([s, e]) => e - s >= 2 ? DOW[xs[s]] + ' to ' + DOW[xs[e]] : xs.slice(s, e + 1).map(d => DOW[d]).join(', ')).join(', ');
   }
 
-  /* the model: pure, so the test can feed it made-up visits */
-  function model(visits, prnIds){
+  /* the model: pure, so the test can feed it made-up visits. today = the first day read (YYYY-MM-DD). */
+  const WINDOW = 21;
+  function model(visits, prnIds, today){
     const prn = prnIds instanceof Set ? prnIds : new Set((prnIds || []).map(String));
     const vs = (visits || []).filter(v => v && v.date && v.client_id);
-    const first = vs.length ? Math.min(...vs.map(v => dayMs(v.date))) : 0;
+    const t0 = today ? dayMs(today) : (vs.length ? Math.min(...vs.map(v => dayMs(v.date))) : 0);
+    const far = v => dayMs(v.date) - t0 >= WINDOW * 864e5;   /* day 22 on (today is day 1) */
     const slots = new Map();
     for(const v of vs){
-      const kind = !v.caregiver_id ? 'open' : prn.has(String(v.caregiver_id)) ? 'prn' : 'reg';
-      const dow = dayOf(v.date), key = [v.client_id, dow, v.start24 || '', v.end24 || ''].join('|');
+      const key = [v.client_id, dayOf(v.date), v.start24 || '', v.end24 || ''].join('|');
       let s = slots.get(key);
-      if(!s){ s = { key, client_id:String(v.client_id), client:v.client || ('Client #' + v.client_id), dow, start:v.start || '', end:v.end || '', start24:v.start24 || '', end24:v.end24 || '',
-        hours:Number(v.hours) || 0, weeks:new Set(), open:0, prn:0, reg:0, prnNames:{}, regNames:{}, dates:[] }; slots.set(key, s); }
-      s.weeks.add(Math.floor((dayMs(v.date) - first) / (7 * 864e5)));
-      s[kind]++; s.dates.push(v.date);
-      if(kind === 'prn') s.prnNames[v.caregiver] = (s.prnNames[v.caregiver] || 0) + 1;
-      if(kind === 'reg') s.regNames[v.caregiver] = (s.regNames[v.caregiver] || 0) + 1;
+      if(!s){ s = { client_id:String(v.client_id), client:v.client || ('Client #' + v.client_id), dow:dayOf(v.date), start:v.start || '', end:v.end || '', start24:v.start24 || '', end24:v.end24 || '',
+        hours:Number(v.hours) || 0, weeks:new Set(), far:0, farOpen:0, open:0, near:[], dates:[] }; slots.set(key, s); }
+      s.weeks.add(Math.floor((dayMs(v.date) - t0) / (7 * 864e5)));
+      s.dates.push(v.date);
+      if(!v.caregiver_id) s.open++;
+      if(far(v)){ s.far++; if(!v.caregiver_id) s.farOpen++; }
+      else s.near.push(v.caregiver_id ? { name:v.caregiver || ('Caregiver #' + v.caregiver_id), prn:prn.has(String(v.caregiver_id)) } : null);
     }
     const all = [...slots.values()];
-    const status = s => s.prn && !s.open ? 'prn' : s.open && !s.prn ? 'open' : 'mixed';
-    const needs = all.filter(s => !s.reg && s.weeks.size >= 2).map(s => Object.assign(s, { status:status(s) }));
-    const once = all.filter(s => !s.reg && s.weeks.size < 2).map(s => Object.assign(s, { status:status(s) }));
-    /* one line per client and time: the days that share it */
+    /* every visit of the shift from day 22 on is open, and there are at least 2 of them (we read 5 weeks so each weekday
+       falls twice past day 21): one open week (a one-time swap, a call-in) is not an opening */
+    const openings = all.filter(s => s.far >= 2 && s.farOpen === s.far && s.weeks.size >= 2);
+    const once = all.filter(s => s.weeks.size < 2 && s.open > 0);
     const fi = r => Math.min(...r.dows.map(d => ORDER.indexOf(d)));
     function rows(list){
       const by = new Map();
-      for(const s of list){ const k = [s.client_id, s.start24, s.end24, s.status].join('|');
-        let r = by.get(k); if(!r){ r = { client_id:s.client_id, client:s.client, start:s.start, end:s.end, start24:s.start24, hours:s.hours, status:s.status, dows:[], prnNames:{}, dates:[], band:band(s.start24) }; by.set(k, r); }
-        r.dows.push(s.dow); r.dates.push(...s.dates); Object.keys(s.prnNames).forEach(n => { r.prnNames[n] = (r.prnNames[n] || 0) + s.prnNames[n]; }); }
-      return [...by.values()].map(r => Object.assign(r, { days:dayList(r.dows), perWeek:r1(r.hours * r.dows.length) }))
-        .sort((a, b) => fi(a) - fi(b) || String(a.start24).localeCompare(String(b.start24)));
+      for(const s of list){ const k = [s.client_id, s.start24, s.end24].join('|');
+        let r = by.get(k); if(!r){ r = { client_id:s.client_id, client:s.client, start:s.start, end:s.end, start24:s.start24, hours:s.hours, dows:[], near:[], dates:[], band:band(s.start24) }; by.set(k, r); }
+        r.dows.push(s.dow); r.near.push(...s.near); r.dates.push(...s.dates); }
+      return [...by.values()].map(r => {
+        const names = {}; let nobody = 0;
+        r.near.forEach(x => { if(!x) nobody++; else { const k = x.name + (x.prn ? ' (PRN)' : ''); names[k] = (names[k] || 0) + 1; } });
+        const held = Object.values(names).reduce((a, b) => a + b, 0);
+        return Object.assign(r, { days:dayList(r.dows), perWeek:r1(r.hours * r.dows.length), names, nobody, held,
+          status:!r.near.length ? 'none' : !nobody ? 'held' : !held ? 'open' : 'mixed' });
+      }).sort((a, b) => fi(a) - fi(b) || String(a.start24).localeCompare(String(b.start24)));
     }
-    const needRows = rows(needs), onceRows = rows(once);
+    const needRows = rows(openings), onceRows = rows(once);
     const clients = new Map();
     for(const r of needRows){ let c = clients.get(r.client_id); if(!c){ c = { client_id:r.client_id, client:r.client, rows:[], perWeek:0 }; clients.set(r.client_id, c); } c.rows.push(r); c.perWeek = r1(c.perWeek + r.perWeek); }
     const sum = f => r1(needRows.filter(f).reduce((t, r) => t + r.perWeek, 0));
-    /* when the hours fall: day x band, for the "hire for" line */
     const when = {};
     for(const r of needRows) for(const d of r.dows){ const k = r.band; when[k] = when[k] || {}; when[k][d] = r1((when[k][d] || 0) + r.hours); }
     return { clients:[...clients.values()].sort((a, b) => b.perWeek - a.perWeek || a.client.localeCompare(b.client)), needRows, onceRows,
-      totals:{ perWeek:sum(() => true), prn:sum(r => r.status === 'prn'), open:sum(r => r.status !== 'prn'), shifts:needRows.reduce((t, r) => t + r.dows.length, 0), clients:clients.size },
-      when, visits:vs.length };
+      totals:{ perWeek:sum(() => true), held:sum(r => r.status === 'held'), gaps:sum(r => r.status === 'open' || r.status === 'mixed'), shifts:needRows.reduce((t, r) => t + r.dows.length, 0), clients:clients.size },
+      when, visits:vs.length, farVisits:vs.filter(far).length };
   }
 
   /* who is PRN: an AxisCare class with PRN in it, or on the Hub's PRN Teams list with an AxisCare id */
@@ -90,7 +97,7 @@
       const tok = typeof get('trainHubTok') === 'function' ? await get('trainHubTok')() : '';
       const anon = get('TRAINING_HUB_ANON') || '';
       const [r, p] = await Promise.all([
-        fetch(FN, { method:'POST', headers:{ 'x-hub-token':tok, apikey:anon, Authorization:'Bearer ' + anon, 'Content-Type':'application/json' }, body:JSON.stringify({ mode:'ongoing', days:28 }) }).then(x => x.json()),
+        fetch(FN, { method:'POST', headers:{ 'x-hub-token':tok, apikey:anon, Authorization:'Bearer ' + anon, 'Content-Type':'application/json' }, body:JSON.stringify({ mode:'ongoing', days:35 }) }).then(x => x.json()),
         prnIdsNow() ]);
       if(!r || r.error) throw new Error((r && r.error) || 'no answer');
       if(!Array.isArray(r.visits)) throw new Error('The AxisCare reader is not updated yet (no visit list came back).');
@@ -106,36 +113,36 @@
       return '<span class="ron-hf"><b>' + esc(dayList(ds)) + '</b> ' + BAND_T[b] + ' <em>' + h + ' h</em></span>'; }).join('');
   }
   function who(r){
-    if(r.status === 'open') return '<span class="ron-st ron-open">Nobody</span>';
-    const names = Object.keys(r.prnNames).sort((a, b) => r.prnNames[b] - r.prnNames[a]);
-    return '<span class="ron-st ' + (r.status === 'prn' ? 'ron-prn' : 'ron-mix') + '">' + (r.status === 'prn' ? 'PRN covering' : 'PRN some weeks, nobody others') + '</span>'
-      + '<span class="ron-names">' + names.map(esc).join(', ') + '</span>';
+    if(r.status === 'none') return '<span class="ron-names">Not on the schedule in the next 3 weeks</span>';
+    const names = Object.keys(r.names).sort((a, b) => r.names[b] - r.names[a]);
+    const lab = r.status === 'held' ? '<span class="ron-st ron-prn">Covered next 3 weeks</span>' : r.status === 'open' ? '<span class="ron-st ron-open">Nobody next 3 weeks</span>' : '<span class="ron-st ron-mix">Gaps next 3 weeks</span>';
+    return lab + '<span class="ron-names">' + names.map(n => esc(n) + (r.names[n] > 1 ? ' ×' + r.names[n] : '')).join(', ') + (r.nobody && r.held ? (names.length ? ', ' : '') + 'nobody ×' + r.nobody : '') + '</span>';
   }
   function rowHTML(r, showClient){
     return '<tr>' + (showClient ? '<td>' + esc(r.client) + '</td>' : '') + '<td><b>' + esc(r.days) + '</b></td><td>' + esc(r.start) + ' to ' + esc(r.end) + '</td><td class="ron-n">' + r.perWeek + ' h</td><td>' + who(r) + '</td></tr>';
   }
   function draw(){
     const box = document.getElementById('ronBox'); if(!box) return;
-    const head = '<div class="ron-top"><div><b class="ron-h">Ongoing openings</b><div class="field-note">Regular weekly shifts in the next 4 weeks that no regular caregiver holds: PRN is covering them, or nobody is. These are the hours to hire for. Read from AxisCare; fill shifts there.</div></div>'
+    const head = '<div class="ron-top"><div><b class="ron-h">Ongoing openings</b><div class="field-note">Regular weekly shifts with nobody on them in both weeks past day 21 (past the 21 days PRN can pick up). In AxisCare these are repeating schedule lines that say Unassigned, so nobody has them for good: these are the hours to hire for. When a caregiver takes one for good, put them on the repeating schedule in AxisCare and it leaves this list.</div></div>'
       + '<span style="flex:1"></span><button class="ghost" onclick="RON.load(true)"' + (ST.loading ? ' disabled' : '') + '>' + (ST.loading ? 'Reading AxisCare…' : '↻ Refresh') + '</button></div>';
     if(ST.err){ box.innerHTML = head + '<div class="ckd-msg ckd-err">Could not read AxisCare: ' + esc(ST.err) + ' <a href="javascript:void(0)" onclick="RON.load(true)">Try again</a></div>'; return; }
-    if(!ST.data){ box.innerHTML = head + '<div class="field-note" style="padding:10px 2px">Reading the next 4 weeks from AxisCare…</div>'; return; }
-    const M = model(ST.data.visits, ST.prnIds), t = M.totals;
+    if(!ST.data){ box.innerHTML = head + '<div class="field-note" style="padding:10px 2px">Reading the next 5 weeks from AxisCare…</div>'; return; }
+    const M = model(ST.data.visits, ST.prnIds, String(ST.data.window || '').slice(0, 10)), t = M.totals;
     const warn = [];
     if((ST.data.incomplete_dates || []).length) warn.push('AxisCare did not answer for ' + ST.data.incomplete_dates.length + ' day' + (ST.data.incomplete_dates.length === 1 ? '' : 's') + ' (' + ST.data.incomplete_dates.join(', ') + '), so a shift on ' + (ST.data.incomplete_dates.length === 1 ? 'it' : 'them') + ' may be missing.');
-    if(!ST.census) warn.push('The AxisCare caregiver list did not load, so PRN is read from the PRN Teams list only. Someone with the PRN class in AxisCare but not on PRN Teams shows as a regular caregiver here.');
+    if(M.visits && !M.farVisits) warn.push('AxisCare has no visits on the schedule past day 21 yet, so no opening can show. The repeating schedules may not run that far ahead.');
     const tiles = '<div class="ron-tiles"><div class="ron-t"><b>' + t.perWeek + ' h</b><span>a week to hire for</span></div>'
       + '<div class="ron-t"><b>' + t.shifts + '</b><span>shifts a week, ' + t.clients + ' client' + (t.clients === 1 ? '' : 's') + '</span></div>'
-      + '<div class="ron-t ron-t-prn"><b>' + t.prn + ' h</b><span>PRN covering every week</span></div>'
-      + '<div class="ron-t ron-t-open"><b>' + t.open + ' h</b><span>nobody on it some or all weeks</span></div></div>';
+      + '<div class="ron-t ron-t-prn"><b>' + t.held + ' h</b><span>covered the next 3 weeks meanwhile</span></div>'
+      + '<div class="ron-t ron-t-open"><b>' + t.gaps + ' h</b><span>with gaps in the next 3 weeks too</span></div></div>';
     const hf = M.needRows.length ? '<div class="ron-hfl"><span class="ron-hfk">Hire for</span>' + hireFor(M.when) + '</div>' : '';
     const list = M.clients.length ? M.clients.map(c => '<div class="ron-c"><div class="ron-ch"><b>' + esc(c.client) + '</b><span>' + c.perWeek + ' h a week</span></div>'
         + '<table class="ron-tb"><tbody>' + c.rows.map(r => rowHTML(r, false)).join('') + '</tbody></table></div>').join('')
-      : '<div class="ron-ok">Every regular weekly shift in the next 4 weeks has a regular caregiver. PRN is only covering call-offs and one-time shifts.</div>';
-    const once = M.onceRows.length ? '<details class="ron-once"><summary>One-time shifts PRN or nobody has (' + M.onceRows.length + ')</summary><div class="field-note">Seen only once in the next 4 weeks, so not a regular opening.</div>'
+      : '<div class="ron-ok">Every regular weekly shift has someone on it past day 21. No ongoing openings.</div>';
+    const once = M.onceRows.length ? '<details class="ron-once"><summary>One-time open shifts (' + M.onceRows.length + ')</summary><div class="field-note">Open, but seen only once in the next 5 weeks, so not a regular opening.</div>'
       + '<table class="ron-tb"><tbody>' + M.onceRows.sort((a, b) => String(a.dates[0]).localeCompare(String(b.dates[0]))).map(r => '<tr><td>' + esc(r.client) + '</td><td><b>' + esc(fmtDate(r.dates[0])) + '</b></td><td>' + esc(r.start) + ' to ' + esc(r.end) + '</td><td class="ron-n">' + r.hours + ' h</td><td>' + who(r) + '</td></tr>').join('') + '</tbody></table></details>' : '';
     box.innerHTML = head + warn.map(w => '<div class="ckd-msg ckd-soft">' + esc(w) + '</div>').join('') + tiles + hf + list + once
-      + '<div class="field-note ron-note">A regular weekly shift = the same client, day and time in 2 or more of the next 4 weeks. Left out: any shift a regular caregiver holds in one of the weeks (PRN covering a call-off). PRN = the PRN class in AxisCare or on Recruit &gt; PRN Teams. Updated ' + esc(new Date(ST.at).toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit', timeZone:'America/Chicago' })) + ' Central.</div>';
+      + '<div class="field-note ron-note">An opening = the same client, day and time every week, with nobody on it in both weeks past day 21. A shift someone took on for good (PRN included) is on the repeating schedule, so it is not listed; one open week (a swap or call-in) is not listed either. (PRN) = the PRN class in AxisCare or on PRN Teams. Updated ' + esc(new Date(ST.at).toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit', timeZone:'America/Chicago' })) + ' Central.</div>';
   }
   function fmtDate(d){ try{ return new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', timeZone:'UTC' }); }catch(e){ return d; } }
 
