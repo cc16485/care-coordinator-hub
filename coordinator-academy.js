@@ -1152,207 +1152,203 @@ const SKILLS = [
 const WEEKS = [
   { title: "Week 1: The big picture, then listen and learn", goal: "Day 1 is a light tour of everything. Then the Hub, the phone, AxisCare, safety, new family calls and scheduling, mostly watching and practicing." },
   { title: "Week 2: Do it with help", goal: "Answers phones and works their own leads fast, with a trainer listening. Learns coverage, matching and referral marketing. Today's 100 starts." },
-  { title: "Week 3: Own it with backup", goal: "Home visits, starts of care, falls and incidents, the afternoon checks and the caregiver team. Trainer checks the work." },
-  { title: "Week 4: On your own, with checks", goal: "Runs the afternoon alone. Teaches it back. Final sign-off." }
+  { title: "Week 3: Own it with backup", goal: "Home visits, starts of care, falls and incidents, the daily checks and the caregiver team. Trainer checks the work." },
+  { title: "Week 4: On your own, with checks", goal: "Runs the shift alone. Teaches it back. Final sign-off." }
 ];
-const DAY1_HOURS = "10:00 AM to 2:00 PM";
-const DAY_HOURS = "12:00 to 5:00 PM";
+const DAY1_HOURS = "9:00 AM to 1:00 PM";
+/* 2026-12-17 (Samantha: training is 9 AM to 1 PM; her pick "Option 1": every day moved to the morning, the practice hour cut, the end-of-day check kept) */
+const DAY_HOURS = "9:00 AM to 1:00 PM";
 const DAYS = [
   // ---------- WEEK 1 ----------
   { w: 0, hours: DAY1_HOURS, title: "First day: the big picture", light: true,
-    prep: ["AxisCare office login, Hub login and the office phone ready before 10:00 AM", "A desk with the Quick card open", "One real call you can let her listen to between 12:15 and 12:45", "Tell her: today is a tour, not a test. Nobody expects her to remember it all.", "After she adds her My Profile alert email: Samantha adds her to the Monday Scheduled Visits report (Reports > Scheduled Visit Report > Auto-run)."],
+    prep: ["AxisCare office login, Hub login and the office phone ready before 9:00 AM", "A desk with the Quick card open", "One real call you can let her listen to between 11:15 and 11:45", "Tell her: today is a tour, not a test. Nobody expects her to remember it all.", "After she adds her My Profile alert email: Samantha adds her to the Monday Scheduled Visits report (Reports > Scheduled Visit Report > Auto-run)."],
     blocks: [
-      { at: "10:00 to 10:20 AM", k: "teach", who: "Samantha", t: "Welcome. Why Caring Companions exists, who's who (Samantha, Zach, Krystal, Katlin for CDS), what a care coordinator does all day, and how the next 4 weeks go.", lesson: "who-mission" },
-      { at: "10:20 to 10:45 AM", k: "do", who: "Krystal", t: "Sign in to AxisCare and the Hub. In AxisCare: your name > My Profile > Alert Notifications, add your work email and save (so you can get reports). Put the AxisCare Admin app on your phone (Sign In, not Activate). Turn on your 4 bots and join the 2 chat teams.", lesson: "team-msg" },
-      { at: "10:45 to 11:15 AM", k: "teach", who: "Krystal", t: "Tour the Hub: My Work, Leads, one family's page, Referral Partners, How-to. Just look around.", lesson: "hub-tour" },
-      { at: "11:15 to 11:45 AM", k: "teach", who: "Krystal", t: "Tour AxisCare: one client (notes, care plan, schedule), Care Analytics, the Automated Scheduling Center. Watch the caregiver app video together.", lesson: "axis-setup" },
-      { at: "11:45 AM to 12:00 PM", k: "check", t: "Break" },
-      { at: "12:00 to 12:15 PM", k: "teach", who: "Krystal", t: "How we talk in 15 minutes: warm, no promises we can't keep, \"no fee\", 12-hour times, the one office number.", lesson: "who-voice" },
-      { at: "12:15 to 12:45 PM", k: "shadow", who: "Krystal", t: "Listen to a real call. Then: the five checks for a family call, and why we call new leads within 5 minutes.", lesson: "family-speed" },
-      { at: "12:45 to 1:00 PM", k: "teach", who: "Krystal", t: "Before Krystal leaves: the 3 safety rules. A fall means never lift. Call-ins are always a phone call. Anything dangerous, call Samantha the same day.", lesson: "safety-fall" },
-      { at: "1:00 to 1:20 PM", k: "teach", who: "Samantha", t: "Referral marketing in 20 minutes: who our partners are, superior not cookies, and Today's 100.", lesson: "refer-superior" },
-      { at: "1:20 to 1:45 PM", k: "academy", t: "Your first practice call: a worried daughter. Just try it. The coaching is kind.", call: "c-linda" },
-      { at: "1:45 to 2:00 PM", k: "check", who: "Samantha", t: "Wrap up: walk through the 4-week plan and tomorrow's hours (12:00 to 5:00 PM). Say 3 things you learned and 1 question." }
+      { at: "9:00 to 9:20 AM", k: "teach", who: "Samantha", t: "Welcome. Why Caring Companions exists, who's who (Samantha, Zach, Krystal, Katlin for CDS), what a care coordinator does all day, and how the next 4 weeks go.", lesson: "who-mission" },
+      { at: "9:20 to 9:45 AM", k: "do", who: "Krystal", t: "Sign in to AxisCare and the Hub. In AxisCare: your name > My Profile > Alert Notifications, add your work email and save (so you can get reports). Put the AxisCare Admin app on your phone (Sign In, not Activate). Turn on your 4 bots and join the 2 chat teams.", lesson: "team-msg" },
+      { at: "9:45 to 10:15 AM", k: "teach", who: "Krystal", t: "Tour the Hub: My Work, Leads, one family's page, Referral Partners, How-to. Just look around.", lesson: "hub-tour" },
+      { at: "10:15 to 10:45 AM", k: "teach", who: "Krystal", t: "Tour AxisCare: one client (notes, care plan, schedule), Care Analytics, the Automated Scheduling Center. Watch the caregiver app video together.", lesson: "axis-setup" },
+      { at: "10:45 to 11:00 AM", k: "check", t: "Break" },
+      { at: "11:00 to 11:15 AM", k: "teach", who: "Krystal", t: "How we talk in 15 minutes: warm, no promises we can't keep, \"no fee\", 12-hour times, the one office number.", lesson: "who-voice" },
+      { at: "11:15 to 11:45 AM", k: "shadow", who: "Krystal", t: "Listen to a real call. Then: the five checks for a family call, and why we call new leads within 5 minutes.", lesson: "family-speed" },
+      { at: "11:45 AM to 12:00 PM", k: "teach", who: "Krystal", t: "The 3 safety rules. A fall means never lift. Call-ins are always a phone call. Anything dangerous, call Samantha the same day.", lesson: "safety-fall" },
+      { at: "12:00 to 12:20 PM", k: "teach", who: "Samantha", t: "Referral marketing in 20 minutes: who our partners are, superior not cookies, and Today's 100.", lesson: "refer-superior" },
+      { at: "12:20 to 12:45 PM", k: "academy", t: "Your first practice call: a worried daughter. Just try it. The coaching is kind.", call: "c-linda" },
+      { at: "12:45 to 1:00 PM", k: "check", who: "Samantha", t: "Wrap up: walk through the 4-week plan and tomorrow's hours (9:00 AM to 1:00 PM). Say 3 things you learned and 1 question." }
     ], skills: [] },
   { w: 0, title: "The Hub and the phone", prep: ["Show where Call Log lives in AxisCare", "Pick calls she can listen to from 2:30 PM on", "Have one good call log to show"],
     blocks: [
-      { at: "12:00 to 1:00 PM", k: "teach", who: "Krystal", t: "The Hub hands-on: open 3 leads, find Their wish and the Next box, tap Call on a test and see how it rings you, read a call summary.", lesson: "hub-phones" },
-      { at: "1:00 to 1:45 PM", k: "academy", t: "Lessons: Pick up like we mean it, One number, Holds and call backs.", lesson: "phone-answer" },
-      { at: "1:45 to 2:30 PM", k: "academy", t: "Drills: The Hub and the phones, then Answering the phone.", track: "hub" },
-      { at: "2:30 to 4:00 PM", k: "shadow", who: "Samantha", t: "Sit with the phones. Write your own notes while the trainer talks." },
-      { at: "4:00 to 4:15 PM", k: "academy", t: "Lesson: The everyday buttons (Ask AI, Report a concern, Take it, Done, End my shift).", lesson: "hub-everyday" },
-      { at: "4:15 to 4:30 PM", k: "academy", t: "Drill: Answering the phone.", track: "phone" },
-      { at: "4:30 to 5:00 PM", k: "check", t: "Compare your notes to the call log. One thing that surprised you, one question. Then press End my shift and post your handoff." }
+      { at: "9:00 to 10:00 AM", k: "teach", who: "Krystal", t: "The Hub hands-on: open 3 leads, find Their wish and the Next box, tap Call on a test and see how it rings you, read a call summary.", lesson: "hub-phones" },
+      { at: "10:00 to 10:45 AM", k: "academy", t: "Lessons: Pick up like we mean it, One number, Holds and call backs.", lesson: "phone-answer" },
+      { at: "10:45 to 11:30 AM", k: "academy", t: "Drills: The Hub and the phones, then Answering the phone.", track: "hub" },
+      { at: "11:30 AM to 12:00 PM", k: "shadow", who: "Samantha", t: "Sit with the phones. Write your own notes while the trainer talks." },
+      { at: "12:00 to 12:15 PM", k: "academy", t: "Lesson: The everyday buttons (Ask AI, Report a concern, Take it, Done, End my shift).", lesson: "hub-everyday" },
+      { at: "12:15 to 12:30 PM", k: "academy", t: "Drill: Answering the phone.", track: "phone" },
+      { at: "12:30 to 1:00 PM", k: "check", t: "Compare your notes to the call log. One thing that surprised you, one question. Then press End my shift and post your handoff." }
     ], skills: [24, 25, 36] },
   { w: 0, title: "AxisCare, documentation and safety", prep: ["Open a client with good notes, a Task and an Incident to show", "Care Analytics with real flags at 3:15 PM"],
     blocks: [
-      { at: "12:00 to 1:00 PM", k: "teach", who: "Krystal", t: "AxisCare on a real client: Notes, Call Log, Incidents, Tasks, Forms, Documents, Wallet.", lesson: "axis-records" },
-      { at: "1:00 to 1:45 PM", k: "academy", t: "AxisCare Academy: Introduction to AxisCare Academy, then Caregiver Mobile App Basics.", courses: ["intro","app"], lesson: "axis-setup" },
-      { at: "1:45 to 2:30 PM", k: "academy", t: "Lessons: If it isn't in AxisCare, Where each thing goes.", lesson: "docs-rule" },
-      { at: "2:30 to 3:15 PM", k: "academy", t: "Lesson: A fall: never lift. Then the Tasha drill.", lesson: "safety-fall" },
-      { at: "3:15 to 4:30 PM", k: "shadow", who: "Samantha", t: "Watch Care Analytics and Care Vision worked start to finish, with every Staff Note.", lesson: "safety-analytics" },
-      { at: "4:30 to 5:00 PM", k: "check", t: "Say the fall steps out loud without looking. Then press End my shift and post your handoff." }
+      { at: "9:00 to 9:45 AM", k: "teach", who: "Krystal", t: "AxisCare on a real client: Notes, Call Log, Incidents, Tasks, Forms, Documents, Wallet.", lesson: "axis-records" },
+      { at: "9:45 to 10:30 AM", k: "academy", t: "AxisCare Academy: Introduction to AxisCare Academy, then Caregiver Mobile App Basics.", courses: ["intro","app"], lesson: "axis-setup" },
+      { at: "10:30 to 11:00 AM", k: "academy", t: "Lessons: If it isn't in AxisCare, Where each thing goes.", lesson: "docs-rule" },
+      { at: "11:00 to 11:45 AM", k: "academy", t: "Lesson: A fall: never lift. Then the Tasha drill.", lesson: "safety-fall" },
+      { at: "11:45 AM to 12:30 PM", k: "shadow", who: "Samantha", t: "Watch Care Analytics and Care Vision worked start to finish, with every Staff Note.", lesson: "safety-analytics" },
+      { at: "12:30 to 1:00 PM", k: "check", t: "Say the fall steps out loud without looking. Then press End my shift and post your handoff." }
     ], skills: [] },
   { w: 0, title: "New family calls, fast", prep: ["Pick 2 recorded family calls in the Hub", "Rates on the Quick card"],
     blocks: [
-      { at: "12:00 to 1:00 PM", k: "teach", who: "Krystal", t: "Listen to 2 real family calls together and spot the five checks. Talk about how fast each family was called back." },
-      { at: "1:00 to 1:30 PM", k: "academy", t: "Lesson: Speed wins. Why we're aggressive with leads.", lesson: "family-speed" },
-      { at: "1:30 to 2:15 PM", k: "academy", t: "Lessons: The five checks, What care costs, Medicaid and veterans.", lesson: "family-checks" },
-      { at: "2:15 to 2:45 PM", k: "academy", t: "Practice call: a web form lead you call back in 4 minutes.", call: "c-webform" },
-      { at: "2:45 to 3:15 PM", k: "academy", t: "Practice call: Medicaid caller.", call: "c-davis" },
-      { at: "3:15 to 4:30 PM", k: "do", who: "Samantha", t: "Call back any lead waiting in the Hub with the trainer listening." },
-      { at: "4:30 to 5:00 PM", k: "check", t: "Pricing drill until it's all right. Then press End my shift and post your handoff.", track: "family" }
+      { at: "9:00 to 9:45 AM", k: "teach", who: "Krystal", t: "Listen to 2 real family calls together and spot the five checks. Talk about how fast each family was called back." },
+      { at: "9:45 to 10:15 AM", k: "academy", t: "Lesson: Speed wins. Why we're aggressive with leads.", lesson: "family-speed" },
+      { at: "10:15 to 11:00 AM", k: "academy", t: "Lessons: The five checks, What care costs, Medicaid and veterans.", lesson: "family-checks" },
+      { at: "11:00 to 11:30 AM", k: "academy", t: "Practice call: a web form lead you call back in 4 minutes.", call: "c-webform" },
+      { at: "11:30 AM to 12:00 PM", k: "academy", t: "Practice call: Medicaid caller.", call: "c-davis" },
+      { at: "12:00 to 12:30 PM", k: "do", who: "Samantha", t: "Call back any lead waiting in the Hub with the trainer listening." },
+      { at: "12:30 to 1:00 PM", k: "check", t: "Pricing drill until it's all right. Then press End my shift and post your handoff.", track: "family" }
     ], skills: [] },
   { w: 0, title: "Scheduling basics", prep: ["A real call-off from last week to walk through", "The Automated Scheduling Center open", "The Attendance Standard handy"],
     blocks: [
-      { at: "12:00 to 1:00 PM", k: "teach", who: "Krystal", t: "A real call-off from last week in AxisCare, and the Automated Scheduling Center.", lesson: "axis-openshifts" },
-      { at: "1:00 to 1:45 PM", k: "academy", t: "AxisCare Academy: Scheduling Basics. Then lessons: AxisCare is the schedule, Last-minute call-off.", courses: ["sched"], lesson: "sched-basics" },
-      { at: "1:45 to 2:15 PM", k: "academy", t: "Lesson: The Attendance Standard.", lesson: "team-attendance" },
-      { at: "2:15 to 2:45 PM", k: "academy", t: "Practice call: 6:10 AM call-off.", call: "c-brianna" },
-      { at: "2:45 to 4:30 PM", k: "shadow", who: "Samantha", t: "Phones and leads. Take the next new lead call with the trainer listening." },
-      { at: "4:30 to 5:00 PM", k: "check", who: "Samantha", t: "Week 1 talk: what feels good, what feels shaky. Sign off what's ready. Then press End my shift and post your handoff." }
+      { at: "9:00 to 10:00 AM", k: "teach", who: "Krystal", t: "A real call-off from last week in AxisCare, and the Automated Scheduling Center.", lesson: "axis-openshifts" },
+      { at: "10:00 to 10:45 AM", k: "academy", t: "AxisCare Academy: Scheduling Basics. Then lessons: AxisCare is the schedule, Last-minute call-off.", courses: ["sched"], lesson: "sched-basics" },
+      { at: "10:45 to 11:15 AM", k: "academy", t: "Lesson: The Attendance Standard.", lesson: "team-attendance" },
+      { at: "11:15 to 11:45 AM", k: "academy", t: "Practice call: 6:10 AM call-off.", call: "c-brianna" },
+      { at: "11:45 AM to 12:30 PM", k: "shadow", who: "Samantha", t: "Phones and leads. Take the next new lead call with the trainer listening." },
+      { at: "12:30 to 1:00 PM", k: "check", who: "Samantha", t: "Week 1 talk: what feels good, what feels shaky. Sign off what's ready. Then press End my shift and post your handoff." }
     ], skills: [0, 1] },
   // ---------- WEEK 2 ----------
   { w: 1, title: "Phones with a trainer listening", prep: ["A family lead ready to book a home visit", "Sit beside her on the phones 1:00 to 3:00 PM"],
     blocks: [
-      { at: "12:00 to 1:00 PM", k: "do", who: "Krystal", t: "Book a real home visit in the Hub with Krystal watching.", lesson: "family-book" },
-      { at: "1:00 to 3:00 PM", k: "do", who: "Samantha", t: "Answer the phones. Trainer listens and helps only if needed." },
-      { at: "3:00 to 3:30 PM", k: "academy", t: "Practice call: Price shopper.", call: "c-carol" },
-      { at: "3:30 to 4:30 PM", k: "do", t: "Call every lead waiting today. Nobody waits until tomorrow." },
-      { at: "4:30 to 5:00 PM", k: "check", t: "Trainer gives one strength and one tip from today's calls. Then press End my shift and post your handoff." }
+      { at: "9:00 to 10:00 AM", k: "do", who: "Krystal", t: "Book a real home visit in the Hub with Krystal watching.", lesson: "family-book" },
+      { at: "10:00 to 11:30 AM", k: "do", who: "Samantha", t: "Answer the phones. Trainer listens and helps only if needed." },
+      { at: "11:30 AM to 12:00 PM", k: "academy", t: "Practice call: Price shopper.", call: "c-carol" },
+      { at: "12:00 to 12:30 PM", k: "do", t: "Call every lead waiting today. Nobody waits until tomorrow." },
+      { at: "12:30 to 1:00 PM", k: "check", t: "Trainer gives one strength and one tip from today's calls. Then press End my shift and post your handoff." }
     ], skills: [5] },
   { w: 1, title: "Your leads, aggressively", prep: ["Assign her 3 to 5 leads in the Hub", "Show the Reaching them box"],
     blocks: [
-      { at: "12:00 to 1:00 PM", k: "teach", who: "Krystal", t: "Your leads: the Reaching them box, Their wish, the next try date.", lesson: "family-followup" },
-      { at: "1:00 to 3:00 PM", k: "do", t: "Every one of your leads gets a try today. Write each text yourself, and make each one helpful." },
-      { at: "3:00 to 3:30 PM", k: "academy", t: "Practice call: Veteran's wife.", call: "c-vet" },
-      { at: "3:30 to 4:00 PM", k: "academy", t: "Lessons: Which program fits, Medicare GUIDE, the VA's two paths, long-term care insurance. Open Payors & Programs in the Hub beside them.", lesson: "pay-which" },
-      { at: "4:00 to 4:30 PM", k: "academy", t: "Drills: New family calls, then How families pay.", track: "pay" },
-      { at: "4:30 to 5:00 PM", k: "check", t: "Every lead has a next try with a date. No exceptions. Then press End my shift and post your handoff." }
+      { at: "9:00 to 10:00 AM", k: "teach", who: "Krystal", t: "Your leads: the Reaching them box, Their wish, the next try date.", lesson: "family-followup" },
+      { at: "10:00 to 11:00 AM", k: "do", t: "Every one of your leads gets a try today. Write each text yourself, and make each one helpful." },
+      { at: "11:00 to 11:30 AM", k: "academy", t: "Practice call: Veteran's wife.", call: "c-vet" },
+      { at: "11:30 AM to 12:00 PM", k: "academy", t: "Lessons: Which program fits, Medicare GUIDE, the VA's two paths, long-term care insurance. Open Payors & Programs in the Hub beside them.", lesson: "pay-which" },
+      { at: "12:00 to 12:30 PM", k: "academy", t: "Drills: New family calls, then How families pay.", track: "pay" },
+      { at: "12:30 to 1:00 PM", k: "check", t: "Every lead has a next try with a date. No exceptions. Then press End my shift and post your handoff." }
     ], skills: [6, 26, 32, 33] },
   { w: 1, title: "Coverage and verification", prep: ["Real unverified visits to walk through", "Ready to Assign with a real request if there is one"],
     blocks: [
-      { at: "12:00 to 1:00 PM", k: "teach", who: "Krystal", t: "Visit Verification with real errors, and approving a request in Ready to Assign.", lesson: "axis-verify" },
-      { at: "1:00 to 1:30 PM", k: "academy", t: "Lesson: Open shifts and who gets them.", lesson: "axis-openshifts" },
-      { at: "1:30 to 2:30 PM", k: "academy", t: "AxisCare Academy: Operational Management, first half (Admin app, bots, chat, tasks).", courses: ["ops"], lesson: "axis-verify" },
-      { at: "2:30 to 4:30 PM", k: "do", who: "Samantha", t: "Phones and leads. The next real call-off: you run it, trainer beside you." },
-      { at: "4:30 to 5:00 PM", k: "check", t: "Say the call-off steps in order. Then press End my shift and post your handoff." }
+      { at: "9:00 to 10:00 AM", k: "teach", who: "Krystal", t: "Visit Verification with real errors, and approving a request in Ready to Assign.", lesson: "axis-verify" },
+      { at: "10:00 to 10:30 AM", k: "academy", t: "Lesson: Open shifts and who gets them.", lesson: "axis-openshifts" },
+      { at: "10:30 to 11:30 AM", k: "academy", t: "AxisCare Academy: Operational Management, first half (Admin app, bots, chat, tasks).", courses: ["ops"], lesson: "axis-verify" },
+      { at: "11:30 AM to 12:30 PM", k: "do", who: "Samantha", t: "Phones and leads. The next real call-off: you run it, trainer beside you." },
+      { at: "12:30 to 1:00 PM", k: "check", t: "Say the call-off steps in order. Then press End my shift and post your handoff." }
     ], skills: [] },
   { w: 1, title: "Referral marketing", prep: ["Referral Partners in the Hub and the Today's 100 card open", "10 partners she can email or call today"],
     blocks: [
-      { at: "12:00 to 1:00 PM", k: "teach", who: "Krystal", t: "Referral Partners in the Hub and Today's 100.", lesson: "refer-why" },
-      { at: "1:00 to 2:00 PM", k: "academy", t: "Lessons: Superior, not cookies, and Today's 100.", lesson: "refer-100" },
-      { at: "2:00 to 3:00 PM", k: "do", who: "Samantha", t: "Today's 100: 10 partner touches (emails or calls). Trainer reads the first two before they go." },
-      { at: "3:00 to 3:30 PM", k: "academy", t: "Practice call: calling a senior living director.", call: "c-partner" },
-      { at: "3:30 to 4:30 PM", k: "do", t: "Phones and leads." },
-      { at: "4:30 to 5:00 PM", k: "check", t: "What's your Today's 100 count? Any events to tell Samantha about? Then press End my shift and post your handoff." }
+      { at: "9:00 to 10:00 AM", k: "teach", who: "Krystal", t: "Referral Partners in the Hub and Today's 100.", lesson: "refer-why" },
+      { at: "10:00 to 11:00 AM", k: "academy", t: "Lessons: Superior, not cookies, and Today's 100.", lesson: "refer-100" },
+      { at: "11:00 AM to 12:00 PM", k: "do", who: "Samantha", t: "Today's 100: 10 partner touches (emails or calls). Trainer reads the first two before they go." },
+      { at: "12:00 to 12:30 PM", k: "academy", t: "Practice call: calling a senior living director.", call: "c-partner" },
+      { at: "12:30 to 1:00 PM", k: "check", t: "What's your Today's 100 count? Any events to tell Samantha about? Then press End my shift and post your handoff." }
     ], skills: [29] },
   { w: 1, title: "Matching, open shifts and messaging", prep: ["2 clients with matching rules", "A caregiver profile and interview video"],
     blocks: [
-      { at: "12:00 to 1:00 PM", k: "do", who: "Krystal", t: "Approve an open shift request and enter a time-off Availability Block." },
-      { at: "1:00 to 1:45 PM", k: "academy", t: "AxisCare Academy: Client Management Basics. Then the lesson Matching caregivers and clients.", courses: ["client"], lesson: "sched-match" },
-      { at: "1:45 to 2:30 PM", k: "do", who: "Samantha", t: "Care Analytics and Care Vision with the trainer watching." },
-      { at: "2:30 to 3:00 PM", k: "academy", t: "Practice call: Caregiver wants more hours.", call: "c-marcus" },
-      { at: "3:00 to 3:30 PM", k: "academy", t: "Drills: AxisCare, and Scheduling and call-offs.", track: "axis" },
-      { at: "3:30 to 4:30 PM", k: "do", t: "Today's 100, phones and leads." },
-      { at: "4:30 to 5:00 PM", k: "check", t: "Describe 2 caregivers to the trainer as if to a family. Then press End my shift and post your handoff." }
+      { at: "9:00 to 10:00 AM", k: "do", who: "Krystal", t: "Approve an open shift request and enter a time-off Availability Block." },
+      { at: "10:00 to 10:45 AM", k: "academy", t: "AxisCare Academy: Client Management Basics. Then the lesson Matching caregivers and clients.", courses: ["client"], lesson: "sched-match" },
+      { at: "10:45 to 11:30 AM", k: "do", who: "Samantha", t: "Care Analytics and Care Vision with the trainer watching." },
+      { at: "11:30 AM to 12:00 PM", k: "academy", t: "Practice call: Caregiver wants more hours.", call: "c-marcus" },
+      { at: "12:00 to 12:30 PM", k: "academy", t: "Drills: AxisCare, and Scheduling and call-offs.", track: "axis" },
+      { at: "12:30 to 1:00 PM", k: "check", t: "Describe 2 caregivers to the trainer as if to a family. Then press End my shift and post your handoff." }
     ], skills: [11, 12, 31] },
   { w: 1, title: "Hard conversations", prep: ["One real upset-family story and how it was handled"],
     blocks: [
-      { at: "12:00 to 1:00 PM", k: "teach", who: "Krystal", t: "A real upset-family story: what happened, what was said, what fixed it." },
-      { at: "1:00 to 1:45 PM", k: "academy", t: "Lessons: Listening, Calming an upset family, Caregivers are our team.", lesson: "soft-listen" },
-      { at: "1:45 to 2:15 PM", k: "academy", t: "Practice call: Upset daughter.", call: "c-jen" },
-      { at: "2:15 to 2:45 PM", k: "academy", t: "Practice call: Son whose dad has dementia (Medicare GUIDE).", call: "c-guide" },
-      { at: "2:45 to 3:15 PM", k: "academy", t: "Lessons: Hard calls, Calm under pressure. Then the soft skills drill.", lesson: "soft-hard" },
-      { at: "3:15 to 4:30 PM", k: "do", t: "Phones, leads and Today's 100." },
-      { at: "4:30 to 5:00 PM", k: "check", who: "Samantha", t: "Week 2 sign-offs and talk. Then press End my shift and post your handoff." }
+      { at: "9:00 to 10:00 AM", k: "teach", who: "Krystal", t: "A real upset-family story: what happened, what was said, what fixed it." },
+      { at: "10:00 to 10:45 AM", k: "academy", t: "Lessons: Listening, Calming an upset family, Caregivers are our team.", lesson: "soft-listen" },
+      { at: "10:45 to 11:15 AM", k: "academy", t: "Practice call: Upset daughter.", call: "c-jen" },
+      { at: "11:15 to 11:45 AM", k: "academy", t: "Practice call: Son whose dad has dementia (Medicare GUIDE).", call: "c-guide" },
+      { at: "11:45 AM to 12:15 PM", k: "academy", t: "Lessons: Hard calls, Calm under pressure. Then the soft skills drill.", lesson: "soft-hard" },
+      { at: "12:15 to 12:30 PM", k: "do", t: "Phones, leads and Today's 100." },
+      { at: "12:30 to 1:00 PM", k: "check", who: "Samantha", t: "Week 2 sign-offs and talk. Then press End my shift and post your handoff." }
     ], skills: [2, 3, 4, 21] },
   // ---------- WEEK 3 ----------
-  { w: 2, title: "Home visit ride-along", prep: ["An afternoon home visit she can come along to", "iPad charged, the lead open in AxisCare"],
+  { w: 2, title: "Home visit ride-along", prep: ["A morning home visit she can come along to", "iPad charged, the lead open in AxisCare"],
     blocks: [
-      { at: "12:00 to 1:00 PM", k: "teach", who: "Krystal", t: "Start to first shift, and the agreement on the lead.", lesson: "start-nine" },
-      { at: "1:00 to 3:00 PM", k: "shadow", who: "Samantha", t: "Go on a home visit. Watch the Home Visit form and the agreement done on the lead." },
-      { at: "3:00 to 3:30 PM", k: "do", t: "Fill the Contacts page and Exhibit G with the trainer (no card numbers on the form).", lesson: "start-agreement" },
-      { at: "3:30 to 4:00 PM", k: "academy", t: "Drill: Home visit to first shift.", track: "start" },
-      { at: "4:00 to 4:30 PM", k: "do", t: "Leads and Today's 100." },
-      { at: "4:30 to 5:00 PM", k: "check", t: "Explain why a family isn't converted until they sign. Then press End my shift and post your handoff." }
+      { at: "9:00 to 9:45 AM", k: "teach", who: "Krystal", t: "Start to first shift, and the agreement on the lead.", lesson: "start-nine" },
+      { at: "9:45 to 11:45 AM", k: "shadow", who: "Samantha", t: "Go on a home visit. Watch the Home Visit form and the agreement done on the lead." },
+      { at: "11:45 AM to 12:15 PM", k: "do", t: "Fill the Contacts page and Exhibit G with the trainer (no card numbers on the form).", lesson: "start-agreement" },
+      { at: "12:15 to 12:30 PM", k: "academy", t: "Drill: Home visit to first shift.", track: "start" },
+      { at: "12:30 to 1:00 PM", k: "check", t: "Explain why a family isn't converted until they sign. Then press End my shift and post your handoff." }
     ], skills: [] },
   { w: 2, title: "Convert and set up, and handling referrals", prep: ["A newly signed family to set up together"],
     blocks: [
-      { at: "12:00 to 1:00 PM", k: "do", who: "Krystal", t: "Convert to Client, Wallet and AutoPay, phones and emails in Resp. Parties." },
-      { at: "1:00 to 2:30 PM", k: "do", who: "Samantha", t: "Client Care Plan, Documents, the schedule, the caregiver packet, and tick the Start of Care steps in the Hub." },
-      { at: "2:30 to 3:00 PM", k: "academy", t: "Practice call: Hospital discharge planner.", call: "c-sw" },
-      { at: "3:00 to 3:30 PM", k: "academy", t: "Lesson: When a referral comes in. Then AxisCare Academy: Marketing/Recruiting Connections (leads and Convert to Client).", courses: ["mkt"], lesson: "refer-handle" },
-      { at: "3:30 to 4:30 PM", k: "do", t: "Leads and Today's 100." },
-      { at: "4:30 to 5:00 PM", k: "check", t: "Trainer checks the new client's setup in AxisCare. Then press End my shift and post your handoff." }
+      { at: "9:00 to 10:00 AM", k: "do", who: "Krystal", t: "Convert to Client, Wallet and AutoPay, phones and emails in Resp. Parties." },
+      { at: "10:00 to 11:30 AM", k: "do", who: "Samantha", t: "Client Care Plan, Documents, the schedule, the caregiver packet, and tick the Start of Care steps in the Hub." },
+      { at: "11:30 AM to 12:00 PM", k: "academy", t: "Practice call: Hospital discharge planner.", call: "c-sw" },
+      { at: "12:00 to 12:30 PM", k: "academy", t: "Lesson: When a referral comes in. Then AxisCare Academy: Marketing/Recruiting Connections (leads and Convert to Client).", courses: ["mkt"], lesson: "refer-handle" },
+      { at: "12:30 to 1:00 PM", k: "check", t: "Trainer checks the new client's setup in AxisCare. Then press End my shift and post your handoff." }
     ], skills: [7, 8, 28] },
   { w: 2, title: "Changes, falls and incidents", prep: ["A Change of Service form to show", "The Incident Details report"],
     blocks: [
-      { at: "12:00 to 1:00 PM", k: "teach", who: "Krystal", t: "Change of Service and the Incident Details report.", lesson: "start-change" },
-      { at: "1:00 to 1:30 PM", k: "academy", t: "Practice call: Caregiver reports a fall. This one must pass.", call: "c-tasha" },
-      { at: "1:30 to 1:50 PM", k: "academy", t: "Lesson: When to stop and call Samantha.", lesson: "safety-serious" },
-      { at: "1:50 to 2:10 PM", k: "academy", t: "Lesson: Abuse, neglect, exploitation and complaints.", lesson: "safety-abuse" },
-      { at: "2:00 to 2:30 PM", k: "do", t: "Write a practice Incident and call log. Trainer reviews." },
-      { at: "2:30 to 4:30 PM", k: "do", t: "Phones, leads and Today's 100." },
-      { at: "4:30 to 5:00 PM", k: "check", t: "The fall steps and the \"call Samantha\" list from memory. Then press End my shift and post your handoff." }
+      { at: "9:00 to 10:00 AM", k: "teach", who: "Krystal", t: "Change of Service and the Incident Details report.", lesson: "start-change" },
+      { at: "10:00 to 10:30 AM", k: "academy", t: "Practice call: Caregiver reports a fall. This one must pass.", call: "c-tasha" },
+      { at: "10:30 to 10:50 AM", k: "academy", t: "Lesson: When to stop and call Samantha.", lesson: "safety-serious" },
+      { at: "10:50 to 11:10 AM", k: "academy", t: "Lesson: Abuse, neglect, exploitation and complaints.", lesson: "safety-abuse" },
+      { at: "11:10 to 11:30 AM", k: "do", t: "Write a practice Incident and call log. Trainer reviews." },
+      { at: "11:30 AM to 12:30 PM", k: "do", t: "Phones, leads and Today's 100." },
+      { at: "12:30 to 1:00 PM", k: "check", t: "The fall steps and the \"call Samantha\" list from memory. Then press End my shift and post your handoff." }
     ], skills: [9, 13, 15, 35] },
-  { w: 2, title: "Own the afternoon checks", prep: ["Let her run it; review the Staff Notes after"],
+  { w: 2, title: "Own the daily checks", prep: ["Let her run it; review the Staff Notes after"],
     blocks: [
-      { at: "12:00 to 1:00 PM", k: "solo", who: "Krystal reviews at 12:45 PM", t: "Care Analytics and Care Vision on your own. Write every Staff Note." },
-      { at: "1:00 to 1:30 PM", k: "academy", t: "Drill: Documentation.", track: "docs" },
-      { at: "1:30 to 2:30 PM", k: "academy", t: "AxisCare Academy: finish Operational Management (messaging, Visit Verification report). Then look up one thing yourself in the Help Center.", courses: ["ops"], lesson: "axis-messaging" },
-      { at: "2:30 to 4:30 PM", k: "solo", t: "Phones, leads and Today's 100. Trainer is reachable, not beside you." },
-      { at: "4:30 to 5:00 PM", k: "check", t: "Care Analytics again before you leave. Nothing left To Do. Then press End my shift and post your handoff." }
+      { at: "9:00 to 10:00 AM", k: "solo", who: "Krystal reviews at 9:45 AM", t: "Care Analytics and Care Vision on your own. Write every Staff Note." },
+      { at: "10:00 to 10:30 AM", k: "academy", t: "Drill: Documentation.", track: "docs" },
+      { at: "10:30 to 11:30 AM", k: "academy", t: "AxisCare Academy: finish Operational Management (messaging, Visit Verification report). Then look up one thing yourself in the Help Center.", courses: ["ops"], lesson: "axis-messaging" },
+      { at: "11:30 AM to 12:30 PM", k: "solo", t: "Phones, leads and Today's 100. Trainer is reachable, not beside you." },
+      { at: "12:30 to 1:00 PM", k: "check", t: "Care Analytics again before you leave. Nothing left To Do. Then press End my shift and post your handoff." }
     ], skills: [14, 16, 30] },
   { w: 2, title: "The caregiver team", prep: ["Admin > Notifications for a caregiver", "A real call-off recorded in AxisCare (reason and call time)"],
     blocks: [
-      { at: "12:00 to 1:00 PM", k: "teach", who: "Krystal", t: "The Notification Dashboard, and how a call-off is recorded so Samantha's write-up has the facts." },
-      { at: "1:00 to 1:45 PM", k: "academy", t: "AxisCare Academy: Caregiver Management Basics. Then lessons: Chat and messaging, Write-ups, Someone leaving (the Separation form).", courses: ["cg"], lesson: "team-writeup" },
-      { at: "1:45 to 2:15 PM", k: "academy", t: "Drill: Caregiver team and HR.", track: "team" },
-      { at: "2:15 to 3:00 PM", k: "do", who: "Samantha", t: "Answer the day's chat team messages. Trainer reviews." },
-      { at: "3:00 to 3:30 PM", k: "academy", t: "Lesson: Hiring, from applicant to first shift. Sit in on an interview if one is booked this week.", lesson: "team-hiring" },
-      { at: "3:30 to 4:30 PM", k: "do", t: "Phones, leads and Today's 100." },
-      { at: "4:30 to 5:00 PM", k: "check", who: "Samantha", t: "Week 3 sign-offs and talk. Then press End my shift and post your handoff." }
+      { at: "9:00 to 10:00 AM", k: "teach", who: "Krystal", t: "The Notification Dashboard, and how a call-off is recorded so Samantha's write-up has the facts." },
+      { at: "10:00 to 10:45 AM", k: "academy", t: "AxisCare Academy: Caregiver Management Basics. Then lessons: Chat and messaging, Write-ups, Someone leaving (the Separation form).", courses: ["cg"], lesson: "team-writeup" },
+      { at: "10:45 to 11:15 AM", k: "academy", t: "Drill: Caregiver team and HR.", track: "team" },
+      { at: "11:15 AM to 12:00 PM", k: "do", who: "Samantha", t: "Answer the day's chat team messages. Trainer reviews." },
+      { at: "12:00 to 12:30 PM", k: "academy", t: "Lesson: Hiring, from applicant to first shift. Sit in on an interview if one is booked this week.", lesson: "team-hiring" },
+      { at: "12:30 to 1:00 PM", k: "check", who: "Samantha", t: "Week 3 sign-offs and talk. Then press End my shift and post your handoff." }
     ], skills: [10, 17, 18, 22, 34, 37] },
   // ---------- WEEK 4 ----------
   { w: 3, title: "The weekly meeting", prep: ["Make sure she has the Weekly meeting bookmarks"],
     blocks: [
-      { at: "12:00 to 1:00 PM", k: "solo", t: "Pull the 8 weekly reports and set up your own Monday Auto-run. Optional: the Custom Reporting webinar.", courses: ["reports"], lesson: "rhythm-week" },
-      { at: "1:00 to 2:00 PM", k: "do", who: "Samantha", t: "Go over what you found: each report, what you did about it." },
-      { at: "2:00 to 2:10 PM", k: "academy", t: "Lesson: Live-in nights: the morning report. The Monday Forms Report check for it comes before payroll.", lesson: "rhythm-livein" },
-      { at: "2:10 to 4:30 PM", k: "solo", t: "Phones, leads and Today's 100." },
-      { at: "4:30 to 5:00 PM", k: "check", t: "Every unfixed item is a Task with a name and a date. Then press End my shift and post your handoff." }
+      { at: "9:00 to 10:00 AM", k: "solo", t: "Pull the 8 weekly reports and set up your own Monday Auto-run. Optional: the Custom Reporting webinar.", courses: ["reports"], lesson: "rhythm-week" },
+      { at: "10:00 to 11:00 AM", k: "do", who: "Samantha", t: "Go over what you found: each report, what you did about it." },
+      { at: "11:00 to 11:10 AM", k: "academy", t: "Lesson: Live-in nights: the morning report. The Monday Forms Report check for it comes before payroll.", lesson: "rhythm-livein" },
+      { at: "11:10 AM to 12:30 PM", k: "solo", t: "Phones, leads and Today's 100." },
+      { at: "12:30 to 1:00 PM", k: "check", t: "Every unfixed item is a Task with a name and a date. Then press End my shift and post your handoff." }
     ], skills: [20, 38] },
   { w: 3, title: "New families on your own", prep: ["Let her take every new family call today"],
     blocks: [
-      { at: "12:00 to 1:00 PM", k: "teach", who: "Krystal", t: "Read your call coaching checks together from the last week." },
-      { at: "1:00 to 3:00 PM", k: "solo", t: "New family calls alone. Every new lead called within 5 minutes." },
-      { at: "3:00 to 3:30 PM", k: "academy", t: "Practice call: Long-term care policy in a drawer. Then redo any call that's still shaky.", call: "c-ltc" },
-      { at: "3:30 to 4:30 PM", k: "solo", t: "Today's 100." },
-      { at: "4:30 to 5:00 PM", k: "check", t: "One strength, one tip. Then press End my shift and post your handoff." }
+      { at: "9:00 to 10:00 AM", k: "teach", who: "Krystal", t: "Read your call coaching checks together from the last week." },
+      { at: "10:00 to 11:30 AM", k: "solo", t: "New family calls alone. Every new lead called within 5 minutes." },
+      { at: "11:30 AM to 12:00 PM", k: "academy", t: "Practice call: Long-term care policy in a drawer. Then redo any call that's still shaky.", call: "c-ltc" },
+      { at: "12:00 to 12:30 PM", k: "solo", t: "Today's 100." },
+      { at: "12:30 to 1:00 PM", k: "check", t: "One strength, one tip. Then press End my shift and post your handoff." }
     ], skills: [27] },
   { w: 3, title: "Coverage on your own", prep: ["Be reachable, not beside her"],
     blocks: [
-      { at: "12:00 to 2:00 PM", k: "solo", t: "Any call-off start to finish. Open shift requests, time off, chat teams." },
-      { at: "2:00 to 2:30 PM", k: "academy", t: "Drill: Your day and the tech.", track: "rhythm" },
-      { at: "2:30 to 3:00 PM", k: "academy", t: "Lesson: Which system for what.", lesson: "rhythm-systems" },
-      { at: "3:00 to 4:30 PM", k: "solo", t: "Phones, leads and Today's 100." },
-      { at: "4:30 to 5:00 PM", k: "check", t: "Before you leave: Care Analytics again, every note in. Then press End my shift and post your handoff." }
+      { at: "9:00 to 10:30 AM", k: "solo", t: "Any call-off start to finish. Open shift requests, time off, chat teams." },
+      { at: "10:30 to 11:00 AM", k: "academy", t: "Drill: Your day and the tech.", track: "rhythm" },
+      { at: "11:00 to 11:30 AM", k: "academy", t: "Lesson: Which system for what.", lesson: "rhythm-systems" },
+      { at: "11:30 AM to 12:30 PM", k: "solo", t: "Phones, leads and Today's 100." },
+      { at: "12:30 to 1:00 PM", k: "check", t: "Before you leave: Care Analytics again, every note in. Then press End my shift and post your handoff." }
     ], skills: [19] },
   { w: 3, title: "Teach it back", prep: ["Pick 3 procedures for her to teach you"],
     blocks: [
-      { at: "12:00 to 1:00 PM", k: "do", who: "Krystal", t: "Teach Krystal one procedure as if she were brand new." },
-      { at: "1:00 to 2:00 PM", k: "do", who: "Samantha", t: "Teach Samantha two more." },
-      { at: "2:00 to 2:30 PM", k: "academy", t: "Ask the coach anything still fuzzy." },
-      { at: "2:30 to 4:30 PM", k: "solo", t: "Run the afternoon: phones, leads, coverage, Today's 100." },
-      { at: "4:30 to 5:00 PM", k: "check", t: "List anything you still don't feel sure about. Then press End my shift and post your handoff." }
+      { at: "9:00 to 10:00 AM", k: "do", who: "Krystal", t: "Teach Krystal one procedure as if she were brand new." },
+      { at: "10:00 to 11:00 AM", k: "do", who: "Samantha", t: "Teach Samantha two more." },
+      { at: "11:00 to 11:30 AM", k: "academy", t: "Ask the coach anything still fuzzy." },
+      { at: "11:30 AM to 12:30 PM", k: "solo", t: "Run your shift: phones, leads, coverage, Today's 100." },
+      { at: "12:30 to 1:00 PM", k: "check", t: "List anything you still don't feel sure about. Then press End my shift and post your handoff." }
     ], skills: [23] },
   { w: 3, title: "Final sign-off", prep: ["Go through the Skills list together", "Write 30, 60 and 90 day goals"],
     blocks: [
-      { at: "12:00 to 1:00 PM", k: "teach", who: "Krystal", t: "Krystal's sign-offs: anything she watched you do this month." },
-      { at: "1:00 to 3:30 PM", k: "solo", t: "Run the afternoon." },
-      { at: "3:30 to 4:30 PM", k: "teach", who: "Samantha", t: "Sign-off talk: every skill, then 30, 60 and 90 day goals." },
-      { at: "4:30 to 5:00 PM", k: "check", t: "Anything not signed off gets a date to finish. Press End my shift and post your handoff. Then celebrate!" }
+      { at: "9:00 to 10:00 AM", k: "teach", who: "Krystal", t: "Krystal's sign-offs: anything she watched you do this month." },
+      { at: "10:00 to 11:30 AM", k: "solo", t: "Run your shift." },
+      { at: "11:30 AM to 12:30 PM", k: "teach", who: "Samantha", t: "Sign-off talk: every skill, then 30, 60 and 90 day goals." },
+      { at: "12:30 to 1:00 PM", k: "check", t: "Anything not signed off gets a date to finish. Press End my shift and post your handoff. Then celebrate!" }
     ], skills: [] }
 ];
 
@@ -2169,7 +2165,7 @@ const callById = (id) => A.CALLS.find((c) => c.id === id);
 A.ALL_TRACKS = A.TRACKS.concat(STAFF_TRACKS);
 A.ROLES = {
   care: { key: "care", name: "Care Coordinator", TRACKS: A.TRACKS, CALLS: A.CALLS, SKILLS: A.SKILLS, WEEKS: A.WEEKS, DAYS: A.DAYS, QUICK: A.QUICK, DAY_HOURS: A.DAY_HOURS,
-    lede: "Day 1 is 10:00 AM to 2:00 PM: a light tour of everything so the first week feels doable. Every day after runs 12:00 to 5:00 PM and opens with an hour with Krystal before she leaves at 1:00. Each block says the time, who teaches, and what to open. Tick blocks as you go; trainers see it in Trainer view." },
+    lede: "Every day runs 9:00 AM to 1:00 PM. Day 1 is a light tour of everything so the first week feels doable. Every day after opens with an hour with Krystal. Each block says the time, who teaches, and what to open. Tick blocks as you go; trainers see it in Trainer view." },
   staffing: { key: "staffing", name: "Staffing Coordinator",
     TRACKS: SHARED_TRACK_IDS.slice(0, 1).map(byId).concat(STAFF_TRACKS, SHARED_TRACK_IDS.slice(1).map(byId)).filter(Boolean),
     CALLS: STAFF_CALLS.concat(["c-brianna", "c-tasha", "c-jen", "c-marcus"].map(callById).filter(Boolean)),
