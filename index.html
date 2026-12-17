@@ -2396,6 +2396,8 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
         .oav-who{font-size:13.5px;line-height:1.7}.oav-muted{color:#55677a;font-size:12.5px}
         .oav-name{font:inherit;font-size:13px;cursor:pointer;background:#F6F9FD;border:1px solid #e2e8f0;border-radius:999px;padding:1px 10px;margin:2px 4px 2px 0;color:#0D365F}
         .oav-name:hover{border-color:#0D365F}.oav-dot{font-size:11px;font-weight:700;color:#8A5A0B;background:#FDF3E1;border-radius:999px;padding:0 6px;margin-left:5px}.oav-x{color:#55677a;margin-left:5px;font-size:12px}
+        /* 2026-12-16 the line under each Onboarding name: hours type, job, availability */
+        .oav-line{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:4px;font-size:12px;font-weight:400;color:#3b4a5a;max-width:340px;white-space:normal;text-align:left}.oav-ht{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px}.oav-ht-ft{background:#DCFCE7;color:#166534}.oav-ht-pt{background:#DBEAFE;color:#1E40AF}.oav-ht-prn{background:#EDE9FE;color:#5B21B6}.oav-ht-none{background:#F3F4F6;color:#6B7280}.oav-role{font-size:11px;font-weight:700;color:#0D365F}.oav-aw b{font-weight:600}
         .oav-ready{display:flex;flex-direction:column;gap:6px}.oav-rh{font-weight:700;font-size:13.5px}
         .oav-row{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:13px}
         .oav-row i{display:block;height:12px;border-radius:4px;background:#54BDB8;min-width:2px}.oav-row em{font-style:normal;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
@@ -3840,6 +3842,7 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
         <!-- 2026-10-11 (Samantha: "do all three"): opens on How hiring is going; Job descriptions folded into Job postings;
              brand icons instead of emoji. -->
         <button class="offnav-b" id="rcnav-numbers"   onclick="rcView('numbers')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-chart"/></svg> How hiring is going</button>
+        <button class="offnav-b" id="rcnav-ongoing"   onclick="rcView('ongoing')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-calendar"/></svg> Ongoing openings</button>
         <button class="offnav-b" id="rcnav-postings"  onclick="rcView('postings')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-doc"/></svg> Job postings</button>
         <button class="offnav-b" id="rcnav-positions" onclick="rcView('positions')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-clipboard"/></svg> Positions &amp; pre-screens</button>
         <button class="offnav-b" id="rcnav-script"    onclick="rcView('script')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-talk"/></svg> Interview questions</button>
@@ -3864,6 +3867,8 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
         <div id="prnWeek"></div><div id="prnTeams" class="prn-home-only"></div><div id="prnOnCall" class="prn-home-only"></div><div id="prnFsv" class="prn-home-only"></div>
         <div id="prnDash"><div class="field-note">Loading the PRN Teams…</div></div>
       </div>
+      <!-- 2026-12-16 (Krystal via Samantha): regular weekly shifts only PRN or nobody covers (recruit-ongoing.js) -->
+      <div class="rcview" id="rcview-ongoing" style="display:none;"><div id="ronBox"></div></div>
       <div class="rcview" id="rcview-postings" style="display:none;">
       <!-- Postings we own. These publish to mo-care.com/careers with the structured data Google reads for free. -->
       <div class="card" style="padding:16px 18px;margin-bottom:14px;">
@@ -7189,7 +7194,7 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
 </script>
 <script src="shift-flags.js?v=4"></script>
 <script src="incidents.js?v=9"></script>
-<script src="checkins-tab.js?v=10"></script><script src="orientation-proof.js?v=1"></script><script src="orient-progress.js?v=13"></script><script src="hire-strip.js?v=2"></script><script src="hire-remind.js?v=3"></script><script src="hire-shifts.js?v=1"></script><script src="gone-quiet.js?v=2"></script><script src="caregivers-glance.js?v=1"></script><script src="clients-glance.js?v=4"></script><script src="calloff-answers.js?v=2"></script><script src="hiring-fold.js?v=1"></script><script src="onboarding-availability.js?v=3"></script><script src="step1-progress.js?v=1"></script><!-- 2026-11-11 Step 1 box: forms signed until fully done --><script src="falloff.js?v=1"></script><!-- 2026-11-04: Caregivers at a glance (tiles, labeled columns), behind ops_settings.caregivers_glance_live --><!-- 2026-11-04: onboarding fall-offs, AxisCare line + Put back --><!-- 2026-11-04: Caregivers > Gone quiet --><!-- 2026-11-03: Tell them about shifts on onboarding rows --><!-- 2026-11-02: Send reminder on every Recruit & Onboard row --><!-- 2026-11-02: the hiring strip on every Recruit & Onboard tab --><!-- 2026-11-01: the Orientation tab and its stuck count --><!-- 2026-10-28: verified orientation (profile section, cleanup list, settings) -->
+<script src="checkins-tab.js?v=10"></script><script src="orientation-proof.js?v=1"></script><script src="orient-progress.js?v=13"></script><script src="hire-strip.js?v=2"></script><script src="hire-remind.js?v=3"></script><script src="hire-shifts.js?v=1"></script><script src="gone-quiet.js?v=2"></script><script src="caregivers-glance.js?v=1"></script><script src="clients-glance.js?v=4"></script><script src="calloff-answers.js?v=2"></script><script src="hiring-fold.js?v=1"></script><script src="onboarding-availability.js?v=4"></script><script src="recruit-ongoing.js?v=1"></script><script src="step1-progress.js?v=1"></script><!-- 2026-11-11 Step 1 box: forms signed until fully done --><script src="falloff.js?v=1"></script><!-- 2026-11-04: Caregivers at a glance (tiles, labeled columns), behind ops_settings.caregivers_glance_live --><!-- 2026-11-04: onboarding fall-offs, AxisCare line + Put back --><!-- 2026-11-04: Caregivers > Gone quiet --><!-- 2026-11-03: Tell them about shifts on onboarding rows --><!-- 2026-11-02: Send reminder on every Recruit & Onboard row --><!-- 2026-11-02: the hiring strip on every Recruit & Onboard tab --><!-- 2026-11-01: the Orientation tab and its stuck count --><!-- 2026-10-28: verified orientation (profile section, cleanup list, settings) -->
 <script src="prn-week.js?v=21"></script><script src="oncall-now.js?v=2"></script><script src="gap-mentor.js?v=5"></script><!-- PRN step 2 (2026-10-28): This week + on call on the PRN Teams page -->
 <script src="projects.js?v=7"></script>
 <script src="match-rules.js?v=20261121"></script><!-- the one match rule; Team Builder, the Staffing sheet and the new-hire card read its driving rule (Driver Compliance, 2026-10-13) -->
@@ -22603,7 +22608,7 @@ function rcView(name){
   if(name==='social' || name==='indeed') name = 'postings';   // those two views were removed 2026-10-01
   if(name==='words') name = 'postings';    // Job descriptions folded into Job postings 2026-10-11
   rcCurrent = name;
-  ['prn','postings','positions','numbers','script','dnr'].forEach(function(v){
+  ['prn','postings','positions','numbers','script','dnr','ongoing'].forEach(function(v){
     const panel = document.getElementById('rcview-'+v);
     const btn   = document.getElementById('rcnav-'+v);
     if(panel) panel.style.display = (v===name) ? '' : 'none';
@@ -22614,6 +22619,7 @@ function rcView(name){
   if(name==='numbers') rnLoad();
   if(name==='script')  iqLoad();
   if(name==='dnr')     dnrLoad();
+  if(name==='ongoing' && window.RON) RON.load();
 }
 
 /* ---- The questions we ask ---------------------------------------------------

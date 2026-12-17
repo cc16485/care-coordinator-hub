@@ -89,6 +89,9 @@ async(arg)=>{
   window.offerStage = () => 'sent'; out.unsigned = OAV.people(U).length;
   window.offerStage = () => 'accepted'; const sg = OAV.people(U); out.signed = sg.length + ':' + (sg[0] && sg[0].av === null) + ':' + (sg[0] && sg[0].stage);
   delete window.offerStage;
+  /* 2026-12-16 the line under each name: hours type, job, hours wanted and days */
+  window.CKD_FIND=''; renderCkd(); await wait(60);
+  out.lines = Object.fromEntries([...dash.querySelectorAll('tr.obt-r')].map(r => [txt(r.querySelector('.obt-name')), txt(r.querySelector('.oav-line'))]));
   window._shot = 1;
   return out;
 }
@@ -104,7 +107,8 @@ with sync_playwright() as p:
         .replace('__D14__', ts(14)).replace('__D2__', ts(2)).replace('__D7__', ts(7))
     r = pg.evaluate(T, [code, OAV, BOARD, ROSTER_AV])
     ck('switch off: no button, an owner gets a preview link', not r['off']['bar'] and 'Preview the availability chart' in r['off']['link'], r['off'])
-    ck('switch on: one Show availability button, closed, nothing read until opened', r['closed']['btn'] == 'Show availability' and not r['closed']['panel'] and r['closed']['calls'] == 0, r['closed'])
+    # 2026-12-16: the line under each name (Full time / Part time / PRN + availability) reads the Step 1 answers with the chart closed: one read
+    ck('switch on: one Show availability button, closed, one read for the lines under the names', r['closed']['btn'] == 'Show availability' and not r['closed']['panel'] and r['closed']['calls'] == 1, r['closed'])
     calls = r['open']['calls']
     ck('opening reads Step 1 once, through step1-sign availability_board, for the offers on the table', len(calls) == 1 and calls[0][0] == 'step1-sign' and calls[0][1] == 'availability_board'
        and 'o1aa0001' in calls[0][2] and 'o8' in calls[0][2], calls)
@@ -134,6 +138,12 @@ with sync_playwright() as p:
     ck('PRN: Bea (offer PRN hours) and Cora (said yes to PRN); a PRN caregiver is under both', r['prn']['tiles'][0].startswith('2 ') and r['prn']['satNight'] == 1 and r['prn']['monMorning'] == 1, r['prn'])
     ck('Tuesday afternoon names Jo from the roster record', 'Jo Placeholder' in r['joRecord'], r['joRecord'])
     ck('no second read while fresh (chips and boxes redraw without asking again)', r['calls2'] == 1, r['calls2'])
+    L = r['lines']; bea = next((v for k, v in L.items() if 'Bea' in k), ''); ava = next((v for k, v in L.items() if 'Ava' in k), ''); hal = next((v for k, v in L.items() if 'Hal' in k), '')
+    ck('line under each name: Bea PRN (offer hours PRN), Caregiver, the hours she wants and her days', bea.startswith('PRN Caregiver') and 'wants' in bea and 'h a week' in bea and re.search(r'Mon|Every day', bea), L)
+    ck('line under each name: Ava CNA, no offer hours on file says Hours not set, her days', ava.startswith('Hours not set CNA') and 'morning' in ava, L)
+    ck('line under each name: nothing from Step 1 says availability unknown, never free', 'availability unknown' in hal, L)
+    rw = pg.locator('table.obt').bounding_box()
+    pg.screenshot(path=os.path.join(OUT, 'oav_lines.png'), clip={'x': rw['x'], 'y': rw['y'], 'width': min(rw['width'], 900), 'height': min(rw['height'], 520)}, full_page=True)
     pg.evaluate("()=>{ OAV.job('all'); OAV.cell('mon','morning'); }"); pg.wait_for_timeout(150)
     box = pg.locator('section.oav').bounding_box()
     pg.screenshot(path=os.path.join(OUT, 'oav_desktop.png'), clip={'x': box['x'] - 12, 'y': max(0, box['y'] - 60), 'width': box['width'] + 24, 'height': box['height'] + 72}, full_page=True)
