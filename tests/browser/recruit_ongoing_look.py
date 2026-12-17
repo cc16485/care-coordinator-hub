@@ -57,7 +57,7 @@ with sync_playwright() as p:
     pg.evaluate("""([V,W])=>{ window.trainHubTok=async()=>'t'; window.TRAINING_HUB_ANON='a'; window.CN=0;
       window.cgdCensus=async()=>{ if(++CN===1) throw new Error('blip'); return { caregivers:[{id:'p1',classes:['PRN TEAM - CNA']}] }; };
       window.fetch=async()=>({ json:async()=>({ window:W+'..x', visits:V, incomplete_dates:[] }) }); }""", [V, str(mon)])
-    pg.add_script_tag(content=src); pg.evaluate("RON.load()"); pg.wait_for_timeout(2500)
+    pg.add_script_tag(content=src); pg.evaluate("RON.load()"); pg.wait_for_timeout(5000)
     t = pg.evaluate("()=>({ txt:document.getElementById('ronBox').innerText, n:CN })")
     ck('census blip is retried: PRN tag kept, no class warning', t['n'] == 2 and 'Pat Prn (PRN)' in t['txt'] and 'classes could not be read' not in t['txt'], t)
     pg = b.new_page(viewport={'width': 1100, 'height': 900}); pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -65,7 +65,7 @@ with sync_playwright() as p:
     pg.evaluate("""([V,W])=>{ window.trainHubTok=async()=>'t'; window.TRAINING_HUB_ANON='a';
       window.cgdCensus=async()=>{ throw new Error('down'); };
       window.fetch=async()=>({ json:async()=>({ window:W+'..x', visits:V, incomplete_dates:[] }) }); }""", [V, str(mon)])
-    pg.add_script_tag(content=src); pg.evaluate("RON.load()"); pg.wait_for_timeout(2500)
+    pg.add_script_tag(content=src); pg.evaluate("RON.load()"); pg.wait_for_timeout(5000)
     t = pg.evaluate("()=>document.getElementById('ronBox').innerText")
     ck('census down: says so, openings still listed', 'classes could not be read' in t and 'Rose Example' in t, t)
     ck('no page errors', not errs, errs)

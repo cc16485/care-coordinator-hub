@@ -87,7 +87,7 @@
     for(let tryN = 0; tryN < 2 && !census; tryN++){
       try{ const c = await get('cgdCensus')(); if(!c || !Array.isArray(c.caregivers)) throw new Error('no census');
         c.caregivers.forEach(g => { if((g.classes || []).some(x => /\bprn\b/i.test(String(x)))) ids.add(String(g.id)); }); census = true; }
-      catch(e){ if(!tryN) await new Promise(r => setTimeout(r, 1500)); } }
+      catch(e){ if(!tryN) await new Promise(r => setTimeout(r, 4000)); } }
     try{ const T = typeof get('prnLoad') === 'function' ? await get('prnLoad')() : get('PRN_T');
       ((T && T.tracks) || []).forEach(t => { if(t && t.track === 'prn_team' && t.axiscare_caregiver_id) ids.add(String(t.axiscare_caregiver_id)); }); }catch(e){}
     return { ids, census };
@@ -100,9 +100,9 @@
     try{
       const tok = typeof get('trainHubTok') === 'function' ? await get('trainHubTok')() : '';
       const anon = get('TRAINING_HUB_ANON') || '';
-      const [r, p] = await Promise.all([
-        fetch(FN, { method:'POST', headers:{ 'x-hub-token':tok, apikey:anon, Authorization:'Bearer ' + anon, 'Content-Type':'application/json' }, body:JSON.stringify({ mode:'ongoing', days:35 }) }).then(x => x.json()),
-        prnIdsNow() ]);
+      /* 12-17: one after the other, not together: both read AxisCare, and the burst made AxisCare refuse the class read */
+      const r = await fetch(FN, { method:'POST', headers:{ 'x-hub-token':tok, apikey:anon, Authorization:'Bearer ' + anon, 'Content-Type':'application/json' }, body:JSON.stringify({ mode:'ongoing', days:35 }) }).then(x => x.json());
+      const p = await prnIdsNow();
       if(!r || r.error) throw new Error((r && r.error) || 'no answer');
       if(!Array.isArray(r.visits)) throw new Error('The AxisCare reader is not updated yet (no visit list came back).');
       ST.data = r; ST.prnIds = p.ids; ST.census = p.census; ST.at = Date.now();
