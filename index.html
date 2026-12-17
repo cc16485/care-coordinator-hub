@@ -1206,7 +1206,9 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
     <div class="fpill" data-tab="orientprog" onclick="switchTab('orientprog')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-grad"/></svg> Orientation<span class="subtab-badge red" id="orpPillBadge" style="display:none;"></span></div>
     <!-- 2026-10-01 (Samantha): the reference page sits at the far right, apart from the working tabs -->
     <span style="flex:1 1 auto;"></span>
-    <div class="fpill" style="margin-left:auto;" data-tab="apjourney" onclick="switchTab('apjourney')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-send"/></svg> Applicant journey</div>
+    <!-- 2026-12-17 (Samantha: "more to the right by applicants journey"): Ongoing openings sits beside Applicant journey -->
+    <div class="fpill" style="margin-left:auto;" data-tab="ongoing" onclick="switchTab('ongoing')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-calendar"/></svg> Ongoing openings</div>
+    <div class="fpill" data-tab="apjourney" onclick="switchTab('apjourney')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-send"/></svg> Applicant journey</div>
   </div>
   <!-- Performance folded into Caregivers (her call, 2026-09-20): every one
        of these tabs is per-caregiver material, and the directory is now the
@@ -1885,6 +1887,8 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
       <div id="orpMount"><div class="field-note">Loading…</div></div>
     </section>
     <!-- First 90 tab removed 2026-12-11 (her word: simplify the Hub) -->
+    <!-- ONGOING OPENINGS (2026-12-16 Krystal; own tab 2026-12-17): regular weekly shifts only PRN or nobody covers (recruit-ongoing.js) -->
+    <section class="tabpanel" id="tab-ongoing"><div id="ronBox"></div></section>
     <section class="tabpanel" id="tab-apjourney">
       <!-- 2026-10-21 (Samantha): the "Applicant journey & messages" search box and the "See a real applicant's journey"
            finder were removed from the top of this tab. A person's journey still opens from their offer. -->
@@ -3787,7 +3791,6 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
         <!-- 2026-10-11 (Samantha: "do all three"): opens on How hiring is going; Job descriptions folded into Job postings;
              brand icons instead of emoji. -->
         <button class="offnav-b" id="rcnav-numbers"   onclick="rcView('numbers')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-chart"/></svg> How hiring is going</button>
-        <button class="offnav-b" id="rcnav-ongoing"   onclick="rcView('ongoing')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-calendar"/></svg> Ongoing openings</button>
         <button class="offnav-b" id="rcnav-postings"  onclick="rcView('postings')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-doc"/></svg> Job postings</button>
         <button class="offnav-b" id="rcnav-positions" onclick="rcView('positions')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-clipboard"/></svg> Positions &amp; pre-screens</button>
         <button class="offnav-b" id="rcnav-script"    onclick="rcView('script')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-talk"/></svg> Interview questions</button>
@@ -3813,7 +3816,6 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
         <div id="prnDash"><div class="field-note">Loading the PRN Teams…</div></div>
       </div>
       <!-- 2026-12-16 (Krystal via Samantha): regular weekly shifts only PRN or nobody covers (recruit-ongoing.js) -->
-      <div class="rcview" id="rcview-ongoing" style="display:none;"><div id="ronBox"></div></div>
       <div class="rcview" id="rcview-postings" style="display:none;">
       <!-- Postings we own. These publish to mo-care.com/careers with the structured data Google reads for free. -->
       <div class="card" style="padding:16px 18px;margin-bottom:14px;">
@@ -7139,7 +7141,7 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
 </script>
 <script src="shift-flags.js?v=4"></script>
 <script src="incidents.js?v=9"></script>
-<script src="checkins-tab.js?v=10"></script><script src="orientation-proof.js?v=1"></script><script src="orient-progress.js?v=13"></script><script src="hire-strip.js?v=2"></script><script src="hire-remind.js?v=3"></script><script src="hire-shifts.js?v=1"></script><script src="gone-quiet.js?v=2"></script><script src="caregivers-glance.js?v=1"></script><script src="clients-glance.js?v=4"></script><script src="calloff-answers.js?v=2"></script><script src="hiring-fold.js?v=1"></script><script src="onboarding-availability.js?v=4"></script><script src="recruit-ongoing.js?v=1"></script><script src="step1-progress.js?v=1"></script><!-- 2026-11-11 Step 1 box: forms signed until fully done --><script src="falloff.js?v=1"></script><!-- 2026-11-04: Caregivers at a glance (tiles, labeled columns), behind ops_settings.caregivers_glance_live --><!-- 2026-11-04: onboarding fall-offs, AxisCare line + Put back --><!-- 2026-11-04: Caregivers > Gone quiet --><!-- 2026-11-03: Tell them about shifts on onboarding rows --><!-- 2026-11-02: Send reminder on every Recruit & Onboard row --><!-- 2026-11-02: the hiring strip on every Recruit & Onboard tab --><!-- 2026-11-01: the Orientation tab and its stuck count --><!-- 2026-10-28: verified orientation (profile section, cleanup list, settings) -->
+<script src="checkins-tab.js?v=10"></script><script src="orientation-proof.js?v=1"></script><script src="orient-progress.js?v=13"></script><script src="hire-strip.js?v=2"></script><script src="hire-remind.js?v=3"></script><script src="hire-shifts.js?v=1"></script><script src="gone-quiet.js?v=2"></script><script src="caregivers-glance.js?v=1"></script><script src="clients-glance.js?v=4"></script><script src="calloff-answers.js?v=2"></script><script src="hiring-fold.js?v=1"></script><script src="onboarding-availability.js?v=4"></script><script src="recruit-ongoing.js?v=2"></script><script src="step1-progress.js?v=1"></script><!-- 2026-11-11 Step 1 box: forms signed until fully done --><script src="falloff.js?v=1"></script><!-- 2026-11-04: Caregivers at a glance (tiles, labeled columns), behind ops_settings.caregivers_glance_live --><!-- 2026-11-04: onboarding fall-offs, AxisCare line + Put back --><!-- 2026-11-04: Caregivers > Gone quiet --><!-- 2026-11-03: Tell them about shifts on onboarding rows --><!-- 2026-11-02: Send reminder on every Recruit & Onboard row --><!-- 2026-11-02: the hiring strip on every Recruit & Onboard tab --><!-- 2026-11-01: the Orientation tab and its stuck count --><!-- 2026-10-28: verified orientation (profile section, cleanup list, settings) -->
 <script src="prn-week.js?v=21"></script><script src="oncall-now.js?v=2"></script><script src="gap-mentor.js?v=5"></script><!-- PRN step 2 (2026-10-28): This week + on call on the PRN Teams page -->
 <script src="projects.js?v=7"></script>
 <script src="match-rules.js?v=20261121"></script><!-- the one match rule; Team Builder, the Staffing sheet and the new-hire card read its driving rule (Driver Compliance, 2026-10-13) -->
@@ -7892,7 +7894,7 @@ document.addEventListener('click', e=>{ const m=document.getElementById('moreMen
 /* ---------------- TABS ---------------- */
 /* The old "Grow" section is gone; everything it held now lives under Care
    Coordinator, nested one level deeper. Order here is the order of the pills. */
-const CC_GROUPS={today:['owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','myinterviews','callfollowups','office','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
+const CC_GROUPS={today:['owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','myinterviews','callfollowups','office','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','ongoing','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
 
 /* ---------- Third navigation level ----------
    A pill listed here is a parent rather than a page: clicking it opens its
@@ -8612,6 +8614,7 @@ function renderActiveTab(){
   if(activeTab==='circles') fcLoad();
   if(activeTab==='applicants') apLoad();
   if(activeTab==='apjourney') apjOpen();
+  if(activeTab==='ongoing' && window.RON) RON.load();
   if(activeTab==='orientprog' && window.OPR) OPR.mount();
   if(activeTab==='schedguide'&&typeof SG!=='undefined') SG.render();
   if(activeTab==='interviews') ivqLoad();
@@ -22550,7 +22553,7 @@ function rcView(name){
   if(name==='social' || name==='indeed') name = 'postings';   // those two views were removed 2026-10-01
   if(name==='words') name = 'postings';    // Job descriptions folded into Job postings 2026-10-11
   rcCurrent = name;
-  ['prn','postings','positions','numbers','script','dnr','ongoing'].forEach(function(v){
+  ['prn','postings','positions','numbers','script','dnr'].forEach(function(v){
     const panel = document.getElementById('rcview-'+v);
     const btn   = document.getElementById('rcnav-'+v);
     if(panel) panel.style.display = (v===name) ? '' : 'none';
@@ -22561,7 +22564,7 @@ function rcView(name){
   if(name==='numbers') rnLoad();
   if(name==='script')  iqLoad();
   if(name==='dnr')     dnrLoad();
-  if(name==='ongoing' && window.RON) RON.load();
+  if(name==='ongoing'){ rcCurrent='numbers'; switchTab('ongoing'); return; }   /* 2026-12-17 moved to its own tab beside Applicant journey */
 }
 
 /* ---- The questions we ask ---------------------------------------------------
