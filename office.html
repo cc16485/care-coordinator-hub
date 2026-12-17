@@ -81,6 +81,7 @@
     border:1px solid var(--border); border-radius:18px; padding:26px 10px 30px; overflow-x:auto; }
   .treebox{ transform-origin:top left; width:max-content; }
   .tree, .tree ul{ list-style:none; display:flex; justify-content:center; width:max-content; }
+  .shared{ font-size:11.5px; font-weight:700; color:var(--cta-h); background:var(--pale); border-radius:999px; padding:3px 10px; margin-top:8px; }
   .owners{ display:flex; gap:14px; justify-content:center; padding:10px; border-radius:20px; background:rgba(13,54,95,.04); border:1px dashed #cbd8e4; }
   .zoom{ position:sticky; left:100%; float:right; display:flex; gap:4px; margin:-14px 6px 0 0; z-index:2; }
   .zoom button{ width:32px; height:32px; border-radius:9px; border:1px solid var(--border); background:#fff; font:inherit; font-weight:700; color:var(--navy); cursor:pointer; }
@@ -284,6 +285,8 @@
   function settings() { return ROWS.find(function (x) { return x.kind === 'settings'; }) || { editors: [] }; }
   function canEdit() { return (settings().editors || []).map(function (e) { return String(e).toLowerCase(); }).indexOf(ME) > -1; }
   function seats() { return ROWS.filter(function (x) { return x.kind === 'seat' && !x.removed; }).sort(function (a, b) { return (a.sort || 0) - (b.sort || 0); }); }
+  function groupOf(x) { return x.group || (x.team === 'owners' && !x.reports_to ? 'owners' : ''); }
+  function teamOf(x) { var g = groupOf(x); return g ? seats().filter(function (y) { return groupOf(y) === g; }) : [x]; }
   function seat(id) { return seats().find(function (x) { return x.id === id; }); }
   function shown() { return seats().filter(function (s) { return VIEW !== 'today' || s.status !== 'future'; }); }
 
@@ -320,20 +323,32 @@
     });
     /* Owners side by side on top: every root that is an owner shares one row, and everyone else under the first. */
     var n = 0;
-    var owners = roots.filter(function (r) { return r.team === 'owners'; });
-    if (owners.length > 1) {
-      var under = [];
-      owners.forEach(function (o) { under = under.concat(kids[o.id] || []); });
-      under.sort(function (a, b) { return (a.sort || 0) - (b.sort || 0); });
-      roots = [{ __group: owners, __kids: under }].concat(roots.filter(function (r) { return r.team !== 'owners'; }));
+    /* Seats that share a group (the owners; the care coordinators) sit side by side in one box and share
+       everyone under any of them: Krystal and Mary both lead the lead caregivers and weekend coordinators. */
+    function grouped(list) {
+      var out = [], done = {};
+      list.forEach(function (x) {
+        var g = groupOf(x);
+        if (!g) { out.push(x); return; }
+        if (done[g]) return; done[g] = 1;
+        var mates = list.filter(function (y) { return groupOf(y) === g; });
+        if (mates.length < 2) { out.push(x); return; }
+        var under = [], seen = {};
+        mates.forEach(function (m) { (kids[m.id] || []).forEach(function (k) { if (!seen[k.id]) { seen[k.id] = 1; under.push(k); } }); });
+        under.sort(function (a, b) { return (a.sort || 0) - (b.sort || 0); });
+        out.push({ __group: mates, __kids: under, __name: g });
+      });
+      return out;
     }
+    roots = grouped(roots);
     function node(s, depth) {
-      if (s.__group) return '<li><div class="owners">' + s.__group.map(function (o) { return card(o, n++); }).join('') + '</div>'
-        + (s.__kids.length ? '<ul>' + s.__kids.map(function (c) { return node(c, 1); }).join('') + '</ul>' : '') + '</li>';
       if (depth > 8) return '';
+      if (s.__group) return '<li><div class="owners">' + s.__group.map(function (o) { return card(o, n++); }).join('') + '</div>'
+        + (s.__name !== 'owners' && s.__kids.length ? '<div class="shared">Both lead everyone below</div>' : '')
+        + (s.__kids.length ? '<ul>' + grouped(s.__kids).map(function (c) { return node(c, depth + 1); }).join('') + '</ul>' : '') + '</li>';
       var ch = kids[s.id] || [];
       return '<li class="' + (s.status === 'future' ? 'future' : '') + '">' + card(s, n++)
-        + (ch.length ? '<ul>' + ch.map(function (c) { return node(c, depth + 1); }).join('') + '</ul>' : '') + '</li>';
+        + (ch.length ? '<ul>' + grouped(ch).map(function (c) { return node(c, depth + 1); }).join('') + '</ul>' : '') + '</li>';
     }
     $('tree').innerHTML = roots.length ? roots.map(function (r) { return node(r, 0); }).join('')
       : '<li><div class="seat" style="cursor:default">No seats yet.' + (canEdit() ? ' Use ＋ Add a seat.' : '') + '</div></li>';
@@ -440,7 +455,9 @@
 
   function drawView(s) {
     var st = s.status || 'filled', boss = s.reports_to && seat(s.reports_to);
-    var under = seats().filter(function (x) { return x.reports_to === s.id; });
+    var bosses = boss ? teamOf(boss) : [];
+    var mine = teamOf(s).map(function (x) { return x.id; });
+    var under = seats().filter(function (x) { return mine.indexOf(x.reports_to) > -1 && mine.indexOf(x.id) < 0; });
     var ph = safeUrl(s.photo) ? '' : (s.person ? initials(s.person) : (st === 'future' ? '+' : '?'));
     var html = '<div class="dhead"><div class="ph"' + photoStyle(s) + '>' + esc(ph) + '</div><div>'
       + '<h3>' + esc(s.person || (st === 'future' ? 'Future seat' : 'Open seat')) + '</h3>'
@@ -454,7 +471,7 @@
       + sec('', ICON.exp, 'What we expect', s.expectations, 'Not written yet.')
       + sec('success', ICON.win, 'What success looks like', s.success, 'Not written yet.')
       + sec('reports', ICON.rep, 'Reports they pull every week', s.reports, 'None yet.')
-      + '<div class="dsec"><h4>' + ICON.up + 'Reports to</h4><p>' + (boss ? '<a href="#" data-go="' + esc(boss.id) + '">' + esc((boss.person || 'Open seat') + ', ' + (boss.title || '')) + '</a>' : 'Nobody above this seat.') + '</p>'
+      + '<div class="dsec"><h4>' + ICON.up + 'Reports to</h4><p>' + (bosses.length ? bosses.map(function (b) { return '<a href="#" data-go="' + esc(b.id) + '">' + esc((b.person || 'Open seat') + ', ' + (b.title || '')) + '</a>'; }).join('<br>') : 'Nobody above this seat.') + '</p>'
       + (under.length ? '<p style="margin-top:6px;color:var(--muted);font-size:13.5px;">Leads: ' + under.map(function (u) { return '<a href="#" data-go="' + esc(u.id) + '">' + esc(u.person || u.title) + '</a>'; }).join(', ') + '</p>' : '')
       + '</div>'
       + (s.updated_by ? '<div class="edithelp">Last changed ' + esc(String(s.updated_at || '').slice(0, 10)) + ' by ' + esc(s.updated_by) + '</div>' : '')
@@ -481,6 +498,7 @@
       + '<div><label for="fTeam">Team</label><select id="fTeam">' + Object.keys(TEAMS).map(function (k) { return opt(k, TEAMS[k], s.team || 'office'); }).join('') + '</select></div></div>'
       + '<div class="two"><div><label for="fBoss">Reports to</label><select id="fBoss">' + opt('', 'Nobody (top of the chart)', s.reports_to || '') + others.map(function (o) { return opt(o.id, (o.person || 'Open') + ', ' + (o.title || ''), s.reports_to || ''); }).join('') + '</select></div>'
       + '<div><label for="fHours">Hours</label><input id="fHours" value="' + esc(s.hours || '') + '" placeholder="Mon-Fri 12-5 PM"></div></div>'
+      + '<label for="fGroup">Shares the team with</label><select id="fGroup">' + opt('', 'Nobody (leads on their own)', s.group || '') + opt('coordinators', 'The other Care Coordinators', s.group || '') + '</select>'
       + '<label for="fPhoto">Photo</label><div style="display:flex;gap:8px;align-items:center;"><input id="fPhoto" value="' + esc(s.photo || '') + '" placeholder="https://... or upload" style="flex:1"><input type="file" id="fFile" accept="image/*" style="max-width:180px;background:none;border:0;padding:0;"></div>'
       + '<label for="fPurpose">Why this seat exists</label><textarea id="fPurpose">' + esc(s.purpose || '') + '</textarea>'
       + '<label for="fExp">What we expect (one per line)</label><textarea id="fExp" style="min-height:140px">' + esc((s.expectations || []).join('\n')) + '</textarea>'
@@ -515,7 +533,7 @@
         kind: 'seat', title: title, person: $('fPerson').value.trim(), status: $('fStatus').value, team: $('fTeam').value,
         reports_to: $('fBoss').value || null, hours: $('fHours').value.trim(), photo: safeUrl(photo),
         purpose: $('fPurpose').value.trim(), expectations: lines($('fExp').value), success: lines($('fWin').value),
-        reports: lines($('fRep').value), trigger: $('fTrig').value.trim()
+        reports: lines($('fRep').value), trigger: $('fTrig').value.trim(), group: $('fGroup').value || (s.team === 'owners' ? s.group : '') || undefined
       });
       if (x.status === 'filled' && !x.person) x.status = 'hiring';
       return save(x).then(function () { EDITING = false; render(); drawView(x); OPEN = x.id; history.replaceState(null, '', '#seat=' + x.id); });
