@@ -138,6 +138,49 @@
       + (isOpen() ? 'Hide availability' : 'Show availability') + '</button>'
       + (!live(settings()) ? '<span class="oav-pv">Preview, only you see this. <a href="javascript:void(0)" onclick="OAV.preview(false)">Stop my preview</a></span>' : '') + '</span>';
   }
+  /* 2026-12-16 (Krystal via Samantha: "in the onboarding tab she wants to be able to see if the applicant is full time part
+     time or PRN and what their availability is"). One short line under each name on the Onboarding table:
+     Full time / Part time / PRN (from the offer; PRN also from the PRN Teams list or a yes to a PRN offer), the job, the hours
+     a week they want and the days and times they said, from the same answers as the availability chart. */
+  const DKEY = DAYS.map(x => x[0]), BWORD = { morning:'mornings', afternoon:'afternoons', evening:'evenings', overnight:'overnights' };
+  function hoursTypeOf(p, jobs){
+    const o = p.o || offerOf(offerIdOf(p)) || {};
+    const v = low(o.classification || o.hours_type).replace(/[\s-]+/g, '_');
+    if(v === 'prn' || jobs.includes('prn')) return 'PRN';
+    if(v === 'full_time') return 'Full time';
+    if(v === 'part_time') return 'Part time';
+    return '';
+  }
+  function dayRuns(ds){
+    const idx = ds.map(d => DKEY.indexOf(d)).sort((a, b) => a - b), out = [];
+    let a = 0; for(let i = 1; i <= idx.length; i++) if(i === idx.length || idx[i] !== idx[i - 1] + 1){ const s = idx[a], e = idx[i - 1];
+      out.push(e - s >= 2 ? DAYS[s][1] + ' to ' + DAYS[e][1] : idx.slice(a, i).map(k => DAYS[k][1]).join(', ')); a = i; }
+    return out.join(', ');
+  }
+  /* {mon:[morning,afternoon], ...} as "Mon to Fri mornings, afternoons; Sat evenings" */
+  function availWords(w){
+    const groups = new Map();
+    DKEY.forEach(d => { const bs = BANDS.map(b => b[0]).filter(b => ((w && w[d]) || []).includes(b)); if(!bs.length) return;
+      const k = bs.join(','); if(!groups.has(k)) groups.set(k, []); groups.get(k).push(d); });
+    if(!groups.size) return '';
+    return [...groups.entries()].sort((x, y) => DKEY.indexOf(x[1][0]) - DKEY.indexOf(y[1][0])).map(([k, ds]) => {
+      const bs = k.split(','), when = bs.length === 4 ? 'any time' : bs.map(b => BWORD[b]).join(', ');
+      return (ds.length === 7 ? 'Every day' : dayRuns(ds)) + ' ' + when; }).join('; ');
+  }
+  function line(m){
+    if(!showing() || !m || !m.p) return '';
+    const p = m.p, g = m.g || (m.j && typeof ckdRosterFor === 'function' ? ckdRosterFor(m.j) : null);
+    const jobs = jobsOf(p, g), ht = hoursTypeOf(p, jobs), av = unsignedOffer(p) ? null : availOf(p, g);
+    const role = jobs.includes('cna') ? 'CNA' : jobs.includes('cg') ? 'Caregiver' : '';
+    const words = av ? availWords(av.windows) : '';
+    const htCls = ht === 'PRN' ? 'prn' : ht === 'Full time' ? 'ft' : ht === 'Part time' ? 'pt' : 'none';
+    const what = av ? (av.want ? '<b>wants ' + esc(av.want) + ' h a week</b>' + (words ? ' · ' : '') : '') + esc(words || (av.want ? '' : 'no days picked'))
+        + (!av.signed ? ' <span class="oav-dot" title="Filled in, availability form not signed yet">not signed yet</span>' : '')
+      : unsignedOffer(p) ? '<i>availability after they sign the offer</i>'
+      : ST.loading && !ST.rows ? '<i>reading availability…</i>' : '<i>availability unknown</i>';
+    return '<div class="oav-line"><span class="oav-ht oav-ht-' + htCls + '">' + esc(ht || 'Hours not set') + '</span>' + (role ? '<span class="oav-role">' + role + '</span>' : '') + '<span class="oav-aw">' + what + '</span></div>';
+  }
+
   /* the panel, drawn inside the Onboarding table (obtRender); its button sits up by the search box (button()) */
   function panel(models){
     if(!showing() || !isOpen()) return '';
@@ -215,5 +258,5 @@
       ? '<a href="javascript:void(0)" class="oav-pvl" onclick="OAV.preview(true)">Preview the availability chart (only you)</a>' : '';
   }
 
-  root.OAV = { live, showing, panel, button, people, load, cell, unknown, job:setJob, toggleOpen, find, reload, preview:setPreviewAndDraw, previewOn:preview, settingsFill, toggle, previewLink, _st:ST, _jobs:jobsOf };
+  root.OAV = { live, showing, panel, button, people, load, line, availWords, hoursTypeOf, cell, unknown, job:setJob, toggleOpen, find, reload, preview:setPreviewAndDraw, previewOn:preview, settingsFill, toggle, previewLink, _st:ST, _jobs:jobsOf };
 })(typeof window !== 'undefined' ? window : globalThis);

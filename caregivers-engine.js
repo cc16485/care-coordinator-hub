@@ -8474,6 +8474,7 @@ function obtNameHTML(m){
   const panel = c ? 'ckdOpen(' + c.id + ')' : j ? obtOpenCard(j) : 'obtOfferPanel(\'' + bgrEsc(String(oid)) + '\')';
   return '<button type="button" class="obt-name" onclick="' + prof + '" title="Open their profile">' + bgrEsc(p.name) + '</button>'
     + '<button type="button" class="obt-more" onclick="' + panel + '" title="Their checklist: every detail, notes, Take off">Checklist</button>'
+    + (window.OAV && OAV.line ? OAV.line(m) : '')   /* 2026-12-16 Full time / Part time / PRN, job, hours wanted and days (onboarding-availability.js) */
     + (m.nearly ? '<span class="obt-near" title="One step from Approve to Work">' + obtIcon('star') + bgrEsc(m.nearly) + '</span>' : '')
     + m.extra.map(e => '<button type="button" class="obt-tag' + (e.late ? ' obt-tag-late' : '') + '" onclick="' + e.on + '" title="' + bgrEsc(e.tip) + '">' + bgrEsc(e.t) + '</button>').join('')
     /* 2026-11-03: the Step 2 Send reminder and its history line (with the still-interested check-in), as today's rows show
@@ -8502,6 +8503,7 @@ function obtRender(box){
   const L = ckdLists();
   if(window.S1P) S1P.load(L.all);   /* 2026-11-11 the Step 1 counts (one read, then every five minutes) */
   const models = L.all.map(obtModel);
+  if(window.OAV && OAV.showing && OAV.showing()) OAV.load(models);   /* 2026-12-16 the line under each name needs the Step 1 answers even with the chart closed */
   let q = String((document.getElementById('ckdSearch') || {}).value || '').trim().toLowerCase();
   if(window.CKD_FIND){ q = String(window.CKD_FIND).trim().toLowerCase(); window.CKD_FIND = ''; OBT_Q = 'all'; }
   const valid = ['all', 'office', 'waiting', 'review', 'nearly', 'late'].concat(OBT_COLS.map(x => x[0]));
