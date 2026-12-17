@@ -45,7 +45,7 @@
           'Read the handoff from the last shift at the top and tap ' + b('Got it') + '.',
           'Check ' + ax('open shifts') + ' for the next two days. Those come first.',
           'Work the lanes in this order: ' + b('Care today') + ', then ' + b('Waiting on us') + ', then ' + b('Batches') + '.',
-          'Open ' + go('callfollowups', 'Operations Board: AI call reader') + ' and ' + go('inbox', 'Operations Board: Inbox') + ' for anything that came in overnight.' ],
+          'Open ' + go('callfollowups', 'Operations Board: AI call reader') + ' for anything that came in overnight.' ],
         done: 'Nothing is left in Care today, and everyone in Waiting on us has heard from us or has a day we will call.' },
       { t: 'Working a card', when: 'Every card on the board.', steps: [
           'Each card has one button that says what to do: ' + b('Call back') + ', ' + b('Confirm times') + ', ' + b('Read the note') + ', ' + b('Countersign') + ', ' + b('Fix the send') + ' and so on. Press it and do that one thing.',
@@ -383,8 +383,6 @@
     soc: { v: 'families', t: 'A new client before their first shift. Finish every step on the card. Put the shifts on the schedule in AxisCare, then send the family the caregiver\'s profile with ' + b('Introduce to a family') + ' on the caregiver\'s page.' },
     clientqueue: { v: 'families', t: 'New clients in their first week. Call the family 1 to 3 days after the first shift, and write down what they said.' },
     clientsboard: { v: 'clients', t: 'Every active client. Open a client to see their family, check-ins and history. Visits and the schedule are in AxisCare. When the caregiver changes, send the family the new caregiver\'s profile with ' + b('Introduce to a family') + ' on the caregiver\'s page.' },
-    inbox: { v: 'day', t: 'Office texts and calls. Answer from here so it goes out from the office line. A new family: press ' + b('Make this a lead') + '. Press ' + b('Done') + ' when they have their answer.' },
-    comms: { v: 'day', t: 'Send a text or email from the office line to a client, a family or a caregiver. Check who it is going to before you press send. Schedule changes are made in AxisCare, not here.' },
     cgdir: { v: 'caregivers', t: 'Every caregiver. Their profile for families, texts and history are here. Their schedule, availability, certifications, training, check-ins and write-ups are in AxisCare, and AxisCare is right when the two disagree.' },
   };
   function tabHelp(tab) {

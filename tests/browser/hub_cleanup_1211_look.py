@@ -45,7 +45,7 @@ async()=>{
   switchTab('carelibrary'); await sleep(120);
   ok('Care Library still opens (the care packet links to it)', act()==='carelibrary', act());
   ok('Client Goals draws inside Owner Overview', !!$('tab-owneroverview').querySelector('#cgoWrap') && !$('tab-clientgoals'));
-  for(const t of ['mywork','clientsboard','cgdir','inbox']){
+  for(const t of ['mywork','clientsboard','cgdir','soc']){  /* Inbox + Send a Message removed 2026-12-16 */
     switchTab(t); await sleep(150);
     const box=$('tab-'+t).querySelector(':scope > .ht-tabhelp');
     ok('"How this page works" shows on '+t, !!box && box.open && /How-to/.test(box.textContent) && !/—/.test(box.textContent), box && box.textContent.slice(0,120));
