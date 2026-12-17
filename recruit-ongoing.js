@@ -129,7 +129,10 @@
     if(!ST.data){ box.innerHTML = head + '<div class="field-note" style="padding:10px 2px">Reading the next 5 weeks from AxisCare…</div>'; return; }
     const M = model(ST.data.visits, ST.prnIds, String(ST.data.window || '').slice(0, 10)), t = M.totals;
     const warn = [];
-    if((ST.data.incomplete_dates || []).length) warn.push('AxisCare did not answer for ' + ST.data.incomplete_dates.length + ' day' + (ST.data.incomplete_dates.length === 1 ? '' : 's') + ' (' + ST.data.incomplete_dates.join(', ') + '), so a shift on ' + (ST.data.incomplete_dates.length === 1 ? 'it' : 'them') + ' may be missing.');
+    const t0d = String(ST.data.window || '').slice(0, 10);
+    const farMissing = (ST.data.incomplete_dates || []).filter(d => t0d && dayMs(d) - dayMs(t0d) >= WINDOW * 864e5);
+    if(farMissing.length) warn.push('NOT COMPLETE: AxisCare did not answer for ' + farMissing.length + ' day' + (farMissing.length === 1 ? '' : 's') + ' past day 21, so openings may be missing from this list. Press Refresh to read AxisCare again.');
+    else if((ST.data.incomplete_dates || []).length) warn.push('AxisCare did not answer for ' + ST.data.incomplete_dates.length + ' day' + (ST.data.incomplete_dates.length === 1 ? '' : 's') + ' (' + ST.data.incomplete_dates.join(', ') + '), so a shift on ' + (ST.data.incomplete_dates.length === 1 ? 'it' : 'them') + ' may be missing.');
     if(M.visits && !M.farVisits) warn.push('AxisCare has no visits on the schedule past day 21 yet, so no opening can show. The repeating schedules may not run that far ahead.');
     const tiles = '<div class="ron-tiles"><div class="ron-t"><b>' + t.perWeek + ' h</b><span>a week to hire for</span></div>'
       + '<div class="ron-t"><b>' + t.shifts + '</b><span>shifts a week, ' + t.clients + ' client' + (t.clients === 1 ? '' : 's') + '</span></div>'
@@ -138,10 +141,11 @@
     const hf = M.needRows.length ? '<div class="ron-hfl"><span class="ron-hfk">Hire for</span>' + hireFor(M.when) + '</div>' : '';
     const list = M.clients.length ? M.clients.map(c => '<div class="ron-c"><div class="ron-ch"><b>' + esc(c.client) + '</b><span>' + c.perWeek + ' h a week</span></div>'
         + '<table class="ron-tb"><tbody>' + c.rows.map(r => rowHTML(r, false)).join('') + '</tbody></table></div>').join('')
+      : farMissing.length ? '<div class="ckd-msg ckd-err">Could not read enough of AxisCare to say whether anything is open. Press Refresh.</div>'
       : '<div class="ron-ok">Every regular weekly shift has someone on it past day 21. No ongoing openings.</div>';
     const once = M.onceRows.length ? '<details class="ron-once"><summary>One-time open shifts (' + M.onceRows.length + ')</summary><div class="field-note">Open, but seen only once in the next 5 weeks, so not a regular opening.</div>'
       + '<table class="ron-tb"><tbody>' + M.onceRows.sort((a, b) => String(a.dates[0]).localeCompare(String(b.dates[0]))).map(r => '<tr><td>' + esc(r.client) + '</td><td><b>' + esc(fmtDate(r.dates[0])) + '</b></td><td>' + esc(r.start) + ' to ' + esc(r.end) + '</td><td class="ron-n">' + r.hours + ' h</td><td>' + who(r) + '</td></tr>').join('') + '</tbody></table></details>' : '';
-    box.innerHTML = head + warn.map(w => '<div class="ckd-msg ckd-soft">' + esc(w) + '</div>').join('') + tiles + hf + list + once
+    box.innerHTML = head + warn.map(w => '<div class="ckd-msg ' + (/^NOT COMPLETE/.test(w) ? 'ckd-err' : 'ckd-soft') + '">' + esc(w) + '</div>').join('') + tiles + hf + list + once
       + '<div class="field-note ron-note">An opening = the same client, day and time every week, with nobody on it in both weeks past day 21. A shift someone took on for good (PRN included) is on the repeating schedule, so it is not listed; one open week (a swap or call-in) is not listed either. (PRN) = the PRN class in AxisCare or on PRN Teams. Updated ' + esc(new Date(ST.at).toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit', timeZone:'America/Chicago' })) + ' Central.</div>';
   }
   function fmtDate(d){ try{ return new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', timeZone:'UTC' }); }catch(e){ return d; } }
