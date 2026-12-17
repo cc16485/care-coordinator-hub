@@ -28427,7 +28427,11 @@ function calOnCall(d){
     if(w&&w.name) return { who:calFirst(w.name), when:'Weekend', sat, set:true };
     const y=calYmd(d), m=(DATA.on_call_schedule||[]).filter(e=>e&&e.start_date&&e.end_date&&e.start_date<=y&&y<=e.end_date).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')))[0];
     return { who:m?calFirst(m.name):'', when:'Weekend', sat, set:false }; }
-  const n=(Array.isArray(S.after_hours_weeknights_only)?S.after_hours_weeknights_only:[]).map(calStaffName).filter(Boolean);
+  /* 2026-12-17: a day off covers that night too. Someone out that day is not on call; the standing on-call person is. */
+  const y=calYmd(d), outE=(DATA.coordinator_staff||[]).filter(s=>s&&String(s.out_until||'').slice(0,10)>=y&&!(String(s.out_from||'').slice(0,10)>y)).map(s=>String(s.email||'').toLowerCase());
+  const n=(Array.isArray(S.after_hours_weeknights_only)?S.after_hours_weeknights_only:[]).filter(e=>outE.indexOf(String(e||'').toLowerCase())<0).map(calStaffName).filter(Boolean);
+  if(!n.length){ const m=(DATA.on_call_schedule||[]).filter(e=>e&&e.start_date&&e.end_date&&e.start_date<=y&&y<=e.end_date).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')))[0];
+    return { who:m?calFirst(m.name):'', when:'Night', sat:'', set:true }; }
   return { who:n.join(', '), when:'Night', sat:'', set:true };
 }
 function calOnCallPeople(){ const seen={}; return (DATA.coordinator_staff||[]).filter(s=>s&&s.active!==false&&s.name&&s.email).map(s=>({ name:calFirst(s.name), email:String(s.email).toLowerCase() })).filter(p=>!seen[p.email]&&(seen[p.email]=1)); }
