@@ -11333,7 +11333,7 @@ function renderTodayStrip(){
       +'<div id="sylSlot" style="margin-top:10px;"></div><div id="sylWrap"></div></div>';
   }
   /* Calmer My Work: one line, and a yellow note only when the Hub could not read something */
-  if(window.CMW&&CMW.on()){ box.innerHTML=CMW.lineHtml({ since:nOv, cov:cov.length, axisErr:!!(d&&d.error), ivErr:!!(BT_IV&&BT_IV.error) })+panel; return; }
+  if(window.CMW&&CMW.on()){ box.innerHTML=CMW.lineHtml({ since:nOv, cov:0, axisErr:!!(d&&d.error), ivErr:!!(BT_IV&&BT_IV.error) })+panel; return; }
   box.innerHTML=(window.MWTidy&&MWTidy.on()?MWTidy.stripHtml(parts):'<div class="ts-strip">'+t1+t3+t4+t5+'</div>')+panel;
 }
 
