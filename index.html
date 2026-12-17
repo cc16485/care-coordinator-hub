@@ -1146,8 +1146,7 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
        is booked. These were scattered across three sections. -->
   <div class="fsubbar" id="fsub-today">
     <!-- audit step 9 (2026-10-18): the Owner Overview, owners only, shown while ops_settings.owner_overview_live is on (owner-overview.js) -->
-    <!-- 2026-11-17 (her "Yes, build it"): My Week, Samantha's own weekly schedule with Claude (my-week.js), shown only to her -->
-    <div class="fpill" data-tab="myweek" onclick="switchTab('myweek')" style="display:none;"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-calendar"/></svg> My Week</div>
+    <!-- 2026-12-16 (her word, "I dont want my week anymore"): My Week removed; old #myweek links open My Work -->
     <div class="fpill" data-tab="owneroverview" onclick="switchTab('owneroverview')" style="display:none;"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-chart"/></svg> Owner Overview</div>
     <!-- 2026-11-14 Care & Connection: the owners' private inbox (owners-inbox.js). The server lets in only owner_admin. -->
     <div class="fpill" data-tab="ownersinbox" onclick="switchTab('ownersinbox')" style="display:none;">🔒 Private messages<span class="subtab-badge red" id="oixBadge" style="display:none"></span></div>
@@ -1256,8 +1255,7 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
          settings grid, so it opens from Settings (Right person first) and #routing; GUIDE opens from Payors & Programs. -->
     <!-- 2026-12-11 (her "Yes, do it"): How-to, Procedures and Coordinator Training are one pill, How we do it (howgrp) -->
     <div class="fpill" data-parent="howgrp" onclick="ccParentClick('howgrp')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-compass"/></svg> How we do it</div>
-    <!-- 2026-12-16 (her ask): Our Office, the office structure chart with growth seats (office.html, opened inside the Hub) -->
-    <div class="fpill" data-tab="office" onclick="switchTab('office')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-family"/></svg> Our Office</div>
+    <!-- 2026-12-16 (her ask): Our Office moved to an Operations Board sub-tab (CC_SUBTABS.myworkgrp) -->
     <div class="fpill" data-tab="sopref" onclick="switchTab('sopref')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-shield"/></svg> Payors &amp; Programs</div>
     <!-- 2026-10-17 (her "I dont think we need the scripts tab"): Scripts (#playbook) is off the SOPs row; its tab and content
          stay in place, reachable at #playbook, nothing deleted. -->
@@ -1611,7 +1609,7 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
     <!-- New clients scoreboard (bonus v2, 2026-10-22: moved here from the top of My Work, her call): the team goal and each Care
          Coordinator's new clients this month, dollars only for her own and owners. new-clients.js. -->
     
-    <section class="tabpanel" id="tab-myweek"><div id="t100Week"></div><div id="mwWrap"></div></section><!-- 2026-11-17: My Week (my-week.js) -->
+    <!-- 2026-11-17: My Week (my-week.js) -->
     <section class="tabpanel" id="tab-howto"><div id="htWrap"></div></section><!-- 2026-11-13: How-to for care coordinators (howto.js) -->
     <section class="tabpanel" id="tab-myinterviews"><div id="mivWrap"></div></section><!-- 2026-11-23: My interviews, each interviewer's own interview calendar (my-interviews.js) -->
     <section class="tabpanel" id="tab-cctraining"><div id="ctWrap"></div></section><!-- 2026-12-02: Coordinator Training is now the Coordinator Academy (coordinator-academy.js; replaced the 2026-11-14 eight-week program) -->
@@ -7263,8 +7261,8 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
 <script src="desk.js?v=18"></script>
 <script src="client-goals.js?v=4"></script><!-- 2026-10-18: Client Goals on My Work -->
 <script src="howto.js?v=6"></script>
-<script src="my-week.js?v=20261117n"></script><script src="todays-100.js?v=20261203a"></script><script src="office-lists.js?v=3"></script><!-- 2026-12-02: Office lists --><!-- 2026-11-25: Today's 100 --><!-- 2026-11-17: My Week, Samantha only --><!-- 2026-11-13: How-to for care coordinators, a pill on the Operations Board row -->
-<script src="coordinator-academy.js?v=17"></script><!-- 2026-12-02 (her ask): the Coordinator Academy on the Coordinator Training pill: 4-week plan, lessons and drills, practice calls, Ask the coach, skills, trainer sign-offs. Built from ~/Claude/Coordinator Academy (build.py). -->
+<script src="todays-100.js?v=20261203a"></script><script src="office-lists.js?v=3"></script><!-- 2026-12-02: Office lists --><!-- 2026-11-25: Today's 100 --><!-- 2026-11-17: My Week, Samantha only --><!-- 2026-11-13: How-to for care coordinators, a pill on the Operations Board row -->
+<script src="coordinator-academy.js?v=18"></script><!-- 2026-12-02 (her ask): the Coordinator Academy on the Coordinator Training pill: 4-week plan, lessons and drills, practice calls, Ask the coach, skills, trainer sign-offs. Built from ~/Claude/Coordinator Academy (build.py). -->
 <script src="send-to-cds.js?v=1"></script><!-- Send to Caring CDS (2026-11-01): behind ops_settings.send_to_cds_live -->
 <script src="call-lead.js?v=11"></script><!-- Make this a lead (2026-10-14); v4 the New family? card on Today (2026-10-18); v8 one card per family, v9 leads made by themselves (2026-11-23); v10 no name heard still makes the lead (2026-12-01); v11 a call with no next step with us is never made a lead by itself (2026-12-02) -->
 <script src="call-coach.js?v=1"></script><!-- Taking a call + call coaching (2026-10-18) -->
@@ -7944,7 +7942,7 @@ document.addEventListener('click', e=>{ const m=document.getElementById('moreMen
 /* ---------------- TABS ---------------- */
 /* The old "Grow" section is gone; everything it held now lives under Care
    Coordinator, nested one level deeper. Order here is the order of the pills. */
-const CC_GROUPS={today:['myweek','owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','myinterviews','inbox','comms','callfollowups','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','office','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
+const CC_GROUPS={today:['owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','myinterviews','inbox','comms','callfollowups','office','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
 
 /* ---------- Third navigation level ----------
    A pill listed here is a parent rather than a page: clicking it opens its
@@ -7967,7 +7965,9 @@ const CC_SUBTABS = {
        reached from GoHighLevel's Operations Board link (Conversations has no GoHighLevel link) */
     /* 2026-12-11 (her ask, "move inbox and send message there too") */
     { t:'inbox', l:'Inbox', i:'i-inbox' }, { t:'comms', l:'Send a Message', i:'i-send' },
-    { t:'callfollowups', l:'AI call reader', i:'i-phone' } ],
+    { t:'callfollowups', l:'AI call reader', i:'i-phone' },
+    /* 2026-12-16 (her ask, "a tab in operations board"): Our Office, the office structure chart (office.html) */
+    { t:'office', l:'Our Office', i:'i-family' } ],
   /* 2026-11-15 (her ask, "move this into the marketing material tab"): Videos & Photos lives inside Marketing Materials */
   /* 2026-12-11 (her "Yes, do it", simplify the Hub): one place for how we do things. How-to (the AxisCare manual's steps),
      Procedures and Coordinator Training sit together under one pill instead of three places. */
@@ -8371,7 +8371,6 @@ function ccGroupClick(g){
    Interviews, Phone, Needs Attention, HomeTogether, Campaigns. A fixed title is
    wrong for most of them, so the header names the section you're in. */
 const CC_SECTION_TITLES = {
-  myweek:'My Week',
   owneroverview:'Owner Overview',
   ownersinbox:'Private messages',
   callfollowups:'AI call reader',
@@ -8709,8 +8708,6 @@ function renderActiveTab(){
   if(activeTab==='mydesk' && typeof dkOpen==='function') dkOpen();
   if(activeTab==='clientgoals' && typeof cgoOpen==='function') cgoOpen();
   if(activeTab==='howto' && window.HT) HT.render();
-  if(activeTab==='myweek' && window.MW) MW.render('mwWrap');
-  if(activeTab==='myweek' && window.T100){ try{ T100.render('t100Week','week'); }catch(e){} }   /* 2026-11-25: Today's 100 */
   if(activeTab==='cctraining' && window.ACADH) ACADH.render();
   if(activeTab==='myinterviews' && window.MIV) MIV.render();
   /* the Augusta interview feed was removed 2026-10-01 */
@@ -44832,7 +44829,7 @@ function ccOpenRef(sub){
      NOT have one: an alias is checked first and would shadow the real thing.
      That is what happened to 'scheduling' and 'caregivers' when those became
      sections in their own right. */
-  var CC_HASH_ALIAS = { /* 2026-11-25: Katlin's page is gone; her old links open the interviews */ 'my-page':'interviews', 'my-calendar':'interviews', katlin:'interviews', katlinpage:'interviews', programs:'sopref', payors:'sopref', documents:'docs', forms:'docs', templates:'docs', 'client-folders':'docfolders', 'order-supplies':'supplies', 'our-office':'office', 'org-chart':'office', structure:'office', 'ride-to-work':'ridehelp', 'ride-help':'ridehelp', uber:'ridehelp', photos:'videos', grow:'clients', phone:'calls', 'clients-care':'clients',
+  var CC_HASH_ALIAS = { myweek:'mywork', /* 2026-12-16: My Week removed (her word) */ /* 2026-11-25: Katlin's page is gone; her old links open the interviews */ 'my-page':'interviews', 'my-calendar':'interviews', katlin:'interviews', katlinpage:'interviews', programs:'sopref', payors:'sopref', documents:'docs', forms:'docs', templates:'docs', 'client-folders':'docfolders', 'order-supplies':'supplies', 'our-office':'office', 'org-chart':'office', structure:'office', 'ride-to-work':'ridehelp', 'ride-help':'ridehelp', uber:'ridehelp', photos:'videos', grow:'clients', phone:'calls', 'clients-care':'clients',
                         carecoordinator:'clients', 'care-coordinator':'clients',
                         growth:'campaigns', marketing:'campaigns', 'marketing-materials':'materials', 'referrals-marketing':'partners', referrals:'partners', 'friends-family':'friendsfamily', friends:'friendsfamily',
                         /* 'leads' stopped being an alias 2026-09-19: it is a

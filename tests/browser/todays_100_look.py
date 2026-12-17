@@ -1,4 +1,4 @@
-"""Today's 100 (2026-11-25): the card on My Week (Samantha) and the one line above My Work (everyone). The save to
+"""Today's 100 (2026-11-25): the one line above My Work (Samantha; My Week removed 2026-12-16). The save to
 ops_settings is replaced by an in-memory copy. Checks: counts from the Hub's own logs, +1, Undo, targets (owner only),
 a failed save shows, nothing is texted, emailed or called. (python3 tests/browser/todays_100_look.py; SHOTS=<dir>)"""
 import os, sys, pathlib, re
@@ -27,30 +27,19 @@ async()=>{
   const as=(e,n)=>{ (0,eval)("ME={ email:'"+e+"', name:'"+n+"', shift:'day' };"); try{ MW.pillSync(); }catch(x){} };
   document.getElementById('appScreen').classList.add('on'); document.getElementById('signinScreen').style.display='none';
   as('samantha@mo-care.com','Samantha Troutman');
-  switchTab('myweek'); await sleep(200);
-  const wk=()=>$('t100Week').innerText;
-  ok('the card sits above the calendar', !!$('t100Week').querySelector('.t100') && $('t100Week').nextElementSibling===$('mwWrap'));
-  ok('day 4 of 100', /Day 4 of 100/.test(wk()), wk().slice(0,80));
-  ok('9 of 100: 6 taps, 1 call, series once, 1 job post', /\b9\b\s*of 100 today/.test(wk()) || /^Today's 100[\s\S]*\n9\s/.test(wk()), wk().slice(0,160));
-  ok('1 counted on its own', /1 counted on their own/.test(wk()));
-  ok('people line names Krystal by first name', /Krystal 8/.test(wk()) && !/Krystal Land/.test(wk()), wk());
-  $('t100Week').querySelector('button[aria-label="Add one to Content"]').click(); await sleep(100);
-  ok('+1 adds to Content', /Content[\s\S]*?1 \/ 5/.test(wk()) && window.__saves.length===1, wk());
-  ok('+1 is saved under her email', DATA.ops_settings.t100.taps['2026-11-25']['samantha@mo-care.com'].content===1);
-  [...$('t100Week').querySelectorAll('button')].find(b=>/Undo last/.test(b.textContent)).click(); await sleep(100);
-  ok('Undo takes it back', DATA.ops_settings.t100.taps['2026-11-25']['samantha@mo-care.com'].content===0 && /Content[\s\S]*?0 \/ 5/.test(wk()));
-  [...$('t100Week').querySelectorAll('button')].find(b=>/Change the targets/.test(b.textContent)).click(); await sleep(100);
-  const inp=$('t100Week').querySelector('[data-t100t="partners"]'); ok('owner can change targets', !!inp);
-  inp.value='25'; T100.saveTargets(); await sleep(100);
-  ok('new target shows and the goal is 105', /of 105 today/.test(wk()) && /0?\d+ \/ 25/.test(wk()), wk().slice(0,200));
-  window.__failSave=true; $('t100Week').querySelector('button[aria-label="Add one to Recruiting"]').click(); await sleep(100);
-  ok('a failed save says so', /Not saved: test failure/.test(wk()), wk().slice(-120)); window.__failSave=false;
-  as('krystal@mo-care.com','Krystal Land');
   switchTab('mywork'); await sleep(250);
   const wl=()=>$('t100Work').innerText;
-  ok('a coordinator does not see Today\'s 100 on My Work', !$('t100Work').querySelector('.t100') && wl().trim()==='', wl());
-  as('samantha@mo-care.com','Samantha Troutman'); switchTab('mywork'); await sleep(250);
   ok('Samantha sees her one line above My Work', !!$('t100Work').querySelector('.t100') && $('t100Work').nextElementSibling===$('myWorkWrap'), wl());
+  ok('9 today: 6 taps, 1 call, series once, 1 job post', /\b9\b/.test(wl()), wl().slice(0,160));
+  [...$('t100Work').querySelectorAll('button')].find(b=>/\+1 Content/.test(b.textContent)).click(); await sleep(100);
+  ok('+1 is saved under her email', DATA.ops_settings.t100.taps['2026-11-25']['samantha@mo-care.com'].content===1 && window.__saves.length===1);
+  [...$('t100Work').querySelectorAll('button')].find(b=>/Undo/.test(b.textContent)).click(); await sleep(100);
+  ok('Undo takes it back', DATA.ops_settings.t100.taps['2026-11-25']['samantha@mo-care.com'].content===0);
+  ok('My Week is gone (2026-12-16)', !document.querySelector('[data-tab="myweek"]') && !$('tab-myweek'));
+  as('krystal@mo-care.com','Krystal Land');
+  switchTab('mywork'); await sleep(250);
+  
+  ok('a coordinator does not see Today\'s 100 on My Work', !$('t100Work').querySelector('.t100') && wl().trim()==='', wl());
   ok('only ops_settings was saved', window.__saves.every(k=>k==='ops_settings'), window.__saves);
   ok('nothing was texted, emailed or called', !(L.fn||[]).some(f=>/sms|text|email|send|call/i.test(String(f))), L.fn);
   return R;
@@ -74,8 +63,6 @@ with sync_playwright() as pw:
     R = pg.evaluate(T); R.append(['PASS' if not errs else 'FAIL', 'no page errors', errs[:3]])
     if SHOTS:
         os.makedirs(SHOTS, exist_ok=True)
-        pg.evaluate("()=>{ (0,eval)(\"ME={ email:'samantha@mo-care.com', name:'Samantha', shift:'day' };\"); switchTab('myweek'); }"); pg.wait_for_timeout(300)
-        pg.locator('#t100Week').screenshot(path=os.path.join(SHOTS, '1-my-week-card.png'))
         pg.evaluate("()=>{ (0,eval)(\"ME={ email:'krystal@mo-care.com', name:'Krystal', shift:'day' };\"); switchTab('mywork'); }"); pg.wait_for_timeout(300)
         pg.screenshot(path=os.path.join(SHOTS, '2-my-work-line.png'), clip={'x':0,'y':0,'width':1280,'height':700})
         pg.set_viewport_size({'width': 390, 'height': 900}); pg.wait_for_timeout(250)

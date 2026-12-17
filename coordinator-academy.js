@@ -329,13 +329,13 @@ const TRACKS = [
     { id: "hub-tour", title: "A tour of the Hub",
       talk: [
         "The Hub (cc.mo-care.com) is where families start and where the office talks to people. AxisCare is where the care is recorded. If you're unsure which one, ask: am I reaching a person, or recording care? Reaching a person is usually the Hub. Recording care is AxisCare.",
-        "My Work and My Week: your list for today and your calendar. Loose ends land here so nothing lives only in your head.",
+        "My Work: your list for today. Loose ends land here so nothing lives only in your head.",
         "Leads: every family inquiry. Open one and you see the Next box (what to do now), the Reaching them box with Their wish (how and when they want to hear from us), their story and every call and text.",
         "A family's profile: Book the assessment visit, Medicaid and VA intake, Start of Care, the caregiver packet and Caregiver Preview.",
         "Referral Partners: the partner directory. Partner emails go out on their own now, so there is no email list to work. How-to and Coordinator Training: written procedures for almost everything.",
         "What is NOT in the Hub: shifts, open shifts, call-offs, write-ups and attendance, caregiver check-ins, certifications, driving and training records. All of that lives in AxisCare. The Hub is for reaching people: texts and calls, leads and new clients, sending a family the new caregiver's profile, client and family check-ins, recruiting and onboarding, referral partners and SOPs."
       ],
-      steps: ["Sign in at cc.mo-care.com", "Open My Work, then My Week", "Open Leads and click into one family", "Find the Next box, Reaching them and Their wish", "Open a client's Start of Care and caregiver packet", "Open Referral Partners", "Open How-to and search \"call-off\""],
+      steps: ["Sign in at cc.mo-care.com", "Open My Work", "Open Leads and click into one family", "Find the Next box, Reaching them and Their wish", "Open a client's Start of Care and caregiver packet", "Open Referral Partners", "Open How-to and search \"call-off\""],
       dos: ["Start every day on My Work", "Make every new family a lead in the Hub, never by hand in AxisCare"],
       donts: ["Keep a separate list on paper", "Type a lead into AxisCare yourself (the Hub sends it every 10 minutes)"]
     },
@@ -551,12 +551,12 @@ const TRACKS = [
     },
     { id: "refer-100", title: "Today's 100",
       talk: [
-        "Samantha follows Alex Hormozi's Rule of 100: 100 marketing actions a day, every day. It adds up. The Today's 100 card on My Week counts them.",
+        "Samantha follows Alex Hormozi's Rule of 100: 100 marketing actions a day, every day. It adds up. Log each partner touch in Referral Partners so it counts.",
         "The buckets: partner touches (emails, calls, visits), kind comments, content, warm check-ins with past and current families, and recruiting. Some count themselves (partner emails). Tap +1 for the rest.",
         "Kind comments go only on referral partners' Facebook pages and in groups, never on someone's personal timeline.",
         "See an event on a partner, veterans or community page (a health fair, a caregiver or Alzheimer's event, a veterans ceremony)? Tell Samantha the date and place. Never RSVP, register, sponsor or pay without her OK."
       ],
-      steps: ["Open My Week and find Today's 100", "Do your partner touches first", "Then comments in groups and on partner pages", "Then warm check-ins", "Tap +1 as you go", "Tell Samantha about any events you saw"],
+      steps: ["Open Referral Partners", "Do your partner touches first", "Then comments in groups and on partner pages", "Then warm check-ins", "Log each one as you go", "Tell Samantha about any events you saw"],
       dos: ["Do a little every hour, not all at 4:30 PM", "Write partner notes in the Hub"],
       donts: ["Comment on personal timelines", "Sign us up for an event yourself"]
     },
@@ -1164,7 +1164,7 @@ const DAYS = [
     blocks: [
       { at: "10:00 to 10:20 AM", k: "teach", who: "Samantha", t: "Welcome. Why Caring Companions exists, who's who (Samantha, Zach, Krystal, Katlin for CDS), what a care coordinator does all day, and how the next 4 weeks go.", lesson: "who-mission" },
       { at: "10:20 to 10:45 AM", k: "do", who: "Krystal", t: "Sign in to AxisCare and the Hub. In AxisCare: your name > My Profile > Alert Notifications, add your work email and save (so you can get reports). Put the AxisCare Admin app on your phone (Sign In, not Activate). Turn on your 4 bots and join the 2 chat teams.", lesson: "team-msg" },
-      { at: "10:45 to 11:15 AM", k: "teach", who: "Krystal", t: "Tour the Hub: My Work, My Week, Leads, one family's page, Referral Partners, How-to. Just look around.", lesson: "hub-tour" },
+      { at: "10:45 to 11:15 AM", k: "teach", who: "Krystal", t: "Tour the Hub: My Work, Leads, one family's page, Referral Partners, How-to. Just look around.", lesson: "hub-tour" },
       { at: "11:15 to 11:45 AM", k: "teach", who: "Krystal", t: "Tour AxisCare: one client (notes, care plan, schedule), Care Analytics, the Automated Scheduling Center. Watch the caregiver app video together.", lesson: "axis-setup" },
       { at: "11:45 AM to 12:00 PM", k: "check", t: "Break" },
       { at: "12:00 to 12:15 PM", k: "teach", who: "Krystal", t: "How we talk in 15 minutes: warm, no promises we can't keep, \"no fee\", 12-hour times, the one office number.", lesson: "who-voice" },
@@ -1240,7 +1240,7 @@ const DAYS = [
     ], skills: [] },
   { w: 1, title: "Referral marketing", prep: ["Referral Partners in the Hub and the Today's 100 card open", "10 partners she can email or call today"],
     blocks: [
-      { at: "12:00 to 1:00 PM", k: "teach", who: "Krystal", t: "Referral Partners in the Hub and the Today's 100 card on My Week.", lesson: "refer-why" },
+      { at: "12:00 to 1:00 PM", k: "teach", who: "Krystal", t: "Referral Partners in the Hub and Today's 100.", lesson: "refer-why" },
       { at: "1:00 to 2:00 PM", k: "academy", t: "Lessons: Superior, not cookies, and Today's 100.", lesson: "refer-100" },
       { at: "2:00 to 3:00 PM", k: "do", who: "Samantha", t: "Today's 100: 10 partner touches (emails or calls). Trainer reads the first two before they go." },
       { at: "3:00 to 3:30 PM", k: "academy", t: "Practice call: calling a senior living director.", call: "c-partner" },
@@ -1495,7 +1495,7 @@ const SOPS = {
   "rhythm-day": ["sop_open_day", "sop_handoff"], "rhythm-week": ["sop_talk"]
 };
 const HUBL = {
-  "hub-tour": [["My Work", "tab", "mywork"], ["My Week", "tab", "myweek"], ["How-to", "tab", "howto"]],
+  "hub-tour": [["My Work", "tab", "mywork"], ["How-to", "tab", "howto"]],
   "hub-everyday": [["My Work", "tab", "mywork"]],
   "hub-phones": [["Phone", "tab", "calls"]],
   "family-checks": [["Call coaching", "tab", "calls"], ["Leads", "tab", "leadsstarts"]],
@@ -1504,7 +1504,7 @@ const HUBL = {
   "pay-which": [["Payors & Programs: Who pays?", "program", "all"]],
   "pay-guide": [["Medicare GUIDE", "program", "guide"], ["The GUIDE page and screener", "guide", ""]],
   "pay-va": [["VA", "program", "va"]], "pay-ltc": [["Long-term care insurance", "program", "ltc"]],
-  "refer-why": [["Referral Partners", "tab", "referrers"]], "refer-100": [["My Week", "tab", "myweek"]], "refer-handle": [["Referral Partners", "tab", "referrers"]],
+  "refer-why": [["Referral Partners", "tab", "referrers"]], "refer-100": [["Referral Partners", "tab", "referrers"]], "refer-handle": [["Referral Partners", "tab", "referrers"]],
   "start-nine": [["Getting ready", "tab", "soc"]],
   "safety-analytics": [["Clients", "tab", "clientsboard"]],
   "team-hiring": [["Applicants", "tab", "applicants"], ["Interviews", "tab", "interviews"], ["Offers", "tab", "offers"], ["Onboarding", "tab", "cgbackground"], ["Orientation", "tab", "orientprog"]]
