@@ -112,7 +112,7 @@
       await loadNights(sbc);
     }catch(e){ S.err = 'The interviews did not load (' + ((e && e.message) || 'no answer') + '). They show again on the next refresh.'; S.list = S.list || []; S.at = Date.now(); }
     S.busy = false;
-    if(active() === 'myinterviews') render();
+    if(active() === 'calendar') render();
   }
 
   async function loadNights(sbc){
@@ -271,7 +271,7 @@
     const linkSay = r.meeting_link ? `${mine() ? 'Your' : esc(nm) + "'s"} video room: <a href="${esc(r.meeting_link)}" target="_blank" rel="noopener">${esc(r.meeting_link.replace(/^https?:\/\//, ''))}</a>` : (mine() ? 'No video link on your profile yet. Add it on the Team Calendar (🎥 Add video link).' : 'No video link saved for ' + esc(nm) + ' yet.');
     const nextSay = next ? `🎥 Next: <b>${esc(longDay(dayOf(next.starts_at)) === longDay(today) ? 'Today' : longDay(dayOf(next.starts_at)))} ${esc(clock(Date.parse(next.starts_at)))}</b> Missouri${localSay(next.starts_at) ? ' (<b>' + esc(localSay(next.starts_at)) + '</b>)' : ''} with <b>${esc(ivShort(S.apps[next.applicant_id] || {}))}</b> ${joinBtn(next, now, false)}` : 'No interviews booked coming up.';
     return `<div class="miv">
-      <div class="mv-h">${mine() ? 'My interviews' : esc(nm) + "'s interviews"}</div>
+      <div class="mv-h">${mine() ? 'My interviews this week' : esc(nm) + "'s interviews this week"}</div>
       <div class="mv-sub">${mine() ? 'Every interview booked with you. Press 👤 About to read their application before you start. 🎥 Join video opens your video room and lights up 15 minutes before. Afterwards press 📝 How did it go?' : 'What ' + esc(nm) + ' sees: every interview booked with them.'} Times are Missouri time${localSay(Date.now()) ? ', with your ' + (PLACE[myTZ()] ? PLACE[myTZ()] + ' ' : '') + 'day and time under each one. Right now it is ' + esc(clock(Date.now())) + ' in Missouri and ' + esc(localSay(Date.now())) : ''}.</div>
       ${S.err ? `<div class="mv-err">${esc(S.err)}</div>` : ''}
       <div class="mv-bar"><div>${nextSay}</div><div class="mv-when" style="margin-left:auto">${linkSay}</div></div>
@@ -295,12 +295,9 @@
     loadIv(false);
   }
   /* show the pill in the My Work row only for interviewers and owners: once the interviewer list is in, redraw the row */
-  function pillSync(){
-    if(!S.coords){ loadCoords(); return; }
-    try{ const bar = document.getElementById('fsub2'), t = active(), want = allowed();
-      if(bar && (0, eval)('CC_PARENT_OF')[t] === 'myworkgrp' && want !== !!bar.querySelector('[data-tab="myinterviews"]') && typeof W.ccRenderSub2 === 'function') W.ccRenderSub2(t); }catch(e){}
-  }
-  setInterval(() => { try{ if(active() === 'myinterviews' && !document.hidden){ const el = document.getElementById('mivWrap'); if(el){ css(); el.innerHTML = view(Date.now()); } loadIv(false); } }catch(e){} }, 60e3);
+  /* 2026-12-16: My interviews is a section of the Calendar tab now, so there is no pill to show or hide */
+  function pillSync(){ if(!S.coords) loadCoords(); }
+  setInterval(() => { try{ if(active() === 'calendar' && !document.hidden){ const el = document.getElementById('mivWrap'); if(el){ css(); el.innerHTML = view(Date.now()); } loadIv(false); } }catch(e){} }, 60e3);
 
   const MIV = {
     allowed, render, pillSync, localSay, _s:S, _rules:{ ivWhen, aboutRows, ivOn, mondayOf },

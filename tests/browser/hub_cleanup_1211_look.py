@@ -27,14 +27,14 @@ async()=>{
   document.getElementById('appScreen').classList.add('on'); document.getElementById('signinScreen').style.display='none';
   try{ Object.keys(localStorage).filter(k=>k.startsWith('cch_tabhelp_')).forEach(k=>localStorage.removeItem(k)); }catch(e){}
   as('krystal@mo-care.com','Krystal Land');
-  const gone=['teammeetings','calendar','cgcompliance','trainhub','teambuilder','campaigns'];
+  const gone=['teammeetings','cgcompliance','trainhub','teambuilder','campaigns'];
   const pills=gone.filter(t=>document.querySelector('.fpill[data-tab="'+t+'"]'));
   ok('the removed tabs have no pill', !pills.length, pills);
   ok('the Scheduling section is gone from the top row', !document.querySelector('.ftab[data-g="scheduling"]'));
   const want={ campaigns:'referrers', emailresults:'referrers', cgcompliance:'cgdir', trainhub:'cgdir', teambuilder:'mywork', coverage:'mywork', openshifts:'mywork', hourswatch:'mywork',
-    schedguide:'howto', teammeetings:'mywork', meetings:'mywork', standup:'mywork', calendar:'myinterviews', playbook:'sops' };
+    schedguide:'howto', teammeetings:'mywork', meetings:'mywork', standup:'mywork', myinterviews:'calendar', playbook:'sops' };  /* 2026-12-16: Calendar is back; My interviews is inside it */
   const wrong=[];
-  for(const [from,to] of Object.entries(want)){ try{ switchTab(from); }catch(e){} await sleep(60); if(act()!==to && !(to==='myinterviews')) wrong.push(from+'->'+act()); }
+  for(const [from,to] of Object.entries(want)){ try{ switchTab(from); }catch(e){} await sleep(60); if(act()!==to) wrong.push(from+'->'+act()); }
   ok('every old link lands on its new page', !wrong.length, wrong);
   ok('the Scripts page is gone from the page', !$('tab-playbook'));
   ok('Family Circles stays on Client Care (her word 12-11)', !!document.querySelector('.fpill[data-tab="fccheck"]'));
