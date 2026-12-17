@@ -1256,6 +1256,8 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
          settings grid, so it opens from Settings (Right person first) and #routing; GUIDE opens from Payors & Programs. -->
     <!-- 2026-12-11 (her "Yes, do it"): How-to, Procedures and Coordinator Training are one pill, How we do it (howgrp) -->
     <div class="fpill" data-parent="howgrp" onclick="ccParentClick('howgrp')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-compass"/></svg> How we do it</div>
+    <!-- 2026-12-16 (her ask): Our Office, the office structure chart with growth seats (office.html, opened inside the Hub) -->
+    <div class="fpill" data-tab="office" onclick="switchTab('office')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-family"/></svg> Our Office</div>
     <div class="fpill" data-tab="sopref" onclick="switchTab('sopref')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-shield"/></svg> Payors &amp; Programs</div>
     <!-- 2026-10-17 (her "I dont think we need the scripts tab"): Scripts (#playbook) is off the SOPs row; its tab and content
          stay in place, reachable at #playbook, nothing deleted. -->
@@ -5860,6 +5862,9 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
 <section class="tabpanel" id="tab-videos">
   <iframe id="videosFrame" title="Videos &amp; Photos" style="width:100%;border:0;display:block;min-height:480px;background:transparent"></iframe>
 </section>
+<section class="tabpanel" id="tab-office">
+  <iframe id="officeFrame" title="Our Office" style="width:100%;border:0;display:block;min-height:640px;background:transparent"></iframe>
+</section>
 <section class="tabpanel" id="tab-supplies">
   <iframe id="suppliesFrame" title="Order Supplies" style="width:100%;border:0;display:block;min-height:480px;background:transparent"></iframe>
 </section>
@@ -7939,7 +7944,7 @@ document.addEventListener('click', e=>{ const m=document.getElementById('moreMen
 /* ---------------- TABS ---------------- */
 /* The old "Grow" section is gone; everything it held now lives under Care
    Coordinator, nested one level deeper. Order here is the order of the pills. */
-const CC_GROUPS={today:['myweek','owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','myinterviews','inbox','comms','callfollowups','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
+const CC_GROUPS={today:['myweek','owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','myinterviews','inbox','comms','callfollowups','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','office','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
 
 /* ---------- Third navigation level ----------
    A pill listed here is a parent rather than a page: clicking it opens its
@@ -8376,7 +8381,7 @@ const CC_SECTION_TITLES = {
   today:'Today', leads:'Leads', bookings:'Consultations',
   soc:'Getting ready · Before staffing', referrers:'Referral Sources', playbook:'Scripts',
   ltcpolicy:'LTC Policies', clients:'Care Coordinator', checkins:'Client Check-ins',
-  carematch:'Care Match', sops:'Procedures', sopref:'Payors &amp; Programs', docs:'Forms &amp; Templates', supplies:'Order Supplies', ridehelp:'Ride to Work', docfolders:'Client Folders', videos:'Videos &amp; Photos', routing:'Who Handles What',
+  carematch:'Care Match', sops:'Procedures', sopref:'Payors &amp; Programs', docs:'Forms &amp; Templates', supplies:'Order Supplies', office:'Our Office', ridehelp:'Ride to Work', docfolders:'Client Folders', videos:'Videos &amp; Photos', routing:'Who Handles What',
   clientqueue:'Getting ready · First shift', cgdir:'Caregivers',
   statesubs:'State Submissions: Medicaid IHS', careplans:'Care Plan Reviews', leadsstarts:'Leads', clientsboard:'Clients',
   inbox:'Inbox', comms:'Communication',
@@ -8688,6 +8693,7 @@ function renderActiveTab(){
   if(activeTab==='docfolders') ccHubFrame(document.getElementById('docFoldersFrame'), 'client-folders.html?in=hub');
   if(activeTab==='materials') ccHubFrame(document.getElementById('materialsFrame'), 'marketing.html?in=hub');
   if(activeTab==='supplies') ccHubFrame(document.getElementById('suppliesFrame'), 'supplies.html?in=hub');
+  if(activeTab==='office') ccHubFrame(document.getElementById('officeFrame'), 'office.html?in=hub');
   if(activeTab==='ridehelp') ccHubFrame(document.getElementById('rideHelpFrame'), 'ride-help.html?in=hub');
   if(activeTab==='clientqueue') cqRender();
   if(activeTab==='careplans') cpRender();
@@ -44826,7 +44832,7 @@ function ccOpenRef(sub){
      NOT have one: an alias is checked first and would shadow the real thing.
      That is what happened to 'scheduling' and 'caregivers' when those became
      sections in their own right. */
-  var CC_HASH_ALIAS = { /* 2026-11-25: Katlin's page is gone; her old links open the interviews */ 'my-page':'interviews', 'my-calendar':'interviews', katlin:'interviews', katlinpage:'interviews', programs:'sopref', payors:'sopref', documents:'docs', forms:'docs', templates:'docs', 'client-folders':'docfolders', 'order-supplies':'supplies', 'ride-to-work':'ridehelp', 'ride-help':'ridehelp', uber:'ridehelp', photos:'videos', grow:'clients', phone:'calls', 'clients-care':'clients',
+  var CC_HASH_ALIAS = { /* 2026-11-25: Katlin's page is gone; her old links open the interviews */ 'my-page':'interviews', 'my-calendar':'interviews', katlin:'interviews', katlinpage:'interviews', programs:'sopref', payors:'sopref', documents:'docs', forms:'docs', templates:'docs', 'client-folders':'docfolders', 'order-supplies':'supplies', 'our-office':'office', 'org-chart':'office', structure:'office', 'ride-to-work':'ridehelp', 'ride-help':'ridehelp', uber:'ridehelp', photos:'videos', grow:'clients', phone:'calls', 'clients-care':'clients',
                         carecoordinator:'clients', 'care-coordinator':'clients',
                         growth:'campaigns', marketing:'campaigns', 'marketing-materials':'materials', 'referrals-marketing':'partners', referrals:'partners', 'friends-family':'friendsfamily', friends:'friendsfamily',
                         /* 'leads' stopped being an alias 2026-09-19: it is a
