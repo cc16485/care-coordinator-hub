@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="inhub.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice Schedule · Caring Companions</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="icon" href="cc-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- PRACTICE SCHEDULE (Samantha 2026-12-18: "how can we make this a Hub tool for care coordinators"). Pick a client and a
+     week; the Official tab is AxisCare's week, read live and locked; Plan A, B and C are copies the office can change
+     freely. Plans are saved in practice_schedule_plans (office staff only). This page only ever READS AxisCare
+     (coverage-shifts live_schedule and list_caregivers); it has no way to change a visit. The arithmetic is in
+     practice-schedule-rules.js (tests/practice-schedule-test.js); the page is checked by
+     tests/browser/practice_schedule_look.py. -->
+<style>
+  :root{
+    --navy:#0D365F; --teal:#1F7A8C; --teal-dark:#155A68; --pale:#EAF4F6;
+    --honey:#F0A63A; --honey-deep:#9C6410; --cream:#faf9f6; --panel:#f2f0e9;
+    --ink:#16283a; --muted:#55677a; --border:#e4e1d8; --red:#a8322d; --red-pale:#fbeceb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.45 'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+  .hide{display:none!important}
+  header{padding:18px 24px 4px}
+  h1{margin:0 0 4px;color:var(--navy);font-size:24px}
+  h2{margin:0 0 8px;color:var(--navy);font-size:16px}
+  .sub{color:var(--muted);margin:0}
+  .private{margin:12px 24px 0;padding:10px 14px;background:var(--pale);border:1px solid #c9e2e7;border-radius:10px;color:#103D47;font-weight:600}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 24px 6px}
+  .pick{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;padding:14px 24px 0}
+  .pick label{display:block;font-size:13px;font-weight:700;color:var(--navy);margin:0 0 4px}
+  .pick select,.pick input[type=date]{padding:9px 10px;border:1px solid var(--border);border-radius:8px;font:inherit;background:#fff;color:var(--ink);min-width:230px}
+  .pick input[type=date]{min-width:0}
+  .wk{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .wk b{color:var(--navy);padding:0 6px;white-space:nowrap}
+  .tab{border:1px solid var(--border);background:#fff;color:var(--navy);padding:8px 14px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer}
+  .tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .tab .n{font-weight:500;opacity:.75;margin-left:4px}
+  .spacer{flex:1}
+  button.act{border:0;background:var(--teal);color:#fff;padding:9px 14px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+  button.act:hover{background:var(--teal-dark)}
+  button.act:disabled{opacity:.6;cursor:default}
+  button.ghost,select.ghost{border:1px solid var(--border);background:#fff;color:var(--navy);padding:8px 12px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+  button.ghost:hover{background:var(--pale)}
+  .note{padding:0 24px;color:var(--muted);font-size:13.5px;min-height:20px;margin:6px 0 0}
+  .note.bad{color:var(--red);font-weight:600}
+  .wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;padding:10px 24px 40px;align-items:start}
+  @media(max-width:1150px){.wrap{grid-template-columns:1fr}}
+  .week{display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));gap:8px;overflow-x:auto}
+  .day{background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px;min-height:260px;display:flex;flex-direction:column;gap:7px}
+  .day h3{margin:0 0 2px;font-size:13.5px;color:var(--navy);display:flex;justify-content:space-between;align-items:baseline}
+  .day h3 span{font-weight:500;color:var(--muted);font-size:12px;white-space:nowrap;margin-left:6px}
+  .day h3 small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+  .card{border-radius:8px;padding:8px 9px;border:1px solid rgba(13,54,95,.14);cursor:pointer;text-align:left;font:inherit;color:var(--navy);width:100%;display:block;background:#fff}
+  .card:hover{outline:2px solid var(--teal)}
+  .card.locked{cursor:default}.card.locked:hover{outline:0}
+  .card .t{font-weight:700;font-size:13.5px}
+  .card .h{font-weight:500;color:var(--muted);font-size:12px}
+  .card .w{font-size:14px;margin-top:2px}
+  .card.open{background:#fff;border:2px dashed var(--honey)}
+  .card.open .w{color:var(--honey-deep);font-weight:700}
+  .flag{display:inline-block;margin-top:5px;font-size:11.5px;font-weight:700;background:var(--honey);color:#3d2700;border-radius:5px;padding:1px 6px}
+  .was{font-size:12px;color:var(--muted);margin-top:2px}
+  .gone{font-size:12px;color:var(--muted);border:1px dashed var(--border);border-radius:8px;padding:6px 8px}
+  .gone button{border:0;background:none;color:var(--teal);font:inherit;font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
+  .add{margin-top:auto;border:1px dashed var(--border);background:none;color:var(--teal);border-radius:8px;padding:6px;font:inherit;font-weight:600;cursor:pointer}
+  .add:hover{background:var(--pale)}
+  aside{display:flex;flex-direction:column;gap:14px}
+  .box{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px}
+  .ok{color:#17603a;font-weight:600}
+  ul.plain{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  li.warn{background:var(--red-pale);color:var(--red);border-radius:7px;padding:6px 9px;font-weight:600}
+  li.heads{background:#fdf3e1;color:#6b4406;border-radius:7px;padding:6px 9px;font-weight:600}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th{color:var(--muted);font-weight:600;text-align:right;padding:4px 4px;border-bottom:1px solid var(--border);vertical-align:bottom}
+  th:first-child,td:first-child{text-align:left}
+  td{padding:5px 4px;border-bottom:1px solid #f0eee7;text-align:right;font-variant-numeric:tabular-nums}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;border:1px solid rgba(13,54,95,.2)}
+  .up{color:#17603a;font-weight:700}.down{color:var(--red);font-weight:700}.over{color:var(--red);font-weight:700}
+  .person{border-top:1px solid #f0eee7;padding:9px 0}
+  .person:first-child{border-top:0;padding-top:0}
+  .prow{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--navy)}
+  .st{font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:4px 8px;border:1px solid var(--border)}
+  .st-no{background:#fff;color:var(--muted)}.st-wait{background:#fdf3e1;color:#6b4406;border-color:#f0d9a8}.st-yes{background:#e3f3e8;color:#17603a;border-color:#b9dcc5}
+  .tag{display:inline-block;margin-top:5px;font-size:11.5px;font-weight:700;border-radius:5px;padding:1px 6px}
+  .tag.wait{background:#fdf3e1;color:#6b4406}.tag.yes{background:#e3f3e8;color:#17603a}.tag.no{background:#fff;color:var(--muted);border:1px solid var(--border)}
+  .person .chg{margin:3px 0 0 0;font-size:13.5px}
+  .small{font-size:12.5px;color:var(--muted)}
+  .empty{background:#fff;border:1px dashed var(--border);border-radius:10px;padding:26px;text-align:center;color:var(--muted)}
+  .empty b{color:var(--navy);display:block;font-size:16px;margin-bottom:6px}
+  .empty .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .clock{display:flex;gap:7px;align-items:flex-start;font-size:13px;color:var(--navy);font-weight:600;margin:0 0 10px;cursor:pointer}
+  .clock input{margin-top:3px;width:15px;height:15px;accent-color:var(--teal)}
+  dialog{border:0;border-radius:12px;padding:20px;width:min(420px,92vw);box-shadow:0 20px 60px rgba(13,54,95,.3);color:var(--ink);margin:0 auto}
+  dialog::backdrop{background:rgba(13,54,95,.35)}
+  dialog label{display:block;font-weight:600;color:var(--navy);margin:12px 0 4px}
+  dialog select,dialog input{width:100%;padding:9px;border:1px solid var(--border);border-radius:8px;font:inherit}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .dlgbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .danger{border:1px solid #e3bdbb;background:#fff;color:var(--red);padding:8px 12px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+  #gate{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--navy);padding:24px}
+  #gate .gbox{background:#fff;border-radius:18px;padding:34px 30px;width:100%;max-width:400px;text-align:center}
+  #gate img{width:170px;margin:0 auto 18px;display:block}
+  #gate label{display:block;font-size:13px;font-weight:700;color:var(--navy);margin:14px 0 5px;text-align:left}
+  #gate input{width:100%;padding:11px 12px;font:inherit;border:1px solid var(--border);border-radius:10px;background:var(--cream)}
+  #gate .err{color:var(--red);font-weight:600;margin-top:10px;font-size:14px}
+  @media print{
+    .pick,.bar button,.bar select,.add,.gone button,.clock,#gate{display:none!important}
+    body{background:#fff}.wrap{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div id="gate" class="hide">
+  <div class="gbox">
+    <img src="cc-logo.png" alt="Caring Companions">
+    <h1>Practice Schedule</h1>
+    <p class="sub">For the office team. Sign in with your Hub email and password.</p>
+    <label for="em">Email</label><input id="em" type="email" autocomplete="username">
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+    <button class="act" id="signin" style="width:100%;margin-top:18px">Sign in</button>
+    <div class="err hide" id="gateErr"></div>
+  </div>
+</div>
+
+<div id="app" class="hide">
+<header>
+  <h1>Practice Schedule</h1>
+  <p class="sub">Try schedule changes for one client before anything moves in AxisCare.</p>
+</header>
+<div class="private" id="privateNote">Practice only. Nothing here changes AxisCare, and no caregiver or family can see it. Plans are saved for the office team, so the other coordinators see the same plans. When a plan is ready, make the changes in AxisCare yourself.</div>
+
+<div class="pick">
+  <div><label for="fClient">Client</label><select id="fClient"><option value="">Loading the schedule...</option></select></div>
+  <div><label>Week (Monday to Sunday)</label>
+    <div class="wk"><button class="ghost" id="bPrev">Earlier week</button><b id="weekLabel"></b><button class="ghost" id="bNext">Later week</button>
+      <button class="ghost" id="bThis">This week</button><input type="date" id="fDate" title="Jump to the week of a date" aria-label="Jump to the week of a date"></div></div>
+  <div><button class="ghost" id="bRefresh">Read AxisCare again</button></div>
+</div>
+<p class="note" id="liveNote"></p>
+
+<div id="work" class="hide">
+  <div class="bar" id="tabs"></div>
+  <div class="bar" id="actions" style="padding-top:2px"></div>
+  <p class="note" id="note"></p>
+  <div class="wrap">
+    <main><div id="weekWrap"></div>
+      <p class="small" id="foot" style="margin-top:10px"></p>
+    </main>
+    <aside>
+      <div class="box"><h2>Is every hour covered?</h2>
+        <label class="clock"><input type="checkbox" id="fClock"> <span>This client has care around the clock, so any hour with no shift is a gap</span></label>
+        <div id="checks"></div></div>
+      <div class="box"><h2>Hours this week</h2><div id="hours"></div></div>
+      <div class="box"><h2>Who needs to hear from us</h2><p class="small" style="margin:-4px 0 10px">Mark where each person stands. The marks save with this plan.</p><div id="people"></div></div>
+    </aside>
+  </div>
+</div>
+</div>
+
+<dialog id="dlg">
+  <h2 id="dlgTitle">Change this shift</h2>
+  <label for="fWho">Who works it</label>
+  <select id="fWho"></select>
+  <div id="newNameWrap" style="display:none"><label for="fNew">New name</label><input id="fNew" placeholder="First and last name" maxlength="80"></div>
+  <div class="row2">
+    <div><label for="fStart">Starts</label><select id="fStart"></select></div>
+    <div><label for="fEnd">Ends</label><select id="fEnd"></select></div>
+  </div>
+  <p class="small" id="fHint" style="margin:6px 0 0"></p>
+  <div class="dlgbtns">
+    <button class="act" id="bSave">Save</button>
+    <button class="ghost" id="bCancel">Cancel</button>
+    <span class="spacer" style="flex:1"></span>
+    <button class="danger" id="bRemove">Remove shift</button>
+  </div>
+</dialog>
+
+<script src="practice-schedule-rules.js?v=1"></script>
+<script>
+(function(){
+  'use strict';
+  var SUPA_URL = 'https://zngsgedlsxinbygwmxwn.supabase.co';
+  var SUPA_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuZ3NnZWRsc3hpbmJ5Z3dteHduIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI1NDIzNDQsImV4cCI6MjA5ODExODM0NH0.L_31_UKdccyRH9n7p1GaBlZTqcJipB008H-GIvxwLxM';
+  var TABLE = 'practice_schedule_plans';
+  var P = window.PSR, sb = window.supabase.createClient(SUPA_URL, SUPA_ANON);
+  var $ = function(id){ return document.getElementById(id); };
+  var TINTS = ['#DCEEF2','#E6E0F5','#DDF0E0','#F6E3DA','#F7EDC9','#E0E8F7','#F3DCEB','#D9F0EA','#ECE7DC','#E3F0D2','#F5DDDD','#DDE6EA'];
+  function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  function copy(o){ return JSON.parse(JSON.stringify(o)); }
+  function today(){ try{ return new Date().toLocaleString('sv-SE', { timeZone:'America/Chicago' }).slice(0, 10); }catch(e){ return new Date().toISOString().slice(0, 10); } }
+  function clockTime(iso){ try{ return new Date(iso).toLocaleString('en-US', { timeZone:'America/Chicago', month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }); }catch(e){ return ''; } }
+  function firstName(email){ var n = String(email || '').split('@')[0].split(/[._]/)[0]; return n ? n.charAt(0).toUpperCase() + n.slice(1) : 'someone'; }
+
+  /* what is on the page */
+  var S = { week:P.mondayOf(today()), client:'', clientName:'', active:'official',
+    live:null,            /* { week, all, clients, at, partial } : AxisCare's week, every client */
+    liveErr:'', loading:false,
+    caregivers:[],        /* AxisCare's active caregivers, for the "Who works it" list */
+    plans:{},             /* this client and week: slot -> the saved row */
+    elsewhere:[],         /* this client's plans in other weeks: [{ week_start, slot }] */
+    plansErr:'', saving:0, savedAt:'', saveErr:'', clock:null /* null = decide from the official week */ };
+
+  /* ---------- sign in (the same session as the Hub) ---------- */
+  sb.auth.getSession().then(function(r){ if(r.data && r.data.session) boot(); else $('gate').classList.remove('hide'); });
+  $('signin').addEventListener('click', signIn);
+  $('pw').addEventListener('keydown', function(e){ if(e.key === 'Enter') signIn(); });
+  function signIn(){
+    $('gateErr').classList.add('hide'); $('signin').disabled = true;
+    sb.auth.signInWithPassword({ email:$('em').value.trim(), password:$('pw').value }).then(function(r){
+      $('signin').disabled = false;
+      if(r.error){ $('gateErr').textContent = r.error.message; $('gateErr').classList.remove('hide'); return; }
+      boot();
+    });
+  }
+  function boot(){
+    $('gate').classList.add('hide'); $('app').classList.remove('hide');
+    var o = ''; P.timeOptions().forEach(function(t){ o += '<option value="' + t.value + '">' + t.label + '</option>'; });
+    $('fStart').innerHTML = o; $('fEnd').innerHTML = o;
+    loadWeek(); loadCaregivers();
+  }
+
+  /* ---------- reading AxisCare (read only: this page has no call that changes a visit) ---------- */
+  async function axisRead(body){
+    var s = await sb.auth.getSession(), session = s.data && s.data.session;
+    if(!session) throw new Error('please sign in again');
+    var r = await fetch(SUPA_URL + '/functions/v1/coverage-shifts', { method:'POST',
+      headers:{ 'Authorization':'Bearer ' + session.access_token, 'Content-Type':'application/json' }, body:JSON.stringify(body) });
+    var out = await r.json().catch(function(){ return {}; });
+    if(out.error) throw new Error(out.error);
+    if(!r.ok) throw new Error('the schedule read answered ' + r.status);
+    return out;
+  }
+  async function loadWeek(){
+    var week = S.week; S.loading = true; S.liveErr = ''; render();
+    try{
+      var out = await axisRead({ live_schedule:true, start:week, end:P.addDays(week, 6) });
+      if(!Array.isArray(out.rows)) throw new Error('the schedule came back empty-handed');
+      if(week !== S.week) return;
+      var w = P.fromVisits(out.rows, week);
+      S.live = { week:week, all:w.all, clients:w.clients, at:new Date().toISOString(), partial:out.partial || '' };
+    }catch(e){ if(week === S.week){ S.live = null; S.liveErr = e.message || String(e); } }
+    if(week !== S.week) return;
+    S.loading = false;
+    if(S.live && S.client && !S.live.clients.some(function(c){ return c.id === S.client; })) S.live.clients.push({ id:S.client, name:S.clientName, min:0, none:true });
+    await loadPlans();
+  }
+  async function loadCaregivers(){
+    try{ var out = await axisRead({ list_caregivers:true }); if(Array.isArray(out.caregivers)){ S.caregivers = out.caregivers; } }catch(e){ /* the list on this schedule still works */ }
+  }
+
+  /* ---------- the saved plans ---------- */
+  async function loadPlans(){
+    S.plans = {}; S.elsewhere = []; S.plansErr = '';
+    if(S.client){
+      var r = await sb.from(TABLE).select('*').eq('client_id', S.client).order('week_start');
+      if(r.error) S.plansErr = /does not exist|schema cache|not find/i.test(r.error.message || '') ? 'Plans cannot be saved yet: the saving piece is not installed. Tell Samantha.' : 'The saved plans could not be read: ' + (r.error.message || 'error');
+      else (r.data || []).forEach(function(row){ if(row.week_start === S.week) S.plans[row.slot] = row; else S.elsewhere.push({ week_start:row.week_start, slot:row.slot }); });
+    }
+    if(S.active !== 'official' && !S.client) S.active = 'official';
+    render();
+  }
+  function official(){ return S.live && S.client ? P.officialFor(S.live.all, S.client) : []; }
+  function others(){ return S.live && S.client ? P.othersFor(S.live.all, S.client) : []; }
+  function cur(){ return S.active === 'official' ? null : S.plans[S.active] || null; }
+  function isClock(){ return S.clock == null ? P.aroundTheClock(official()) : S.clock; }
+
+  /* every change to a plan saves by itself. The version number stops two people erasing each other: if someone else
+     saved first, their plan is loaded and this change is not kept. */
+  async function save(row, what){
+    var clean = P.cleanPlan(row); row.shifts = clean.shifts; row.told = clean.told;
+    S.saving++; S.saveErr = ''; render();
+    var patch = Object.assign({ shifts:clean.shifts, told:clean.told }, what || {});
+    var r = await sb.from(TABLE).update(patch).eq('id', row.id).eq('version', row.version).select();
+    S.saving--;
+    if(r.error){ S.saveErr = 'Not saved: ' + (r.error.message || 'error') + '. Your change is on the screen only.'; render(); return false; }
+    if(!r.data || !r.data.length){ await loadPlans(); S.saveErr = 'Someone else changed this plan a moment ago, so their version is showing now. Make your change again.'; render(); return false; }
+    Object.assign(row, r.data[0]); S.savedAt = new Date().toISOString(); render(); return true;
+  }
+  async function startPlan(slot, from){
+    var src = from && S.plans[from] ? { shifts:copy(S.plans[from].shifts), told:copy(S.plans[from].told || {}) } : P.freshPlan(official());
+    var clean = P.cleanPlan(src);
+    var r = await sb.from(TABLE).insert({ client_id:S.client, client_name:S.clientName, week_start:S.week, slot:slot, shifts:clean.shifts, told:clean.told,
+      base_sig:P.signature(official()) }).select();
+    if(r.error){ if(/duplicate|unique/i.test(r.error.message || '')){ await loadPlans(); return; } S.saveErr = 'The plan could not be started: ' + (r.error.message || 'error'); render(); return; }
+    S.plans[slot] = r.data[0]; S.savedAt = new Date().toISOString(); S.saveErr = ''; render();
+  }
+  async function deletePlan(row){
+    var r = await sb.from(TABLE).delete().eq('id', row.id);
+    if(r.error){ S.saveErr = 'The plan could not be deleted: ' + (r.error.message || 'error'); render(); return; }
+    delete S.plans[row.slot]; S.saveErr = ''; render();
+  }
+
+  /* ---------- drawing ---------- */
+  function colorOf(key, keys){ return TINTS[Math.max(0, keys.indexOf(key)) % TINTS.length]; }
+  function stTag(plan, key){ var k = P.statusOf(plan, key); return '<span class="tag ' + k + '">' + P.statusLabel(k) + '</span>'; }
+  function dayDate(d){ return new Date(P.addDays(S.week, d) + 'T12:00:00Z').toLocaleDateString('en-US', { month:'short', day:'numeric', timeZone:'UTC' }); }
+
+  function render(){
+    $('weekLabel').textContent = P.weekLabel(S.week);
+    $('fDate').value = '';
+    /* the client list */
+    var sel = $('fClient'), cl = S.live ? S.live.clients : [];
+    sel.innerHTML = S.loading && !S.live ? '<option value="">Reading the schedule from AxisCare...</option>'
+      : '<option value="">' + (cl.length ? 'Pick a client' : 'No clients with visits this week') + '</option>'
+        + cl.map(function(c){ return '<option value="' + esc(c.id) + '"' + (c.id === S.client ? ' selected' : '') + '>' + esc(c.name) + (c.none ? ' (no visits this week)' : ' · ' + P.hrs(c.min) + ' h') + '</option>'; }).join('');
+    var ln = $('liveNote'); ln.className = 'note' + (S.liveErr ? ' bad' : '');
+    ln.textContent = S.liveErr ? 'AxisCare could not be read: ' + S.liveErr + '. Press "Read AxisCare again".'
+      : S.loading ? 'Reading the schedule from AxisCare...'
+      : S.live ? 'Official schedule read from AxisCare ' + clockTime(S.live.at) + '.' + (S.live.partial ? ' Heads up: ' + S.live.partial + '.' : '') + (S.client ? '' : ' Pick a client to begin.') : '';
+    var ready = !!(S.live && S.client);
+    $('work').classList.toggle('hide', !ready);
+    if(!ready) return;
+
+    var off = official(), row = cur(), locked = S.active === 'official', started = locked || !!row;
+    var shifts = locked ? off : (row ? row.shifts : []), plan = row || { shifts:[], told:{} };
+
+    /* tabs */
+    $('tabs').innerHTML = '<button class="tab ' + (locked ? 'on' : '') + '" data-tab="official">Official (locked)</button>'
+      + P.SLOTS.map(function(k){ return '<button class="tab ' + (S.active === k ? 'on' : '') + '" data-tab="' + k + '">Plan ' + k + (S.plans[k] ? '' : '<span class="n">not started</span>') + '</button>'; }).join('');
+
+    /* actions */
+    var keys = [], nameOf = {};
+    off.concat(shifts).forEach(function(s){ var k = P.whoKey(s); if(k && keys.indexOf(k) < 0){ keys.push(k); nameOf[k] = s.who; } });
+    var onPlan = []; shifts.forEach(function(s){ var k = P.whoKey(s); if(k && onPlan.indexOf(k) < 0) onPlan.push(k); });
+    $('actions').innerHTML = locked
+      ? '<span class="small">This is the real schedule as it stands in AxisCare. It cannot be changed here. Pick Plan A, B or C to try changes.</span><span class="spacer"></span><button class="ghost" id="bPrint">Print</button>'
+      : !row ? ''
+      : '<select class="ghost" id="fOff" aria-label="Take a caregiver off this plan"><option value="">Take a caregiver off this plan...</option>'
+          + onPlan.map(function(k){ return '<option value="' + esc(k) + '">' + esc(nameOf[k]) + '</option>'; }).join('') + '</select>'
+        + '<button class="ghost" id="bReset">Start this plan over from the official schedule</button>'
+        + '<button class="ghost" id="bDelete">Delete this plan</button>'
+        + '<span class="spacer"></span><button class="ghost" id="bPrint">Print this plan</button>';
+
+    var note = $('note'), bad = S.saveErr || S.plansErr;
+    note.className = 'note' + (bad ? ' bad' : '');
+    note.textContent = bad ? bad : locked || !row ? ''
+      : (S.saving ? 'Saving...' : 'Click any shift to change who works it or its times. Changes save by themselves.')
+        + (row.updated_at ? ' Last saved ' + clockTime(row.updated_at) + ' by ' + firstName(row.updated_by) + '.' : '')
+        + (row.base_sig && row.base_sig !== P.signature(off) ? ' Heads up: AxisCare has changed for this week since this plan was started. The Official tab shows it as it is now.' : '');
+
+    /* a plan that has not been started */
+    if(!started){
+      var others3 = P.SLOTS.filter(function(k){ return k !== S.active && S.plans[k]; });
+      $('weekWrap').innerHTML = '<div class="empty"><b>Plan ' + S.active + ' has not been started for this week.</b>'
+        + 'It begins as a copy, and then you can change anything. The official schedule stays as it is.'
+        + '<div class="btns"><button class="act" data-start="">Start from the official schedule</button>'
+        + others3.map(function(k){ return '<button class="ghost" data-start="' + k + '">Start as a copy of Plan ' + k + '</button>'; }).join('') + '</div></div>';
+      $('checks').innerHTML = $('hours').innerHTML = $('people').innerHTML = '<p class="small" style="margin:0">Start the plan to see this.</p>';
+      $('foot').textContent = ''; $('fClock').parentNode.classList.add('hide');
+      return;
+    }
+    $('fClock').parentNode.classList.remove('hide'); $('fClock').checked = isClock();
+
+    /* the week, mornings on top */
+    var html = '<div class="week">';
+    for(var d = 0; d < 7; d++){
+      var list = P.sorted(shifts.filter(function(s){ return s.day === d; }));
+      html += '<div class="day"><h3><div>' + P.DAYS[d] + '<small>' + dayDate(d) + '</small></div> <span>' + P.hrs(P.total(list)) + ' h</span></h3>';
+      list.forEach(function(s){
+        var o = locked ? null : P.officialOf(s, off), flag = '', was = '', k = P.whoKey(s);
+        if(!locked && o && (P.whoKey(o) !== k || o.start !== s.start || o.end !== s.end)){
+          flag = '<span class="flag">Changed</span>' + (k ? ' ' + stTag(plan, k) : '');
+          was = '<div class="was">Official: ' + (o.who ? esc(o.who) : 'Open') + (o.start !== s.start || o.end !== s.end ? ', ' + P.span(o) : '') + '</div>';
+        }
+        if(!locked && !o && k) flag = stTag(plan, k);
+        html += '<button class="card ' + (s.who ? '' : 'open') + ' ' + (locked ? 'locked' : '') + '" data-id="' + esc(s.id) + '" style="' + (s.who ? 'background:' + colorOf(k, keys) : '') + '">'
+          + '<div class="t">' + P.span(s) + ' <span class="h">' + P.hrs(s.end - s.start) + ' h</span></div>'
+          + '<div class="w">' + (s.who ? esc(s.who) : 'Open, needs someone') + '</div>' + flag + was + '</button>';
+      });
+      if(!locked){
+        off.filter(function(o){ return o.day === d && !shifts.some(function(s){ return s.id === o.id; }); }).forEach(function(o){
+          html += '<div class="gone">Removed: ' + P.span(o) + ', ' + (o.who ? esc(o.who) : 'Open') + '. <button data-back="' + esc(o.id) + '">Put back</button></div>'; });
+        html += '<button class="add" data-add="' + d + '">+ Add a shift</button>';
+      }
+      html += '</div>';
+    }
+    $('weekWrap').innerHTML = html + '</div>';
+    $('foot').textContent = 'A shift sits on the day it starts. The week is checked as a repeating week, so a Sunday night shift carries into Monday morning. Hours with other clients come from AxisCare for this same week.';
+
+    /* checks */
+    var R = P.check(shifts, off, others(), { aroundClock:isClock() });
+    $('checks').innerHTML = R.items.length ? '<ul class="plain">' + R.items.map(function(i){ return '<li class="' + i.level + '">' + esc(i.text) + '</li>'; }).join('') + '</ul>'
+      : '<p class="ok" style="margin:0">' + (isClock() ? 'Yes. All 168 hours have a caregiver, with no gaps and no overlaps.' : 'Yes. Every hour in the official schedule has a caregiver here, with no overlaps.') + '</p>';
+
+    /* hours: here, and across every client that week */
+    var shown = R.rows.filter(function(r){ return r.oMin || r.nMin; }).sort(function(a, b){ return b.nMin - a.nMin || a.name.localeCompare(b.name); });
+    $('hours').innerHTML = '<table><tr><th>Caregiver</th><th>Official<br>here</th>' + (locked ? '' : '<th>This plan<br>here</th><th>Change</th>') + '<th>All clients<br>this week</th><th>Drives<br>in</th></tr>'
+      + shown.map(function(r){ var dlt = r.nMin - r.oMin, wk = locked ? r.officialWeekMin : r.weekMin;
+          return '<tr><td><span class="dot" style="background:' + colorOf(r.key, keys) + '"></span>' + esc(r.name) + '</td><td>' + P.hrs(r.oMin) + '</td>'
+            + (locked ? '' : '<td>' + P.hrs(r.nMin) + '</td><td class="' + (dlt > 0 ? 'up' : dlt < 0 ? 'down' : '') + '">' + (dlt ? (dlt > 0 ? '+' : '') + P.hrs(dlt) : '') + '</td>')
+            + '<td class="' + (wk > P.FULL_TIME ? 'over' : '') + '">' + P.hrs(wk) + '</td><td>' + (locked ? r.oTrips : r.trips) + '</td></tr>'; }).join('')
+      + '</table><p class="small" style="margin:8px 0 0">Open hours in this ' + (locked ? 'schedule' : 'plan') + ': ' + P.hrs(R.openMin)
+      + '. "All clients" adds this client to every other client the caregiver has in AxisCare that week; red is over 40. "Drives in" counts back-to-back shifts as one trip.</p>';
+
+    /* who needs to hear from us */
+    $('people').innerHTML = (locked ? '<p class="small" style="margin:0">Open a plan to see who a change would touch.</p>'
+      : R.changed.length ? R.changed.map(function(r){ var st = P.statusOf(plan, r.key);
+          return '<div class="person"><div class="prow"><b>' + esc(r.name) + '</b><select class="st st-' + st + '" data-told="' + esc(r.key) + '" aria-label="Where ' + esc(r.name) + ' stands">'
+            + P.STATUS.map(function(x){ return '<option value="' + x[0] + '"' + (st === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>'
+            + r.gains.map(function(g){ return '<div class="chg"><span class="up">Adds</span> ' + P.when(g[0], g[1]) + ' (' + P.hrs(g[1] - g[0]) + ' h)</div>'; }).join('')
+            + r.losses.map(function(g){ return '<div class="chg"><span class="down">Loses</span> ' + P.when(g[0], g[1]) + ' (' + P.hrs(g[1] - g[0]) + ' h)</div>'; }).join('') + '</div>'; }).join('')
+        : '<p class="small" style="margin:0">No one yet. This plan matches the official schedule.</p>')
+      + (S.elsewhere.length ? '<p class="small" style="margin:10px 0 0">This client also has saved plans for: ' + elsewhereLinks() + '</p>' : '');
+  }
+  function elsewhereLinks(){
+    var by = {}; S.elsewhere.forEach(function(e){ (by[e.week_start] = by[e.week_start] || []).push(e.slot); });
+    return Object.keys(by).sort().map(function(w){ return '<a href="#" data-week="' + esc(w) + '">the week of ' + P.weekLabel(w) + ' (Plan ' + by[w].sort().join(', ') + ')</a>'; }).join('; ') + '.';
+  }
+
+  /* ---------- changing a shift ---------- */
+  var dlg = $('dlg'), fWho = $('fWho'), fStart = $('fStart'), fEnd = $('fEnd'), editing = null, WHO = [];
+  function hint(){
+    var t = P.shiftTimes(+fStart.value, +fEnd.value);
+    $('fHint').textContent = P.clock(t.start) + ' to ' + P.clock(t.end) + (t.end > P.DAY ? ' the next morning' : '') + ', ' + P.hrs(t.end - t.start) + ' hours'
+      + (t.start < 300 ? '. Heads up: this starts in the middle of the night. Did you mean PM?' : '');
+  }
+  function openDlg(shift, isNew, near){
+    var row = cur(); if(!row) return;
+    editing = { shift:shift, isNew:isNew };
+    $('dlgTitle').textContent = (isNew ? 'Add a shift on ' : 'Change this shift, ') + P.DAYS[shift.day];
+    /* who: the people on this schedule first, then AxisCare's other active caregivers, then someone new */
+    WHO = []; var seen = {}, here = '', rest = '';
+    official().concat(row.shifts).forEach(function(s){ var k = P.whoKey(s); if(!k || seen[k]) return; seen[k] = 1; WHO.push({ who:s.who, who_id:s.who_id });
+      here += '<option value="' + (WHO.length - 1) + '"' + (k === P.whoKey(shift) ? ' selected' : '') + '>' + esc(s.who) + '</option>'; });
+    S.caregivers.forEach(function(c){ var k = 'id:' + c.id; if(seen[k]) return; seen[k] = 1; WHO.push({ who:c.name, who_id:String(c.id) });
+      rest += '<option value="' + (WHO.length - 1) + '">' + esc(c.name) + '</option>'; });
+    fWho.innerHTML = '<option value="">Open (no one yet)</option>' + (here ? '<optgroup label="On this schedule">' + here + '</optgroup>' : '')
+      + (rest ? '<optgroup label="Other active caregivers">' + rest + '</optgroup>' : '') + '<option value="__new">Someone new...</option>';
+    $('newNameWrap').style.display = 'none'; $('fNew').value = '';
+    var snap = function(m){ return String(Math.round((m % P.DAY) / 15) * 15 % P.DAY); };
+    fStart.value = snap(shift.start); fEnd.value = snap(shift.end); hint();
+    $('bRemove').style.display = isNew ? 'none' : '';
+    /* inside the Hub this page is as tall as its content, so the box opens beside the shift that was clicked */
+    var top = 80; try{ top = Math.max(20, near.getBoundingClientRect().top + window.scrollY - 60); }catch(e){}
+    dlg.style.position = 'absolute'; dlg.style.top = top + 'px';
+    dlg.showModal();
+  }
+  fWho.addEventListener('change', function(){ $('newNameWrap').style.display = fWho.value === '__new' ? '' : 'none'; });
+  fStart.addEventListener('change', hint); fEnd.addEventListener('change', hint);
+  $('bCancel').addEventListener('click', function(){ dlg.close(); });
+  $('bSave').addEventListener('click', function(){
+    var row = cur(), s = editing.shift, who = { who:'', who_id:'' };
+    if(fWho.value === '__new'){ var n = $('fNew').value.trim(); if(!n){ $('fNew').focus(); return; } who = { who:n, who_id:'' }; }
+    else if(fWho.value !== '') who = WHO[+fWho.value] || who;
+    var t = P.shiftTimes(+fStart.value, +fEnd.value);
+    s.who = who.who; s.who_id = who.who_id; s.start = t.start; s.end = t.end;
+    if(editing.isNew) row.shifts.push(s);
+    dlg.close(); save(row);
+  });
+  $('bRemove').addEventListener('click', function(){ var row = cur(); row.shifts = row.shifts.filter(function(x){ return x.id !== editing.shift.id; }); dlg.close(); save(row); });
+
+  /* ---------- clicks ---------- */
+  function setWeek(w){ if(!P.isYmd(w) || w === S.week) return; S.week = w; S.live = null; S.plans = {}; S.clock = null; loadWeek(); }
+  $('bPrev').addEventListener('click', function(){ setWeek(P.addDays(S.week, -7)); });
+  $('bNext').addEventListener('click', function(){ setWeek(P.addDays(S.week, 7)); });
+  $('bThis').addEventListener('click', function(){ setWeek(P.mondayOf(today())); });
+  $('fDate').addEventListener('change', function(){ if(P.isYmd($('fDate').value)) setWeek(P.mondayOf($('fDate').value)); });
+  $('bRefresh').addEventListener('click', function(){ loadWeek(); });
+  $('fClient').addEventListener('change', function(){
+    S.client = $('fClient').value; var c = (S.live ? S.live.clients : []).find(function(x){ return x.id === S.client; });
+    S.clientName = c ? c.name : ''; S.active = 'official'; S.clock = null; S.saveErr = ''; loadPlans();
+  });
+  $('fClock').addEventListener('change', function(){ S.clock = $('fClock').checked; render(); });
+  var newN = 0;
+  document.addEventListener('click', function(e){
+    var t = e.target.closest('[data-tab],[data-id],[data-add],[data-back],[data-start],[data-week],#bReset,#bDelete,#bPrint'); if(!t) return;
+    if(t.dataset.week){ e.preventDefault(); setWeek(t.dataset.week); return; }
+    if(t.dataset.tab){ S.active = t.dataset.tab; S.saveErr = ''; render(); return; }
+    if(t.id === 'bPrint'){ window.print(); return; }
+    if(S.active === 'official') return;
+    if(t.hasAttribute('data-start')){ t.disabled = true; startPlan(S.active, t.dataset.start); return; }
+    var row = cur(); if(!row) return;
+    if(t.dataset.id){ var s = row.shifts.find(function(x){ return x.id === t.dataset.id; }); if(s) openDlg(s, false, t); }
+    else if(t.dataset.add){ openDlg({ id:'n' + Date.now() + '_' + (newN++), day:+t.dataset.add, start:480, end:840, who:'', who_id:'' }, true, t); }
+    else if(t.dataset.back){ var o = official().find(function(x){ return x.id === t.dataset.back; }); if(o){ row.shifts.push(copy(o)); save(row); } }
+    else if(t.id === 'bReset'){ if(confirm('Start Plan ' + row.slot + ' over? It will match the official schedule again, and the marks on who has been asked are cleared.')){
+      var f = P.freshPlan(official()); row.shifts = f.shifts; row.told = {}; save(row, { base_sig:P.signature(official()) }); } }
+    else if(t.id === 'bDelete'){ if(confirm('Delete Plan ' + row.slot + ' for this week? This cannot be undone. The official schedule is not touched.')) deletePlan(row); }
+  });
+  document.addEventListener('change', function(e){
+    var row = cur(); if(!row) return;
+    if(e.target.id === 'fOff' && e.target.value){ var k = e.target.value; if(P.takeOff(row, k)) save(row); else render(); return; }
+    var key = e.target.dataset && e.target.dataset.told;
+    if(key){ row.told = row.told || {}; row.told[key] = e.target.value; save(row); }
+  });
+
+  window.PSPAGE = { state:S, reload:loadWeek };   /* for the page check */
+})();
+</script>
+</body>
+</html>
