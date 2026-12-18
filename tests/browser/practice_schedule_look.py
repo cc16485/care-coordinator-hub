@@ -127,9 +127,22 @@ async()=>{
 
   /* asked, waiting, said yes */
   const st=()=>[...document.querySelectorAll('[data-told]')];
-  ok('everyone starts at Haven\'t asked yet', st().length===2 && st().every(s=>s.value==='no') && [...st()[0].options].map(o=>o.textContent).join('|')==="Haven't asked yet|Waiting to hear back|Said yes");
+  ok('everyone starts at Haven\'t asked yet', st().length===2 && st().every(s=>s.value==='no') && [...st()[0].options].map(o=>o.textContent).join('|')==="Haven't asked yet|Asked, waiting for answer|Caregiver approved");
   set(st().find(s=>s.dataset.told==='id:9'), 'wait'); await sleep(150);
-  ok('the mark saves with the plan and shows on the shift', calls('update').slice(-1)[0][2].told['id:9']==='wait' && /Waiting to hear back/.test($('weekWrap').innerText));
+  // the mark on the shift itself opens a little list (her ask 12-18)
+  const mark=()=>document.querySelector('#weekWrap [data-st="id:9"]');
+  ok('the mark on a changed shift can be clicked', !!mark() && /pick/.test(mark().className) && /Asked, waiting for answer/.test(mark().innerText), mark() && mark().innerText);
+  mark().click();
+  const menu=()=>document.getElementById('stMenu');
+  ok('clicking it opens the three choices and not the shift box', !!menu() && !document.querySelector('dialog[open]') && [...menu().querySelectorAll('[data-pick]')].map(b=>b.textContent).join('|')==="Haven't asked yet|Asked, waiting for answer|Caregiver approved", menu() && menu().innerText);
+  menu().querySelector('[data-pick="yes"]').click(); await sleep(250);
+  ok('picking Caregiver approved saves it and shows on the shift and in the list', !menu() && calls('update').slice(-1)[0][2].told['id:9']==='yes' && /Caregiver approved/.test(mark().innerText) && document.querySelector('[data-told="id:9"]').value==='yes', mark().innerText);
+  mark().click(); document.body.click();
+  ok('clicking away closes the list and changes nothing', !menu() && document.querySelector('[data-told="id:9"]').value==='yes');
+  mark().click(); menu().querySelector('[data-pick="no"]').click(); await sleep(250);
+  ok('it can be put back to Haven\'t asked yet', /Haven't asked yet/.test(mark().innerText));
+  mark().click(); menu().querySelector('[data-pick="wait"]').click(); await sleep(250);
+  ok('the mark saves with the plan and shows on the shift', calls('update').slice(-1)[0][2].told['id:9']==='wait' && /Asked, waiting for answer/.test($('weekWrap').innerText));
 
   /* a shift on top of another client's visit */
   document.querySelector('.add[data-add="1"]').click(); await sleep(50);
@@ -169,7 +182,7 @@ async()=>{
   document.querySelector('[data-tab="A"]').click(); await sleep(50);
   ok('Plan A is as it was left: Lee on Saturday, waiting to hear back, Nell on Sunday', /Lee Weekend/.test($('weekWrap').innerText) && /Nell Newhire/.test($('weekWrap').innerText) && document.querySelector('[data-told="id:9"]').value==='wait' && /by Mary/.test(txt('note')), txt('note'));
   set(document.querySelector('[data-told="id:9"]'), 'yes'); await sleep(150);
-  ok('Krystal marks Said yes, and the plan says she saved it', /by Krystal/.test(txt('note')) && document.querySelector('[data-told="id:9"]').value==='yes', txt('note'));
+  ok('Krystal marks Caregiver approved, and the plan says she saved it', /by Krystal/.test(txt('note')) && document.querySelector('[data-told="id:9"]').value==='yes', txt('note'));
 
   /* two people at once: someone saves behind this page's back */
   const db=JSON.parse(localStorage.getItem('fake_db')); const a=db.find(r=>r.slot==='A'); a.version++; a.told['id:9']='wait'; localStorage.setItem('fake_db', JSON.stringify(db));

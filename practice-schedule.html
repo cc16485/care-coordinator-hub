@@ -89,6 +89,12 @@
   .st-no{background:#fff;color:var(--muted)}.st-wait{background:#fdf3e1;color:#6b4406;border-color:#f0d9a8}.st-yes{background:#e3f3e8;color:#17603a;border-color:#b9dcc5}
   .tag{display:inline-block;margin-top:5px;font-size:11.5px;font-weight:700;border-radius:5px;padding:1px 6px}
   .tag.wait{background:#fdf3e1;color:#6b4406}.tag.yes{background:#e3f3e8;color:#17603a}.tag.no{background:#fff;color:var(--muted);border:1px solid var(--border)}
+  .tag.pick{cursor:pointer;padding:3px 8px;font-size:12px}.tag.pick:hover{outline:2px solid var(--teal)}.tag.pick::after{content:" \25BE"}
+  #stMenu{position:absolute;z-index:50;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 6px 18px rgba(13,54,95,.18);padding:6px;min-width:215px}
+  #stMenu .who{font-size:12px;color:var(--muted);padding:2px 8px 6px}
+  #stMenu button{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:14px;padding:8px;border-radius:6px;cursor:pointer;color:var(--navy)}
+  #stMenu button:hover,#stMenu button:focus{background:#eef6f8}#stMenu button.on{font-weight:700}#stMenu button.on::before{content:"\2713  "}
+  @media print{.tag.pick::after{content:""}#stMenu{display:none}}
   .person .chg{margin:3px 0 0 0;font-size:13.5px}
   .small{font-size:12.5px;color:var(--muted)}
   .empty{background:#fff;border:1px dashed var(--border);border-radius:10px;padding:26px;text-align:center;color:var(--muted)}
@@ -181,7 +187,7 @@
   </div>
 </dialog>
 
-<script src="practice-schedule-rules.js?v=2"></script>
+<script src="practice-schedule-rules.js?v=3"></script>
 <script>
 (function(){
   'use strict';
@@ -299,7 +305,19 @@
 
   /* ---------- drawing ---------- */
   function colorOf(key, keys){ return TINTS[Math.max(0, keys.indexOf(key)) % TINTS.length]; }
-  function stTag(plan, key){ var k = P.statusOf(plan, key); return '<span class="tag ' + k + '">' + P.statusLabel(k) + '</span>'; }
+  function stTag(plan, key, name){ var k = P.statusOf(plan, key); return '<span class="tag pick ' + k + '" data-st="' + esc(key) + '" data-name="' + esc(name || '') + '" title="Click to change">' + P.statusLabel(k) + '</span>'; }
+  /* the little list that opens when the mark on a shift is clicked */
+  function closeMenu(){ var m = $('stMenu'); if(m) m.remove(); }
+  function openMenu(tag){
+    closeMenu(); var row = cur(); if(!row) return;
+    var key = tag.dataset.st, now = P.statusOf(row, key), m = document.createElement('div'); m.id = 'stMenu'; m.setAttribute('role', 'menu');
+    m.innerHTML = '<div class="who">' + esc(tag.dataset.name || 'This caregiver') + ', for every changed shift in this plan</div>'
+      + P.STATUS.map(function(x){ return '<button type="button" role="menuitem" data-pick="' + x[0] + '" class="' + (x[0] === now ? 'on' : '') + '">' + x[1] + '</button>'; }).join('');
+    document.body.appendChild(m);
+    var r = tag.getBoundingClientRect(), left = Math.max(8, Math.min(r.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - m.offsetWidth - 8));
+    m.style.left = left + 'px'; m.style.top = (r.bottom + window.scrollY + 4) + 'px';
+    m.dataset.key = key; (m.querySelector('.on') || m.querySelector('button')).focus();
+  }
   function dayDate(d){ return new Date(P.addDays(S.week, d) + 'T12:00:00Z').toLocaleDateString('en-US', { month:'short', day:'numeric', timeZone:'UTC' }); }
 
   function render(){
@@ -341,7 +359,7 @@
     var note = $('note'), bad = S.saveErr || S.plansErr;
     note.className = 'note' + (bad ? ' bad' : '');
     note.textContent = bad ? bad : locked || !row ? ''
-      : (S.saving ? 'Saving...' : 'Click any shift to change who works it or its times. Changes save by themselves.')
+      : (S.saving ? 'Saving...' : 'Click any shift to change who works it or its times. Click the mark on a changed shift (Haven\'t asked yet) to say where that caregiver stands. Changes save by themselves.')
         + (row.updated_at ? ' Last saved ' + clockTime(row.updated_at) + ' by ' + firstName(row.updated_by) + '.' : '')
         + (row.base_sig && row.base_sig !== P.signature(off) ? ' Heads up: AxisCare has changed for this week since this plan was started. The Official tab shows it as it is now.' : '');
 
@@ -371,10 +389,10 @@
       list.forEach(function(s){
         var o = locked ? null : P.officialOf(s, off), flag = '', was = '', k = P.whoKey(s);
         if(!locked && o && (P.whoKey(o) !== k || o.start !== s.start || o.end !== s.end)){
-          flag = '<span class="flag">Changed</span>' + (k ? ' ' + stTag(plan, k) : '');
+          flag = '<span class="flag">Changed</span>' + (k ? ' ' + stTag(plan, k, s.who) : '');
           was = '<div class="was">Official: ' + (o.who ? esc(o.who) : 'Open') + (o.start !== s.start || o.end !== s.end ? ', ' + P.span(o) : '') + '</div>';
         }
-        if(!locked && !o && k) flag = stTag(plan, k);
+        if(!locked && !o && k) flag = stTag(plan, k, s.who);
         html += '<button class="card ' + (s.who ? '' : 'open') + ' ' + (locked ? 'locked' : '') + '" data-id="' + esc(s.id) + '" style="' + (s.who ? 'background:' + colorOf(k, keys) : '') + '">'
           + '<div class="t">' + P.span(s) + ' <span class="h">' + P.hrs(s.end - s.start) + ' h</span></div>'
           + '<div class="w">' + (s.who ? esc(s.who) : 'Open, needs someone') + '</div>' + flag + was + '</button>';
@@ -474,7 +492,14 @@
   });
   $('fClock').addEventListener('change', function(){ S.clock = $('fClock').checked; render(); });
   var newN = 0;
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeMenu(); });
   document.addEventListener('click', function(e){
+    var pick = e.target.closest('#stMenu [data-pick]');
+    if(pick){ var prow = cur(), pkey = $('stMenu').dataset.key; closeMenu(); if(prow){ prow.told = prow.told || {}; prow.told[pkey] = pick.dataset.pick; save(prow); } return; }
+    if(e.target.closest('#stMenu')) return;
+    var mark = e.target.closest('[data-st]');
+    if(mark && S.active !== 'official'){ e.preventDefault(); e.stopPropagation(); openMenu(mark); return; }
+    closeMenu();
     var t = e.target.closest('[data-tab],[data-id],[data-add],[data-back],[data-start],[data-week],#bReset,#bDelete,#bPrint'); if(!t) return;
     if(t.dataset.week){ e.preventDefault(); setWeek(t.dataset.week); return; }
     if(t.dataset.tab){ S.active = t.dataset.tab; S.saveErr = ''; render(); return; }
