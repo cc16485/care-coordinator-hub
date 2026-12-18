@@ -41,13 +41,16 @@ ok('a fresh plan is a copy, not the same objects', (() => { const p = P.freshPla
 function fullWeek(){
   const out = [];
   for(let d = 0; d < 7; d++){ out.push(S('d' + d, d, 8, 20, d < 5 ? 'Rosa Helper' : 'Lee Weekend', d < 5 ? '7' : '9')); out.push(S('n' + d, d, 20, 32, 'Kim Night', '8')); }
+  /* Monday 12 AM to 8 AM is the end of the Sunday night before: official, carried over */
+  out.push(Object.assign(S('carry_n', 0, 0, 8, 'Kim Night', '8'), { carry:true }));
   return out;
 }
 const OFF = fullWeek();
 let r = P.check(OFF, OFF, [], { aroundClock:true });
 ok('a covered 24-hour week is around the clock', P.aroundTheClock(OFF) === true);
 ok('all 168 hours covered: no gap, no overlap, no open shift', r.covered === P.WEEK && !texts(r, 'gap').length && !texts(r, 'overlap').length && !texts(r, 'open').length, r.items);
-ok('the Sunday overnight wraps into Monday morning', P.runs(P.paint(OFF), v => v === 0).length === 0);
+ok('Monday morning is covered by what carries over from the Sunday night before', P.runs(P.paint(OFF), v => v === 0).length === 0 && P.carried(OFF).length === 1);
+ok('a Sunday night shift counts only its hours before midnight in this week', P.inWeek(S('n', 6, 20, 32)) === H(4) && P.inWeek(S('d', 6, 8, 20)) === H(12) && P.inWeek(S('m', 0, 20, 32)) === H(12));
 ok('hours per caregiver: 60 day, 84 night, 24 weekend', r.rows.map(x => x.name + ' ' + P.hrs(x.nMin)).join() === 'Rosa Helper 60,Kim Night 84,Lee Weekend 24', r.rows.map(x => [x.name, x.nMin]));
 ok('over 40 hours is a heads-up with the overtime', /Rosa Helper is over 40 hours this week across all clients: 60 h \(60 h here, 20 h overtime\)/.test(texts(r, 'over40').join(' | ')), texts(r, 'over40'));
 ok('seven nights in a row for one person is seven drives, not one', r.rows[1].trips === 7 && r.rows[0].trips === 5, r.rows.map(x => x.trips));
@@ -63,7 +66,24 @@ r = P.check(plan.shifts, OFF, [], { aroundClock:true });
 ok('a late start leaves a half hour gap', texts(r, 'gap').join() === 'No one scheduled: Wednesday 8 AM to 8:30 AM (0.5 h)', texts(r, 'gap'));
 plan = P.freshPlan(OFF); plan.shifts = plan.shifts.filter(s => s.id !== 'n6');
 r = P.check(plan.shifts, OFF, [], { aroundClock:true });
-ok('a gap over the Sunday to Monday wrap is one gap', texts(r, 'gap').join() === 'No one scheduled: Sunday 8 PM to Monday 8 AM (12 h)', texts(r, 'gap'));
+ok('a removed Sunday night is a gap up to midnight; Monday morning is still the carry-over', texts(r, 'gap').join() === 'No one scheduled: Sunday 8 PM to 12 AM (4 h)', texts(r, 'gap'));
+ok('a fresh plan leaves the carry-over out (it is official, not the plan\'s)', P.freshPlan(OFF).shifts.length === 14 && !P.freshPlan(OFF).shifts.some(s => s.carry));
+r = P.check(P.freshPlan(OFF).shifts, OFF, [], { aroundClock:true });
+ok('a plan is still checked with the carry-over: no gap Monday morning, nobody to tell', !texts(r, 'gap').length && r.changed.length === 0 && r.covered === P.WEEK, r.items);
+
+/* a real week from AxisCare: past overnights come split at midnight, later ones whole, and the Sunday before carries in */
+const REAL = P.fromVisits([
+  { visit_id:'a', date:'2027-01-03', time:'20:00', end:'08:00', client_id:'50', client:'Pat Fakename', caregiver:'Kim Night', caregiver_id:'8' },
+  { visit_id:'z', date:'2027-01-03', time:'08:00', end:'20:00', client_id:'50', client:'Pat Fakename', caregiver:'Rosa Helper', caregiver_id:'7' },
+  { visit_id:'b', date:'2027-01-04', time:'08:00', end:'20:00', client_id:'50', client:'Pat Fakename', caregiver:'Rosa Helper', caregiver_id:'7' },
+  { visit_id:'c', date:'2027-01-04', time:'20:00', end:'00:00', client_id:'50', client:'Pat Fakename', caregiver:'Kim Night', caregiver_id:'8' },
+  { visit_id:'d', date:'2027-01-05', time:'00:00', end:'08:00', client_id:'50', client:'Pat Fakename', caregiver:'Kim Night', caregiver_id:'8' },
+  { visit_id:'e', date:'2027-01-10', time:'20:00', end:'08:00', client_id:'50', client:'Pat Fakename', caregiver:'Kim Night', caregiver_id:'8' } ], '2027-01-04');
+const realOff = P.officialFor(REAL.all, '50');
+ok('the Sunday before: its overnight becomes Monday\'s carry-over, its day shift is left out', REAL.all.length === 5 && realOff[0].carry === true && realOff[0].day === 0 && realOff[0].start === 0 && realOff[0].end === H(8) && realOff[0].id === 'carry_a', realOff);
+ok('the client\'s hours count only minutes inside the week (8 + 12 + 4 + 8 + 4)', REAL.clients[0].min === H(36), REAL.clients);
+r = P.check(realOff, realOff, [], { aroundClock:false });
+ok('an overnight split at midnight and a whole one never double up: no overlap, one drive for the split night', !texts(r, 'overlap').length && !texts(r, 'double').length && r.rows.find(x => x.name === 'Kim Night').nMin === H(24) && r.rows.find(x => x.name === 'Kim Night').trips === 2, [r.items, r.rows]);
 
 /* a part-time client: only care that the official week has and the plan lost is a gap */
 const PT = [S('p1', 0, 9, 13, 'Rosa Helper', '7'), S('p2', 2, 9, 13, 'Rosa Helper', '7')];
@@ -139,6 +159,7 @@ ok('the same person by id or by typed name gets their own key', P.whoKey({ who:'
 /* ── what is saved ── */
 const c = P.cleanPlan({ shifts:[Object.assign(S('b', 3, 8, 12, 'Rosa Helper', '7'), { client:'Pat Fakename', extra:1 }), S('a', 0, 20, 32, '', '')], told:{ 'id:7':'yes', 'id:8':'no', 'id:9':'nonsense' } });
 ok('a saved plan keeps only shift fields, earliest first, and real statuses', JSON.stringify(c) === JSON.stringify({ shifts:[{ id:'a', day:0, start:1200, end:1920, who:'', who_id:'' }, { id:'b', day:3, start:480, end:720, who:'Rosa Helper', who_id:'7' }], told:{ 'id:7':'yes' } }), c);
+ok('the carry-over is never saved with a plan', P.cleanPlan({ shifts:OFF, told:{} }).shifts.length === 14);
 ok('a week\'s fingerprint changes when a caregiver or a time changes, not when the order does', (() => { const a = P.signature(OFF), b = P.signature(OFF.slice().reverse()); const o2 = JSON.parse(JSON.stringify(OFF)); o2[0].who_id = '99'; return a === b && P.signature(o2) !== a; })());
 ok('a plan shift finds the official visit it came from', P.officialOf({ id:'d3' }, OFF).id === 'd3' && P.officialOf({ id:'new1' }, OFF) === null);
 

@@ -3,12 +3,15 @@
    client without touching the real AxisCare schedule). practice-schedule.html draws the page; this file is only the
    arithmetic, so it can be tested without a browser (tests/practice-schedule-test.js).
 
-   The week is Monday to Sunday, as AxisCare's is. A shift belongs to the day it STARTS; one that runs past midnight
-   keeps going (end is more than 1440 minutes). The week is treated as a repeating week: a Sunday night shift wraps
-   into Monday morning, so a 24-hour client with every hour covered shows no gap at the edges of the week.
+   The week is Monday 12 AM to the next Monday 12 AM, as AxisCare's and payroll's is. A shift belongs to the day it
+   STARTS; one that runs past midnight keeps going (end is more than 1440 minutes). Hours and checks count only the
+   minutes inside the week: a Sunday night shift's hours after midnight belong to next week, and Monday morning starts
+   with whatever AxisCare carries over from the Sunday night before (a "carry" shift: official, never part of a plan).
+   AxisCare sometimes splits an overnight visit at midnight and sometimes does not; counting real minutes handles both.
 
    A shift: { id, day 0-6 (0 = Monday), start, end (minutes from that day's midnight, end > start), who (name, '' = open),
-   who_id (AxisCare caregiver id, '' for someone not in AxisCare yet) }.
+   who_id (AxisCare caregiver id, '' for someone not in AxisCare yet), carry (true = the part of the Sunday night before
+   that runs into this Monday) }.
    Nothing here reads or writes anything.
    ===================================================================================================================== */
 (function(root, factory){
@@ -52,30 +55,38 @@
   function sorted(shifts){ return (shifts || []).slice().sort(byStart); }
 
   /* ── AxisCare's visits into shifts ───────────────────────────────────────────────────────────────────────── */
-  /* rows: what coverage-shifts { live_schedule, start, end } returns. Only visits that START in the week count; AxisCare
-     gives an end TIME, so an end at or before the start is the next day (the same time is a 24-hour visit). */
+  /* rows: what coverage-shifts { live_schedule, start, end } returns, read from the Sunday BEFORE the week through its
+     Sunday. Visits that start in the week are its shifts. A visit from the Sunday before that runs past midnight becomes
+     a carry shift on Monday for the part inside the week. AxisCare gives an end TIME, so an end at or before the start
+     is the next day (the same time is a 24-hour visit). */
   function fromVisits(rows, monday){
     const clients = {}, all = [];
     (rows || []).forEach((v, i) => {
       const day = dayDiff(monday, String(v.date || '').slice(0, 10)), s = hm(v.time), e = hm(v.end);
-      if(!(day >= 0 && day <= 6) || s == null || e == null) return;
+      if(!(day >= -1 && day <= 6) || s == null || e == null) return;
+      const end = e > s ? e : e + DAY;
+      if(day === -1 && end <= DAY) return;
       const cid = String(v.client_id || '');
-      const sh = { id:String(v.visit_id || ('v' + day + '_' + s + '_' + i)), day, start:s, end:e > s ? e : e + DAY,
+      const sh = { id:String(v.visit_id || ('v' + day + '_' + s + '_' + i)), day:Math.max(day, 0), start:day === -1 ? 0 : s, end:day === -1 ? end - DAY : end,
         who:v.caregiver ? String(v.caregiver) : '', who_id:v.caregiver ? String(v.caregiver_id || '') : '',
         client_id:cid, client:String(v.client || '') };
+      if(day === -1){ sh.carry = true; sh.id = 'carry_' + sh.id; }
       all.push(sh);
       const c = clients[cid] || (clients[cid] = { id:cid, name:sh.client, min:0 });
-      c.min += sh.end - sh.start;
+      c.min += inWeek(sh);
     });
     return { all, clients:Object.values(clients).sort((a, b) => a.name.localeCompare(b.name)) };
   }
+  /* the minutes of a shift that fall inside the week */
+  function inWeek(s){ return Math.max(0, Math.min(s.day * DAY + s.end, WEEK) - (s.day * DAY + s.start)); }
   /* a client's official week as plain shifts (no client fields), earliest first */
   function officialFor(all, clientId){
-    return sorted((all || []).filter(s => s.client_id === String(clientId)).map(s => ({ id:s.id, day:s.day, start:s.start, end:s.end, who:s.who, who_id:s.who_id })));
+    return sorted((all || []).filter(s => s.client_id === String(clientId)).map(s => Object.assign({ id:s.id, day:s.day, start:s.start, end:s.end, who:s.who, who_id:s.who_id }, s.carry ? { carry:true } : {})));
   }
   function othersFor(all, clientId){ return (all || []).filter(s => s.client_id !== String(clientId) && s.who); }
-  /* a fresh plan is a copy of the official week */
-  function freshPlan(official){ return { shifts:JSON.parse(JSON.stringify(sorted(official))), told:{} }; }
+  /* a fresh plan is a copy of the official week (the carry from the Sunday before stays official, outside the plan) */
+  function freshPlan(official){ return { shifts:JSON.parse(JSON.stringify(sorted(official).filter(s => !s.carry))), told:{} }; }
+  const carried = official => (official || []).filter(s => s.carry);
   /* a short fingerprint of a week, to tell "AxisCare changed since this plan was started" */
   function signature(shifts){ return sorted(shifts).map(s => [s.day, s.start, s.end, whoKey(s)].join('/')).join('|'); }
   /* the official visit a plan shift came from (the same AxisCare visit), or null for a shift added here */
@@ -94,20 +105,20 @@
   /* ── the minute-by-minute picture of a week ──────────────────────────────────────────────────────────────── */
   function paint(shifts, test){
     const a = new Uint8Array(WEEK);
-    (shifts || []).forEach(s => { if(test && !test(s)) return; const b = s.day * DAY, len = Math.min(s.end - s.start, WEEK);
-      for(let m = 0; m < len; m++){ const i = (b + s.start + m) % WEEK; if(a[i] < 255) a[i]++; } });
+    (shifts || []).forEach(s => { if(test && !test(s)) return; const from = s.day * DAY + s.start, to = Math.min(s.day * DAY + s.end, WEEK);
+      for(let i = Math.max(from, 0); i < to; i++){ if(a[i] < 255) a[i]++; } });
     return a;
   }
-  /* the stretches where test is true, joined across the Sunday to Monday wrap */
+  /* the stretches where test is true, Monday 12 AM to the next Monday 12 AM */
   function runs(a, test){
     const out = []; let st = -1;
     for(let i = 0; i < WEEK; i++){ const on = test(a[i]); if(on && st < 0) st = i; if(!on && st >= 0){ out.push([st, i]); st = -1; } }
     if(st >= 0) out.push([st, WEEK]);
-    if(out.length > 1 && out[0][0] === 0 && out[out.length - 1][1] === WEEK){ const l = out.pop(); out[0] = [l[0] - WEEK, out[0][1]]; }
     return out;
   }
   const count = a => { let n = 0; for(let i = 0; i < WEEK; i++) if(a[i]) n++; return n; };
   const total = shifts => (shifts || []).reduce((t, s) => t + s.end - s.start, 0);
+  const totalInWeek = shifts => (shifts || []).reduce((t, s) => t + inWeek(s), 0);
   /* a week is "around the clock" when the official schedule leaves two hours or less uncovered */
   function aroundTheClock(official){ return count(paint(official)) >= WEEK - 120; }
 
@@ -115,6 +126,8 @@
   /* plan, official: this client's shifts. others: every OTHER client's shifts that week that have a caregiver (for the
      hours across all clients and for "already with another client"). opts.aroundClock: every hour should be covered. */
   function check(planShifts, official, others, opts){
+    /* Monday's carry from the Sunday before is official either way: it is added to whatever plan is being checked */
+    planShifts = (planShifts || []).filter(s => !s.carry).concat(carried(official));
     const o = opts || {}, items = [], add = (level, code, text, extra) => items.push(Object.assign({ level, code, text }, extra || {}));
     const all = paint(planShifts), off = paint(official);
     if(o.aroundClock){
@@ -143,6 +156,8 @@
         add('warn', 'elsewhere', name + ' is already with another client' + (where.length ? ' (' + where.join(', ') + ')' : '') + ': ' + when(a, b), { who:key, from:a, to:b });
       });
       const stretches = runs(now, v => v > 0);
+      /* a stretch that began the Sunday night before is not a drive in this week */
+      const cameIn = carried(official).some(is) ? 1 : 0, drives = rs => rs.length - (cameIn && rs.length && rs[0][0] === 0 ? 1 : 0);
       runs(together, v => v > 0).forEach(([a, b]) => { if(b - a > LONG_STRETCH && touches(now, a, b))
         add('heads', 'long', 'Long stretch for ' + name + ': ' + hrs(b - a) + ' h in a row, ' + when(a, b) + (touches(elseP, a, b) ? ' (counting other clients)' : ''), { who:key, from:a, to:b }); });
       const weekMin = nMin + otherMin;
@@ -150,18 +165,14 @@
         + hrs(nMin) + ' h here' + (otherMin ? ', ' + hrs(otherMin) + ' h with other clients' : '') + ', ' + hrs(weekMin - FULL_TIME) + ' h overtime)', { who:key, min:weekMin });
       const gain = new Uint8Array(WEEK), loss = new Uint8Array(WEEK);
       for(let i = 0; i < WEEK; i++){ gain[i] = now[i] && !offP[i] ? 1 : 0; loss[i] = offP[i] && !now[i] ? 1 : 0; }
-      return { key, name, oMin, nMin, otherMin, weekMin, officialWeekMin:oMin + otherMin, trips:stretches.length, oTrips:runs(offP, v => v > 0).length,
+      return { key, name, oMin, nMin, otherMin, weekMin, officialWeekMin:oMin + otherMin, trips:drives(stretches), oTrips:drives(runs(offP, v => v > 0)),
         gains:runs(gain, v => v > 0), losses:runs(loss, v => v > 0) };
     });
-    return { items, rows, opens, openMin:total(opens), covered:count(all), ok:!items.length,
+    return { items, rows, opens, openMin:totalInWeek(opens), covered:count(all), ok:!items.length,
       changed:rows.filter(r => r.gains.length || r.losses.length).sort((a, b) => a.name.localeCompare(b.name)) };
   }
-  /* does a shift (possibly wrapping the week) share any minute with the stretch a..b (a may be negative)? */
-  function overlaps(s, a, b){
-    const s0 = s.day * DAY + s.start, s1 = s0 + (s.end - s.start);
-    for(let k = -1; k <= 1; k++){ if(s0 + k * WEEK < b && s1 + k * WEEK > a) return true; }
-    return false;
-  }
+  /* does a shift share any minute with the stretch a..b? */
+  function overlaps(s, a, b){ return s.day * DAY + s.start < b && Math.min(s.day * DAY + s.end, WEEK) > a; }
   function touches(arr, a, b){ for(let i = a; i < b; i++) if(arr[((i % WEEK) + WEEK) % WEEK]) return true; return false; }
 
   /* ── the time pickers ────────────────────────────────────────────────────────────────────────────────────── */
@@ -177,13 +188,13 @@
 
   /* a plan as the database keeps it: only the fields a shift has, tidy and bounded */
   function cleanPlan(plan){
-    const shifts = sorted(plan.shifts || []).slice(0, 200).map(s => ({ id:String(s.id).slice(0, 60), day:Math.max(0, Math.min(6, s.day | 0)), start:s.start | 0, end:s.end | 0,
+    const shifts = sorted((plan.shifts || []).filter(s => !s.carry)).slice(0, 200).map(s => ({ id:String(s.id).slice(0, 60), day:Math.max(0, Math.min(6, s.day | 0)), start:s.start | 0, end:s.end | 0,
       who:String(s.who || '').slice(0, 80), who_id:String(s.who_id || '').slice(0, 40) }));
     const told = {}; Object.keys(plan.told || {}).slice(0, 200).forEach(k => { const v = plan.told[k]; if(v === 'wait' || v === 'yes') told[k.slice(0, 100)] = v; });
     return { shifts, told };
   }
 
   return { DAYS, WEEK, DAY, SLOTS, STATUS, LONG_STRETCH, FULL_TIME, isYmd, addDays, dayDiff, mondayOf, weekLabel, clock, span, hrs, when, whoKey, sorted,
-    fromVisits, officialFor, othersFor, freshPlan, signature, officialOf, takeOff, statusOf, statusLabel, paint, runs, count, total, aroundTheClock,
+    fromVisits, inWeek, totalInWeek, carried, officialFor, othersFor, freshPlan, signature, officialOf, takeOff, statusOf, statusLabel, paint, runs, count, total, aroundTheClock,
     check, timeOptions, shiftTimes, cleanPlan };
 });
