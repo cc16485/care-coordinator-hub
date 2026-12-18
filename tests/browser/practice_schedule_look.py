@@ -20,6 +20,8 @@ for d in range(7):
     day = '2027-01-%02d' % (4 + d)
     V(day, '08:00', '20:00', '50', 'Pat Fakename', *(('Rosa Helper', '7') if d < 5 else ('Dana Sample', '6')))
     V(day, '20:00', '08:00', '50', 'Pat Fakename', *(('Kim Night', '8') if d % 2 == 0 else ('Sam Evening', '5')))
+V('2027-01-03', '20:00', '08:00', '50', 'Pat Fakename', 'Sam Evening', '5')   # the Sunday night before: carries into Monday morning
+V('2027-01-03', '08:00', '20:00', '50', 'Pat Fakename', 'Dana Sample', '6')   # the Sunday day before: not this week
 for day in ('2027-01-05', '2027-01-06'): V(day, '08:00', '18:00', '60', 'Ned Testperson', 'Lee Weekend', '9')
 V('2027-01-07', '08:00', '18:00', '61', 'Ada Madeup', 'Lee Weekend', '9')
 CAREGIVERS = [{'id':'5', 'name':'Sam Evening'}, {'id':'6', 'name':'Dana Sample'}, {'id':'7', 'name':'Rosa Helper'}, {'id':'8', 'name':'Kim Night'}, {'id':'9', 'name':'Lee Weekend'}, {'id':'11', 'name':'Jo Standby'}]
@@ -61,7 +63,7 @@ def serve(route):
         if req.method == 'OPTIONS': return route.fulfill(status=200, body='ok', headers={'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Headers':'*'})
         H = {'Access-Control-Allow-Origin':'*'}
         if url.endswith('/functions/v1/coverage-shifts') and body.get('live_schedule') is True:
-            rows = [v for v in VISITS if body['start'] <= v['date'] <= body['end']]
+            rows = [v for v in VISITS if body['start'] <= v['date'] <= body['end']]   # the page asks from the Sunday before
             return route.fulfill(status=200, body=json.dumps({'rows':rows, 'total':len(rows)}), content_type='application/json', headers=H)
         if url.endswith('/functions/v1/coverage-shifts') and body.get('list_caregivers') is True:
             return route.fulfill(status=200, body=json.dumps({'caregivers':CAREGIVERS}), content_type='application/json', headers=H)
@@ -85,7 +87,8 @@ async()=>{
 
   /* the Official tab */
   ok('it opens on Official (locked)', document.querySelector('.tab.on').innerText==='Official (locked)' && /cannot be changed here/.test(txt('actions')));
-  ok('the official week: 14 shifts, mornings on top, overnights say next morning', cards().length===14 && /^8 AM to 8 PM/.test(cards()[0].innerText) && /^8 PM to 8 AM next morning/.test(cards()[1].innerText), cards().slice(0,2).map(c=>c.innerText));
+  ok('the official week: the carry-over from Sunday night, then 14 shifts, mornings on top', cards().length===15 && /^12 AM to 8 AM/.test(cards()[0].innerText) && /Carried over from the Sunday night before/.test(cards()[0].innerText) && /Sam Evening/.test(cards()[0].innerText) && /^8 AM to 8 PM/.test(cards()[1].innerText) && /^8 PM to 8 AM next morning/.test(cards()[2].innerText), cards().slice(0,3).map(c=>c.innerText));
+  ok('the week before is read too, and only its Sunday night shows', !/Jan 3/.test($('weekWrap').innerText) && $('fClient').selectedOptions[0].textContent==='Pat Fakename · 168 h');
   ok('times are 12-hour words, never 24-hour', !/\b(1[3-9]|2[0-3]):\d\d\b/.test($('weekWrap').innerText));
   cards()[0].click(); await sleep(50);
   ok('a locked shift does not open for changes, and there is no way to add one', !$('dlg').open && !document.querySelector('.add'));
@@ -100,7 +103,7 @@ async()=>{
   const ins=calls('insert')[0][2];
   ok('starting it saves one plan for this client, this week, slot A', calls('insert').length===1 && ins.client_id==='50' && ins.client_name==='Pat Fakename' && ins.week_start==='2027-01-04' && ins.slot==='A' && ins.shifts.length===14, ins);
   ok('a saved shift carries only the schedule facts', JSON.stringify(Object.keys(ins.shifts[0]).sort())==='["day","end","id","start","who","who_id"]', Object.keys(ins.shifts[0]));
-  ok('a new plan matches the official schedule: nobody to tell', /No one yet/.test(txt('people')) && cards().length===14 && document.querySelectorAll('.add').length===7);
+  ok('a new plan matches the official schedule: nobody to tell', /No one yet/.test(txt('people')) && cards().length===15 && /Not part of this plan/.test(cards()[0].innerText) && !cards()[0].dataset.id && document.querySelectorAll('.add').length===7);
 
   /* a caregiver comes off */
   set($('fOff'), 'id:6'); await sleep(150);
@@ -140,7 +143,7 @@ async()=>{
 
   /* a gap, and putting it back */
   cards().find(c=>/8 PM to 8 AM/.test(c.innerText)).click(); await sleep(50); $('bRemove').click(); await sleep(150);
-  ok('removing an overnight is a gap, in words', /No one scheduled: Monday 8 PM to Tuesday 8 AM \(12 h\)/.test(txt('checks')) && /Removed: 8 PM to 8 AM next morning, Kim Night/.test($('weekWrap').innerText), txt('checks'));
+  ok('removing an overnight is a gap, in words', /No one scheduled: Monday 8 PM to Tuesday 8 AM \(12 h\)/.test(txt('checks')) && !/Monday 12 AM/.test(txt('checks')) && /Removed: 8 PM to 8 AM next morning, Kim Night/.test($('weekWrap').innerText), txt('checks'));
   document.querySelector('[data-back]').click(); await sleep(150);
   ok('Put back closes the gap', !/No one scheduled/.test(txt('checks')));
 
@@ -186,7 +189,7 @@ async()=>{
   ok('her hours with this client and across all clients (20 of 30)', lee.cells[1].innerText==='20' && lee.cells[2].innerText==='30', lee.innerText);
   set($('fClient'),'50'); await sleep(150);
   $('bNext').click(); await sleep(250);
-  ok('the next week reads AxisCare again and keeps the client, with a way back to the saved plans', txt('weekLabel')==='Jan 11 to Jan 17, 2027' && /Pat Fakename \(no visits this week\)/.test($('fClient').innerText) && /Plan A\s*not started/.test(txt('tabs')) && /also has saved plans for: the week of Jan 4 to Jan 10, 2027 \(Plan A\)/.test(txt('people')), [txt('weekLabel'), txt('people')]);
+  ok('the next week reads AxisCare again and keeps the client (only the carry-over from Sunday night so far), with a way back to the saved plans', txt('weekLabel')==='Jan 11 to Jan 17, 2027' && /Pat Fakename · 8 h/.test($('fClient').innerText) && /Carried over from the Sunday night before/.test($('weekWrap').innerText) && /Plan A\s*not started/.test(txt('tabs')) && /also has saved plans for: the week of Jan 4 to Jan 10, 2027 \(Plan A\)/.test(txt('people')), [txt('weekLabel'), txt('people')]);
   document.querySelector('[data-week]').click(); await sleep(250);
   ok('the link goes back to that week', txt('weekLabel')==='Jan 4 to Jan 10, 2027' && !/Plan A\s*not started/.test(txt('tabs')));
   const page=document.documentElement.innerText+document.documentElement.innerHTML.replace(/<script[\s\S]*?<\/script>/g,'');

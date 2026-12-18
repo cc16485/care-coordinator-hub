@@ -58,6 +58,7 @@
   .card{border-radius:8px;padding:8px 9px;border:1px solid rgba(13,54,95,.14);cursor:pointer;text-align:left;font:inherit;color:var(--navy);width:100%;display:block;background:#fff}
   .card:hover{outline:2px solid var(--teal)}
   .card.locked{cursor:default}.card.locked:hover{outline:0}
+  .card.carry{border-style:dotted;opacity:.85}
   .card .t{font-weight:700;font-size:13.5px}
   .card .h{font-weight:500;color:var(--muted);font-size:12px}
   .card .w{font-size:14px;margin-top:2px}
@@ -180,7 +181,7 @@
   </div>
 </dialog>
 
-<script src="practice-schedule-rules.js?v=1"></script>
+<script src="practice-schedule-rules.js?v=2"></script>
 <script>
 (function(){
   'use strict';
@@ -238,7 +239,8 @@
   async function loadWeek(){
     var week = S.week; S.loading = true; S.liveErr = ''; render();
     try{
-      var out = await axisRead({ live_schedule:true, start:week, end:P.addDays(week, 6) });
+      /* from the Sunday before, so Monday morning shows what carries over from that night */
+      var out = await axisRead({ live_schedule:true, start:P.addDays(week, -1), end:P.addDays(week, 6) });
       if(!Array.isArray(out.rows)) throw new Error('the schedule came back empty-handed');
       if(week !== S.week) return;
       var w = P.fromVisits(out.rows, week);
@@ -359,8 +361,13 @@
     /* the week, mornings on top */
     var html = '<div class="week">';
     for(var d = 0; d < 7; d++){
-      var list = P.sorted(shifts.filter(function(s){ return s.day === d; }));
-      html += '<div class="day"><h3><div>' + P.DAYS[d] + '<small>' + dayDate(d) + '</small></div> <span>' + P.hrs(P.total(list)) + ' h</span></h3>';
+      var list = P.sorted(shifts.filter(function(s){ return s.day === d && !s.carry; }));
+      var carry = d === 0 ? P.carried(off) : [];
+      html += '<div class="day"><h3><div>' + P.DAYS[d] + '<small>' + dayDate(d) + '</small></div> <span>' + P.hrs(P.total(list) + P.total(carry)) + ' h</span></h3>';
+      carry.forEach(function(s){
+        html += '<div class="card locked carry" style="' + (s.who ? 'background:' + colorOf(P.whoKey(s), keys) : '') + '"><div class="t">12 AM to ' + P.clock(s.end) + ' <span class="h">' + P.hrs(s.end - s.start) + ' h</span></div>'
+          + '<div class="w">' + (s.who ? esc(s.who) : 'Open, needs someone') + '</div><div class="was">Carried over from the Sunday night before' + (locked ? '' : '. Not part of this plan') + '</div></div>';
+      });
       list.forEach(function(s){
         var o = locked ? null : P.officialOf(s, off), flag = '', was = '', k = P.whoKey(s);
         if(!locked && o && (P.whoKey(o) !== k || o.start !== s.start || o.end !== s.end)){
@@ -373,14 +380,14 @@
           + '<div class="w">' + (s.who ? esc(s.who) : 'Open, needs someone') + '</div>' + flag + was + '</button>';
       });
       if(!locked){
-        off.filter(function(o){ return o.day === d && !shifts.some(function(s){ return s.id === o.id; }); }).forEach(function(o){
+        off.filter(function(o){ return o.day === d && !o.carry && !shifts.some(function(s){ return s.id === o.id; }); }).forEach(function(o){
           html += '<div class="gone">Removed: ' + P.span(o) + ', ' + (o.who ? esc(o.who) : 'Open') + '. <button data-back="' + esc(o.id) + '">Put back</button></div>'; });
         html += '<button class="add" data-add="' + d + '">+ Add a shift</button>';
       }
       html += '</div>';
     }
     $('weekWrap').innerHTML = html + '</div>';
-    $('foot').textContent = 'A shift sits on the day it starts. The week is checked as a repeating week, so a Sunday night shift carries into Monday morning. Hours with other clients come from AxisCare for this same week.';
+    $('foot').textContent = 'A shift sits on the day it starts. Hours and checks count Monday 12 AM to the next Monday 12 AM, the way payroll does: a Sunday night shift\'s hours after midnight belong to next week, and Monday morning starts with what carries over from the Sunday night before. Hours with other clients come from AxisCare for this same week.';
 
     /* checks */
     var R = P.check(shifts, off, others(), { aroundClock:isClock() });
