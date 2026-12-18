@@ -22,7 +22,7 @@
   const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   const WEEK = 10080, DAY = 1440, LONG_STRETCH = 16 * 60, FULL_TIME = 40 * 60;
   const SLOTS = ['A', 'B', 'C'];
-  const STATUS = [['no', "Haven't asked yet"], ['wait', 'Waiting to hear back'], ['yes', 'Said yes']];
+  const STATUS = [['no', "Haven't asked yet"], ['wait', 'Asked, waiting for answer'], ['yes', 'Caregiver approved']];
 
   /* ── dates ───────────────────────────────────────────────────────────────────────────────────────────────── */
   const isYmd = s => /^\d{4}-\d\d-\d\d$/.test(String(s || ''));

@@ -153,7 +153,7 @@ ok('adds and loses, in words', P.when(...ch['Kim Night'].gains[0]) === 'Monday 8
 ok('a brand-new person only adds', ch['New Person'].gains.length === 1 && !ch['New Person'].losses.length && ch['New Person'].oMin === 0);
 ok('status starts at Haven\'t asked yet', P.statusOf(plan, 'id:8') === 'no' && P.statusLabel('no') === "Haven't asked yet");
 plan.told['id:8'] = 'wait'; plan.told['n:new person'] = 'yes'; plan.told['id:7'] = 'maybe';
-ok('waiting and said yes are kept; anything else is not asked', P.statusOf(plan, 'id:8') === 'wait' && P.statusOf(plan, 'n:new person') === 'yes' && P.statusOf(plan, 'id:7') === 'no' && P.statusLabel('wait') === 'Waiting to hear back' && P.statusLabel('yes') === 'Said yes');
+ok('waiting and said yes are kept; anything else is not asked', P.statusOf(plan, 'id:8') === 'wait' && P.statusOf(plan, 'n:new person') === 'yes' && P.statusOf(plan, 'id:7') === 'no' && P.statusLabel('wait') === 'Asked, waiting for answer' && P.statusLabel('yes') === 'Caregiver approved');
 ok('the same person by id or by typed name gets their own key', P.whoKey({ who:'Kim Night', who_id:'8' }) === 'id:8' && P.whoKey({ who:' New Person ' }) === 'n:new person' && P.whoKey({ who:'' }) === '');
 
 /* ── what is saved ── */
