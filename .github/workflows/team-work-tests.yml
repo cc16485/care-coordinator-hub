@@ -24,6 +24,8 @@ jobs:
         run: node tests/ask-help-test.js
       - name: Quieter call reader rules
         run: node tests/quiet-calls-test.js
+      - name: Practice Schedule rules
+        run: node tests/practice-schedule-test.js
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -39,3 +41,5 @@ jobs:
         run: python tests/browser/ask_help_look.py
       - name: Quieter call reader on the real page
         run: python tests/browser/quiet_calls_look.py
+      - name: Practice Schedule on the real page
+        run: python tests/browser/practice_schedule_look.py

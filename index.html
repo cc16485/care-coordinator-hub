@@ -5825,6 +5825,10 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
 <section class="tabpanel" id="tab-office">
   <iframe id="officeFrame" title="Our Office" style="width:100%;border:0;display:block;min-height:640px;background:transparent"></iframe>
 </section>
+<!-- 2026-12-18 (her ask): Practice Schedule, try changes for one client without touching AxisCare (practice-schedule.html) -->
+<section class="tabpanel" id="tab-practicesched">
+  <iframe id="practiceSchedFrame" title="Practice Schedule" style="width:100%;border:0;display:block;min-height:640px;background:transparent"></iframe>
+</section>
 <section class="tabpanel" id="tab-supplies">
   <iframe id="suppliesFrame" title="Order Supplies" style="width:100%;border:0;display:block;min-height:480px;background:transparent"></iframe>
 </section>
@@ -7904,7 +7908,7 @@ document.addEventListener('click', e=>{ const m=document.getElementById('moreMen
 /* ---------------- TABS ---------------- */
 /* The old "Grow" section is gone; everything it held now lives under Care
    Coordinator, nested one level deeper. Order here is the order of the pills. */
-const CC_GROUPS={today:['owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','calendar','callfollowups','office','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','ongoing','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
+const CC_GROUPS={today:['owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','calendar','callfollowups','office','practicesched','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','ongoing','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
 
 /* ---------- Third navigation level ----------
    A pill listed here is a parent rather than a page: clicking it opens its
@@ -7929,7 +7933,10 @@ const CC_SUBTABS = {
     /* 2026-12-11 (her ask, "move inbox and send message there too") */
     { t:'callfollowups', l:'AI call reader', i:'i-phone' },
     /* 2026-12-16 (her ask, "a tab in operations board"): Our Office, the office structure chart (office.html) */
-    { t:'office', l:'Our Office', i:'i-family' } ],
+    { t:'office', l:'Our Office', i:'i-family' },
+    /* 2026-12-18 (her ask, "how can we make this a Hub tool for care coordinators"): Practice Schedule. Plans for one
+       client's week that never touch AxisCare (practice-schedule.html, read only toward AxisCare) */
+    { t:'practicesched', l:'Practice Schedule', i:'i-calendar' } ],
   /* 2026-11-15 (her ask, "move this into the marketing material tab"): Videos & Photos lives inside Marketing Materials */
   /* 2026-12-11 (her "Yes, do it", simplify the Hub): one place for how we do things. How-to (the AxisCare manual's steps),
      Procedures and Coordinator Training sit together under one pill instead of three places. */
@@ -8342,7 +8349,7 @@ const CC_SECTION_TITLES = {
   today:'Today', leads:'Leads', bookings:'Consultations',
   soc:'Getting ready · Before staffing', referrers:'Referral Sources', playbook:'Scripts',
   ltcpolicy:'LTC Policies', clients:'Care Coordinator', checkins:'Client Check-ins',
-  carematch:'Care Match', sops:'Procedures', sopref:'Payors &amp; Programs', docs:'Forms &amp; Templates', supplies:'Order Supplies', office:'Our Office', ridehelp:'Ride to Work', docfolders:'Client Folders', videos:'Videos &amp; Photos', routing:'Who Handles What',
+  carematch:'Care Match', sops:'Procedures', sopref:'Payors &amp; Programs', docs:'Forms &amp; Templates', supplies:'Order Supplies', office:'Our Office', practicesched:'Practice Schedule', ridehelp:'Ride to Work', docfolders:'Client Folders', videos:'Videos &amp; Photos', routing:'Who Handles What',
   clientqueue:'Getting ready · First shift', cgdir:'Caregivers',
   statesubs:'State Submissions: Medicaid IHS', careplans:'Care Plan Reviews', leadsstarts:'Leads', clientsboard:'Clients',
   inbox:'Inbox', comms:'Communication',
@@ -8656,6 +8663,7 @@ function renderActiveTab(){
   if(activeTab==='materials') ccHubFrame(document.getElementById('materialsFrame'), 'marketing.html?in=hub');
   if(activeTab==='supplies') ccHubFrame(document.getElementById('suppliesFrame'), 'supplies.html?in=hub');
   if(activeTab==='office') ccHubFrame(document.getElementById('officeFrame'), 'office.html?in=hub');
+  if(activeTab==='practicesched') ccHubFrame(document.getElementById('practiceSchedFrame'), 'practice-schedule.html?in=hub');
   if(activeTab==='ridehelp') ccHubFrame(document.getElementById('rideHelpFrame'), 'ride-help.html?in=hub');
   if(activeTab==='clientqueue') cqRender();
   if(activeTab==='careplans') cpRender();
