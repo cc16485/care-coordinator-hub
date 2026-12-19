@@ -2439,7 +2439,8 @@ const LEAD_DAYS = [
       { at: "12:00 to 12:45 PM", k: "do", who: "Krystal", t: "Caregiver badges: how we make and mail them. Start on the backlog.", lesson: "lc-week" },
       { at: "12:45 to 1:00 PM", k: "check", who: "Krystal", t: "Friday check-in with Krystal: what went well, what's confusing, what's next week." },
       { at: "1:00 to 2:00 PM", k: "academy", t: "Lessons: If it isn't in AxisCare it didn't happen, Where each thing goes.", lesson: "docs-rule" },
-      { at: "2:00 to 3:30 PM", k: "do", who: "Mary", t: "Badge backlog on your own, Mary nearby. Listen in when Mary takes a call." },
+      { at: "2:00 to 2:55 PM", k: "do", who: "Mary", t: "Badge backlog on your own, Mary nearby. Listen in when Mary takes a call." },
+      { at: "2:55 to 3:30 PM", k: "academy", t: "AxisCare Academy: Introduction to AxisCare Academy, then Caregiver Mobile App Basics, the app every caregiver uses.", courses: ["intro","app"] },
       { at: "3:30 to 4:15 PM", k: "academy", t: "Drills: The Lead Caregiver job.", track: "lc-role" },
       { at: "4:15 to 4:30 PM", k: "check", t: "End my shift and post your handoff." }
     ], ["Gets around the Hub: My Work, Leads, a family's page, Referral Partners", "Writes notes: date, initials, who, what, next", "Mails caregiver badges each week"]),
@@ -2462,7 +2463,8 @@ const LEAD_DAYS = [
       { at: "12:00 to 12:45 PM", k: "do", who: "Krystal", t: "Fill one open shift in AxisCare. Krystal checks it shows assigned.", lesson: "sched-match" },
       { at: "12:45 to 1:00 PM", k: "check", who: "Krystal", t: "Friday check-in with Krystal." },
       { at: "1:00 to 1:45 PM", k: "academy", t: "Lesson: Covering a call-in from the field. Drill: the 10:05 AM call-in.", lesson: "lc-callin" },
-      { at: "1:45 to 3:30 PM", k: "do", who: "Mary", t: "Phones with Mary: you answer, Mary nearby." },
+      { at: "1:45 to 3:05 PM", k: "do", who: "Mary", t: "Phones with Mary: you answer, Mary nearby." },
+      { at: "3:05 to 3:30 PM", k: "academy", t: "AxisCare Academy: Scheduling Basics.", courses: ["sched"] },
       { at: "3:30 to 4:15 PM", k: "academy", t: "Drills: Scheduling and call-offs.", track: "sched" },
       { at: "4:15 to 4:30 PM", k: "check", t: "End my shift and post your handoff." }
     ], ["Answers the office line the Caring Companions way", "Logs every call in AxisCare the same day", "Handles a last-minute call-off start to finish", "Matches caregivers using profiles and client rules", "Covers a call-in: answers within 15 minutes, reads the care plan, clocks in and out"]),
@@ -2488,7 +2490,8 @@ const LEAD_DAYS = [
       { at: "12:45 to 1:00 PM", k: "check", who: "Krystal", t: "Friday check-in with Krystal." },
       { at: "1:00 to 1:30 PM", k: "academy", t: "Lesson: Abuse, neglect, exploitation and complaints.", lesson: "safety-abuse" },
       { at: "1:30 to 2:00 PM", k: "academy", t: "Practice call: a caregiver reports a fall.", call: "c-tasha" },
-      { at: "2:00 to 3:30 PM", k: "do", who: "Mary", t: "Phones and open shifts with Mary." },
+      { at: "2:00 to 3:00 PM", k: "do", who: "Mary", t: "Phones and open shifts with Mary." },
+      { at: "3:00 to 3:30 PM", k: "academy", t: "AxisCare Academy: Client Management Basics, before your first new client visit.", courses: ["client"] },
       { at: "3:30 to 4:15 PM", k: "academy", t: "Drills: First shifts and first visits, then Caregiver team and HR.", track: "lc-first" },
       { at: "4:15 to 4:30 PM", k: "check", t: "End my shift." }
     ], ["Knows which first shifts get an in-person meet and which the scheduler briefs", "Meets a new hire at their first shift: care plan read, 15 minutes early, settled before leaving", "Files a Lead Caregiver Visit form in AxisCare the same day", "Coaches a caregiver through a fall: never lift", "Knows what to do with suspected abuse, neglect or a complaint"]),

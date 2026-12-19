@@ -71,6 +71,7 @@ async()=>{
   ok('Lee sees the Lead Caregiver plan, Day 1 Wed Jan 6, 9:30 AM to 1:30 PM', /Lead Caregiver onboarding/.test($('ac-kick').textContent) && /Day 1 · Wed, Jan 6/.test(txt()) && /9:30 AM to 1:30 PM Central/.test(txt()), [$('ac-kick').textContent, (txt().match(/Day 1.{40}/)||[''])[0]]);
   ok('the labels say 5 weeks for the lead plan', /The 5-week plan/.test($('ac-v-plan').textContent) && /5-week plan/.test((document.querySelector('#acad a[data-v="plan"]')||{}).textContent||'') && /^Five weeks, hour by hour/.test(($('ac-sub')||{}).textContent||''), [(document.querySelector('#acad a[data-v="plan"]')||{}).textContent, ($('ac-sub')||{}).textContent]);
   ok('the title is Caring Companions Academy and the pill says Team Training', /Caring Companions Academy/.test(($('acad').querySelector('h1')||{}).textContent||'') && (0,eval)('CC_SUBTABS.howgrp.map(k=>k.l).join("|")').includes('Team Training'));
+  ok('the lead plan links the 3 AxisCare courses (app, scheduling, client) plus the intro', (function(){ const L=(0,eval)('ACAD.ROLES.lead.DAYS').flatMap(d=>d.blocks).flatMap(b=>b.courses||[]); return ['intro','app','sched','client'].every(k=>L.includes(k)) && L.length===4; })());
   ok('five week buttons', document.querySelectorAll('#ac-v-plan .weeks:not(#ac-roles) button').length===5, document.querySelectorAll('#ac-v-plan .weeks button').length);
   ok('no role switch for the trainee', !$('ac-roles') && $('ac-trainertab').hidden===true);
   L.writes.length=0; document.querySelector('#ac-v-plan .blk input').click(); await sleep(1200);
