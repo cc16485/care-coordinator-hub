@@ -107,6 +107,28 @@
   }
 
   /* links in a message become tappable; everything else is shown as typed (escaped first) */
+
+  /* PHONES (12-18): what the "Put Team Line on your phone" box shows for this device.
+     d = { ios, standalone, push (PushManager + service worker exist), permission ('default'|'granted'|'denied'), subscribed }
+     'add_first'  iPhone or iPad in Safari: notifications only work after Add to Home Screen and opening it from there
+     'turn_on'    can turn them on with one tap        'on'  already on for this device
+     'blocked'    the person said no before: turn it back on in the phone's Settings
+     'none'       this browser cannot show notifications */
+  function phoneState(d) {
+    d = d || {};
+    if (d.ios && !d.standalone) return 'add_first';
+    if (!d.push) return 'none';
+    if (d.permission === 'denied') return 'blocked';
+    if (d.permission === 'granted' && d.subscribed) return 'on';
+    return 'turn_on';
+  }
+  /* the key the page subscribes with: base64url to bytes */
+  function keyBytes(b64) {
+    var s = String(b64 || '').replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+    var bin = (typeof atob === 'function' ? atob(s) : Buffer.from(s, 'base64').toString('binary')), o = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) o[i] = bin.charCodeAt(i);
+    return o;
+  }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function linkify(t) {
     return esc(t).replace(/\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]/g, function (u) {
@@ -115,6 +137,6 @@
   }
 
   var api = { URGENCY: URGENCY, EMOJI: EMOJI, urgencyLabel: urgencyLabel, when: when, first: first, unread: unread,
-    seenBy: seenBy, reactionsFor: reactionsFor, matchSops: matchSops, searchSops: searchSops, words: words, esc: esc, linkify: linkify };
+    seenBy: seenBy, reactionsFor: reactionsFor, matchSops: matchSops, searchSops: searchSops, words: words, esc: esc, linkify: linkify, phoneState: phoneState, keyBytes: keyBytes };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TLR = api;
 })(this);

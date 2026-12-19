@@ -7,7 +7,7 @@ import os, sys, json, pathlib
 from playwright.sync_api import sync_playwright
 HERE = pathlib.Path(__file__).resolve(); ROOT = HERE.parents[2]
 SHOTS = os.environ.get('SHOTS')
-MIME = {'.html':'text/html', '.js':'application/javascript', '.png':'image/png', '.svg':'image/svg+xml'}
+MIME = {'.html':'text/html', '.js':'application/javascript', '.png':'image/png', '.svg':'image/svg+xml', '.webmanifest':'application/manifest+json'}
 
 # a stand-in for supabase-js. Row rules as the database: one-to-one only for its two people, author/person stamped from
 # who is signed in (never from the page), owners alone see People.
@@ -44,6 +44,8 @@ window.supabase={ createClient(){
       if(name==='team_line_ack'){ const m=d.team_line_messages.find(x=>x.id===args.p_message); if(m&&!m.acked_by&&m.author!==me()){ m.acked_by=me(); m.acked_at=new Date().toISOString(); keep(d); } return {data:m&&m.acked_by,error:null}; }
       if(name==='team_line_direct'){ const w=args.p_with, k=[me(),w].sort().join('|'); let t=d.team_line_threads.find(x=>x.pair_key===k);
         if(!t){ t={id:uid(),kind:'direct',title:'',members:[me(),w].sort(),pair_key:k,last_at:new Date().toISOString()}; d.team_line_threads.push(t); keep(d); } return {data:t.id,error:null}; }
+      if(name==='team_line_ask'){ d.asks=d.asks||[]; const w=d.asks.some(a=>a.person===me()&&a.kind===args.p_kind); if(!w) d.asks.push({person:me(),kind:args.p_kind}); keep(d); return {data:w?'wait':'ok',error:null}; }
+      if(name==='team_line_push_save'||name==='team_line_push_off') return {data:true,error:null};
       return { data:null, error:{message:'unknown rpc '+name} }; },
     from(table){ const f=[]; let op='select', body=null, one=false, maybe=false;
       const p={ select(){ if(op==='select') op='select'; return p; }, order(){ return p; }, limit(){ return p; },
@@ -150,6 +152,27 @@ with sync_playwright() as pw:
     ok('the new person shows under one to one', pg.locator('#directs .conv:has-text("Bree Lead")').count() == 1)
     pg.click('#bAbout'); ok('How Team Line works says not to text her cell', "don't text or call Samantha's cell" in pg.inner_text('#dAbout')); pg.click('#bAboutClose')
 
+    # 4b · putting Team Line on a phone, from a computer (12-18)
+    pg.click('#bPhone'); pg.wait_for_timeout(300)
+    ok('computer: the box shows the square code to scan', pg.locator('#phQr').is_visible() and pg.evaluate("document.getElementById('phQr').naturalWidth") > 0)
+    pg.click('#bTextMe'); pg.wait_for_timeout(200)
+    ok('computer: "Text me Team Line" asks the server and says it is on its way', 'On its way from the office line' in pg.inner_text('#textMeMsg') and
+       any(c[0] == 'rpc' and c[1] == 'team_line_ask' and c[2] == {'p_kind': 'link'} for c in pg.evaluate('window.__calls')))
+    pg.click('#bTextMe'); pg.wait_for_timeout(200)
+    ok('computer: a second tap is not a second text', 'already on its way' in pg.inner_text('#textMeMsg'))
+    # the test site is http, where browsers allow no notifications at all; the live site is https
+    secure = pg.evaluate('window.isSecureContext && "serviceWorker" in navigator')
+    ok('computer: notifications can be turned on here (https), or the box says this browser cannot',
+       (pg.locator('#bPushOn').is_visible() and 'when someone writes to you' in pg.inner_text('#pushWhat')) if secure else
+       ('cannot show notifications' in pg.inner_text('#pushWhat') and pg.locator('#bPushOn').is_hidden()), pg.inner_text('#pushWhat'))
+    ok('computer: the box links the wall sign', pg.locator('a[href="team-line-sign.html"]').count() == 1)
+    if SHOTS: pg.screenshot(path=os.path.join(SHOTS, 'team_line_phone_box.png'))
+    pg.click('#bPhoneClose')
+    sg = ctx.new_page(); sg.goto('http://tl.local/team-line-sign.html'); sg.wait_for_timeout(300)
+    ok('wall sign: the code shows, big', sg.evaluate("document.querySelector('.qr').getBoundingClientRect().width") > 250 and 'cc.mo-care.com/teamline' in sg.inner_text('body'))
+    if SHOTS: sg.screenshot(path=os.path.join(SHOTS, 'team_line_sign.png'), full_page=True)
+    sg.close()
+
     # 5 · not on Team Line
     as_x = pg.evaluate("localStorage.setItem('fake_me','nobody@x.test')"); pg.goto('http://tl.local/teamline.html'); pg.wait_for_timeout(400)
     ok('someone not on Team Line is told to ask an owner', pg.locator('#notOn').is_visible() and pg.locator('#app').is_hidden())
@@ -168,6 +191,17 @@ with sync_playwright() as pw:
     gid = m.evaluate("JSON.parse(localStorage.getItem('fake_db')).team_line_threads.find(t=>t.kind==='group').id")
     m.goto('about:blank'); m.goto('http://tl.local/teamline.html#t=' + gid); m.wait_for_selector('#app:not(.hide)'); m.wait_for_timeout(300)
     ok('phone: the link in a text opens straight to the conversation', m.locator('main').is_visible() and m.inner_text('#convTitle') == 'Office')
+    ip = b.new_context(viewport={'width':390, 'height':780}, timezone_id='America/Chicago', is_mobile=True, has_touch=True,
+        user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
+    ip.route('**/*', serve); i = ip.new_page()
+    i.goto('http://tl.local/teamline.html'); i.evaluate("d=>{localStorage.setItem('fake_db',d);localStorage.setItem('fake_me','ned@x.test')}", pg.evaluate("localStorage.getItem('fake_db')"))
+    i.goto('http://tl.local/teamline.html'); i.wait_for_selector('#app:not(.hide)'); i.click('#bPhone'); i.wait_for_timeout(300)
+    ok('iPhone in Safari: told to add to Home Screen first, no Turn on button', 'once Team Line is on your Home Screen' in i.inner_text('#pushWhat') and i.locator('#bPushOn').is_hidden(), i.inner_text('#pushWhat'))
+    ok('iPhone in Safari: no notifications bar nagging', i.locator('#phoneBar').is_hidden())
+    ok('iPhone: no square code on the phone itself, the Text me button is there', i.locator('#phQr').is_hidden() and i.locator('#bTextMe').is_visible())
+    w = i.evaluate('document.documentElement.scrollWidth'); ok('iPhone: the box fits the screen', w <= 390, w)
+    if SHOTS: i.screenshot(path=os.path.join(SHOTS, 'team_line_phone_box_iphone.png'))
+    ip.close()
     ok('no page errors', not errs, errs)
     b.close()
 

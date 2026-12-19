@@ -11,6 +11,7 @@
 <meta name="theme-color" content="#0D365F">
 <link rel="icon" href="cc-logo.png">
 <link rel="apple-touch-icon" href="cc-office-icon-180.png">
+<link rel="manifest" href="/teamline.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -20,7 +21,11 @@
      Tables: team_line_* (Staffing repo supabase/team-line.sql). Texts and wake-up calls: the job team-line-nudge.
      The rules (urgency, unread, Procedure matching) are in team-line-rules.js (tests/team-line-test.js); the page is
      checked by tests/browser/team_line_look.py. Opened on its own (cc.mo-care.com/teamline) it fills a phone screen;
-     inside the Hub (?in=hub) it is a tab on the Operations Board. -->
+     inside the Hub (?in=hub) it is a tab on the Operations Board.
+     PHONES (12-18, "Start with those"): "Put Team Line on your phone" shows the QR code (team-line-qr.svg), a "Text me
+     Team Line" button (rpc team_line_ask, the job texts the link from the office line) and turns on notifications
+     (Web Push: teamline-sw.js, teamline.webmanifest, rpc team_line_push_save; TL_PUSH_KEY below must match the
+     Staffing secret TEAM_LINE_VAPID_JWK). Printable wall sign: team-line-sign.html. -->
 <style>
   :root{
     --navy:#0D365F; --teal:#1F7A8C; --teal-dark:#155A68; --pale:#EAF4F6;
@@ -142,6 +147,18 @@
   .people li small{color:var(--muted);display:block}
   .about{font-size:13.5px;color:var(--muted)}
   .about b{color:var(--navy)}
+  /* phones */
+  .phone h3{margin:14px 0 4px;color:var(--navy);font-size:15px}
+  .phone p{margin:6px 0;font-size:14px}
+  .phone .getit{display:flex;gap:16px;align-items:center}
+  .phone .qr{width:170px;height:170px;flex:none;border:1px solid var(--border);border-radius:10px;background:#fff;padding:6px}
+  .phone .note{color:var(--muted);font-size:13.5px}
+  .phone .note b{color:var(--navy)}
+  .phone .ok{color:var(--teal-dark);font-weight:600;font-size:13.5px;min-height:1em}
+  .phone .row.left{justify-content:flex-start;margin-top:6px}
+  .phonebar{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--pale);border-bottom:1px solid var(--border);padding:9px 14px;font-size:13.5px;color:var(--navy)}
+  .phonebar button{padding:6px 12px}
+  @media (max-width:520px){ .phone .getit{flex-direction:column;align-items:flex-start} }
   /* sign in */
   #gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
   #gate .gbox{background:#fff;border:1px solid var(--border);border-radius:16px;padding:28px;max-width:380px;width:100%;text-align:center}
@@ -191,7 +208,8 @@
       <h2>One to one</h2>
       <div id="directs"></div>
       <div class="navfoot">
-        <button class="ghost" id="bAbout">How Team Line works</button>
+        <button class="ghost" id="bPhone">Put Team Line on your phone</button>
+        <button class="ghost" id="bAbout" style="margin-top:8px">How Team Line works</button>
         <button class="ghost hide" id="bPeople" style="margin-top:8px">People on Team Line</button>
       </div>
     </nav>
@@ -200,6 +218,7 @@
         <button class="ghost back" id="bBack" aria-label="Back to conversations">‹ Back</button>
         <div><h2 id="convTitle">Office</h2><div class="sub" id="convSub"></div></div>
       </div>
+      <div class="phonebar hide" id="phoneBar"><span>Turn on notifications so new messages show up on this phone.</span><button class="act" id="bBarOn">Turn on</button></div>
       <div class="list" id="list" aria-live="polite"></div>
       <div class="compose">
         <div class="hint hide" id="hint"></div>
@@ -244,6 +263,35 @@
   <div class="row"><button class="ghost" id="bPeopleClose">Close</button><button class="act" id="bAdd">Add to Team Line</button></div>
 </div></dialog>
 
+<dialog id="dPhone"><div class="dlg phone">
+  <h2>Put Team Line on your phone</h2>
+  <div class="scroll">
+    <div id="phGet">
+      <div class="getit">
+        <img src="team-line-qr.svg" alt="Square code that opens cc.mo-care.com/teamline" class="qr" id="phQr">
+        <div>
+          <p id="phScan"><b>Point your phone's camera at the square</b> and tap the link that pops up.</p>
+          <p id="phOr">Or get the link by text:</p>
+          <button class="act" id="bTextMe">Text me Team Line</button>
+          <div class="ok" id="textMeMsg" role="status"></div>
+        </div>
+      </div>
+      <p class="note"><b>Then, on iPhone:</b> in Safari tap Share (the square with the arrow), then <b>Add to Home Screen</b>. Open Team Line from the new icon and sign in once.<br><b>On Android:</b> tap the ⋮ menu, then <b>Add to Home screen</b>.</p>
+    </div>
+    <h3>Notifications</h3>
+    <p class="note" id="pushWhat"></p>
+    <div class="row left">
+      <button class="act hide" id="bPushOn">Turn on notifications</button>
+      <button class="ghost hide" id="bPushTest">Send me a test</button>
+      <button class="ghost hide" id="bPushOff">Turn off on this device</button>
+    </div>
+    <div class="ok" id="pushMsg" role="status"></div>
+    <p class="note">A notification says who wrote and how urgent it is, never what the message says. With notifications on you get no "Answer today" texts. Urgent messages still text you.</p>
+    <p class="note"><a href="team-line-sign.html" target="_blank" rel="noopener">Print a sign with the square for the office wall</a></p>
+  </div>
+  <div class="row"><button class="ghost" id="bPhoneClose">Close</button></div>
+</div></dialog>
+
 <dialog id="dAbout"><div class="dlg about">
   <h2>How Team Line works</h2>
   <div class="scroll">
@@ -257,12 +305,12 @@
     </ul>
     <p><b>Check the Procedures first.</b> As you type a question, Team Line shows Procedures that may already answer it. When you answer someone, attach the Procedure so the answer is in one place.</p>
     <p><b>Texts never say what the message says</b>, only who sent it and a link. Client details stay in the Hub.</p>
-    <p><b>On your phone:</b> open cc.mo-care.com/teamline, then Share, then Add to Home Screen.</p>
+    <p><b>On your phone:</b> tap "Put Team Line on your phone". Scan the square or have the link texted to you, add it to your Home Screen, and turn on notifications.</p>
   </div>
   <div class="row"><button class="ghost" id="bAboutClose">Close</button></div>
 </div></dialog>
 
-<script src="team-line-rules.js?v=1"></script>
+<script src="team-line-rules.js?v=2"></script>
 <script>
 (function(){
   'use strict';
@@ -314,6 +362,7 @@
     $('whoAmI').textContent = nameOf(S.me);
     listen();
     loadSops();
+    drawPhone();
     setInterval(function(){ if(!document.hidden) loadAll().then(drawAll); }, 30000);
     document.addEventListener('visibilitychange', function(){ if(!document.hidden){ loadAll().then(function(){ drawAll(); markRead(); }); } });
   }
@@ -646,6 +695,88 @@
     await loadAll(); drawPeople(); drawAll();
   });
 
+
+  /* ---------- phones (12-18): QR, "Text me Team Line", notifications ---------- */
+  var TL_PUSH_KEY = 'BH0txWccqBtqWydhPAa1IynQ0IxLIe6EdUJwkDoF3A3L8qmp41mi_c2L4L13M666r9WTdoAv3WAtk1JKiwvfLxU';
+  var UA = navigator.userAgent || '';
+  var isIOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isMobile = isIOS || /Android/.test(UA);
+  var standalone = window.navigator.standalone === true || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  var canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  var swReg = null;
+  function getReg(){
+    if(swReg) return Promise.resolve(swReg);
+    return navigator.serviceWorker.register('/teamline-sw.js', { scope: '/teamline' }).then(function(r){ swReg = r; return r; });
+  }
+  async function pushDevice(){
+    var d = { ios: isIOS, standalone: standalone, push: canPush, permission: canPush ? Notification.permission : 'default', subscribed: false, sub: null };
+    if(canPush && Notification.permission === 'granted'){
+      try { var r = await getReg(); d.sub = await r.pushManager.getSubscription(); d.subscribed = !!d.sub; } catch(e) { /* the box says what it can */ }
+    }
+    return d;
+  }
+  var PUSH_WORDS = {
+    add_first: 'On iPhone, notifications work once Team Line is on your Home Screen. Add it (the steps above), open it from the new icon, then tap "Put Team Line on your phone" again.',
+    turn_on: 'Get a notification on this ' + (isMobile ? 'phone' : 'computer') + ' when someone writes to you.',
+    on: 'Notifications are on for this ' + (isMobile ? 'phone' : 'computer') + '.',
+    blocked: 'Notifications are blocked for Team Line here. On iPhone: Settings, Notifications, Team Line, Allow Notifications. On a computer: click the lock next to the address, then allow Notifications.',
+    none: 'This browser cannot show notifications. On iPhone, open Team Line in Safari and add it to your Home Screen.'
+  };
+  async function drawPhone(){
+    var st = T.phoneState(await pushDevice());
+    $('phGet').classList.toggle('hide', standalone);
+    $('phQr').classList.toggle('hide', isMobile);
+    $('phScan').classList.toggle('hide', isMobile);
+    $('phOr').textContent = isMobile ? 'Get the link by text, to keep it handy:' : 'Or get the link by text:';
+    $('pushWhat').textContent = PUSH_WORDS[st];
+    $('bPushOn').classList.toggle('hide', st !== 'turn_on');
+    $('bPushTest').classList.toggle('hide', st !== 'on');
+    $('bPushOff').classList.toggle('hide', st !== 'on');
+    $('phoneBar').classList.toggle('hide', !(standalone && st === 'turn_on'));
+    return st;
+  }
+  function deviceName(){ return (isIOS ? 'iPhone' : /Android/.test(UA) ? 'Android phone' : 'Computer') + (standalone ? ' (Home Screen)' : ''); }
+  async function pushOn(){
+    $('pushMsg').textContent = '';
+    try {
+      var perm = await Notification.requestPermission();
+      if(perm !== 'granted'){ await drawPhone(); return; }
+      var r = await getReg();
+      await navigator.serviceWorker.ready;
+      var s = await r.pushManager.getSubscription() || await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: T.keyBytes(TL_PUSH_KEY) });
+      var j = s.toJSON();
+      var res = await sb.rpc('team_line_push_save', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_device: deviceName() });
+      if(res.error) throw new Error(res.error.message);
+      await sb.rpc('team_line_ask', { p_kind: 'test_push' });
+      $('pushMsg').textContent = 'Notifications are on. A test one is on its way, within a minute.';
+    } catch(e) { $('pushMsg').textContent = 'Could not turn them on: ' + (e && e.message || e); }
+    await drawPhone();
+  }
+  $('bPhone').addEventListener('click', function(){ $('textMeMsg').textContent = ''; $('pushMsg').textContent = ''; drawPhone(); $('dPhone').showModal(); });
+  $('bPhoneClose').addEventListener('click', function(){ $('dPhone').close(); });
+  $('bPushOn').addEventListener('click', pushOn);
+  $('bBarOn').addEventListener('click', pushOn);
+  $('bPushTest').addEventListener('click', async function(){
+    var r = await sb.rpc('team_line_ask', { p_kind: 'test_push' });
+    $('pushMsg').textContent = r.error ? 'Could not send: ' + r.error.message : r.data === 'wait' ? 'One is already on its way.' : 'A test notification is on its way, within a minute.';
+  });
+  $('bPushOff').addEventListener('click', async function(){
+    try { var d = await pushDevice(); if(d.sub){ await sb.rpc('team_line_push_off', { p_endpoint: d.sub.endpoint }); await d.sub.unsubscribe(); } } catch(e) { /* drawn below */ }
+    $('pushMsg').textContent = 'Turned off on this device. You get texts instead.';
+    drawPhone();
+  });
+  $('bTextMe').addEventListener('click', async function(){
+    $('bTextMe').disabled = true;
+    var r = await sb.rpc('team_line_ask', { p_kind: 'link' });
+    $('bTextMe').disabled = false;
+    $('textMeMsg').textContent = r.error ? 'Could not send: ' + r.error.message : r.data === 'wait' ? 'It is already on its way.' :
+      'On its way from the office line, within a minute. If it does not come, your cell needs to be on the Office team list.';
+  });
+  /* a tapped notification while Team Line is already open */
+  if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function(e){
+    var id = ((e.data && e.data.teamLineOpen || '').match(/t=([0-9a-f-]{36})/) || [])[1];
+    if(id && S.threads.some(function(t){ return t.id === id; })) openThread(id, true);
+  });
   $('bAbout').addEventListener('click', function(){ $('dAbout').showModal(); });
   $('bAboutClose').addEventListener('click', function(){ $('dAbout').close(); });
   $('bBack').addEventListener('click', function(){ $('shell').classList.remove('reading'); });
