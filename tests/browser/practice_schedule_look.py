@@ -37,7 +37,7 @@ window.supabase={ createClient(){
   return {
     auth:{ getSession:async()=>({ data:{ session:{ access_token:'fake-token', user:{ email:who() } } } }), signInWithPassword:async()=>({ data:{}, error:null }) },
     from(table){ const f=[]; let op='select', body=null;
-      const p={ select(){ return p; }, order(){ return p; }, eq(k,v){ f.push(r=>String(r[k])===String(v)); return p; },
+      const p={ select(){ return p; }, order(){ return p; }, eq(k,v){ f.push(r=>String(r[k])===String(v)); return p; }, gte(k,v){ f.push(r=>String(r[k])>=String(v)); return p; },
         insert(b){ op='insert'; body=b; return p; }, update(b){ op='update'; body=b; return p; }, delete(){ op='delete'; return p; },
         then(a){ window.__calls.push([table,op,body&&JSON.parse(JSON.stringify(body))]); let rows=load(), out;
           if(table!=='practice_schedule_plans') out={ data:null, error:{ message:'relation does not exist' } };
@@ -169,6 +169,25 @@ async()=>{
   ok('Plan B can start from the official schedule or as a copy of Plan A', !!document.querySelector('[data-start=""]') && !!document.querySelector('[data-start="A"]') && !document.querySelector('[data-start="C"]'));
   document.querySelector('[data-start="A"]').click(); await sleep(150);
   ok('the copy carries the shifts and the marks', calls('insert').length===2 && calls('insert')[1][2].slot==='B' && /Nell Newhire/.test($('weekWrap').innerText) && calls('insert')[1][2].told['id:9']==='wait');
+
+  /* notes for the office, where the plan stands, and the list of saved plans (her ask 12-18) */
+  ok('the top of the page lists both saved plans as being worked on', $('going').querySelectorAll('[data-go]').length===2 && /Pat Fakename, Plan A, week of Jan 4 to Jan 10, 2027\s*Being worked on/.test(txt('going')) && /Last saved .* by Mary/.test(txt('going')), txt('going'));
+  document.querySelector('[data-tab="official"]').click(); await sleep(50);
+  ok('the Official tab has no notes box', $('planBox').classList.contains('hide'));
+  document.querySelector('[data-tab="A"]').click(); await sleep(50);
+  ok('a plan has a notes box and a place to say where it stands', !$('planBox').classList.contains('hide') && $('fNotes').value==='' && $('fStage').value==='working' && [...$('fStage').options].map(o=>o.textContent).join('|')==='Being worked on|Ready to put in AxisCare|Done, it is in AxisCare');
+  const nUp=calls('update').length;
+  $('fNotes').focus(); $('fNotes').value='This change can start January 9.'; $('fNotes').dispatchEvent(new Event('input',{bubbles:true})); await sleep(300);
+  ok('typing does not save on every letter', calls('update').length===nUp);
+  await sleep(1600);
+  ok('a moment after the typing stops the note saves, and the box keeps what was typed', calls('update').length===nUp+1 && calls('update').slice(-1)[0][2].notes==='This change can start January 9.' && $('fNotes').value==='This change can start January 9.' && document.activeElement===$('fNotes'));
+  $('fNotes').value+='\nKim still needs a call.'; $('fNotes').dispatchEvent(new Event('change',{bubbles:true})); await sleep(250);
+  ok('leaving the box saves right away', calls('update').slice(-1)[0][2].notes==='This change can start January 9.\nKim still needs a call.');
+  $('fNotes').blur(); set($('fStage'),'ready'); await sleep(250);
+  ok('marking the plan ready saves, and the list at the top shows it with the note', calls('update').slice(-1)[0][2].stage==='ready' && /Plan A, week of Jan 4 to Jan 10, 2027\s*Ready to put in AxisCare/.test(txt('going')) && /This change can start January 9\./.test(txt('going')) && /Kim still needs a call/.test(txt('going')), txt('going'));
+  ok('the shifts and marks were not touched by the note', /Nell Newhire/.test($('weekWrap').innerText) && document.querySelector('[data-told="id:9"]').value==='wait');
+  document.querySelector('[data-tab="B"]').click(); await sleep(50);
+  ok('each plan has its own notes', $('fNotes').value==='' && $('fStage').value==='working');
   return R;
 }
 """
@@ -177,6 +196,10 @@ async()=>{
   const R=[], ok=(n,c,d)=>R.push([c?'PASS':'FAIL',n,c?'':JSON.stringify(d===undefined?'':d).slice(0,600)]); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const $=id=>document.getElementById(id), txt=id=>$(id).innerText; const set=(el,v)=>{ el.value=v; el.dispatchEvent(new Event('change',{bubbles:true})); };
   window.confirm=()=>true;
+  ok('another coordinator opens the page and sees the saved plans before picking anyone', !$('going').classList.contains('hide') && $('going').querySelectorAll('[data-go]').length===2 && /Pat Fakename, Plan A/.test(txt('going')) && /Ready to put in AxisCare/.test(txt('going')) && /This change can start January 9\./.test(txt('going')) && $('work').classList.contains('hide'), txt('going'));
+  [...$('going').querySelectorAll('[data-go]')].find(b=>/Plan A/.test(b.innerText)).click(); await sleep(250);
+  ok('clicking one opens that client and plan, with the notes', $('fClient').value==='50' && /on/.test(document.querySelector('[data-tab="A"]').className) && $('fNotes').value==='This change can start January 9.\nKim still needs a call.' && $('fStage').value==='ready' && /Nell Newhire/.test($('weekWrap').innerText), [$('fClient').value, $('fNotes').value]);
+  document.querySelector('[data-tab="official"]').click(); await sleep(50);
   set($('fClient'),'50'); await sleep(150);
   ok('another coordinator, after a reload, sees both plans', !/Plan A\s*not started/.test(txt('tabs')) && !/Plan B\s*not started/.test(txt('tabs')) && /Plan C\s*not started/.test(txt('tabs')), txt('tabs'));
   document.querySelector('[data-tab="A"]').click(); await sleep(50);
