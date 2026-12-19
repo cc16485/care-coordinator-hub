@@ -47,9 +47,9 @@ async()=>{
   switchTab('howto'); await sleep(150);
   const row=()=>[...document.querySelectorAll('#fsub2 .fpill2')].map(p=>p.textContent.trim());
   /* 2026-12-11: How-to, Procedures and Coordinator Training are one row under How we do it */
-  ok('the Coordinator Training pill is on the How we do it row, after Procedures', row().indexOf('Coordinator Training')===row().indexOf('Procedures')+1 && row()[0]==='How-to', row());
+  ok('the Team Training pill is on the How we do it row, after Procedures', row().indexOf('Team Training')===row().indexOf('Procedures')+1 && row()[0]==='How-to', row());
   document.querySelector('#fsub2 [data-tab="cctraining"]').click(); await sleep(400);
-  ok('the pill opens the Academy inside the Coordinator Training page', (0,eval)('activeTab')==='cctraining' && !!document.querySelector('#tab-cctraining #acad .mast') && /Coordinator Academy/.test(txt()));
+  ok('the pill opens the Academy inside the Team Training page', (0,eval)('activeTab')==='cctraining' && !!document.querySelector('#tab-cctraining #acad .mast') && /Caring Companions Academy/.test(txt()));
   ok('six tabs for a trainee, Trainer view hidden', [...document.querySelectorAll('#ac-tabs a')].filter(a=>!a.hidden).map(a=>a.textContent).join('|')==='4-week plan|Lessons and drills|Practice calls|Ask the coach|Skills|Quick card');
   ok('the plan starts Wed, Dec 16, and every day is 9:00 AM to 1:00 PM', /Day 1 · Wed, Dec 16/.test(txt()) && /9:00 AM to 1:00 PM Central/.test(txt()) && !/5:00 PM Central/.test(txt()) && !/10:00 AM to 2:00 PM/.test(txt()), [...document.querySelectorAll('#ac-v-plan .dnum')].map(x=>x.textContent).slice(0,3).concat([...document.querySelectorAll('#ac-v-plan .hours')].map(x=>x.textContent).slice(0,2)));
   ok('the Academy\'s colors and fonts are used', getComputedStyle(document.querySelector('#acad .mast')).backgroundColor==='rgb(13, 54, 95)' && /Bricolage/.test(getComputedStyle(document.querySelector('#acad .mast h1')).fontFamily));
