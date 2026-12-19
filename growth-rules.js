@@ -5,7 +5,7 @@
    database, calls AxisCare, sends or changes anything.
 
    THE GOAL (her word 12-16, redone from the Dec 7-13 week): 1,000 client hours a week by the end of June 2027, from about
-   616 in the week of Dec 7-13, 2026, so about +14 net hours every week. The goal line runs straight from the start week
+   569 in the week of Dec 7-13, 2026 (464 hourly + 7 live-in days at 15 hours), so about +15 net hours every week. The goal line runs straight from the start week
    to the last full Monday-to-Sunday week of June 2027 (Jun 21-27). Every number is changeable in Settings
    (ops_settings.growth_goal), so nothing here needs a code change when she moves the goal.
 
@@ -21,8 +21,10 @@
        days verified by Monday morning.
      · a live-in is AxisCare's "Daily" visit type (or a live-in service, or one visit of 20 hours or more). Its days are
        counted apart, and its hours are counted apart, never mixed into the hourly number.
-   The 616 starting number counted a live-in day as 24 hours on top of the hourly hours (how payroll counts it). So the
-   goal line compares against hourly + live-in hours unless Settings says hourly only (basis 'hourly').
+   A LIVE-IN DAY COUNTS AS 15 HOURS toward client hours and the goal (HER WORD 12-18: "15 hours"): a day is billed $450,
+   the same as about 15 hours of hourly care at the usual $30. The worked hours AxisCare records (about 24 a day) are kept
+   as live_in_hours for reference, never counted. The first start (616) counted 24 a day; it is now 569 the same way.
+   The goal line compares against hourly + live-in days x 15 unless Settings says hourly only (basis 'hourly').
 
    THE FUNNEL for each week: new leads (Hub leads created that week, not spam or a duplicate), home visits held (a booked
    home visit whose time has passed that week, or a Home Visit record for that day), new client starts and their hours,
@@ -47,8 +49,8 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   var TZ = 'America/Chicago';
-  var DROP_MIN_HOURS = 4, DROP_MIN_SHARE = 0.25, MIN_NORMAL = 3, NORMAL_WEEKS = 4, LIVE_IN_SPAN_H = 20;
-  var GOAL_DEFAULTS = { start_week: '2026-12-07', start_hours: 616, goal_hours: 1000, goal_week: '2027-06-21', basis: 'all' };
+  var DROP_MIN_HOURS = 4, DROP_MIN_SHARE = 0.25, MIN_NORMAL = 3, NORMAL_WEEKS = 4, LIVE_IN_SPAN_H = 20, LIVE_IN_DAY_HOURS = 15;
+  var GOAL_DEFAULTS = { start_week: '2026-12-07', start_hours: 569, goal_hours: 1000, goal_week: '2027-06-21', basis: 'all' };
 
   function s(v) { return String(v == null ? '' : v).trim(); }
   function r1(n) { return Math.round(n * 10) / 10; }
@@ -153,8 +155,8 @@
     return Math.round(goal.start_hours + (goal.goal_hours - goal.start_hours) * k / n);
   }
   /** A week's number on the goal's basis. */
-  function total(w, basis) { return w ? r1(Number(w.hourly || 0) + (basis === 'hourly' ? 0 : Number(w.live_in_hours || 0))) : 0; }
-  function clientHours(c, basis) { return c ? Number(c.h || 0) + (basis === 'hourly' ? 0 : Number(c.dh || 0)) : 0; }
+  function total(w, basis) { return w ? r1(Number(w.hourly || 0) + (basis === 'hourly' ? 0 : Number(w.live_in_days || 0) * LIVE_IN_DAY_HOURS)) : 0; }
+  function clientHours(c, basis) { return c ? Number(c.h || 0) + (basis === 'hourly' ? 0 : Number(c.d || 0) * LIVE_IN_DAY_HOURS) : 0; }
 
   /* ---------------- client moves (new, grew, dropped, paused, ended) ---------------- */
   function median(xs) { var a = xs.slice().sort(function (x, y) { return x - y; }), m = a.length >> 1; return a.length ? (a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2) : 0; }
@@ -294,7 +296,7 @@
     return out;
   }
 
-  return { GOAL_DEFAULTS: GOAL_DEFAULTS, DROP_MIN_HOURS: DROP_MIN_HOURS, DROP_MIN_SHARE: DROP_MIN_SHARE, MIN_NORMAL: MIN_NORMAL,
+  return { GOAL_DEFAULTS: GOAL_DEFAULTS, LIVE_IN_DAY_HOURS: LIVE_IN_DAY_HOURS, DROP_MIN_HOURS: DROP_MIN_HOURS, DROP_MIN_SHARE: DROP_MIN_SHARE, MIN_NORMAL: MIN_NORMAL,
            addDays: addDays, weekStart: weekStart, weeksBetween: weeksBetween, centralYmd: centralYmd, dayOf: dayOf,
            visitHours: visitHours, summarizeWeek: summarizeWeek, goalOf: goalOf, target: target, total: total,
            movesAt: movesAt, statusKind: statusKind, saveStep: saveStep, alertText: alertText,
