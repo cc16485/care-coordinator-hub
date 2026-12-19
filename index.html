@@ -5860,6 +5860,10 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
 <section class="tabpanel" id="tab-teamline">
   <iframe id="teamLineFrame" title="Team Line" style="width:100%;border:0;display:block;min-height:740px;background:transparent"></iframe>
 </section>
+<!-- 2026-12-19 (her "Yes, do both"): the Coordinator list, one row per person filled each morning, owners only (coordinator-list.html) -->
+<section class="tabpanel" id="tab-coordlist">
+  <iframe id="coordListFrame" title="Coordinator list" style="width:100%;border:0;display:block;min-height:640px;background:transparent"></iframe>
+</section>
 <!-- 2026-12-18 (her ask): Practice Schedule, try changes for one client without touching AxisCare (practice-schedule.html) -->
 <section class="tabpanel" id="tab-practicesched">
   <iframe id="practiceSchedFrame" title="Practice Schedule" style="width:100%;border:0;display:block;min-height:640px;background:transparent"></iframe>
@@ -7948,7 +7952,7 @@ document.addEventListener('click', e=>{ const m=document.getElementById('moreMen
 /* ---------------- TABS ---------------- */
 /* The old "Grow" section is gone; everything it held now lives under Care
    Coordinator, nested one level deeper. Order here is the order of the pills. */
-const CC_GROUPS={today:['owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','calendar','teamline','callfollowups','office','practicesched','growth','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','ongoing','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
+const CC_GROUPS={today:['owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','calendar','teamline','callfollowups','office','practicesched','coordlist','growth','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','ongoing','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
 
 /* ---------- Third navigation level ----------
    A pill listed here is a parent rather than a page: clicking it opens its
@@ -7979,6 +7983,9 @@ const CC_SUBTABS = {
     /* 2026-12-18 (her ask, "how can we make this a Hub tool for care coordinators"): Practice Schedule. Plans for one
        client's week that never touch AxisCare (practice-schedule.html, read only toward AxisCare) */
     { t:'practicesched', l:'Practice Schedule', i:'i-calendar' },
+    /* 2026-12-19 (her "Start the test", then "Yes, do both"): the Coordinator list, one row per person with what we owe,
+       the owner and the proof, filled each morning by the Staffing job coordinator-list. Owners only, read only (coordinator-list.html) */
+    { t:'coordlist', l:'Coordinator list', i:'i-compass' },
     /* 2026-12-18 (her "Build it now"): the Growth Scoreboard (growth.html), shown while ops_settings.growth_scoreboard_live is on (growth-hub.js) */
     { t:'growth', l:'Growth', i:'i-chart' } ],
   /* 2026-11-15 (her ask, "move this into the marketing material tab"): Videos & Photos lives inside Marketing Materials */
@@ -7999,7 +8006,7 @@ const CC_PARENT_OF = (() => {
    still see them. Growth, Practice Schedule, Leads Reports and Marketing Materials are owners' tools; Referral Sources
    (partners live in GoHighLevel) and Family Circles (off the board 12-11) are retired; How-to is out of date (Procedures
    are the one reference). A coordinator's old link lands on the tab named here. */
-const CC_OWNER_ONLY_TABS = { growth:'mywork', practicesched:'mywork', reports:'leadsstarts', materials:'videos',
+const CC_OWNER_ONLY_TABS = { growth:'mywork', practicesched:'mywork', coordlist:'mywork', reports:'leadsstarts', materials:'videos',
   referrers:'friendsfamily', fccheck:'clientsboard', howto:'sops' };
 function ccOwnerOnlyHidden(tab){
   return !!CC_OWNER_ONLY_TABS[tab] && !(typeof ccIsOwner==='function' && ccIsOwner());
@@ -8405,7 +8412,7 @@ const CC_SECTION_TITLES = {
   today:'Today', leads:'Leads', bookings:'Consultations',
   soc:'Getting ready · Before staffing', referrers:'Referral Sources', playbook:'Scripts',
   ltcpolicy:'LTC Policies', clients:'Care Coordinator', checkins:'Client Check-ins',
-  carematch:'Care Match', sops:'Procedures', sopref:'Payors &amp; Programs', docs:'Forms &amp; Templates', supplies:'Order Supplies', office:'Our Office', teamline:'Team Line', practicesched:'Practice Schedule', ridehelp:'Ride to Work', docfolders:'Client Folders', videos:'Videos &amp; Photos', routing:'Who Handles What',
+  carematch:'Care Match', sops:'Procedures', sopref:'Payors &amp; Programs', docs:'Forms &amp; Templates', supplies:'Order Supplies', office:'Our Office', teamline:'Team Line', practicesched:'Practice Schedule', coordlist:'Coordinator list', ridehelp:'Ride to Work', docfolders:'Client Folders', videos:'Videos &amp; Photos', routing:'Who Handles What',
   clientqueue:'Getting ready · First shift', cgdir:'Caregivers',
   statesubs:'State Submissions: Medicaid IHS', careplans:'Care Plan Reviews', leadsstarts:'Leads', clientsboard:'Clients',
   inbox:'Inbox', comms:'Communication',
@@ -8724,6 +8731,7 @@ function renderActiveTab(){
   if(activeTab==='office') ccHubFrame(document.getElementById('officeFrame'), 'office.html?in=hub');
   if(activeTab==='teamline') ccHubFrame(document.getElementById('teamLineFrame'), 'teamline.html?in=hub');
   if(activeTab==='practicesched') ccHubFrame(document.getElementById('practiceSchedFrame'), 'practice-schedule.html?in=hub');
+  if(activeTab==='coordlist') ccHubFrame(document.getElementById('coordListFrame'), 'coordinator-list.html?in=hub');
   if(window.GSH){ try{ GSH.onTab(activeTab); }catch(e){} }   /* 2026-12-18: the Growth tab and its Settings section */
   if(activeTab==='ridehelp') ccHubFrame(document.getElementById('rideHelpFrame'), 'ride-help.html?in=hub');
   if(activeTab==='clientqueue') cqRender();
