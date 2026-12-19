@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="inhub.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Client Setup in AxisCare · Caring Companions</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="icon" href="cc-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --navy:#0D365F; --cta:#1F7A8C; --cta-h:#155A68; --honey:#F0A63A; --deep-honey:#C17A12;
+         --cream:#faf9f6; --panel:#f2f0e9; --ink:#16283a; --muted:#55677a; --border:#e4e1d8; --pale:#EAF4F6;
+         --green:#0f7a4d; --green-bg:#e8f6ef; --red:#a33; --red-bg:#fdf0f0; }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  body{ font-family:'Inter',Helvetica,Arial,sans-serif; background:var(--cream); color:var(--ink); font-size:15px; line-height:1.6; }
+  header{ background:var(--navy); color:#fff; padding:16px 22px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  header img{ height:34px; }
+  header .ttl{ font-family:'Source Serif 4',Georgia,serif; font-weight:600; font-size:20px; }
+  header .ttl em{ font-style:normal; color:var(--honey); }
+  header a.back{ color:#fff; font-size:13px; text-decoration:underline; opacity:.85; }
+  main{ max-width:900px; margin:0 auto; padding:24px 18px 80px; }
+  h2{ font-family:'Source Serif 4',Georgia,serif; font-weight:600; font-size:22px; color:var(--navy); margin:0 0 4px; }
+  h3{ font-size:16px; color:var(--navy); margin:0 0 8px; }
+  .lead{ color:var(--muted); font-size:14.5px; margin:0 0 18px; max-width:76ch; }
+  .card{ background:#fff; border:1px solid var(--border); border-radius:14px; padding:18px 20px; margin:0 0 14px; }
+  .card.go{ border-left:4px solid var(--cta); }
+  .card.rule{ border-left:4px solid var(--honey); }
+  .btn{ display:inline-block; font-family:inherit; font-size:15px; font-weight:700; padding:11px 18px; border-radius:10px; border:none;
+        cursor:pointer; background:var(--cta); color:#fff; min-height:44px; text-decoration:none; }
+  .btn:hover{ background:var(--cta-h); }
+  .btn.ghost{ background:#fff; color:var(--navy); border:1px solid var(--border); }
+  .btn.ghost:hover{ background:var(--pale); }
+  .btn.sm{ font-size:13px; padding:8px 13px; min-height:38px; }
+  ol, ul{ padding-left:22px; }
+  li{ margin:0 0 6px; }
+  .two{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .pill{ font-size:12px; font-weight:700; border-radius:999px; padding:2px 10px; display:inline-block; }
+  .pill.pay{ background:#fff4dd; color:#8a5a00; }
+  .copy{ background:var(--cream); border:1px solid var(--border); border-radius:10px; padding:12px 14px; font-size:14.5px; margin:8px 0 10px; white-space:pre-wrap; }
+  .muted{ color:var(--muted); font-size:13.5px; }
+  .ok{ color:var(--green); font-size:13px; font-weight:600; margin-left:8px; }
+  blockquote{ border-left:3px solid var(--border); padding:4px 0 4px 12px; margin:8px 0; color:var(--ink); font-size:14px; }
+  .src{ font-size:12.5px; color:var(--muted); font-weight:600; margin-top:12px; }
+  @media (max-width:700px){ .two{ grid-template-columns:1fr; } }
+  @media print{ header img[src="cc-logo-light.png"]{ content:url(cc-logo.png); } .btn{ display:none; } }
+</style>
+</head>
+<body>
+<!--
+  NEW CLIENT SETUP IN AXISCARE (2026-12-03, Samantha: "make a video for Axiscare client setup"). SOPs > Procedures, a reading
+  page only: nothing is saved here. Same steps as the client setup Samantha approved 12-02: fill blanks only on Profile and
+  Healthcare, ADLs with instructions, the Open Visit Note (always, her rule 12-02) and the five-line Profile Note (format
+  approved 12-02), then read it all back. The video uses a made-up client ("Pat Sample"); no real client details.
+-->
+<header>
+  <img src="cc-logo-light.png" alt="Caring Companions">
+  <span class="ttl">New Client <em>Setup</em></span>
+  <a class="back" href="index.html#sops">Back to the Hub</a>
+</header>
+<main>
+  <h2>Setting up a new client in AxisCare</h2>
+  <p class="lead">Do this the same day as the Home Visit, so the client is ready before we staff the first visit. Everything you fill in comes from the locked Home Visit form.</p>
+
+  <div class="card go" id="video">
+    <h3>Watch it first (3 minutes)</h3>
+    <video controls preload="metadata" playsinline poster="client-setup-video/client-setup-poster.jpg" style="display:block;width:100%;max-width:800px;border-radius:10px;border:1px solid var(--border);background:#0D365F"><source src="client-setup-video/client-setup.mp4" type="video/mp4"></video>
+    <p class="muted" style="margin-top:6px">Samantha walks through every step with the real screens. The client in the video is made up. The steps below say the same thing in writing.</p>
+  </div>
+
+  <div class="card rule">
+    <h3>The one rule: fill blanks only</h3>
+    <p>Only fill fields that are empty. If the form doesn't match what's already in AxisCare (a different spelling, address, birth date, phone or payer), don't change it. Tell Samantha.</p>
+  </div>
+
+  <div class="card" id="s1">
+    <h3>1. Lock the Home Visit form</h3>
+    <ol>
+      <li>Finish the Home Visit form in AxisCare.</li>
+      <li>Sign the <b>Sign-off</b> tab to lock it. AxisCare then emails a copy of the "Home Visit" form.</li>
+      <li>Keep the form open beside the client's profile while you work.</li>
+    </ol>
+  </div>
+
+  <div class="card" id="s2">
+    <h3>2. Profile: fill the blanks</h3>
+    <p>Open the client's <b>Profile</b>. The yellow box at the top lists what AxisCare still needs (like birth date). Fill the blank fields from the form, then click <b>Save</b>.</p>
+  </div>
+
+  <div class="card" id="s3">
+    <h3>3. Healthcare</h3>
+    <p>Open the <b>Healthcare</b> tab (under <b>More</b> on a smaller screen). Fill the doctor, preferred hospital and any other blanks the form covers. Click <b>Save</b>.</p>
+  </div>
+
+  <div class="card" id="s4">
+    <h3>4. ADLs, each with instructions</h3>
+    <ol>
+      <li>Click <b>Add ADL</b> and add every one the form says the client needs (dressing, toileting, fall risk, meal prep and so on).</li>
+      <li>Pick the days.</li>
+      <li>Give each one a short instruction written to the caregiver. Say exactly what to do, for example "Use the gait belt for every stand and pivot."</li>
+      <li>For a fall risk, always add: "If they fall, do not lift them. Call the office at (417) 234-8494."</li>
+    </ol>
+  </div>
+
+  <div class="card" id="s5">
+    <h3>5. The Open Visit Note (every client)</h3>
+    <p>Caregivers see this note when they look at open visits in the app, so it's our pitch to them. Click the note button next to the client's name. 500 characters at most.</p>
+    <ul>
+      <li><b>Tag line:</b> age or key condition | living situation | hours | biggest risk.</li>
+      <li><b>A warm paragraph:</b> who they are, what they love, what the care includes, and what kind of caregiver fits.</li>
+      <li>End with <b>"Great fit for someone ...!"</b></li>
+      <li>Leave out health details a caregiver doesn't need to decide.</li>
+    </ul>
+    <div class="copy">Age 82 | Lives with daughter | Weekday mornings | Fall risk
+
+Pat is a retired teacher who loves her garden birds and a good crossword. Care includes breakfast, a shower with standby help, light housekeeping and a walk to the mailbox. Great fit for someone patient, chatty and steady on their feet!</div>
+    <p class="muted">Example only (made-up client).</p>
+  </div>
+
+  <div class="card" id="s6">
+    <h3>6. The Profile Note (office only)</h3>
+    <p>Click the note icon right next to the client's name. Only the office sees it. Write five short lines (300 characters at most):</p>
+    <div class="copy">Call-off: who to call if a visit changes, relationship, phone, "call first" if so
+Quick facts: age, living situation, walker or wheelchair, hearing or vision
+Must know: safety rules and preferences (never lift after a fall, call the office)
+Payer: Private pay / long-term care insurance / VA / Medicare GUIDE
+Entry: how the caregiver gets in ("code from the office")</div>
+    <p><b>Never</b> write a door or lockbox code in the note. Write "code from the office."</p>
+  </div>
+
+  <div class="card go" id="s7">
+    <h3>7. Read it all back</h3>
+    <ul>
+      <li>Reload the client page.</li>
+      <li>Check the Profile, Healthcare, ADLs and both notes.</li>
+      <li>A "saved" message isn't proof. Reading it back is.</li>
+      <li>Anything that didn't match the form: tell Samantha.</li>
+    </ul>
+  </div>
+
+  <div class="card rule">
+    <h3>Not part of setup</h3>
+    <p>Scheduling visits, assigning caregivers, rates, billing and sending anything to the family are separate steps. Ask Samantha or Zach before changing those.</p>
+  </div>
+</main>
+</body>
+</html>
