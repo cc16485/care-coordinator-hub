@@ -59,9 +59,9 @@ async()=>{
   await sleep(400);
   const $=id=>document.getElementById(id), tiles=[...document.querySelectorAll('.tile')].map(t=>t.innerText.replace(/\s+/g,' '));
   ok('signed in with the Hub session (no sign-in box)', $('gate').classList.contains('hide') && !$('app').classList.contains('hide'));
-  ok('the lead line names the goal', /1,000 a week by the week of Jun 21 to 27/.test($('lead').innerText) && /\+13\.7 hours a week from 616 in the week of Dec 7 to 13/.test($('lead').innerText), $('lead').innerText);
-  ok('last week tile: Feb 1 to 7, hourly and live-in apart', /Last week, Feb 1 to 7/.test(tiles[0]) && /hourly hours, plus 7 live-in days \(168 hours\)/.test(tiles[0]), tiles[0]);
-  ok('last week\'s goal is on the line', /The goal for that week 726/.test(tiles[1]), tiles[1]);
+  ok('the lead line names the goal', /1,000 a week by the week of Jun 21 to 27/.test($('lead').innerText) && /\+15\.4 hours a week from 569 in the week of Dec 7 to 13/.test($('lead').innerText), $('lead').innerText);
+  ok('last week tile: Feb 1 to 7, hourly and live-in apart', /Last week, Feb 1 to 7/.test(tiles[0]) && /hourly hours, plus 7 live-in days \(105 hours at 15 a day\)/.test(tiles[0]), tiles[0]);
+  ok('last week\'s goal is on the line', /The goal for that week 692/.test(tiles[1]), tiles[1]);
   ok('ahead or behind, in hours', /(Ahead of|Behind) the goal/.test(tiles[2]), tiles[2]);
   ok('needed each week from here', /Needed each week from here/.test(tiles[3]) && /20 more weeks/.test(tiles[3]), tiles[3]);
   ok('this week: so far plus scheduled', tiles.some(t=>/This week, Feb 8 to 14/.test(t) && /worked so far plus scheduled/.test(t)), tiles);
@@ -129,7 +129,7 @@ async()=>{
   (0,eval)("ME={ email:'samantha@mo-care.com', name:'Samantha', shift:'day' };"); (0,eval)("CC_ROLES_CHECKED=true; ccCan=()=>true;"); switchTab('settings'); await sleep(250);
   ok('opening Settings draws the Growth section', (0,eval)('activeTab')==='settings' && !!$('gsToggle'), (0,eval)('activeTab'));
   ok('an owner gets the buttons', !!$('gsToggle') && !!$('lhToggle') && /Turn on the Growth Scoreboard/.test($('gsToggle').innerText) && /Turn on the Lost Hours alert/.test($('lhToggle').innerText));
-  ok('the goal shows its numbers', $('gsStartW').value==='2026-12-07' && $('gsStartH').value==='616' && $('gsGoalH').value==='1000' && $('gsGoalW').value==='2027-06-21' && $('gsBasis').value==='all');
+  ok('the goal shows its numbers', $('gsStartW').value==='2026-12-07' && $('gsStartH').value==='569' && $('gsGoalH').value==='1000' && $('gsGoalW').value==='2027-06-21' && $('gsBasis').value==='all');
   $('gsStartW').value='2026-12-08'; $('gsSave').click(); await sleep(100);
   ok('the goal week must be a Monday', /must be a Monday/.test($('gsSaved').innerText) && !(DATA.ops_settings.growth_goal), $('gsSaved').innerText);
   $('gsStartW').value='2026-12-07'; $('gsBasis').value='hourly'; $('gsStartH').value='464'; $('gsSave').click(); await sleep(100);

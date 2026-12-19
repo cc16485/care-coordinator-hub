@@ -1,7 +1,7 @@
 /* node tests/growth-rules-test.js
    The Growth Scoreboard and Lost Hours rules (growth-rules.js, 2026-12-18). Every client, caregiver and number here is
    made up. Checks: what counts as a client hour (office time, removed visits, the Canceled Shift placeholder, unclocked
-   visits in an ended week, verified times, live-ins kept apart), the goal line (616 to 1,000 by Jun 21-27 2027), the
+   visits in an ended week, verified times, live-ins kept apart), the goal line (569 to 1,000 by Jun 21-27 2027), the
    funnel (leads, home visits, new clients, added, lost, other = net), and the Lost Hours rule (a holiday dip or one-off
    cancellation never fires; a drop that stays fires once; extra holiday hours ending is not a drop; pause and end). */
 const G = require('../growth-rules.js');
@@ -47,14 +47,15 @@ ok('a visit from another week is left out', !wk.clients['70'] || wk.visits === 5
 
 /* ---------- the goal ---------- */
 const goal = G.goalOf({});
-ok('the goal starts at 616 in the week of Dec 7 2026', G.target('2026-12-07', goal) === 616);
+ok('the goal starts at 569 in the week of Dec 7 2026 (live-in days at 15 hours)', G.target('2026-12-07', goal) === 569);
 ok('the goal reaches 1,000 in the week of Jun 21 2027 (the last full week of June)', G.target('2027-06-21', goal) === 1000 && G.target('2027-06-27', goal) === 1000);
-ok('about +14 hours a week', goal.per_week === 13.7, goal.per_week);
-ok('end of January checkpoint about 710', Math.abs(G.target('2027-01-25', goal) - 710) <= 5, G.target('2027-01-25', goal));
-ok('end of March checkpoint about 830', Math.abs(G.target('2027-03-29', goal) - 830) <= 5, G.target('2027-03-29', goal));
-ok('flat before the start and after the goal', G.target('2026-11-02', goal) === 616 && G.target('2027-09-06', goal) === 1000);
+ok('about +15 hours a week', goal.per_week === 15.4, goal.per_week);
+ok('end of January checkpoint about 677', Math.abs(G.target('2027-01-25', goal) - 677) <= 5, G.target('2027-01-25', goal));
+ok('end of March checkpoint about 815', Math.abs(G.target('2027-03-29', goal) - 815) <= 5, G.target('2027-03-29', goal));
+ok('flat before the start and after the goal', G.target('2026-11-02', goal) === 569 && G.target('2027-09-06', goal) === 1000);
 ok('Settings can change the goal and the count', G.goalOf({ growth_goal: { start_hours: 464, basis: 'hourly' } }).basis === 'hourly' && G.target('2026-12-07', G.goalOf({ growth_goal: { start_hours: 464 } })) === 464);
-ok('a week number on each basis', G.total({ hourly: 464.2, live_in_hours: 167.8 }, 'all') === 632 && G.total({ hourly: 464.2, live_in_hours: 167.8 }, 'hourly') === 464.2);
+ok('a week number on each basis: a live-in day counts 15 hours, not the 24 worked', G.total({ hourly: 464.2, live_in_days: 7, live_in_hours: 167.8 }, 'all') === 569.2 && G.total({ hourly: 464.2, live_in_days: 7, live_in_hours: 167.8 }, 'hourly') === 464.2);
+ok('a live-in client counts 15 hours a day in the moves too', G.LIVE_IN_DAY_HOURS === 15);
 ok('a week starts on Monday (a Sunday belongs to the week before)', G.weekStart('2026-12-13') === '2026-12-07' && G.weekStart('2026-12-14') === '2026-12-14');
 
 /* ---------- client moves ---------- */

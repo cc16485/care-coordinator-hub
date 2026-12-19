@@ -42,10 +42,10 @@
       + '<label class="field-note" for="gsGoalH">Goal hours</label>' + num('gsGoalH', g.goal_hours, 80)
       + '<label class="field-note" for="gsGoalW">by the week of (a Monday)</label>' + num('gsGoalW', g.goal_week, 130)
       + '<label class="field-note" for="gsBasis">Count</label><select id="gsBasis" ' + (own ? '' : 'disabled') + ' style="width:auto;">'
-      + '<option value="all"' + (g.basis === 'all' ? ' selected' : '') + '>Hourly hours plus live-in hours</option>'
+      + '<option value="all"' + (g.basis === 'all' ? ' selected' : '') + '>Hourly hours plus live-in days at 15 hours</option>'
       + '<option value="hourly"' + (g.basis === 'hourly' ? ' selected' : '') + '>Hourly hours only</option></select>'
       + (own ? '<button class="ghost" id="gsSave">Save the goal</button>' : '') + '<span class="field-note" id="gsSaved"></span></div>'
-      + '<div class="field-note">That is ' + (g.per_week >= 0 ? '+' : '') + g.per_week + ' hours a week. The 616 start counted a live-in day as 24 hours on top of the hourly hours; hourly hours alone were about 464 that week.</div>';
+      + '<div class="field-note">That is ' + (g.per_week >= 0 ? '+' : '') + g.per_week + ' hours a week. A live-in day counts as 15 hours (billed about the same as 15 hours of hourly care). The week of Dec 7 was 464 hourly hours plus 7 live-in days, so 569; hourly hours alone were about 464.</div>';
     var t1 = document.getElementById('gsToggle'); if (t1) t1.onclick = function () { flip('growth_scoreboard_live', 'Growth Scoreboard', t1); };
     var t2 = document.getElementById('lhToggle'); if (t2) t2.onclick = function () { flip('lost_hours_alert_live', 'Lost Hours alert', t2); };
     var sv = document.getElementById('gsSave'); if (sv) sv.onclick = function () { saveGoal(sv); };
