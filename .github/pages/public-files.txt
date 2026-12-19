@@ -1,0 +1,29 @@
+# Files published at cc.mo-care.com. NOTHING else in this repository is published.
+# Containment 2026-12-19 (Samantha's OK). To publish a new public file, add it here.
+# A deployment FAILS if a listed file is internal (docs, SQL, tests, server code, secrets)
+# or if a published page uses a repository file that is not on this list.
+
+CNAME
+# Every Hub page and every browser script at the top level (also imported by the
+# Supabase server functions, e.g. lead-rules.js, promise-engine.js, launch-evidence.js)
+*.html
+*.js
+*.webmanifest
+*.png
+*.jpg
+*.svg
+*.pdf
+*.mp4
+# The list of app_data keys the Hub checks on start (key names only)
+app-data-keys.json
+
+# Media and printable documents used by the Hub pages
+academy-media/
+agreement-pages/
+client-folders/
+hiring-forms/
+livein-pages/
+marketing/
+nextdoor/
+payroll-shots/
+ride-video/
