@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="inhub.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Team Line · Caring Companions</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Team Line">
+<meta name="theme-color" content="#0D365F">
+<link rel="icon" href="cc-logo.png">
+<link rel="apple-touch-icon" href="cc-office-icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- TEAM LINE (Samantha 2026-12-18: "build our own slack that sends texts to our phones but sends through the hub and
+     people can answer in message group, do 1 to 1 message, attach a SOP to answer the question, like, love").
+     The office team's one place to message each other instead of Samantha's personal cell.
+     Tables: team_line_* (Staffing repo supabase/team-line.sql). Texts and wake-up calls: the job team-line-nudge.
+     The rules (urgency, unread, Procedure matching) are in team-line-rules.js (tests/team-line-test.js); the page is
+     checked by tests/browser/team_line_look.py. Opened on its own (cc.mo-care.com/teamline.html) it fills a phone screen;
+     inside the Hub (?in=hub) it is a tab on the Operations Board. -->
+<style>
+  :root{
+    --navy:#0D365F; --teal:#1F7A8C; --teal-dark:#155A68; --pale:#EAF4F6;
+    --honey:#F0A63A; --honey-deep:#9C6410; --cream:#faf9f6; --panel:#f2f0e9;
+    --ink:#16283a; --muted:#55677a; --border:#e4e1d8; --red:#a8322d; --red-pale:#fbeceb;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.45 'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+  .hide{display:none!important}
+  button{font:inherit}
+  #app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+  html.inhub #app{height:720px}
+  header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--navy);color:#fff}
+  header img{width:30px;height:30px;border-radius:7px;background:#fff;object-fit:contain;padding:2px}
+  header h1{margin:0;font-size:18px}
+  header .who{margin-left:auto;font-size:13px;opacity:.85}
+  html.inhub header{display:flex!important;border-radius:12px 12px 0 0;margin:8px 8px 0}
+  .shell{flex:1;min-height:0;display:grid;grid-template-columns:270px minmax(0,1fr);background:#fff;border:1px solid var(--border)}
+  html.inhub .shell{margin:0 8px 8px;border-radius:0 0 12px 12px}
+  /* left: conversations */
+  nav{border-right:1px solid var(--border);overflow-y:auto;background:var(--panel)}
+  nav h2{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 14px 6px}
+  .conv{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:9px 14px;cursor:pointer;color:var(--ink)}
+  .conv:hover{background:#e9e6dc}
+  .conv.on{background:#fff;box-shadow:inset 3px 0 0 var(--teal)}
+  .conv .av{flex:none}
+  .conv .nm{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .conv .nm small{display:block;font-weight:500;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .conv .dot{min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 6px}
+  .av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--navy);background:#DCEEF2}
+  .av.grp{background:var(--navy);color:#fff}
+  .navfoot{padding:12px 14px 18px}
+  .navfoot button{width:100%}
+  /* right: the conversation */
+  main{display:flex;flex-direction:column;min-height:0;min-width:0}
+  .top{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--border)}
+  .top h2{margin:0;font-size:16px;color:var(--navy)}
+  .top .sub{color:var(--muted);font-size:13px}
+  .top .back{display:none}
+  .list{flex:1;min-height:0;overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:2px}
+  .daybr{align-self:center;font-size:12px;color:var(--muted);font-weight:600;margin:12px 0 6px}
+  .msg{display:flex;gap:10px;padding:6px 8px;border-radius:10px;position:relative}
+  .msg:hover{background:#f7f6f2}
+  .msg .body{flex:1;min-width:0}
+  .msg .hd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .msg .hd b{color:var(--navy)}
+  .msg .hd span{color:var(--muted);font-size:12px}
+  .msg .tx{white-space:normal;word-wrap:break-word;margin-top:1px}
+  .msg .tx a{color:var(--teal-dark)}
+  .msg.cont{padding-top:0}
+  .msg.cont .av{visibility:hidden;height:0}
+  .msg.urgent{background:var(--red-pale);border-left:3px solid var(--red)}
+  .msg.today{background:#fdf6e9;border-left:3px solid var(--honey)}
+  .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.03em;border-radius:999px;padding:1px 8px}
+  .msg .hd .tag.urgent{background:var(--red);color:#fff}
+  .msg .hd .tag.today{background:var(--honey);color:#3d2700}
+  .sopcard{display:flex;gap:10px;align-items:center;margin-top:6px;border:1px solid #c9e2e7;background:var(--pale);border-radius:10px;padding:8px 12px;cursor:pointer;max-width:520px;text-align:left;color:var(--ink);width:100%}
+  .sopcard:hover{border-color:var(--teal)}
+  .sopcard b{color:#103D47;display:block}
+  .sopcard small{color:var(--muted)}
+  .rx{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;align-items:center}
+  .rx button{border:1px solid var(--border);background:#fff;border-radius:999px;padding:1px 8px;font-size:13px;cursor:pointer;line-height:1.6}
+  .rx button.mine{border-color:var(--teal);background:var(--pale)}
+  .rx .addrx{opacity:0;transition:opacity .15s}
+  .msg:hover .rx .addrx,.rx .addrx:focus{opacity:1}
+  .pick{display:flex;gap:4px;background:#fff;border:1px solid var(--border);border-radius:999px;padding:3px 6px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+  .pick button{border:0;background:none;font-size:18px;cursor:pointer;padding:2px 4px;border-radius:6px}
+  .pick button:hover{background:var(--pale)}
+  .ack{margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .ack .got{border:0;background:var(--red);color:#fff;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer}
+  .msg.today .ack .got{background:var(--honey-deep)}
+  .ack .has{font-weight:700;color:#17603a;font-size:13.5px}
+  .seen{align-self:flex-end;font-size:12px;color:var(--muted);margin:2px 8px 0}
+  .empty{margin:auto;text-align:center;color:var(--muted);max-width:420px;padding:20px}
+  .empty h3{color:var(--navy);margin:0 0 6px}
+  /* composer */
+  .compose{border-top:1px solid var(--border);padding:10px 14px 12px;background:#fff}
+  .hint{display:flex;gap:8px;align-items:flex-start;background:var(--pale);border:1px solid #c9e2e7;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13.5px}
+  .hint b{color:#103D47}
+  .hint .hs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .hint .hs button{border:1px solid #9ccbd5;background:#fff;color:var(--teal-dark);border-radius:999px;padding:2px 10px;cursor:pointer;font-weight:600;font-size:13px}
+  .hint .x{margin-left:auto;border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px}
+  .attached{display:flex;gap:8px;align-items:center;font-size:13.5px;margin-bottom:6px;color:#103D47;font-weight:600}
+  .attached button{border:0;background:none;color:var(--red);cursor:pointer;font-weight:600}
+  .crow{display:flex;gap:8px;align-items:flex-end}
+  textarea#txt{flex:1;resize:none;min-height:44px;max-height:180px;padding:11px 12px;border:1px solid var(--border);border-radius:10px;font:inherit;background:var(--cream)}
+  textarea#txt:focus{outline:2px solid var(--teal);border-color:transparent}
+  .opts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+  .chip{border:1px solid var(--border);background:#fff;color:var(--navy);border-radius:999px;padding:4px 11px;cursor:pointer;font-weight:600;font-size:13px}
+  .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .chip.on.today{background:var(--honey);border-color:var(--honey);color:#3d2700}
+  .chip.on.urgent{background:var(--red);border-color:var(--red)}
+  .opts .what{font-size:12.5px;color:var(--muted);flex-basis:100%}
+  button.act{border:0;background:var(--teal);color:#fff;padding:11px 18px;border-radius:10px;font-weight:700;cursor:pointer}
+  button.act:hover{background:var(--teal-dark)}
+  button.act:disabled{opacity:.55;cursor:default}
+  button.ghost{border:1px solid var(--border);background:#fff;color:var(--navy);padding:8px 12px;border-radius:8px;font-weight:600;cursor:pointer}
+  button.ghost:hover{background:var(--pale)}
+  .err{color:var(--red);font-weight:600;font-size:13.5px;margin-top:6px}
+  /* pop-ups */
+  dialog{border:0;border-radius:14px;padding:0;width:min(560px,94vw);max-height:86vh;box-shadow:0 18px 60px rgba(0,0,0,.25)}
+  dialog::backdrop{background:rgba(13,54,95,.35)}
+  .dlg{padding:18px 20px;display:flex;flex-direction:column;gap:10px;max-height:86vh}
+  .dlg h2{margin:0;color:var(--navy);font-size:18px}
+  .dlg input,.dlg select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:9px;font:inherit;background:var(--cream)}
+  .dlg label{font-size:13px;font-weight:700;color:var(--navy)}
+  .dlg .scroll{overflow-y:auto;min-height:0;flex:1}
+  .dlg .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+  .soprow{display:block;width:100%;text-align:left;border:1px solid var(--border);background:#fff;border-radius:9px;padding:9px 12px;margin-bottom:6px;cursor:pointer;color:var(--ink)}
+  .soprow:hover{border-color:var(--teal);background:var(--pale)}
+  .soprow small{display:block;color:var(--muted)}
+  .sopview h3{margin:12px 0 4px;color:var(--navy);font-size:14px}
+  .sopview ol{margin:4px 0;padding-left:22px}
+  .sopview p{margin:4px 0}
+  .people li{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)}
+  .people ul{list-style:none;margin:0;padding:0}
+  .people li .nm{flex:1}
+  .people li small{color:var(--muted);display:block}
+  .about{font-size:13.5px;color:var(--muted)}
+  .about b{color:var(--navy)}
+  /* sign in */
+  #gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  #gate .gbox{background:#fff;border:1px solid var(--border);border-radius:16px;padding:28px;max-width:380px;width:100%;text-align:center}
+  #gate img{width:60px}
+  #gate h1{color:var(--navy);margin:10px 0 4px}
+  #gate label{display:block;font-size:13px;font-weight:700;color:var(--navy);margin:14px 0 5px;text-align:left}
+  #gate input{width:100%;padding:11px 12px;font:inherit;border:1px solid var(--border);border-radius:10px;background:var(--cream)}
+  #gate .sub{color:var(--muted);margin:0}
+  /* phones: one pane at a time */
+  @media (max-width:760px){
+    .shell{grid-template-columns:1fr}
+    .shell.reading nav{display:none}
+    .shell:not(.reading) main{display:none}
+    .top .back{display:inline-block}
+    header{padding:10px 14px}
+  }
+</style>
+</head>
+<body>
+<div id="gate" class="hide">
+  <div class="gbox">
+    <img src="cc-logo.png" alt="Caring Companions">
+    <h1>Team Line</h1>
+    <p class="sub">For the office team. Sign in with your Hub email and password.</p>
+    <label for="em">Email</label><input id="em" type="email" autocomplete="username">
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+    <button class="act" id="signin" style="width:100%;margin-top:18px">Sign in</button>
+    <div class="err hide" id="gateErr"></div>
+  </div>
+</div>
+
+<div id="notOn" class="hide" style="padding:40px 24px;text-align:center">
+  <h2 style="color:var(--navy)">You are not on Team Line yet</h2>
+  <p class="about">Ask Samantha or Zach to add you. They add people from Team Line's "People" button.</p>
+</div>
+
+<div id="app" class="hide">
+  <header>
+    <img src="cc-office-icon-180.png" alt="">
+    <h1>Team Line</h1>
+    <span class="who" id="whoAmI"></span>
+  </header>
+  <div class="shell" id="shell">
+    <nav>
+      <h2>Group</h2>
+      <div id="groups"></div>
+      <h2>One to one</h2>
+      <div id="directs"></div>
+      <div class="navfoot">
+        <button class="ghost" id="bAbout">How Team Line works</button>
+        <button class="ghost hide" id="bPeople" style="margin-top:8px">People on Team Line</button>
+      </div>
+    </nav>
+    <main>
+      <div class="top">
+        <button class="ghost back" id="bBack" aria-label="Back to conversations">‹ Back</button>
+        <div><h2 id="convTitle">Office</h2><div class="sub" id="convSub"></div></div>
+      </div>
+      <div class="list" id="list" aria-live="polite"></div>
+      <div class="compose">
+        <div class="hint hide" id="hint"></div>
+        <div class="attached hide" id="attached"></div>
+        <div class="crow">
+          <textarea id="txt" rows="1" maxlength="4000" placeholder="Write a message" aria-label="Message"></textarea>
+          <button class="act" id="bSend">Send</button>
+        </div>
+        <div class="opts">
+          <span id="urg"></span>
+          <button class="chip" id="bAttach" type="button">Attach a Procedure</button>
+          <span class="what" id="urgWhat"></span>
+        </div>
+        <div class="err hide" id="sendErr"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<dialog id="dSop"><div class="dlg">
+  <h2>Attach a Procedure</h2>
+  <input id="sopQ" placeholder="Search the Procedures, for example call-in" aria-label="Search the Procedures">
+  <div class="scroll" id="sopList"></div>
+  <div class="row"><button class="ghost" id="bSopClose">Close</button></div>
+</div></dialog>
+
+<dialog id="dView"><div class="dlg">
+  <h2 id="viewTitle"></h2>
+  <div class="scroll sopview" id="viewBody"></div>
+  <div class="row"><button class="ghost" id="bViewClose">Close</button></div>
+</div></dialog>
+
+<dialog id="dPeople"><div class="dlg people">
+  <h2>People on Team Line</h2>
+  <p class="about">Owners add and remove people. Each person needs a Hub sign-in, and their phone on the Office team list for the texts.</p>
+  <div class="scroll"><ul id="peopleList"></ul></div>
+  <label for="pEmail">Add someone</label>
+  <input id="pEmail" type="email" placeholder="Their Hub email, for example brittany@mo-care.com">
+  <input id="pName" placeholder="First and last name" maxlength="80">
+  <input id="pTitle" placeholder="Job, for example Lead Caregiver" maxlength="60">
+  <div class="err hide" id="pErr"></div>
+  <div class="row"><button class="ghost" id="bPeopleClose">Close</button><button class="act" id="bAdd">Add to Team Line</button></div>
+</div></dialog>
+
+<dialog id="dAbout"><div class="dlg about">
+  <h2>How Team Line works</h2>
+  <div class="scroll">
+    <p><b>Team Line is where the office talks to each other.</b> Please don't text or call Samantha's cell about work. Write here, so the whole team can help and nothing gets lost.</p>
+    <p><b>Office</b> is everyone. <b>One to one</b> is private between two people.</p>
+    <p><b>How urgent is it?</b></p>
+    <ul>
+      <li><b>FYI</b>: no text. They see it next time they open Team Line.</li>
+      <li><b>Answer today</b>: if they have not opened it in 10 minutes, they get a text (7 AM to 8 PM).</li>
+      <li><b>Urgent now</b>: a text right away. If nobody presses "I've got it" in 5 minutes, the wake-up phones ring, any hour.</li>
+    </ul>
+    <p><b>Check the Procedures first.</b> As you type a question, Team Line shows Procedures that may already answer it. When you answer someone, attach the Procedure so the answer is in one place.</p>
+    <p><b>Texts never say what the message says</b>, only who sent it and a link. Client details stay in the Hub.</p>
+    <p><b>On your phone:</b> open cc.mo-care.com/teamline.html, then Share, then Add to Home Screen.</p>
+  </div>
+  <div class="row"><button class="ghost" id="bAboutClose">Close</button></div>
+</div></dialog>
+
+<script src="team-line-rules.js?v=1"></script>
+<script>
+(function(){
+  'use strict';
+  var SUPA_URL = 'https://zngsgedlsxinbygwmxwn.supabase.co';
+  var SUPA_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuZ3NnZWRsc3hpbmJ5Z3dteHduIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI1NDIzNDQsImV4cCI6MjA5ODExODM0NH0.L_31_UKdccyRH9n7p1GaBlZTqcJipB008H-GIvxwLxM';
+  var T = window.TLR, sb = window.supabase.createClient(SUPA_URL, SUPA_ANON);
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = T.esc;
+  var TINTS = ['#DCEEF2','#E6E0F5','#DDF0E0','#F6E3DA','#F7EDC9','#E0E8F7','#F3DCEB','#D9F0EA'];
+
+  var S = { me:'', owner:false, people:[], threads:[], msgs:{}, reads:[], rx:[], sops:[],
+    open:'', pendingDirect:'', urgency:'fyi', sop:null, hintOff:'', channel:null };
+
+  function person(email){ for(var i=0;i<S.people.length;i++) if(S.people[i].email===email) return S.people[i]; return null; }
+  function nameOf(email){ var p = person(email); return p ? p.name : email; }
+  function firstOf(email){ var p = person(email); return T.first(p && p.name, email); }
+  function tint(email){ var h = 0; String(email).split('').forEach(function(c){ h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return TINTS[h % TINTS.length]; }
+  function initials(email){ var n = nameOf(email).split(/\s+/); return ((n[0]||'')[0]||'') + ((n[1]||'')[0]||''); }
+  function avatar(email){ return '<span class="av" style="background:' + tint(email) + '">' + esc(initials(email).toUpperCase()) + '</span>'; }
+  function otherOf(t){ return (t.members || []).filter(function(e){ return e !== S.me; })[0] || ''; }
+  function threadTitle(t){ return t.kind === 'group' ? (t.title || 'Office') : nameOf(otherOf(t)); }
+
+  /* ---------- sign in (the same session as the Hub) ---------- */
+  sb.auth.getSession().then(function(r){ if(r.data && r.data.session) boot(); else $('gate').classList.remove('hide'); });
+  $('signin').addEventListener('click', signIn);
+  $('pw').addEventListener('keydown', function(e){ if(e.key === 'Enter') signIn(); });
+  function signIn(){
+    $('gateErr').classList.add('hide'); $('signin').disabled = true;
+    sb.auth.signInWithPassword({ email:$('em').value.trim(), password:$('pw').value }).then(function(r){
+      $('signin').disabled = false;
+      if(r.error){ $('gateErr').textContent = r.error.message; $('gateErr').classList.remove('hide'); return; }
+      boot();
+    });
+  }
+
+  async function boot(){
+    $('gate').classList.add('hide');
+    var me = await sb.rpc('team_line_me');
+    if(me.error || !me.data){ $('notOn').classList.remove('hide'); return; }
+    S.me = me.data;
+    var own = await sb.rpc('team_line_owner'); S.owner = !own.error && own.data === true;
+    $('app').classList.remove('hide');
+    if(S.owner) $('bPeople').classList.remove('hide');
+    drawUrgency();
+    await loadAll();
+    var want = (location.hash.match(/t=([0-9a-f-]{36})/) || [])[1];
+    var g = S.threads.filter(function(t){ return t.kind === 'group'; })[0];
+    openThread(want && S.threads.some(function(t){ return t.id === want; }) ? want : (g ? g.id : ''), !!want);
+    $('whoAmI').textContent = nameOf(S.me);
+    listen();
+    loadSops();
+    setInterval(function(){ if(!document.hidden) loadAll().then(drawAll); }, 30000);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden){ loadAll().then(function(){ drawAll(); markRead(); }); } });
+  }
+
+  /* ---------- reading ---------- */
+  async function loadAll(){
+    var since = new Date(Date.now() - 45 * 864e5).toISOString();
+    var r = await Promise.all([
+      sb.from('team_line_people').select('email,name,title,active').order('name'),
+      sb.from('team_line_threads').select('id,kind,title,members,last_at').order('last_at', { ascending:false }),
+      sb.from('team_line_messages').select('id,thread_id,author,body,urgency,sop,acked_by,acked_at,created_at').gte('created_at', since).order('created_at').limit(3000),
+      sb.from('team_line_reads').select('thread_id,person,read_at'),
+      sb.from('team_line_reactions').select('message_id,person,emoji').gte('created_at', since)
+    ]);
+    if(r[0].data) S.people = r[0].data;
+    if(r[1].data) S.threads = r[1].data;
+    if(r[2].data){ S.msgs = {}; r[2].data.forEach(addMsg); }
+    if(r[3].data) S.reads = r[3].data;
+    if(r[4].data) S.rx = r[4].data;
+  }
+  function addMsg(m){
+    var a = S.msgs[m.thread_id] = S.msgs[m.thread_id] || [];
+    for(var i=0;i<a.length;i++){ if(a[i].id === m.id){ a[i] = m; return; } }
+    a.push(m);
+  }
+  async function loadSops(){
+    var r = await sb.from('app_data').select('data').eq('key', 'sop_library').maybeSingle();
+    S.sops = (r.data && Array.isArray(r.data.data)) ? r.data.data : [];
+  }
+
+  /* live: new messages, reactions and "seen" arrive without a refresh (the 30-second read is the backup) */
+  function listen(){
+    try{
+      S.channel = sb.channel('team-line')
+        .on('postgres_changes', { event:'*', schema:'public', table:'team_line_messages' }, function(p){
+          if(p.new && p.new.id){ addMsg(p.new); var t = S.threads.filter(function(x){ return x.id === p.new.thread_id; })[0];
+            if(!t){ loadAll().then(drawAll); return; } t.last_at = p.new.created_at; }
+          drawAll(); if(p.new && p.new.thread_id === S.open) markRead();
+        })
+        .on('postgres_changes', { event:'*', schema:'public', table:'team_line_reactions' }, function(p){
+          if(p.eventType === 'INSERT' && p.new) S.rx.push(p.new);
+          else if(p.eventType === 'DELETE') { loadAll().then(drawAll); return; }
+          drawAll();
+        })
+        .on('postgres_changes', { event:'*', schema:'public', table:'team_line_reads' }, function(p){
+          if(p.new){ S.reads = S.reads.filter(function(r){ return !(r.thread_id === p.new.thread_id && r.person === p.new.person); }); S.reads.push(p.new); drawList(); }
+        })
+        .subscribe();
+    }catch(e){ /* the 30-second read keeps the page current */ }
+  }
+
+  /* ---------- drawing ---------- */
+  function readAt(tid, who){ var r = S.reads.filter(function(x){ return x.thread_id === tid && x.person === (who || S.me); })[0]; return r ? r.read_at : null; }
+  function drawAll(){ drawNav(); drawList(); }
+
+  function convButton(t, label, sub, av){
+    var n = t ? T.unread(S.msgs[t.id], readAt(t.id), S.me) : 0;
+    var on = t ? t.id === S.open : false;
+    return '<button class="conv' + (on ? ' on' : '') + '" data-t="' + (t ? t.id : '') + '" data-with="' + (t ? '' : esc(sub.email)) + '">' + av +
+      '<span class="nm">' + esc(label) + '<small>' + esc(sub.text || '') + '</small></span>' + (n ? '<span class="dot">' + n + '</span>' : '') + '</button>';
+  }
+  function lastLine(t){
+    var a = S.msgs[t.id] || [], m = a[a.length - 1];
+    return m ? (m.author === S.me ? 'You: ' : T.first(nameOf(m.author)) + ': ') + m.body.replace(/\s+/g, ' ').slice(0, 60) : '';
+  }
+  function drawNav(){
+    var g = S.threads.filter(function(t){ return t.kind === 'group'; });
+    $('groups').innerHTML = g.map(function(t){ return convButton(t, t.title || 'Office', { text: lastLine(t) || 'Everyone on Team Line' }, '<span class="av grp">CC</span>'); }).join('');
+    /* everyone else on Team Line, the ones I have talked with most recently first */
+    var others = S.people.filter(function(p){ return p.active && p.email !== S.me; });
+    var byOther = {}; S.threads.forEach(function(t){ if(t.kind === 'direct') byOther[otherOf(t)] = t; });
+    others.sort(function(a, b){
+      var ta = byOther[a.email], tb = byOther[b.email];
+      var la = ta && (S.msgs[ta.id] || []).length ? Date.parse(ta.last_at) : 0, lb = tb && (S.msgs[tb.id] || []).length ? Date.parse(tb.last_at) : 0;
+      return lb - la || a.name.localeCompare(b.name);
+    });
+    $('directs').innerHTML = others.map(function(p){
+      var t = byOther[p.email];
+      return convButton(t || null, p.name, { email: p.email, text: (t && lastLine(t)) || p.title || '' }, avatar(p.email));
+    }).join('') || '<p class="about" style="padding:0 14px">Nobody else is on Team Line yet.</p>';
+  }
+
+  function dayLabel(iso){
+    var w = T.when(iso); if(/^\d/.test(w) && !/,/.test(w)) return 'Today';
+    if(/^Yesterday/.test(w)) return 'Yesterday';
+    return new Date(iso).toLocaleDateString('en-US', { timeZone:'America/Chicago', weekday:'long', month:'long', day:'numeric' });
+  }
+  function drawList(){
+    var t = S.threads.filter(function(x){ return x.id === S.open; })[0];
+    var list = $('list');
+    if(!t && !S.pendingDirect){ list.innerHTML = '<div class="empty"><h3>Pick a conversation</h3></div>'; return; }
+    var title = t ? threadTitle(t) : nameOf(S.pendingDirect);
+    $('convTitle').textContent = title;
+    $('convSub').textContent = t && t.kind === 'group' ? 'Everyone on Team Line: ' + S.people.filter(function(p){ return p.active; }).map(function(p){ return T.first(p.name); }).join(', ')
+      : 'Private between you and ' + T.first(title);
+    $('txt').placeholder = 'Message ' + (t && t.kind === 'group' ? 'the office' : T.first(title));
+    var a = t ? (S.msgs[t.id] || []) : [];
+    var nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+    if(!a.length){
+      list.innerHTML = '<div class="empty"><h3>' + (t && t.kind === 'group' ? 'Say hello to the office' : 'Start a conversation with ' + esc(T.first(title))) + '</h3>' +
+        '<p>Questions for Samantha go here instead of her cell. Pick how urgent it is below the box.</p></div>';
+      return;
+    }
+    var html = '', lastDay = '', prev = null;
+    a.forEach(function(m){
+      var d = dayLabel(m.created_at);
+      if(d !== lastDay){ html += '<div class="daybr">' + esc(d) + '</div>'; lastDay = d; prev = null; }
+      var cont = prev && prev.author === m.author && m.urgency === 'fyi' && prev.urgency === 'fyi' && Date.parse(m.created_at) - Date.parse(prev.created_at) < 5 * 60000;
+      html += msgHtml(m, cont);
+      prev = m;
+    });
+    /* "Seen by" under my newest message */
+    var mine = a.filter(function(m){ return m.author === S.me; }).pop();
+    if(mine && mine === a[a.length - 1]){
+      var seen = T.seenBy(mine, S.reads.filter(function(r){ return r.thread_id === t.id; }), S.me);
+      if(seen.length) html += '<div class="seen">Seen by ' + esc(seen.map(firstOf).join(', ')) + '</div>';
+    }
+    list.innerHTML = html;
+    if(nearBottom || list.dataset.t !== S.open){ list.scrollTop = list.scrollHeight; list.dataset.t = S.open; }
+  }
+
+  function msgHtml(m, cont){
+    var u = m.urgency || 'fyi';
+    var h = '<div class="msg ' + (u !== 'fyi' ? u : '') + (cont ? ' cont' : '') + '" data-m="' + m.id + '">' + avatar(m.author) + '<div class="body">';
+    if(!cont) h += '<div class="hd"><b>' + esc(m.author === S.me ? 'You' : nameOf(m.author)) + '</b><span>' + esc(T.when(m.created_at)) + '</span>' +
+      (u !== 'fyi' ? '<span class="tag ' + u + '">' + esc(T.urgencyLabel(u)) + '</span>' : '') + '</div>';
+    h += '<div class="tx">' + T.linkify(m.body) + '</div>';
+    if(m.sop && m.sop.id) h += '<button class="sopcard" data-sop="' + esc(m.sop.id) + '"><span>📘</span><span><b>' + esc(m.sop.title || 'Procedure') + '</b><small>Procedure · tap to read</small></span></button>';
+    if(u !== 'fyi'){
+      if(m.acked_by) h += '<div class="ack"><span class="has">✓ ' + esc(m.acked_by === S.me ? 'You have it' : firstOf(m.acked_by) + ' has it') + ' · ' + esc(T.when(m.acked_at)) + '</span></div>';
+      else if(m.author !== S.me) h += '<div class="ack"><button class="got" data-ack="' + m.id + '">I\'ve got it</button></div>';
+      else h += '<div class="ack"><span class="about">Waiting for someone to press "I\'ve got it"</span></div>';
+    }
+    var rx = T.reactionsFor(m.id, S.rx, S.me);
+    h += '<div class="rx">' + rx.map(function(r){
+      return '<button class="' + (r.mine ? 'mine' : '') + '" data-rx="' + r.emoji + '" data-mid="' + m.id + '" title="' + esc(r.people.map(firstOf).join(', ')) + '">' + r.emoji + ' ' + r.people.length + '</button>';
+    }).join('') + '<button class="addrx" data-pick="' + m.id + '" aria-label="React">🙂+</button></div>';
+    return h + '</div></div>';
+  }
+
+  /* ---------- opening a conversation ---------- */
+  function openThread(id, reading){
+    S.open = id; S.pendingDirect = '';
+    if(id) history.replaceState(null, '', location.pathname + location.search + '#t=' + id);
+    if(reading !== false) $('shell').classList.add('reading');
+    drawAll(); markRead();
+  }
+  async function markRead(){
+    if(!S.open || document.hidden) return;
+    var a = S.msgs[S.open] || [], last = a[a.length - 1];
+    var r = readAt(S.open);
+    if(last && r && Date.parse(r) >= Date.parse(last.created_at)) return;
+    await sb.rpc('team_line_read', { p_thread: S.open });
+    S.reads = S.reads.filter(function(x){ return !(x.thread_id === S.open && x.person === S.me); });
+    S.reads.push({ thread_id: S.open, person: S.me, read_at: new Date().toISOString() });
+    drawNav();
+  }
+
+  document.addEventListener('click', async function(e){
+    var c = e.target.closest('.conv');
+    if(c){
+      if(c.dataset.t) openThread(c.dataset.t);
+      else if(c.dataset.with){ S.open = ''; S.pendingDirect = c.dataset.with; $('shell').classList.add('reading'); drawAll(); $('txt').focus(); }
+      return;
+    }
+    var ack = e.target.closest('[data-ack]');
+    if(ack){ ack.disabled = true; var r = await sb.rpc('team_line_ack', { p_message: ack.dataset.ack });
+      if(!r.error){ var m = findMsg(ack.dataset.ack); if(m){ m.acked_by = r.data; m.acked_at = new Date().toISOString(); } }
+      drawList(); return; }
+    var rb = e.target.closest('[data-rx]');
+    if(rb){ toggleRx(rb.dataset.mid, rb.dataset.rx); return; }
+    var pk = e.target.closest('[data-pick]');
+    if(pk){ showPicker(pk); return; }
+    var pe = e.target.closest('[data-emoji]');
+    if(pe){ toggleRx(pe.dataset.mid, pe.dataset.emoji); closePicker(); return; }
+    if(!e.target.closest('.pick')) closePicker();
+    var sc = e.target.closest('[data-sop]');
+    if(sc){ viewSop(sc.dataset.sop); return; }
+  });
+  function findMsg(id){ for(var k in S.msgs){ var a = S.msgs[k]; for(var i=0;i<a.length;i++) if(a[i].id === id) return a[i]; } return null; }
+
+  /* ---------- reactions ---------- */
+  var picker = null;
+  function showPicker(btn){
+    closePicker();
+    picker = document.createElement('div'); picker.className = 'pick';
+    picker.innerHTML = T.EMOJI.map(function(e){ return '<button data-emoji="' + e + '" data-mid="' + btn.dataset.pick + '">' + e + '</button>'; }).join('');
+    btn.parentNode.insertBefore(picker, btn);
+  }
+  function closePicker(){ if(picker){ picker.remove(); picker = null; } }
+  async function toggleRx(mid, emoji){
+    var mine = S.rx.filter(function(r){ return r.message_id === mid && r.person === S.me && r.emoji === emoji; })[0];
+    if(mine){
+      S.rx = S.rx.filter(function(r){ return r !== mine; }); drawList();
+      await sb.from('team_line_reactions').delete().eq('message_id', mid).eq('person', S.me).eq('emoji', emoji);
+    } else {
+      S.rx.push({ message_id: mid, person: S.me, emoji: emoji }); drawList();
+      await sb.from('team_line_reactions').insert({ message_id: mid, emoji: emoji });
+    }
+  }
+
+  /* ---------- writing ---------- */
+  function drawUrgency(){
+    $('urg').innerHTML = T.URGENCY.map(function(u){ return '<button type="button" class="chip ' + u[0] + (S.urgency === u[0] ? ' on' : '') + '" data-u="' + u[0] + '">' + esc(u[1]) + '</button> '; }).join('');
+    var u = T.URGENCY.filter(function(x){ return x[0] === S.urgency; })[0];
+    $('urgWhat').textContent = u ? u[2] : '';
+  }
+  $('urg').addEventListener('click', function(e){ var b = e.target.closest('[data-u]'); if(!b) return; S.urgency = b.dataset.u; drawUrgency(); });
+
+  var hintTimer = null;
+  $('txt').addEventListener('input', function(){
+    var el = $('txt'); el.style.height = 'auto'; el.style.height = Math.min(180, el.scrollHeight) + 'px';
+    clearTimeout(hintTimer); hintTimer = setTimeout(drawHint, 350);
+  });
+  $('txt').addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); send(); } });
+  $('bSend').addEventListener('click', send);
+
+  /* "This Procedure may answer it": shown while someone types a question */
+  function drawHint(){
+    var text = $('txt').value, h = $('hint');
+    if(S.sop || text.length < 12 || text === S.hintOff){ h.classList.add('hide'); return; }
+    var m = T.matchSops(text, S.sops, 3);
+    if(!m.length){ h.classList.add('hide'); return; }
+    h.innerHTML = '<span>📘</span><div><b>A Procedure may already answer this.</b><div class="hs">' +
+      m.map(function(s){ return '<button type="button" data-sop="' + esc(s.id) + '">' + esc(s.title) + '</button>'; }).join('') +
+      '</div></div><button class="x" type="button" id="hintX" aria-label="Hide">×</button>';
+    h.classList.remove('hide');
+    $('hintX').onclick = function(){ S.hintOff = $('txt').value; h.classList.add('hide'); };
+  }
+  function drawAttached(){
+    var a = $('attached');
+    if(!S.sop){ a.classList.add('hide'); a.innerHTML = ''; return; }
+    a.innerHTML = '📘 ' + esc(S.sop.title) + ' <button type="button" id="unattach">Remove</button>';
+    a.classList.remove('hide'); $('unattach').onclick = function(){ S.sop = null; drawAttached(); };
+  }
+
+  async function send(){
+    var body = $('txt').value.trim();
+    if(!body && S.sop) body = 'Here is the Procedure: ' + S.sop.title;
+    if(!body) return;
+    $('bSend').disabled = true; $('sendErr').classList.add('hide');
+    try{
+      var tid = S.open;
+      if(!tid && S.pendingDirect){
+        var d = await sb.rpc('team_line_direct', { p_with: S.pendingDirect });
+        if(d.error) throw d.error;
+        tid = d.data;
+        if(!S.threads.some(function(t){ return t.id === tid; })){
+          var tr = await sb.from('team_line_threads').select('id,kind,title,members,last_at').eq('id', tid).maybeSingle();
+          if(tr.data) S.threads.unshift(tr.data);
+        }
+        S.open = tid; S.pendingDirect = '';
+        history.replaceState(null, '', location.pathname + location.search + '#t=' + tid);
+      }
+      var row = { thread_id: tid, body: body, urgency: S.urgency, sop: S.sop ? { id: S.sop.id, title: S.sop.title } : null };
+      var r = await sb.from('team_line_messages').insert(row).select('id,thread_id,author,body,urgency,sop,acked_by,acked_at,created_at').single();
+      if(r.error) throw r.error;
+      addMsg(r.data);
+      $('txt').value = ''; $('txt').style.height = ''; S.sop = null; S.hintOff = ''; drawAttached(); $('hint').classList.add('hide');
+      if(S.urgency !== 'fyi'){ S.urgency = 'fyi'; drawUrgency(); }
+      drawAll(); markRead();
+      var list = $('list'); list.scrollTop = list.scrollHeight;
+    }catch(err){
+      $('sendErr').textContent = 'It did not send: ' + (err && err.message ? err.message : err) + '. Your words are still in the box; try again.';
+      $('sendErr').classList.remove('hide');
+    }
+    $('bSend').disabled = false; $('txt').focus();
+  }
+
+  /* ---------- Procedures ---------- */
+  $('bAttach').addEventListener('click', function(){ $('sopQ').value = ''; drawSopList(); $('dSop').showModal(); $('sopQ').focus(); });
+  $('sopQ').addEventListener('input', drawSopList);
+  $('bSopClose').addEventListener('click', function(){ $('dSop').close(); });
+  function drawSopList(){
+    var r = T.searchSops($('sopQ').value, S.sops).slice(0, 60);
+    $('sopList').innerHTML = r.map(function(s){
+      return '<button class="soprow" data-pick-sop="' + esc(s.id) + '"><b>' + esc(s.title) + '</b><small>' + esc(s.when || s.moment || '') + '</small></button>';
+    }).join('') || '<p class="about">' + (S.sops.length ? 'No Procedure has those words.' : 'The Procedures could not be read.') + '</p>';
+  }
+  $('sopList').addEventListener('click', function(e){
+    var b = e.target.closest('[data-pick-sop]'); if(!b) return;
+    var s = S.sops.filter(function(x){ return x.id === b.dataset.pickSop; })[0]; if(!s) return;
+    S.sop = { id: s.id, title: s.title }; drawAttached(); $('hint').classList.add('hide'); $('dSop').close(); $('txt').focus();
+  });
+  function viewSop(id){
+    var s = S.sops.filter(function(x){ return x.id === id; })[0];
+    $('viewTitle').textContent = s ? s.title : 'Procedure';
+    if(!s){ $('viewBody').innerHTML = '<p>This Procedure is no longer in the Hub.</p>'; $('dView').showModal(); return; }
+    var steps = Array.isArray(s.steps) ? s.steps : [];
+    var h = '';
+    if(s.when) h += '<h3>When</h3><p>' + T.linkify(s.when) + '</p>';
+    if(steps.length) h += '<h3>Steps</h3><ol>' + steps.map(function(x){ return '<li>' + T.linkify(typeof x === 'string' ? x : (x && x.text) || '') + '</li>'; }).join('') + '</ol>';
+    if(s.body && !steps.length) h += '<p>' + T.linkify(s.body) + '</p>';
+    if(s.done_when) h += '<h3>Done when</h3><p>' + T.linkify(s.done_when) + '</p>';
+    if(s.escalate_if) h += '<h3>Ask for help if</h3><p>' + T.linkify(s.escalate_if) + '</p>';
+    h += '<p class="about" style="margin-top:14px">The full Procedure is in the Hub under How we do it, Procedures.</p>';
+    $('viewBody').innerHTML = h;
+    var row = $('dView').querySelector('.row');
+    var old = row.querySelector('.useit'); if(old) old.remove();
+    var use = document.createElement('button'); use.className = 'act useit'; use.textContent = 'Attach to my message';
+    use.onclick = function(){ S.sop = { id: s.id, title: s.title }; drawAttached(); $('hint').classList.add('hide'); $('dView').close(); $('txt').focus(); };
+    row.appendChild(use);
+    $('dView').showModal();
+  }
+  $('bViewClose').addEventListener('click', function(){ $('dView').close(); });
+
+  /* ---------- people (owners) ---------- */
+  $('bPeople').addEventListener('click', function(){ drawPeople(); $('dPeople').showModal(); });
+  $('bPeopleClose').addEventListener('click', function(){ $('dPeople').close(); });
+  function drawPeople(){
+    $('peopleList').innerHTML = S.people.map(function(p){
+      return '<li>' + avatar(p.email) + '<span class="nm"><b>' + esc(p.name) + '</b><small>' + esc(p.title || '') + ' · ' + esc(p.email) + '</small></span>' +
+        (p.email === S.me ? '' : '<button class="ghost" data-active="' + esc(p.email) + '" data-to="' + (p.active ? 'off' : 'on') + '">' + (p.active ? 'Take off' : 'Put back') + '</button>') + '</li>';
+    }).join('');
+  }
+  $('peopleList').addEventListener('click', async function(e){
+    var b = e.target.closest('[data-active]'); if(!b) return;
+    b.disabled = true;
+    var r = await sb.from('team_line_people').update({ active: b.dataset.to === 'on' }).eq('email', b.dataset.active);
+    if(r.error){ $('pErr').textContent = r.error.message; $('pErr').classList.remove('hide'); }
+    await loadAll(); drawPeople(); drawAll();
+  });
+  $('bAdd').addEventListener('click', async function(){
+    var email = $('pEmail').value.trim().toLowerCase(), name = $('pName').value.trim(), title = $('pTitle').value.trim();
+    $('pErr').classList.add('hide');
+    if(!/^[^@\s]+@[^@\s]+$/.test(email) || !name){ $('pErr').textContent = 'Type their Hub email and their name.'; $('pErr').classList.remove('hide'); return; }
+    var r = await sb.from('team_line_people').upsert({ email: email, name: name, title: title, active: true, added_by: S.me }, { onConflict: 'email' });
+    if(r.error){ $('pErr').textContent = r.error.message; $('pErr').classList.remove('hide'); return; }
+    $('pEmail').value = ''; $('pName').value = ''; $('pTitle').value = '';
+    await loadAll(); drawPeople(); drawAll();
+  });
+
+  $('bAbout').addEventListener('click', function(){ $('dAbout').showModal(); });
+  $('bAboutClose').addEventListener('click', function(){ $('dAbout').close(); });
+  $('bBack').addEventListener('click', function(){ $('shell').classList.remove('reading'); });
+})();
+</script>
+</body>
+</html>
