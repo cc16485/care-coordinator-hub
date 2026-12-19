@@ -159,6 +159,8 @@ ok('the same person by id or by typed name gets their own key', P.whoKey({ who:'
 /* ── what is saved ── */
 const c = P.cleanPlan({ shifts:[Object.assign(S('b', 3, 8, 12, 'Rosa Helper', '7'), { client:'Pat Fakename', extra:1 }), S('a', 0, 20, 32, '', '')], told:{ 'id:7':'yes', 'id:8':'no', 'id:9':'nonsense' } });
 ok('a saved plan keeps only shift fields, earliest first, and real statuses', JSON.stringify(c) === JSON.stringify({ shifts:[{ id:'a', day:0, start:1200, end:1920, who:'', who_id:'' }, { id:'b', day:3, start:480, end:720, who:'Rosa Helper', who_id:'7' }], told:{ 'id:7':'yes' } }), c);
+ok('a plan is being worked on until someone says otherwise', P.stageOf({}) === 'working' && P.stageOf({ stage:'ready' }) === 'ready' && P.stageOf({ stage:'done' }) === 'done' && P.stageOf({ stage:'nonsense' }) === 'working' && P.stageLabel('working') === 'Being worked on' && P.stageLabel('ready') === 'Ready to put in AxisCare');
+ok('notes are kept as typed, up to 4,000 letters', P.cleanNotes(' Start Jan 9.\r\nCall Kim. ') === ' Start Jan 9.\nCall Kim. ' && P.cleanNotes(null) === '' && P.cleanNotes('x'.repeat(5000)).length === 4000);
 ok('the carry-over is never saved with a plan', P.cleanPlan({ shifts:OFF, told:{} }).shifts.length === 14);
 ok('a week\'s fingerprint changes when a caregiver or a time changes, not when the order does', (() => { const a = P.signature(OFF), b = P.signature(OFF.slice().reverse()); const o2 = JSON.parse(JSON.stringify(OFF)); o2[0].who_id = '99'; return a === b && P.signature(o2) !== a; })());
 ok('a plan shift finds the official visit it came from', P.officialOf({ id:'d3' }, OFF).id === 'd3' && P.officialOf({ id:'new1' }, OFF) === null);

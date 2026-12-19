@@ -22,6 +22,11 @@
   const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   const WEEK = 10080, DAY = 1440, LONG_STRETCH = 16 * 60, FULL_TIME = 40 * 60;
   const SLOTS = ['A', 'B', 'C'];
+  /* where a whole plan stands, for the other coordinators */
+  const STAGES = [['working', 'Being worked on'], ['ready', 'Ready to put in AxisCare'], ['done', 'Done, it is in AxisCare']];
+  const stageOf = row => { const v = row && row.stage; return v === 'ready' || v === 'done' ? v : 'working'; };
+  const stageLabel = k => (STAGES.find(x => x[0] === k) || STAGES[0])[1];
+  const cleanNotes = t => String(t == null ? '' : t).replace(/\r\n?/g, '\n').slice(0, 4000);
   const STATUS = [['no', "Haven't asked yet"], ['wait', 'Asked, waiting for answer'], ['yes', 'Caregiver approved']];
 
   /* ── dates ───────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -194,7 +199,7 @@
     return { shifts, told };
   }
 
-  return { DAYS, WEEK, DAY, SLOTS, STATUS, LONG_STRETCH, FULL_TIME, isYmd, addDays, dayDiff, mondayOf, weekLabel, clock, span, hrs, when, whoKey, sorted,
+  return { DAYS, WEEK, DAY, SLOTS, STATUS, STAGES, stageOf, stageLabel, cleanNotes, LONG_STRETCH, FULL_TIME, isYmd, addDays, dayDiff, mondayOf, weekLabel, clock, span, hrs, when, whoKey, sorted,
     fromVisits, inWeek, totalInWeek, carried, officialFor, othersFor, freshPlan, signature, officialOf, takeOff, statusOf, statusLabel, paint, runs, count, total, aroundTheClock,
     check, timeOptions, shiftTimes, cleanPlan };
 });
