@@ -43,6 +43,22 @@
        this week and none the next (or AxisCare says Hospitalized); dropped = fewer hours than normal
      · the size of the drop = normal minus the new level (the week after's hours when known)
    Clients who grow are found the same way, upward.
+
+   THE TEAM HOURS BONUS (Samantha 2026-12-19: replaces $75 per new client; "it's not who each has the leads or the new
+   clients, it's the total as a team"). Krystal and Mary share one goal and one bonus: at each checkpoint week whose
+   client hours (the goal's count above, a live-in day at 14) reach the goal line, each of them earns the same bonus.
+     · checkpoints and amounts: ops_settings.team_bonus.checkpoints [{ week (a Monday), amount }], else TEAM_BONUS_DEFAULTS;
+       a checkpoint's hours are always the goal line's number for its week (target), so moving the goal moves them
+     · THE BIG GOAL everyone sees (her word 12-19): 1,500 hours a week (ops_settings.team_bonus.big_goal; its date big_goal_by
+       is hers to set). 1,000 by June is the halfway stop, and the bonus checkpoints are stops along the way.
+     · it starts on ops_settings.team_bonus.start (default 2027-01-01) by itself: nothing to switch on later; the $75
+       per new client stops for first visits from that day (bonus-rules.ts), and clients already pending finish the old way
+     · judged once, from the first nightly read at least 2 days after the checkpoint week ends (late clock-outs and
+       verifications land by then), on that ended week's number; a week that cannot be read is not judged until it is
+     · miss one and reach a later one: the missed ones are earned too (catch-up)
+     · when one is earned, the server emails everyone on ops_settings.team_bonus.email_to (when empty, the server's own list: the
+       owners and both coordinators) and gives the payroll person (ops_settings.bonus.payroll) a My Work card to add it to the next
+       payroll. Nobody has to ask for it. Each decision is kept in app_data growth_checkpoints, with what was sent.
    ============================================================================= */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -52,6 +68,9 @@
   var TZ = 'America/Chicago';
   var DROP_MIN_HOURS = 4, DROP_MIN_SHARE = 0.25, MIN_NORMAL = 3, NORMAL_WEEKS = 4, LIVE_IN_SPAN_H = 20, LIVE_IN_DAY_HOURS = 14;
   var GOAL_DEFAULTS = { start_week: '2026-12-07', start_hours: 562, goal_hours: 1000, goal_week: '2027-06-21', basis: 'all' };
+  var TEAM_BONUS_DEFAULTS = { start: '2027-01-01', people: ['Krystal', 'Mary'], judge_after_days: 2, big_goal: 1500, big_goal_by: '',
+    checkpoints: [{ week: '2027-01-25', amount: 250 }, { week: '2027-02-22', amount: 250 }, { week: '2027-03-29', amount: 500 },
+                  { week: '2027-04-26', amount: 250 }, { week: '2027-05-24', amount: 250 }, { week: '2027-06-21', amount: 1000 }] };
 
   function s(v) { return String(v == null ? '' : v).trim(); }
   function r1(n) { return Math.round(n * 10) / 10; }
@@ -297,7 +316,107 @@
     return out;
   }
 
-  return { GOAL_DEFAULTS: GOAL_DEFAULTS, LIVE_IN_DAY_HOURS: LIVE_IN_DAY_HOURS, DROP_MIN_HOURS: DROP_MIN_HOURS, DROP_MIN_SHARE: DROP_MIN_SHARE, MIN_NORMAL: MIN_NORMAL,
+
+  /* ---------------- the team hours bonus ---------------- */
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function dayLabel(ymd) { var p = s(ymd).split('-').map(Number); return p.length === 3 ? MON[p[1] - 1] + ' ' + p[2] : s(ymd); }
+  function money(n) { return '$' + Number(n || 0).toLocaleString('en-US'); }
+  function isYmd(v) { return /^\d{4}-\d{2}-\d{2}$/.test(s(v)); }
+  function isEmail(v) { return /^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i.test(s(v)); }
+  /** The team bonus settings, cleaned (ops_settings.team_bonus over TEAM_BONUS_DEFAULTS). */
+  function teamBonusOf(settings) {
+    var b = (settings && settings.team_bonus) || {}, d = TEAM_BONUS_DEFAULTS;
+    var cps = (Array.isArray(b.checkpoints) && b.checkpoints.length ? b.checkpoints : d.checkpoints)
+      .filter(function (c) { return c && isYmd(c.week) && Number(c.amount) > 0; })
+      .map(function (c) { return { week: weekStart(c.week), amount: Math.round(Number(c.amount)) }; })
+      .sort(function (a, b2) { return a.week < b2.week ? -1 : 1; });
+    var to = (Array.isArray(b.email_to) ? b.email_to : []).map(function (e) { return s(e).toLowerCase(); }).filter(isEmail);
+    var people = (Array.isArray(b.people) && b.people.length ? b.people : d.people).map(s).filter(Boolean);
+    var big = Number(b.big_goal);
+    // email_to: only what Settings holds; the server keeps its own default list (this file is published, so no addresses here)
+    return { start: isYmd(b.start) ? s(b.start) : d.start, people: people, email_to: to,
+             big_goal: big > 0 ? Math.round(big) : d.big_goal, big_goal_by: isYmd(b.big_goal_by) ? weekStart(s(b.big_goal_by)) : '',
+             judge_after_days: d.judge_after_days, checkpoints: cps };
+  }
+  function peopleWords(people) { return people.length <= 1 ? (people[0] || '') : people.slice(0, -1).join(', ') + ' and ' + people[people.length - 1]; }
+  /** The day a checkpoint week is judged: its Sunday plus judge_after_days (the Tuesday after, by default). */
+  function judgeDay(week, tb) { return addDays(week, 6 + tb.judge_after_days); }
+  /**
+   * The checkpoint ladder as it stands: each { n, id, week, hours, amount, state, total, earned_at, catch_up } where state is
+   * 'earned' | 'missed' (not reached at its week; can still be caught up) | 'judging' (week ended, waiting for the read) |
+   * 'next' (the first one still to come) | 'ahead'. decided = the growth_checkpoints records kept by the server.
+   */
+  function checkpointLadder(goal, tb, decided, today) {
+    var byId = {}; (decided || []).forEach(function (r) { if (r && r.id) byId[r.id] = r; });
+    var nextSet = false;
+    return tb.checkpoints.map(function (c, i) {
+      var id = 'cp_' + c.week, r = byId[id] || null, st;
+      if (r && r.earned) st = 'earned';
+      else if (r && r.reached === false) st = 'missed';
+      else if (today > addDays(c.week, 6)) st = 'judging';
+      else if (!nextSet) { st = 'next'; nextSet = true; }
+      else st = 'ahead';
+      return { n: i + 1, id: id, week: c.week, hours: target(c.week, goal), amount: c.amount, state: st,
+               total: r ? r.total : null, earned_at: r ? r.earned_at || null : null, catch_up: !!(r && r.catch_up) };
+    });
+  }
+  /**
+   * What to decide now (pure). weeks = every stored week; returns new records for growth_checkpoints:
+   *   { id, week, hours, total, reached, earned, amount, catch_up, decided_on, earned_at }
+   * Only checkpoints on or after tb.start whose judge day has come, whose week has been read as ended, and that were never
+   * decided. A checkpoint reached also earns every earlier one that was missed and not yet earned (catch-up).
+   */
+  function judgeCheckpoints(weeks, goal, tb, decided, today, nowIso) {
+    if (today < tb.start) return [];
+    var byWeek = {}; (weeks || []).forEach(function (w) { if (w && w.week) byWeek[w.week] = w; });
+    var byId = {}; (decided || []).forEach(function (r) { if (r && r.id) byId[r.id] = r; });
+    var out = [];
+    tb.checkpoints.forEach(function (c) {
+      var id = 'cp_' + c.week;
+      if (byId[id] && (byId[id].earned || byId[id].reached === false)) return;
+      if (c.week < weekStart(tb.start) || today < judgeDay(c.week, tb)) return;
+      var w = byWeek[c.week];
+      if (!w || w.closed !== true) return;                       // not read as an ended week yet: wait, never guess
+      var hours = target(c.week, goal), tot = total(w, goal.basis), reached = tot >= hours;
+      var rec = { id: id, week: c.week, hours: hours, total: tot, reached: reached, earned: reached, amount: c.amount,
+                  catch_up: false, decided_on: today, earned_at: reached ? nowIso : null, people: tb.people.slice() };
+      if (reached) {
+        tb.checkpoints.forEach(function (e) {
+          var eid = 'cp_' + e.week, prev = byId[eid] || out.find(function (x) { return x.id === eid; });
+          if (e.week < c.week && prev && prev.reached === false && !prev.earned) {
+            var up = Object.assign({}, prev, { earned: true, catch_up: true, earned_at: nowIso, caught_up_by: id });
+            var k = out.findIndex(function (x) { return x.id === eid; });
+            if (k >= 0) out[k] = up; else out.push(up);
+          }
+        });
+      }
+      out.push(rec);
+    });
+    return out;
+  }
+  /** The words for one earned checkpoint (the email and Krystal's payroll card say the same thing). */
+  function checkpointWords(rec, tb, goal) {
+    var who = peopleWords(rec.people || tb.people), each = money(rec.amount);
+    var n = tb.checkpoints.findIndex(function (c) { return 'cp_' + c.week === rec.id; }) + 1;
+    var hours = Math.round(rec.hours), tot = Math.round(rec.total);
+    var lead = rec.catch_up
+      ? 'Checkpoint ' + n + ' (' + hours + ' hours, week of ' + dayLabel(rec.week) + ') is earned by catching up: a later checkpoint was reached.'
+      : 'Checkpoint ' + n + ' reached: ' + tot + ' client hours in the week of ' + dayLabel(rec.week) + ', the goal was ' + hours + '.';
+    var nxt = tb.checkpoints.filter(function (c) { return c.week > rec.week; })[0];
+    return {
+      subject: 'Team bonus earned: checkpoint ' + n + ', ' + each + ' each for ' + who,
+      lead: lead,
+      pay: each + ' each for ' + who + ', on the next payroll. It is a team bonus: the total hours of the whole team, not who had which lead or client.',
+      count: 'Client hours count hourly hours plus each live-in day as ' + LIVE_IN_DAY_HOURS + ' hours, never the 24 the caregiver is there.',
+      next: nxt ? 'Next stop: ' + target(nxt.week, goal) + ' hours by the week of ' + dayLabel(nxt.week) + ', ' + money(nxt.amount) + ' each.' : 'That was the last bonus checkpoint. The big goal is ' + Number(tb.big_goal).toLocaleString('en-US') + ' hours a week.',
+      card_title: 'Add the team bonus to payroll: ' + each + ' each for ' + who,
+      card_next: 'Add ' + each + ' to each paycheck (' + who + ') on the next payroll in Viventium, then mark this done.'
+    };
+  }
+
+  return { TEAM_BONUS_DEFAULTS: TEAM_BONUS_DEFAULTS, teamBonusOf: teamBonusOf, checkpointLadder: checkpointLadder, judgeCheckpoints: judgeCheckpoints,
+    checkpointWords: checkpointWords, judgeDay: judgeDay, peopleWords: peopleWords, dayLabel: dayLabel, money: money,
+    GOAL_DEFAULTS: GOAL_DEFAULTS, LIVE_IN_DAY_HOURS: LIVE_IN_DAY_HOURS, DROP_MIN_HOURS: DROP_MIN_HOURS, DROP_MIN_SHARE: DROP_MIN_SHARE, MIN_NORMAL: MIN_NORMAL,
            addDays: addDays, weekStart: weekStart, weeksBetween: weeksBetween, centralYmd: centralYmd, dayOf: dayOf,
            visitHours: visitHours, summarizeWeek: summarizeWeek, goalOf: goalOf, target: target, total: total,
            movesAt: movesAt, statusKind: statusKind, saveStep: saveStep, alertText: alertText,

@@ -83,6 +83,27 @@
   .mv .meta{ font-size:12.5px; color:var(--muted); }
   .mv .step{ font-size:13px; margin-top:4px; }
   .foot{ font-size:12.5px; color:var(--muted); margin-top:22px; max-width:90ch; }
+  /* the team climb (Samantha 2026-12-19): one team total, never who had which lead or client */
+  .climb{ background:#fff; border:1px solid var(--border); border-radius:18px; padding:20px 22px; margin:16px 0 8px; }
+  .climb .top{ display:flex; flex-wrap:wrap; gap:6px 18px; align-items:baseline; justify-content:space-between; }
+  .climb .big{ font-family:'Source Serif 4',Georgia,serif; font-size:26px; font-weight:700; color:var(--navy); }
+  .climb .team{ display:inline-block; background:var(--pale); color:var(--navy); font-weight:700; font-size:13px; border-radius:20px; padding:3px 12px; }
+  .climb .now{ font-size:15px; font-weight:700; color:var(--deep-honey); }
+  .climb .rule{ font-size:13.5px; color:var(--muted); margin-top:6px; }
+  .bar{ position:relative; height:58px; margin:14px 0 4px; }
+  .bar .track{ position:absolute; left:0; right:0; top:8px; height:18px; border-radius:999px; background:#f2f0e9; overflow:hidden; }
+  .bar .fill{ height:100%; border-radius:999px; background:var(--honey); }
+  .bar .mk{ position:absolute; top:4px; display:flex; flex-direction:column; align-items:center; gap:2px; transform:translateX(-50%); font-size:12px; font-weight:700; color:var(--navy); white-space:nowrap; }
+  .bar .mk i{ width:3px; height:26px; background:var(--navy); border-radius:2px; }
+  .bar .mk.big i{ background:var(--green); } .bar .mk.big{ color:var(--green); transform:translateX(-100%); align-items:flex-end; }
+  .ladder{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; margin-top:12px; }
+  @media (max-width:900px){ .ladder{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .step{ border:2px solid var(--border); border-radius:14px; padding:10px 12px; background:#fff; }
+  .step .w{ font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.03em; }
+  .step .h{ font-size:22px; font-weight:700; color:var(--navy); font-variant-numeric:tabular-nums; }
+  .step .m{ font-size:15px; font-weight:700; color:var(--green); }
+  .step .st{ font-size:12.5px; margin-top:2px; color:var(--muted); }
+  .step.next{ border-color:var(--honey); } .step.earned{ border-color:var(--green); background:var(--green-bg); } .step.missed{ border-style:dashed; }
   .foot p{ margin-top:6px; }
 </style>
 </head>
@@ -105,6 +126,7 @@
   <h2 class="serif">Growth Scoreboard</h2>
   <div class="lead" id="lead">Client hours each Monday-to-Sunday week, against the goal.</div>
   <div id="msg"></div>
+  <div id="climb"></div>
   <div class="tiles" id="tiles"></div>
 
   <h3>Every week against the goal line</h3>
@@ -156,7 +178,7 @@
   function boot(session) {
     $('gate').classList.add('hide'); $('app').classList.remove('hide');
     $('who').textContent = String((session.user && session.user.email) || '');
-    sb.from('app_data').select('key,data').in('key', ['growth_weeks', 'growth_lost_hours', 'leads', 'care_assessments', 'client_status_log', 'ops_settings']).then(function (r) {
+    sb.from('app_data').select('key,data').in('key', ['growth_weeks', 'growth_lost_hours', 'growth_checkpoints', 'leads', 'care_assessments', 'client_status_log', 'ops_settings']).then(function (r) {
       if (r.error) { $('msg').innerHTML = '<div class="msg err">Could not load the scoreboard: ' + esc(r.error.message) + '</div>'; return; }
       var D = {}; (r.data || []).forEach(function (row) { D[row.key] = row.data; });
       render(D);
@@ -181,6 +203,7 @@
     }
     var closed = rows.filter(function (x) { return x.closed; }), last = closed[closed.length - 1] || null;
     var cur = rows.find(function (x) { return x.current; }) || null;
+    climb(last, cur, goal, GR.teamBonusOf(settings), Array.isArray(D.growth_checkpoints) ? D.growth_checkpoints : [], today);
     tiles(last, cur, goal);
     chart(rows.slice(-SHOW_WEEKS), goal);
     table(rows.slice(-SHOW_WEEKS).reverse());
@@ -190,6 +213,38 @@
       + (goal.basis === 'hourly' ? 'The goal counts hourly hours only.' : 'The goal counts hourly hours plus each live-in day as ' + GR.LIVE_IN_DAY_HOURS + ' hours (never the 24 hours the caregiver is there, so this number is never more than the hours we really bill), the way the starting ' + n0(goal.start_hours) + ' was counted.') + '</p>'
       + '<p><b>Hours lost</b> is a client whose hours dropped by at least ' + GR.DROP_MIN_HOURS + ' hours and a quarter of their normal (the middle of their last 4 weeks) and stayed down the next week, or whose care paused or ended. A holiday week or a one-off cancellation that bounces back is left in <b>Other ups and downs</b>. Hours added, minus hours lost, plus other ups and downs, is the net change.</p>'
       + (meta.read_at ? '<p>Last read from AxisCare ' + esc(when12(meta.read_at)) + '.</p>' : '');
+  }
+
+  /* The team climb: the big goal, where the team stands, and the bonus checkpoints on the way (growth-rules.js). */
+  function climb(last, cur, goal, tb, decided, today) {
+    var big = tb.big_goal, base = 500, span = Math.max(1, big - base);
+    var pos = function (h) { return Math.max(0, Math.min(100, (h - base) / span * 100)); };
+    var lad = GR.checkpointLadder(goal, tb, decided, today);
+    var who = GR.peopleWords(tb.people), started = today >= tb.start;
+    var nxt = lad.find(function (c) { return c.state === 'next'; });
+    var now = last ? last.total : null;
+    var h = '<div class="climb"><div class="top"><div><div class="big">Our big goal: ' + n0(big) + ' hours a week</div>'
+      + '<span class="team">' + esc(who) + ', together</span></div>'
+      + '<div class="now">' + (now != null ? 'Last week: ' + n0(now) + ' hours' : '') + (nxt && now != null ? ' · next stop ' + n0(nxt.hours) + ' (' + n0(Math.max(0, nxt.hours - now)) + ' to go)' : '') + '</div></div>'
+      + '<div class="rule">One number for the whole team: every client hour counts, no matter who took the call, did the home visit or keeps the client. '
+      + 'A live-in day counts ' + GR.LIVE_IN_DAY_HOURS + ' hours, never the 24 the caregiver is there, so this is never more than what we bill. '
+      + (tb.big_goal_by ? 'Big goal by the week of ' + esc(md(tb.big_goal_by)) + '. ' : '') + n0(goal.goal_hours) + ' by the week of ' + esc(md(goal.goal_week)) + ' is the halfway stop.</div>';
+    h += '<div class="bar" role="img" aria-label="' + esc((now != null ? n0(now) + ' of ' : '') + n0(big) + ' weekly hours') + '"><div class="track"><div class="fill" style="width:' + (now != null ? pos(now).toFixed(1) : 0) + '%"></div></div>';
+    lad.forEach(function (c) { h += '<div class="mk" style="left:' + pos(c.hours).toFixed(1) + '%"><i></i>' + n0(c.hours) + '</div>'; });
+    h += '<div class="mk big" style="left:100%"><i></i>' + n0(big) + '</div></div>';
+    h += '<div class="rule">The bar starts at ' + base + '. Each mark is a bonus checkpoint on the goal line.</div>';
+    h += '<div class="ladder">' + lad.map(function (c) {
+      var st = c.state === 'earned' ? (c.catch_up ? 'Earned by catching up' : 'Earned: ' + n0(c.total) + ' hours') + '. On the next payroll.'
+        : c.state === 'missed' ? 'Not reached (' + n0(c.total) + '). Reach the next one and this is paid too.'
+        : c.state === 'judging' ? 'Week ended. Checked the Tuesday after.'
+        : c.state === 'next' ? 'Next stop' : 'Ahead';
+      return '<div class="step ' + c.state + '"><div class="w">Week of ' + esc(md(c.week)) + '</div><div class="h">' + n0(c.hours) + ' hours</div>'
+        + '<div class="m">' + esc(GR.money(c.amount)) + ' each</div><div class="st">' + esc(st) + '</div></div>';
+    }).join('') + '</div>';
+    h += '<div class="rule" style="margin-top:12px">' + (started ? '' : 'Starts ' + esc(md(tb.start)) + '. Until then the $75 per new client still applies. ')
+      + 'When a checkpoint is reached, everyone gets an email and ' + esc(GR.peopleWords(['Krystal'])) + ' gets a card to put the bonus on the next payroll. Nobody has to ask for it. '
+      + 'Paid to each person on the team who still works here on that payday.</div></div>';
+    $('climb').innerHTML = h;
   }
 
   function tiles(last, cur, goal) {

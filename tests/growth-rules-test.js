@@ -140,6 +140,36 @@ ok('this week is marked', SB.rows[5].current === true && SB.rows[4].current === 
 ok('ahead or behind the goal', r4.vs_goal === r4.total - r4.target);
 ok('leads and home visits land in their week', r4.leads === 2 && r4.home_visits === 2, [r4.leads, r4.home_visits]);
 
+/* ---------- the team hours bonus (Samantha 2026-12-19) ---------- */
+{
+  const goal = G.goalOf({}), tb = G.teamBonusOf({});
+  ok('team bonus: six checkpoints on the goal line, 672 to 1,000', tb.checkpoints.map((c) => G.target(c.week, goal)).join(',') === '672,734,812,875,937,1000');
+  ok('team bonus: amounts 250 250 500 250 250 1000, $2,500 each in all', tb.checkpoints.map((c) => c.amount).join(',') === '250,250,500,250,250,1000');
+  ok('team bonus: starts Jan 1 2027 by itself, big goal 1,500', tb.start === '2027-01-01' && tb.big_goal === 1500);
+  ok('team bonus: no email address is kept in this published file (the server holds the list)', tb.email_to.length === 0 && !/@mo-care\.com/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'growth-rules.js'), 'utf8')));
+  const wk = (week, hourly, days, closed = true) => ({ week, hourly, live_in_days: days, closed });
+  // Jan 25 week: 580 hourly + 7 x 14 = 678 >= 672
+  const wJan = [wk('2027-01-25', 580, 7)];
+  ok('not judged before the Tuesday after the week', G.judgeCheckpoints(wJan, goal, tb, [], '2027-02-01', 'T').length === 0);
+  const j1 = G.judgeCheckpoints(wJan, goal, tb, [], '2027-02-02', 'T1');
+  ok('judged on the Tuesday: reached and earned', j1.length === 1 && j1[0].reached && j1[0].earned && j1[0].total === 678 && j1[0].amount === 250, j1);
+  ok('decided once: never judged again', G.judgeCheckpoints(wJan, goal, tb, j1, '2027-02-03', 'T').length === 0);
+  ok('a week not read as ended is never guessed', G.judgeCheckpoints([wk('2027-01-25', 900, 7, false)], goal, tb, [], '2027-02-02', 'T').length === 0);
+  ok('nothing before the start date', G.judgeCheckpoints(wJan, goal, G.teamBonusOf({ team_bonus: { start: '2027-03-01' } }), [], '2027-02-02', 'T').length === 0);
+  // miss Feb (700 < 734), reach Mar (820 >= 812): Feb is caught up
+  const miss = G.judgeCheckpoints([...wJan, wk('2027-02-22', 600, 7)], goal, tb, j1, '2027-03-02', 'T2');
+  ok('missed: recorded as not reached, nothing earned', miss.length === 1 && miss[0].reached === false && miss[0].earned === false, miss);
+  const catchUp = G.judgeCheckpoints([wk('2027-03-29', 722, 7)], goal, tb, [...j1, ...miss], '2027-04-06', 'T3');
+  const feb = catchUp.find((r) => r.id === 'cp_2027-02-22'), mar = catchUp.find((r) => r.id === 'cp_2027-03-29');
+  ok('catch-up: reaching March also earns the missed February', feb && feb.earned && feb.catch_up && mar && mar.earned && !mar.catch_up, catchUp);
+  const lad = G.checkpointLadder(goal, tb, [...j1, ...miss], '2027-03-10');
+  ok('ladder: earned, missed, next, ahead', lad.map((c) => c.state).join(',') === 'earned,missed,next,ahead,ahead,ahead', lad.map((c) => c.state));
+  const w = G.checkpointWords(j1[0], tb, goal);
+  ok('words: a team bonus, both names, the live-in rule, the next stop', /team bonus/i.test(w.pay) && /Krystal and Mary/.test(w.subject) && /14 hours, never the 24/.test(w.count) && /734 hours/.test(w.next), w);
+  const all = Object.values(w).join(' ') + Object.values(G.checkpointWords(feb, tb, goal)).join(' ');
+  ok('words: no em dashes, no sentence starts with "And"', !/—/.test(all) && !/(^|[.!?]\s+)And\b/.test(all));
+}
+
 /* ---------- words ---------- */
 const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'growth-rules.js'), 'utf8');
 const said = [G.saveStep({ kind: 'dropped' }), G.saveStep({ kind: 'paused' }), G.saveStep({ kind: 'ended' }), A.map((a) => a.text).join(' ')].join(' ');
