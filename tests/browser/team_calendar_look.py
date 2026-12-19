@@ -42,7 +42,8 @@ async()=>{
   const $=id=>document.getElementById(id), body=()=>$('calBody').innerText, act=()=>(0,eval)('activeTab');
   switchTab('mywork'); await sleep(200);
   const strip=()=>[...$('fsub2').querySelectorAll('.fpill2')].map(p=>p.getAttribute('data-tab'));
-  ok('Calendar is the second tab on the Operations Board', strip()[0]==='mywork' && strip()[1]==='calendar', strip());
+  const row=[...document.querySelectorAll('#fsub-today .fpill')].map(p=>p.dataset.tab||p.dataset.parent).filter(Boolean);
+  ok('Calendar is its own tab right after the Operations Board (2026-12-19)', row.indexOf('calendar')===row.indexOf('myworkgrp')+1 && !strip().includes('calendar'), row);
   ok('My interviews is not a tab any more', !strip().includes('myinterviews') && !$('tab-myinterviews'));
   switchTab('myinterviews'); await sleep(500);
   ok('old My interviews links open the Calendar', act()==='calendar', act());

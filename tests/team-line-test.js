@@ -93,7 +93,7 @@ ck('phone: wall sign has the code, the short link, no em dashes', /team-line-qr\
 ck('phone: the wall sign never mentions Samantha\'s cell (her word 12-18)', !/Samantha|cell/i.test(sign.replace(/<!--[\s\S]*?-->/g, '')))
 ck('phone: never says what the message says (said in the box)', /never what the message says/.test(page))
 const hub = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8')
-ck('Hub: Team Line tab on the Operations Board', /\{ t:'teamline', l:'Team Line', i:'i-chat' \}/.test(hub) && /id="tab-teamline"/.test(hub) && /teamline\.html\?in=hub/.test(hub))
+ck('Hub: Team Line is its own tab beside the Operations Board (2026-12-19)', /<div class="fpill" data-tab="teamline"[^>]*>[\s\S]{0,120}Team Line<\/div>/.test(hub) && /id="tab-teamline"/.test(hub) && /teamline\.html\?in=hub/.test(hub))
 ck('Hub: Team Line is for everyone, not owners only', !/CC_OWNER_ONLY_TABS = \{[^}]*teamline/.test(hub))
 
 const bad = res.filter((r) => !r[1])
