@@ -5144,6 +5144,36 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
 <div class="webhook-box"><code id="leadWebhookUrl">POST https://zngsgedlsxinbygwmxwn.supabase.co/functions/v1/lead-intake?token=cclead_…</code></div>
 </div>
 
+<!-- Growth sources (2026-12-18, her "Build it now"): the referral source scorecard (ops_settings.referral_scorecard_live, ad spend in
+     ops_settings.ad_spend) and the VA authorizations tracker (ops_settings.va_tracker_live). referral-scorecard.js, va-tracker.js -->
+<div class="settings-section" id="growthSettings" data-set="growth-sources">
+<h3>📈 Growth sources</h3>
+<div class="field-note" style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:6px 0 2px;">Referral source scorecard</div>
+<p class="hint">One card on Leads &gt; Reports: for each source (referral partners, word of mouth, VA, Google Ads, Facebook / Instagram, the website by page, unknown), the leads in the period picked, home visits booked, clients started, the weekly hours they bring and, where spend is entered below, cost per lead and per start. The source is read from what each lead already holds (the partner picked, the website visit that sent the form, "How did they hear about us?"); nothing new is typed. Only Samantha or Zachary can turn this on or off.</p>
+<div id="rscSetNow" class="field-note" style="margin:6px 0 8px;"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px;">
+  <button class="secondary" id="rscToggleBtn" onclick="RefScore.toggleLive(this)">Turn on the scorecard for everyone</button>
+  <button class="secondary" id="rscPreviewBtn" onclick="RefScore.togglePreview()">Preview the scorecard (only me)</button>
+  <span class="field-note" id="rscSaved"></span>
+</div>
+<div class="field-note" style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:10px 0 2px;">Ad spend by month</div>
+<p class="hint">What each month cost, by where the money went. One line per month and channel. The scorecard spreads a month over its days, so a 30-day report gets its share.</p>
+<div id="rscSpendList"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 4px;">
+  <button class="secondary" id="rscSpendAdd" onclick="RefScore.spendAdd()">+ Add a month</button>
+  <button class="secondary" id="rscSpendSave" onclick="RefScore.spendSave(this)">Save spend</button>
+  <span class="field-note" id="rscSpendSaved"></span>
+</div>
+<div class="field-note" style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:14px 0 2px;border-top:1px solid var(--border);padding-top:10px;">VA authorizations tracker</div>
+<p class="hint">A small list at the top of the Leads page for VA Community Care authorizations: the veteran (a link to their lead), service, hours a week, received, start and end dates, the VA contact and status. It warns when an authorization ends within 30 days, or was received and not started within 7 days. Each authorization is kept on the veteran's lead, so there is no second copy of their details. It starts empty. Nothing is sent to anyone. Only Samantha or Zachary can turn this on or off.</p>
+<div id="vatSetNow" class="field-note" style="margin:6px 0 8px;"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px;">
+  <button class="secondary" id="vatToggleBtn" onclick="VaTrack.toggleLive(this)">Turn on the VA tracker for everyone</button>
+  <button class="secondary" id="vatPreviewBtn" onclick="VaTrack.togglePreview()">Preview the VA tracker (only me)</button>
+  <span class="field-note" id="vatSaved"></span>
+</div>
+</div>
+
 <!-- 2026-11-06 (Samantha: "cant find the assessment booking in settings"): its own section, not the bottom of Leads -->
 <div class="settings-section" id="asmtSettings" data-set="assessment-booking">
 <h3>📅 Assessment booking</h3>
@@ -5378,6 +5408,7 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
       <!-- Leads intake desk, Stage 2 (2026-10-06, her brief: "who needs me right now, and what exactly do I need to do"):
            the five numbers, the owner lens and stage words, three groups of story rows (Need you now · Scheduled · Waiting),
            and the look-ups out of the way. Drawn by leads-board.js from LeadRules.boardRow; nothing here decides a rule. -->
+      <div id="vatHost" style="display:none;"></div><!-- VA authorizations (2026-12-18): ops_settings.va_tracker_live, va-tracker.js -->
       <div id="lbNumbers" class="lb-numbers"></div>
       <div id="lbFilters" class="lb-filters"></div>
       <div id="lbBoard"><div class="field-note">Loading…</div></div>
@@ -5862,6 +5893,8 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
     </select>
   </div>
   <div class="profile-grid" style="grid-template-columns:1fr 1fr;">
+    <!-- Referral source scorecard (2026-12-18): ops_settings.referral_scorecard_live, drawn by referral-scorecard.js -->
+    <div class="card" id="repScorecardCard" style="padding:16px;grid-column:1/-1;display:none;"><b style="color:var(--navy);">Referral source scorecard</b><div id="repScorecard" style="margin-top:10px;"></div></div>
     <div class="card" style="padding:16px;grid-column:1/-1;"><b style="color:var(--navy);">Where leads come from, and what happens to them</b><div id="repSrcFunnel" style="margin-top:10px;"></div></div>
     <div class="card" style="padding:16px;"><b style="color:var(--navy);">Why we lose leads</b><div id="repLost" style="margin-top:10px;"></div></div>
     <div class="card" style="padding:16px;grid-column:1/-1;"><b style="color:var(--navy);">Referral partners</b><div id="repRefs" style="margin-top:10px;"></div></div>
@@ -7208,6 +7241,7 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
 <script src="client-history.js?v=6"></script><!-- Step D (2026-10-15): the client profile's one History list -->
 <script src="profile-top.js?v=3"></script><!-- a calmer profile top (2026-10-15) -->
 <script src="client-glance.js?v=4"></script><!-- the client at a glance (2026-10-29) -->
+<script src="va-tracker.js?v=1"></script><script src="referral-scorecard.js?v=1"></script><!-- 2026-12-18: VA tracker + referral source scorecard, behind ops_settings.va_tracker_live / referral_scorecard_live -->
 <script src="standup-board.js?v=17"></script>
 <script src="meeting-huddle.js?v=8"></script>
 <script src="team-month.js?v=2"></script>
@@ -12113,6 +12147,7 @@ function repTable(rows, first){
 }
 function renderReports(){
   try{ if(typeof hwRadarRender==='function') hwRadarRender(); }catch(e){}   // the six-week trends card (step 4)
+  try{ if(window.RefScore) RefScore.refresh(); }catch(e){}   // the referral source scorecard (2026-12-18), behind its switch
   const esc=escapeHtmlComms;
   const days=parseInt(document.getElementById('reportRange').value,10);
   const cutoff=new Date(Date.now()-days*86400000).toISOString();
@@ -19426,6 +19461,7 @@ function lhSetFill(){
   try{ ltsSetFill(); }catch(e){}
   try{ lgSetFill(); }catch(e){}
   try{ vaiSetFill(); }catch(e){}
+  try{ if(window.RefScore) RefScore.settingsFill(); if(window.VaTrack) VaTrack.settingsFill(); }catch(e){}
   try{ if(window.CGG) CGG.settingsFill(); }catch(e){}
   try{ if(window.CLG) CLG.settingsFill(); }catch(e){}
   try{ if(window.CAA) CAA.settingsFill(); }catch(e){}
@@ -37572,6 +37608,7 @@ function renderLeadsStarts(){
   const box=document.getElementById('lbBoard'); if(!box) return;
   if(!LS.facts&&!LS.loading) lsLoadFacts();
   try{ updateLeadsSubtabBadges(); }catch(e){}
+  try{ if(window.VaTrack) VaTrack.draw(); }catch(e){}   // VA authorizations (2026-12-18), behind its switch
   lsShowView();
   /* Stage 2: the board is drawn by leads-board.js from the same rows this page always computed (lsRows: every lead with
      its set, stage and the Start of Care facts). Her header chips still land here through lsGo(filter). */
