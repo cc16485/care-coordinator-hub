@@ -1,0 +1,45 @@
+name: Publish only the public files
+
+# 2026-12-19 (Samantha's OK, exposure containment step 2). GitHub Pages used to publish this
+# WHOLE repository. Now only the files in .github/pages/public-files.txt are published, and
+# .github/pages/build.py refuses the deployment if an internal file, a secret or personal data
+# would be published, or if a published page needs a file that is not on the list.
+# Pull requests run the same check without publishing.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and check the public files
+        run: python3 .github/pages/build.py _site
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

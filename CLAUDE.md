@@ -2,6 +2,14 @@
 
 Many Claude sessions build in this repo at the same time. Work in your own worktree from `origin/main`, and pull main right before you build.
 
+## What gets published at cc.mo-care.com (since 2026-12-19)
+
+Only the files matched by `.github/pages/public-files.txt` are published, through `.github/workflows/pages.yml`, never the whole repository (Samantha's OK, exposure containment). Every top-level page, script and image, plus the media folders listed there, is published automatically. Tests, tools, ops, SQL, notes and server code never are.
+
+- **A new file in a new folder** has to be added to the list, or it is not published.
+- **The deployment fails** if a published page uses a repository file that is not on the list, or if an internal file, a secret or personal data would be published. The live site then stays on the last good version. Run `python3 .github/pages/build.py --check` before pushing.
+- **Pull requests** run the same check.
+
 ## Team Work and the My Work layout: don't break them
 
 Samantha approved these on 2026-10-18.
