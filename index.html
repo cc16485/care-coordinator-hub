@@ -578,7 +578,7 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
   /* 2026-12-18 (her "yes, do all 11 cuts", "think about what we actually need"): what care coordinators no longer see.
      Owners (owner_admin) still see everything. The tab list is CC_OWNER_ONLY_TABS (switchTab sends old links elsewhere).
      My Work keeps only the after-hours card and the overnight handoff above the board. */
-  body.cc-coord .fpill[data-tab="reports"], body.cc-coord .fpill[data-tab="referrers"], body.cc-coord .fpill[data-tab="fccheck"],
+  body.cc-coord .fpill[data-tab="reports"], body.cc-coord .fpill[data-tab="referrers"], body.cc-coord .fpill[data-tab="fccheck"], body.cc-coord .fpill[data-tab="practicesched"],
   body.cc-coord #dkDashLine, body.cc-coord #staffingView, body.cc-coord #oflWrap, body.cc-coord #t100Work{display:none!important;}
   /* ── Cara coverage workspace (Phase 1, CARA-UI-SPEC.md) — display-only.
      Same tokens as the rest of the hub: navy for structure, teal for the
@@ -1160,6 +1160,11 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
     <!-- 2026-10-14 (her call): Dashboard, Call Follow Ups, My Work (My Desk and To talk about inside it), Team Meetings,
          Calendar. Reports moved to Leads (it is only about leads). -->
     <div class="fpill" data-parent="myworkgrp" onclick="ccParentClick('myworkgrp')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-clipboard"/></svg> My Work<span class="subtab-badge red" id="gb-mywork" style="display:none;"></span></div>
+    <!-- 2026-12-19 (her "Yes, build it"): Calendar, Team Line and Growth are their own tabs beside the Operations Board.
+         Growth is the team's scoreboard for the team hours bonus, for everyone (shown while the Growth Scoreboard is on). -->
+    <div class="fpill" data-tab="calendar" onclick="switchTab('calendar')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-calendar"/></svg> Calendar</div>
+    <div class="fpill" data-tab="teamline" onclick="switchTab('teamline')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-chat"/></svg> Team Line</div>
+    <div class="fpill" data-tab="growth" id="growthPill" onclick="switchTab('growth')" style="display:none;"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-chart"/></svg> Growth</div>
     <!-- 2026-10-06 My Desk (Stage 1): each person's own planner page and sticky notes. desk.js draws it; the pill shows only
          for the people My Desk is switched on for (Settings, My Desk). -->
     <!-- 2026-10-05 (her call): no My Role tab either. A person's role still opens from the Owners Hub Admin page
@@ -1188,6 +1193,8 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
     <!-- 2026-11-14 (Samantha, "yes build it and show me"): family and client check-in answers (Care & Connection) live here,
          next to the clients; Caregivers > Check-ins is caregivers only (checkins-tab.js, one load for both) -->
     <div class="fpill" data-tab="clientcheckins" onclick="switchTab('clientcheckins')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-inbox"/></svg> Check-ins<span class="subtab-badge red" id="cchkBadge" style="display:none"></span></div>
+    <!-- 2026-12-19 (her "Yes, build it"): Practice Schedule moved here from the Operations Board; owners only -->
+    <div class="fpill" data-tab="practicesched" onclick="switchTab('practicesched')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-calendar"/></svg> Practice Schedule</div>
     <!-- 2026-10-12 (her call): the Care Library, how-to videos for caregivers she approves one by one (care-library.js) -->
     <span style="flex:1"></span>
     <!-- One hub, one truth, a lens per person: filters Leads, State
@@ -1262,7 +1269,8 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
          settings grid, so it opens from Settings (Right person first) and #routing; GUIDE opens from Payors & Programs. -->
     <!-- 2026-12-11 (her "Yes, do it"): How-to, Procedures and Coordinator Training are one pill, How we do it (howgrp) -->
     <div class="fpill" data-parent="howgrp" onclick="ccParentClick('howgrp')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-compass"/></svg> How we do it</div>
-    <!-- 2026-12-16 (her ask): Our Office moved to an Operations Board sub-tab (CC_SUBTABS.myworkgrp) -->
+    <!-- 2026-12-19 (her "Yes, build it"): Our Office, the office structure chart, is here (it is a page to look things up) -->
+    <div class="fpill" data-tab="office" onclick="switchTab('office')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-family"/></svg> Our Office</div>
     <div class="fpill" data-tab="sopref" onclick="switchTab('sopref')"><svg class="navi" aria-hidden="true"><use href="icons.svg#i-shield"/></svg> Payors &amp; Programs</div>
     <!-- 2026-10-17 (her "I dont think we need the scripts tab"): Scripts (#playbook) is off the SOPs row; its tab and content
          stay in place, reachable at #playbook, nothing deleted. -->
@@ -7948,7 +7956,7 @@ document.addEventListener('click', e=>{ const m=document.getElementById('moreMen
 /* ---------------- TABS ---------------- */
 /* The old "Grow" section is gone; everything it held now lives under Care
    Coordinator, nested one level deeper. Order here is the order of the pills. */
-const CC_GROUPS={today:['owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','calendar','teamline','callfollowups','office','practicesched','growth','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','ongoing','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
+const CC_GROUPS={today:['owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','calendar','teamline','callfollowups','growth','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','ongoing','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','practicesched','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','office','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
 
 /* ---------- Third navigation level ----------
    A pill listed here is a parent rather than a page: clicking it opens its
@@ -7963,24 +7971,13 @@ const CC_SUBTABS = {
   /* 2026-10-19: To talk about retired (a flag is a chip on its card; Team Meetings' Prepare a meeting lists every flag) */
   /* 2026-12-16 (her ask): Calendar is back, as the second tab here: the whole team or one person; interviews, home visits,
      marketing, meetings, time off and who is on call. My interviews is a section of it now. */
-  myworkgrp:[ { t:'mywork', l:'My Work', i:'i-clipboard' }, { t:'calendar', l:'Calendar', i:'i-calendar' },
-    /* 2026-12-18 (her "Start building now"): Team Line, the office's own messaging in place of Samantha's cell (teamline.html) */
-    { t:'teamline', l:'Team Line', i:'i-chat' }, { t:'mydesk', l:'My Desk', i:'i-desk' },
-    /* 2026-12-11 (her "Yes, start"): Client Goals moved into Owner Overview (client-goals.js draws it there) */
-    /* 2026-12-11 (her "Yes, do it"): How-to and Coordinator Training moved to "How we do it" (howgrp), beside Procedures */
-    /* 2026-11-23 (her ask): "Make samantha and krystals video interview setup like katlins": each interviewer's own
-       interview calendar with Join video and About the applicant (my-interviews.js; only interviewers and owners see it) */
-    /* 2026-12-11 (her ask, "make it a sub tab inside operations board"): the AI call reader lives here now, so it can be
+  /* 2026-12-19 (her "Yes, build it"): the Operations Board keeps the work itself: the board, My Desk and the AI call reader.
+     Calendar, Team Line and Growth are their own tabs beside it (fsub-today); Our Office moved to SOPs and Practice
+     Schedule to Client Care. Every old link still lands on its tab. */
+  myworkgrp:[ { t:'mywork', l:'My Work', i:'i-clipboard' }, { t:'mydesk', l:'My Desk', i:'i-desk' },
+    /* 2026-12-11 (her ask, "make it a sub tab inside operations board"): the AI call reader lives here, so it can be
        reached from GoHighLevel's Operations Board link (Conversations has no GoHighLevel link) */
-    /* 2026-12-11 (her ask, "move inbox and send message there too") */
-    { t:'callfollowups', l:'AI call reader', i:'i-phone' },
-    /* 2026-12-16 (her ask, "a tab in operations board"): Our Office, the office structure chart (office.html) */
-    { t:'office', l:'Our Office', i:'i-family' },
-    /* 2026-12-18 (her ask, "how can we make this a Hub tool for care coordinators"): Practice Schedule. Plans for one
-       client's week that never touch AxisCare (practice-schedule.html, read only toward AxisCare) */
-    { t:'practicesched', l:'Practice Schedule', i:'i-calendar' },
-    /* 2026-12-18 (her "Build it now"): the Growth Scoreboard (growth.html), shown while ops_settings.growth_scoreboard_live is on (growth-hub.js) */
-    { t:'growth', l:'Growth', i:'i-chart' } ],
+    { t:'callfollowups', l:'AI call reader', i:'i-phone' } ],
   /* 2026-11-15 (her ask, "move this into the marketing material tab"): Videos & Photos lives inside Marketing Materials */
   /* 2026-12-11 (her "Yes, do it", simplify the Hub): one place for how we do things. How-to (the AxisCare manual's steps),
      Procedures and Coordinator Training sit together under one pill instead of three places. */
@@ -7999,7 +7996,7 @@ const CC_PARENT_OF = (() => {
    still see them. Growth, Practice Schedule, Leads Reports and Marketing Materials are owners' tools; Referral Sources
    (partners live in GoHighLevel) and Family Circles (off the board 12-11) are retired; How-to is out of date (Procedures
    are the one reference). A coordinator's old link lands on the tab named here. */
-const CC_OWNER_ONLY_TABS = { growth:'mywork', practicesched:'mywork', reports:'leadsstarts', materials:'videos',
+const CC_OWNER_ONLY_TABS = { practicesched:'clientsboard', reports:'leadsstarts', materials:'videos',
   referrers:'friendsfamily', fccheck:'clientsboard', howto:'sops' };
 function ccOwnerOnlyHidden(tab){
   return !!CC_OWNER_ONLY_TABS[tab] && !(typeof ccIsOwner==='function' && ccIsOwner());
@@ -8093,6 +8090,7 @@ function scxRender(tab){
 }
 
 function ccRenderSub2(tab){
+  const gp = document.getElementById('growthPill'); if(gp) gp.style.display = (window.GSH && GSH.visible()) ? '' : 'none';
   const bar = document.getElementById('fsub2'); if(!bar) return;
   const parent = CC_PARENT_OF[tab];
   if(!parent){ bar.classList.remove('on'); bar.innerHTML=''; return; }
@@ -8100,7 +8098,6 @@ function ccRenderSub2(tab){
   /* My Desk shows only for the people it is switched on for (desk.js) */
   bar.innerHTML = CC_SUBTABS[parent].filter(function(k){
     return (k.t!=='mydesk' || k.t===tab || (typeof dkAllowed==='function' && dkAllowed()))
-      && (k.t!=='growth' || k.t===tab || (window.GSH && GSH.visible()))
       && !ccOwnerOnlyHidden(k.t); }).map(function(k){
     return '<div class="fpill2'+(k.t===tab?' active':'')+'" data-tab="'+k.t+'" onclick="switchTab(\''+k.t+'\')">'
          + '<svg class="navi" aria-hidden="true"><use href="icons.svg#'+k.i+'"/></svg> '+k.l
