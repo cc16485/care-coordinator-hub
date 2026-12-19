@@ -575,6 +575,11 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
   .fpill2:hover{color:var(--navy);border-color:var(--navy);}
   .fpill2.active{background:#F7E9D2;border-color:#F0A830;color:var(--navy);}
   .fpill2 .navi{width:13px;height:13px;}
+  /* 2026-12-18 (her "yes, do all 11 cuts", "think about what we actually need"): what care coordinators no longer see.
+     Owners (owner_admin) still see everything. The tab list is CC_OWNER_ONLY_TABS (switchTab sends old links elsewhere).
+     My Work keeps only the after-hours card and the overnight handoff above the board. */
+  body.cc-coord .fpill[data-tab="reports"], body.cc-coord .fpill[data-tab="referrers"], body.cc-coord .fpill[data-tab="fccheck"],
+  body.cc-coord #dkDashLine, body.cc-coord #staffingView, body.cc-coord #oflWrap, body.cc-coord #t100Work{display:none!important;}
   /* ── Cara coverage workspace (Phase 1, CARA-UI-SPEC.md) — display-only.
      Same tokens as the rest of the hub: navy for structure, teal for the
      step in motion, honey for needs-you, existing greens/reds for outcomes. */
@@ -1057,7 +1062,7 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
 </style>
 <style>/* 2026-12-01 axiscare_intake_live: the Hub intake pieces that moved to AxisCare */ body.ax-intake .ax-intake-old{display:none!important} body:not(.ax-intake) .ax-intake-new{display:none!important}</style>
 </head>
-<body>
+<body class="cc-coord"><!-- 2026-12-18 (her "yes, do all 11 cuts"): cc-coord = not owner_admin; ccApplyRoleUi takes it off for owners -->
 <!-- ── PROFILE SLIDE-OVER ──────────────────────────────────────────────
      Any client name anywhere in the hub opens the full Client 360 here,
      without leaving the screen you were on. Caregiver names jump to
@@ -7976,8 +7981,17 @@ const CC_PARENT_OF = (() => {
   for (const p in CC_SUBTABS) CC_SUBTABS[p].forEach(c => { m[c.t] = p; });
   return m;
 })();
+/* 2026-12-18 (her "yes, do all 11 cuts"): owner tabs and retired areas, off care coordinators' menus. Owners (owner_admin)
+   still see them. Growth, Practice Schedule, Leads Reports and Marketing Materials are owners' tools; Referral Sources
+   (partners live in GoHighLevel) and Family Circles (off the board 12-11) are retired; How-to is out of date (Procedures
+   are the one reference). A coordinator's old link lands on the tab named here. */
+const CC_OWNER_ONLY_TABS = { growth:'mywork', practicesched:'mywork', reports:'leadsstarts', materials:'videos',
+  referrers:'friendsfamily', fccheck:'clientsboard', howto:'sops' };
+function ccOwnerOnlyHidden(tab){
+  return !!CC_OWNER_ONLY_TABS[tab] && !(typeof ccIsOwner==='function' && ccIsOwner());
+}
 function ccParentClick(p){
-  const kids = CC_SUBTABS[p] || [];
+  const kids = (CC_SUBTABS[p] || []).filter(k => !ccOwnerOnlyHidden(k.t));
   if(!kids.length) return;
   /* My Work always opens My Work itself; My Desk and To talk about are one click further in */
   if(p==='myworkgrp'){ switchTab('mywork'); return; }
@@ -8072,7 +8086,8 @@ function ccRenderSub2(tab){
   /* My Desk shows only for the people it is switched on for (desk.js) */
   bar.innerHTML = CC_SUBTABS[parent].filter(function(k){
     return (k.t!=='mydesk' || k.t===tab || (typeof dkAllowed==='function' && dkAllowed()))
-      && (k.t!=='growth' || k.t===tab || (window.GSH && GSH.visible())); }).map(function(k){
+      && (k.t!=='growth' || k.t===tab || (window.GSH && GSH.visible()))
+      && !ccOwnerOnlyHidden(k.t); }).map(function(k){
     return '<div class="fpill2'+(k.t===tab?' active':'')+'" data-tab="'+k.t+'" onclick="switchTab(\''+k.t+'\')">'
          + '<svg class="navi" aria-hidden="true"><use href="icons.svg#'+k.i+'"/></svg> '+k.l
          + '</div>';
@@ -8553,6 +8568,7 @@ function switchTab(tab){
   /* 2026-10-03: the Hub Settings link (GoHighLevel menu, cc.mo-care.com/#settings) opens the page before the roles are
      read, so this used to refuse everyone, owners included. Until the roles are known, wait and decide then. */
   if(tab==='settings' && !CC_ROLES_CHECKED){ CC_SETTINGS_PENDING=true; ccSetSectionTitle('settings'); return; }
+  if(CC_ROLES_CHECKED && ccOwnerOnlyHidden(tab)) tab=CC_OWNER_ONLY_TABS[tab];
   if(tab==='settings' && !ccCan('manage_settings')){ alert('You do not have permission to open Settings.'); return; }
   if(tab==='owneroverview' && !(window.OV && OV.allowed())){ alert('The Owner Overview is for Samantha and Zachary, once it is turned on.'); return; }
   if(tab==='ownersinbox' && !(window.OIX && OIX.allowed())){ alert('Private messages are for Samantha and Zach.'); return; }
@@ -21604,6 +21620,12 @@ function ccApplyRoleUi(){
   /* 2026-10-05 (her call): Hub settings open from the Owners Hub Admin page (Hub settings), each one by itself
      (#settings/<name>); the sidebar has no Settings tab. #settings still opens them all. */
   if(sft) sft.style.display='none';
+  /* 2026-12-18 (her "yes, do all 11 cuts"): owners see every tab and strip; everyone else the coordinators' menu */
+  document.body.classList.toggle('cc-coord', !ccIsOwner());
+  /* Marketing Materials is owners only; for coordinators that pill opens Videos & Photos and the Care Library */
+  const mk=document.querySelector('.fpill[data-parent="mktgrp"]');
+  if(mk && mk.lastChild && mk.lastChild.nodeType===3) mk.lastChild.textContent=ccIsOwner()?' Marketing Materials':' Videos & Care Library';
+  if(ccOwnerOnlyHidden(activeTab)) switchTab(activeTab); else if(typeof ccRenderSub2==='function' && activeTab) ccRenderSub2(activeTab);
   /* Write-ups (2026-11-17): Care Coordinators prepare and send them and Samantha oversees, so the Write-Ups tab and
      the Attendance links to it show to owners and Care Coordinators. The database refuses everyone else anyway. */
   const wuOk=ccCan('approve_discipline')||ccCan('approve_team_discipline');
@@ -44359,7 +44381,9 @@ function ccOpenRef(sub){
   let openId=null, editId=null, staffingLinks=null, stateFilter='all';
   try{ stateFilter=localStorage.getItem('cch_sop_state')||'all'; }catch(e){}
   const all=()=>(DATA.sop_library||[]);
-  const visible=()=>all().filter(d=>isOwner()||d.status!=='draft');
+  /* 2026-12-18 (her "yes, do all 11 cuts"): a retired procedure (status 'retired') is shown to owners only, marked Retired */
+  const ownerAdmin=()=>{ try{ return ccIsOwner(); }catch(e){ return false; } };
+  const visible=()=>all().filter(d=>d.status==='retired'?ownerAdmin():(isOwner()||d.status!=='draft'));
   const momentOf=d=>MOMENTS.some(m=>m[0]===d.moment)?d.moment:'other';
   const stateOk=d=>stateFilter==='all'||!d.state||d.state==='Both'||d.state===stateFilter;
   const tag=(t,fg,bg)=>'<span style="font-size:10.5px;font-weight:800;letter-spacing:.03em;border-radius:999px;padding:2px 8px;color:'+fg+';background:'+bg+';white-space:nowrap">'+E(t)+'</span>';
@@ -44435,7 +44459,7 @@ function ccOpenRef(sub){
     const draft=d.status==='draft';
     return '<div class="card" style="padding:.7rem 1.05rem;margin-bottom:.45rem;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;cursor:pointer" onclick="sopOpenDoc(\''+E(d.id)+'\')">'
       +'<div style="flex:1;min-width:220px"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b style="font-size:.9rem;color:var(--navy)">'+E(d.title||'(untitled)')+'</b>'
-      +(draft?tag('Draft','#9C6410','#FFF4E0'):'')+(vidsFor(d).length?tag('▶ Video','#0D365F','#E8EEF5'):'')+(d.state&&d.state!=='MO'?tag(STATE_LABEL[d.state]||d.state,'#155A68','#EAF4F6'):'')+'</div>'
+      +(draft?tag('Draft','#9C6410','#FFF4E0'):'')+(d.status==='retired'?tag('Retired','#6E6559','#EEEAE4'):'')+(vidsFor(d).length?tag('▶ Video','#0D365F','#E8EEF5'):'')+(d.state&&d.state!=='MO'?tag(STATE_LABEL[d.state]||d.state,'#155A68','#EAF4F6'):'')+'</div>'
       +(d.when?'<div style="font-size:.76rem;color:var(--text-muted);margin-top:2px">'+E(d.when)+'</div>':'')+'</div>'
       +(d.owner?'<div style="font-size:.72rem;color:var(--text-muted);max-width:220px">'+E(d.owner)+'</div>':'')
       +'</div>';
