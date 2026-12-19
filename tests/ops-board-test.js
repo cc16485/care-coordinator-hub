@@ -113,5 +113,50 @@ ck('a promise row drops "Promise not kept yet"; a reply row drops the name in fr
   B.todayWhat({ kind:'call_followup', id:'cfp_1', title:'Promise not kept yet: Resend portal invitation' }) === 'Resend portal invitation'
   && B.todayWhat({ kind:'reply_needed', about:'Linda P.', detail:'Linda P.: "Can Thursday move?"' }) === '"Can Thursday move?"'
   && B.todayWhat({ kind:'call_followup', id:'cf_1', title:'x '.repeat(200) }).length <= 150);
+/* ── the calls board (her 2026-12-18 "i almost only want cards to come from calls ... Yes, build it") ── */
+ck('calls board switch: off unless ops_board_calls_live is true', !B.callsOn({}) && !B.callsOn(null) && !B.callsOn({ ops_board_calls_live:'true' }) && B.callsOn({ ops_board_calls_live:true }));
+ck('call to-dos are only cards the call reader makes; new families are their own list; nothing else',
+  ['call_followup', 'reply_needed', 'missed_call', 'family_call', 'health_news'].every(k => B.callTodo({ kind:k }))
+  && ['family_welcome', 'profile_intro', 'confirm_times', 'journey', 'hepb_check', 'send_problem', 'staffing', 'new_family_call', 'care_note'].every(k => !B.callTodo({ kind:k }))
+  && B.callFamily({ kind:'new_family_call' }) && !B.callFamily({ kind:'call_followup' }) && !B.callTodo(null));
+ck('Still needed? after 3 days; a Yes waits 3 more days; a card that looks done is not asked',
+  !B.stillAsk({ created_at:iso(now - 2.9 * D) }, now) && B.stillAsk({ created_at:iso(now - 3.1 * D) }, now)
+  && !B.stillAsk({ created_at:iso(now - 9 * D), still_needed_at:iso(now - 1 * D) }, now) && B.stillAsk({ created_at:iso(now - 9 * D), still_needed_at:iso(now - 4 * D) }, now)
+  && !B.stillAsk({ created_at:iso(now - 9 * D), status:'open', looks_done:{ at:iso(now - D), why:'x' } }, now)
+  && B.stillAsk({ created_at:iso(now - 9 * D), status:'open', looks_done:{ at:iso(now - 3 * D), why:'x' }, looks_done_no:{ at:iso(now - 2 * D) } }, now));
+ck('Looks done holds until someone says Not yet', B.looksDone({ status:'open', looks_done:{ at:iso(now - D) } }) && !B.looksDone({ status:'open', looks_done:{ at:iso(now - 3 * D) }, looks_done_no:{ at:iso(now - D) } })
+  && !B.looksDone({ status:'done', looks_done:{ at:iso(now) } }) && !B.looksDone({ status:'open' }));
+ck('topic words leave out the person\'s own name, small words and plural s',
+  [...B.topicWords({ about:'Tamiko Jones', title:"Enter Tamiko's manual EVV shifts in WellSky once system is back" })].sort().join(',') === 'evv,manual,shift,system,wellsky',
+  [...B.topicWords({ about:'Tamiko Jones', title:"Enter Tamiko's manual EVV shifts in WellSky once system is back" })]);
+{
+  const r = (id, kind, about, title, hrs, x) => ({ it:Object.assign({ id, kind, about, title, status:'open', created_at:iso(now - hrs * 36e5) }, x || {}), id, since:now - hrs * 36e5 });
+  const G = B.callGroups([
+    r('cf_t1', 'call_followup', 'Tamiko', "Enter Tamiko's manual EVV shifts in WellSky once system is back", 5),
+    r('cf_t2', 'call_followup', 'Tracy G.', "Enter Tracy G.'s EVV form hours into WellSky once it is back up", 7),
+    r('cf_t3', 'call_followup', 'Anita Smith', "Enter caregivers' outage-day shifts from EVV forms once WellSky is back up", 3),
+    r('cf_k1', 'call_followup', 'Katie Parker', "Enter Katie Parker's Fri/Sat/Sun overnights with Patsy in AxisCare from Dec 26", 4),
+    r('cf_k2', 'call_followup', 'Katie Parker', "Reply to Katie Parker with Patsy's cares and morning handoff details", 4),
+    r('cf_a', 'call_followup', 'Angiel', 'Reply to Angiel: Wed 2:30-8pm with Patsy; find morning cover', 6),
+    r('fu_1', 'reply_needed', 'Linda P.', 'Call or text back Linda P.', 20, { contact_id:'c1' }),
+    r('cf_h', 'call_followup', 'Eddie M.', 'Review a possible mini stroke; check in with the family', 30, { domain:'client_care' }),
+    r('cf_d', 'call_followup', 'Joel', 'Call Joel and Carol to confirm no visit Sat 12/19', 2, { looks_done:{ at:iso(now - 36e5), why:'AxisCare shows the visit gone' } }),
+    r('cf_o', 'call_followup', 'Dixie K.', 'Confirm the Friday visit', 24 * 5) ], now);
+  const ids = g => g.rows.map(x => x.id).sort().join('+');
+  ck('the WellSky outage cards from three people are one row (same topic); Katie\'s two cards are one row (same person)',
+    G.some(g => ids(g) === 'cf_t1+cf_t2+cf_t3' && g.topic) && G.some(g => ids(g) === 'cf_k1+cf_k2' && !g.topic), G.map(ids));
+  ck('two cards that only share Patsy and morning stay apart (Angiel is her own row)', G.some(g => ids(g) === 'cf_a'), G.map(ids));
+  ck('order: health from a call first, then people waiting to hear back, then to-dos (newest first), looks-done last',
+    G[0].rows[0].id === 'cf_h' && G[0].health && G[1].rows[0].id === 'fu_1' && G[G.length - 1].rows[0].id === 'cf_d' && G[G.length - 1].done, G.map(ids));
+  ck('a 5-day-old single card asks Still needed?; a joined row never does', G.find(g => ids(g) === 'cf_o').still && !G.find(g => ids(g) === 'cf_k1+cf_k2').still);
+  ck('a row more than a week old folds; health and Looks done never fold', B.oldRow({ newest:now - 8 * D }, now) && !B.oldRow({ newest:now - 6 * D }, now) && !B.oldRow({ newest:now - 9 * D, health:true }, now) && !B.oldRow({ newest:now - 9 * D, done:true }, now));
+  const pk = B.callGroups([ r('p1', 'call_followup', 'Rachel S.', 'Promise not kept yet: Put Rachel on the schedule for the cover of Patsy shift', 5), r('p2', 'call_followup', 'Autumn R.', 'Promise not kept yet: Ask the team about covering the overnights', 6) ], now);
+  ck('"Promise not kept yet" is not a topic: two promises about different things stay apart', pk.length === 2);
+  const ch = B.callGroups([ r('a1', 'call_followup', 'Ann', 'Enter EVV form hours into WellSky', 5), r('a2', 'call_followup', 'Ann', 'Call Ann about her WellSky login', 4), r('b1', 'call_followup', 'Bob', 'Enter EVV form hours in WellSky today', 3) ], now);
+  ck('a person with two cards never joins a topic (no chains); two single cards about the same thing still join',
+    ch.length === 2 && ch.some(g => g.rows.map(x => x.id).sort().join() === 'a1,a2'), ch.map(g => g.rows.map(x => x.id)));
+  const far = B.callGroups([ r('x1', 'call_followup', 'Ann', 'Enter EVV shifts in WellSky manual', 2), r('x2', 'call_followup', 'Bob', 'Enter EVV shifts in WellSky manual', 24 * 6) ], now);
+  ck('the same words 4 days apart are not joined', far.length === 2);
+}
 ck('no em dashes', !/—/.test(require('fs').readFileSync(__dirname + '/../ops-board.js', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')) && !/—/.test(words));
 console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
