@@ -55,14 +55,14 @@ async()=>{
   /* Samantha starts a Staffing Coordinator */
   as('samantha@mo-care.com','Samantha Troutman'); await open();
   ACADEMY.nav('trainer'); await sleep(150);
-  ok('the start form asks what they are training for', !!$('ac-new-role') && [...$('ac-new-role').options].map(o=>o.textContent).join('|')==='Care Coordinator|Staffing Coordinator');
+  ok('the start form asks what they are training for', !!$('ac-new-role') && [...$('ac-new-role').options].map(o=>o.textContent).join('|')==='Care Coordinator|Staffing Coordinator|Lead Caregiver');
   $('ac-new-name').value='Sam Staff'; $('ac-new-email').value='staff@mo-care.com'; $('ac-new-start').value='2027-01-04'; $('ac-new-trainer').value='krystal@mo-care.com'; $('ac-new-role').value='staffing';
   L.writes.length=0; [...document.querySelectorAll('#ac-v-trainer button')].find(b=>b.textContent==='Start their plan').click(); await sleep(400);
   const row=DATA.call_coaching.find(x=>x.id==='academy:staff@mo-care.com');
   ok('one row saved with role staffing, first day and trainer', L.writes.join()==='call_coaching:academy:staff@mo-care.com' && row && row.role==='staffing' && row.state.startDate==='2027-01-04' && row.trainer==='krystal@mo-care.com', [L.writes,row]);
   ok('Trainer view labels them Staffing Coordinator with 36 skills', /Sam Staff/.test($('ac-v-trainer').textContent) && /Staffing Coordinator · First day/.test($('ac-v-trainer').textContent) && /0\/36/.test($('ac-v-trainer').textContent), $('ac-v-trainer').textContent.slice(0,600));
   ACADEMY.nav('plan'); await sleep(150);
-  ok('a trainer can preview either plan', !!$('ac-roles') && $('ac-roles').querySelectorAll('button').length===2);
+  ok('a trainer can preview each plan', !!$('ac-roles') && $('ac-roles').querySelectorAll('button').length===3);
   $('ac-roles').querySelector('[data-role="staffing"]').click(); await sleep(150);
   ok('the preview shows the staffing plan', /Staffing Coordinator onboarding/.test($('ac-kick').textContent) && /The Staffing Coordinator job|What a Staffing Coordinator owns|Staffing Coordinator owns/.test(txt()), $('ac-kick').textContent);
   $('ac-roles').querySelector('[data-role="care"]').click(); await sleep(150);
