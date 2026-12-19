@@ -13,9 +13,9 @@ async()=>{
   document.getElementById('appScreen').classList.add('on'); document.getElementById('signinScreen').style.display='none'; await sleep(600);
   (0,eval)("ME={ email:'samantha@mo-care.com', name:'Samantha Troutman' };"); CC_ROLES=['owner_admin']; CC_ROLES_CHECKED=true; CC_ROLE_BY_EMAIL['samantha@mo-care.com']=['owner_admin'];
   const WEEK = { ok:true, today:'2026-10-29', live:true, thanks_live:false, owner:'Krystal', more:0, familiar_note:null, goback_live:false, welcome_live:false,
-    members:[{applicant_id:'g',name:'Grace Hill',team:'cna',axiscare_id:'11',familiar:{why:null,clients:[]}},{applicant_id:'t',name:'Tina Shorr',team:'caregiver',axiscare_id:'12',familiar:{why:null,clients:[]}}],
+    members:[{applicant_id:'g',name:'Grace Hill',team:'cna',axiscare_id:'11',familiar:{why:null,clients:[]}},{applicant_id:'t',name:'Tess Shoxby',team:'caregiver',axiscare_id:'12',familiar:{why:null,clients:[]}}],
     items:[{id:'welcome:g',kind:'welcome',applicant_id:'g',name:'Grace Hill',team:'PRN CNA Team',team_key:'cna',ref:'welcome',title:'Welcome call with Grace',detail:'New on the PRN CNA Team (linked in AxisCare 2 days ago). The welcome text went out. Five minutes to say hello and learn what suits them.'},
-           {id:'welcome:t',kind:'welcome',applicant_id:'t',name:'Tina Shorr',team:'PRN Caregiver Team',team_key:'caregiver',ref:'welcome',title:'Welcome call with Tina',detail:'New on the PRN Caregiver Team (linked in AxisCare today). Five minutes to say hello and learn what suits them.'}],
+           {id:'welcome:t',kind:'welcome',applicant_id:'t',name:'Tess Shoxby',team:'PRN Caregiver Team',team_key:'caregiver',ref:'welcome',title:'Welcome call with Tess',detail:'New on the PRN Caregiver Team (linked in AxisCare today). Five minutes to say hello and learn what suits them.'}],
     oncall:{ stipend:null, patterns:{}, offers:[], weekends:[] } };
   const CALLS=[]; const realFetch=window.fetch; let answer={outcome:'recorded',oncall:'recorded'};
   window.fetch=async(u,o)=>{ if(String(u).includes('/functions/v1/prn-week')){ const b=JSON.parse(o.body); CALLS.push(b);
@@ -40,7 +40,7 @@ async()=>{
   ok('Save records every answer for Grace', c && c.applicant_id==='g' && c.towns_times==='Springfield and Nixa, weekday mornings' && c.short_notice==='yes' && c.more_hours==='maybe' && c.enjoys==='memory care' && c.oncall==='' && c.office_interest===true, c);
   await sleep(800);
   PW.open('welcome:t'); await sleep(50);
-  ok('Tina (PRN Caregiver Team): no on-call note', !/sign up for on-call shifts/.test(box.innerText) && /Which towns and times suit you\?/.test(box.innerText), box.innerText.slice(0,700));
+  ok('Tess (PRN Caregiver Team): no on-call note', !/sign up for on-call shifts/.test(box.innerText) && /Which towns and times suit you\?/.test(box.innerText), box.innerText.slice(0,700));
   await PW.mark('welcome:t','not_this_one');
   ok('Not this one takes the welcome line off', CALLS.some(x=>x.action==='mark' && x.kind==='not_this_one' && x.ref==='welcome' && x.applicant_id==='t'));
   /* settings */

@@ -12,7 +12,7 @@ async () => {
   sb.from = () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) });
   const realFetch = window.fetch;
   window.fetch = async (u, o) => { if (String(u).includes('/functions/v1/coverage-run')) { const b = JSON.parse(o.body); sent.push(b);
-      if (b.action === 'ask_everyone' && b.preview) return new Response(JSON.stringify({ names: ['Cassie Carsten', 'Angela Muse', 'Dixie Kuhn'], already_asked: 5, left_out: [{ name: 'Mary Evans', why: 'Needs Verification: TB test expired' }], held_night: false }), { status: 200 });
+      if (b.action === 'ask_everyone' && b.preview) return new Response(JSON.stringify({ names: ['Cora Caxton', 'Ada Muxby', 'Dina Kuxby'], already_asked: 5, left_out: [{ name: 'Mae Evxley', why: 'Needs Verification: TB test expired' }], held_night: false }), { status: 200 });
       if (b.action === 'ask_everyone') return new Response(JSON.stringify({ sent: b.names, failed: [], refused: 0 }), { status: 200 });
       if (b.action === 'set_bonus') { const k = DATA.coverage_cases.find((x) => x.id === b.case_id); if (k) k.bonus = b.amount ? { amount: b.amount } : null; return new Response(JSON.stringify({ ok: true }), { status: 200 }); }
       if (b.action === 'follow_up') return new Response(JSON.stringify({ sent: b.ask_ids, failed: [], skipped: [] }), { status: 200 }); }
@@ -24,21 +24,21 @@ async () => {
   const at = (h) => { const d = new Date(chi.getTime() + h * 3600000); return { date: d.toISOString().slice(0, 10), hh: String(d.getUTCHours()).padStart(2, '0') + ':00' }; };
   const s1 = at(2), s2 = at(72);
   DATA.coverage_cases = [
-    { id: 'soon', status: 'open', client: 'Dan P', shift_date: s1.date, shift_time: s1.hh + '-' + String((+s1.hh.slice(0, 2) + 8) % 24).padStart(2, '0') + ':00', asked: [] },
+    { id: 'soon', status: 'open', client: 'Del P', shift_date: s1.date, shift_time: s1.hh + '-' + String((+s1.hh.slice(0, 2) + 8) % 24).padStart(2, '0') + ':00', asked: [] },
     { id: 'far', status: 'open', client: 'Ruth K', shift_date: s2.date, shift_time: '08:00-16:00', asked: [] },
     { id: 'int', status: 'open', kind: 'interest', client: 'New C', asked: [] },
-    { id: 'bon', status: 'open', client: 'Dan P', shift_date: s1.date, shift_time: s1.hh + '-' + String((+s1.hh.slice(0, 2) + 8) % 24).padStart(2, '0') + ':00', asked: [], bonus: { amount: 25 } } ];
+    { id: 'bon', status: 'open', client: 'Del P', shift_date: s1.date, shift_time: s1.hh + '-' + String((+s1.hh.slice(0, 2) + 8) % 24).padStart(2, '0') + ':00', asked: [], bonus: { amount: 25 } } ];
   const txt = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.innerText.replace(/\s+/g, ' ').trim(); };
   const out = { soon: txt(LM.buttons(DATA.coverage_cases[0])), far: LM.buttons(DATA.coverage_cases[1]), int: LM.buttons(DATA.coverage_cases[2]), bon: txt(LM.buttons(DATA.coverage_cases[3])) };
   const host = document.createElement('div'); host.id = 'lmProof'; host.className = 'card'; host.style.cssText = 'padding:12px 14px;margin:20px;max-width:720px;';
-  host.innerHTML = '<b style="color:var(--navy);">Dan P · tonight 10pm to 6am</b> <span class="field-note">starts in under 2 hours</span><div style="margin-top:8px;">' + LM.buttons(DATA.coverage_cases[3]) + '</div>';
+  host.innerHTML = '<b style="color:var(--navy);">Del P · tonight 10pm to 6am</b> <span class="field-note">starts in under 2 hours</span><div style="margin-top:8px;">' + LM.buttons(DATA.coverage_cases[3]) + '</div>';
   document.body.prepend(host); window.scrollTo(0, 0);
   await LM.everyone('soon'); await LM.bonus('soon');
   out.sent = sent.slice(); out.asked = asked.slice();
   /* FOLLOW UP (her ask 2026-10-24) */
   const AK = (id, name, state, o = {}) => ({ id, name, state, picked_by_coordinator: true, ...o });
-  DATA.coverage_cases.push({ id: 'fu', status: 'open', client: 'Dan P', shift_date: s1.date, shift_time: s1.hh + '-' + String((+s1.hh.slice(0, 2) + 8) % 24).padStart(2, '0') + ':00',
-    asked: [AK('a1', 'Aimee D', 'no'), AK('a2', 'Caroline M', 'waiting'), AK('a3', 'Jody D', 'yes'), AK('a4', 'Mary E', 'waiting', { picked_by_coordinator: false })] });
+  DATA.coverage_cases.push({ id: 'fu', status: 'open', client: 'Del P', shift_date: s1.date, shift_time: s1.hh + '-' + String((+s1.hh.slice(0, 2) + 8) % 24).padStart(2, '0') + ':00',
+    asked: [AK('a1', 'Aimee D', 'no'), AK('a2', 'Caroline M', 'waiting'), AK('a3', 'Jody D', 'yes'), AK('a4', 'Mae E', 'waiting', { picked_by_coordinator: false })] });
   out.fuBtn = txt(LM.buttons(DATA.coverage_cases[4]));
   out.fuFar = txt(LM.buttons(Object.assign({}, DATA.coverage_cases[4], { shift_date: s2.date })));
   sent.length = 0; asked.length = 0; prompts.length = 0;
@@ -69,8 +69,8 @@ ck('a shift starting within a day shows both buttons', 'Ask everyone now' in R['
 ck('not on a shift 3 days away, nor on an interest check', R['far'] == '' and R['int'] == '', [R['far'], R['int']])
 ck('a shift with a bonus says it (and can be changed)', '$25 bonus (change)' in R['bon'], R['bon'])
 ck('Ask everyone: the list is fetched first, then ONE confirm naming everyone, the already-asked count and who is left out and why',
-   R['sent'][0] == {'action': 'ask_everyone', 'case_id': 'soon', 'preview': True} and len(R['asked']) == 1 and all(x in R['asked'][0] for x in ['3 caregivers', 'Cassie Carsten, Angela Muse, Dixie Kuhn', '5 already asked', 'Mary Evans (Needs Verification: TB test expired)']), [R['sent'], R['asked']])
-ck('Ask everyone: sends exactly the names that were shown', R['sent'][1] == {'action': 'ask_everyone', 'case_id': 'soon', 'send': True, 'names': ['Cassie Carsten', 'Angela Muse', 'Dixie Kuhn']}, R['sent'])
+   R['sent'][0] == {'action': 'ask_everyone', 'case_id': 'soon', 'preview': True} and len(R['asked']) == 1 and all(x in R['asked'][0] for x in ['3 caregivers', 'Cora Caxton, Ada Muxby, Dina Kuxby', '5 already asked', 'Mae Evxley (Needs Verification: TB test expired)']), [R['sent'], R['asked']])
+ck('Ask everyone: sends exactly the names that were shown', R['sent'][1] == {'action': 'ask_everyone', 'case_id': 'soon', 'send': True, 'names': ['Cora Caxton', 'Ada Muxby', 'Dina Kuxby']}, R['sent'])
 ck('Bonus: sends the whole-dollar amount', R['sent'][2] == {'action': 'set_bonus', 'case_id': 'soon', 'amount': 40}, R['sent'])
 ck('follow up: a shift with people texted shows "Follow up (2)" (the yes and the phone call are not counted), even days away', 'Follow up (2)' in R['fuBtn'] and 'Follow up (2)' in R['fuFar'] and 'Ask everyone now' not in R['fuFar'], [R['fuBtn'], R['fuFar']])
 ck('bonus then follow up: setting a bonus offers the follow-up at once, with the amount in the words', R['fuSent'][0] == {'action': 'set_bonus', 'case_id': 'fu', 'amount': 40} and '$40 bonus for whoever takes it' in R['fuPrompts'][1][1], R['fuPrompts'])

@@ -26,7 +26,7 @@ async(CODE)=>{
   m.dispatchEvent(new MouseEvent('click', { bubbles:true })); await sleep(50);
   ok('a click beside the panel closes it', getComputedStyle(m).display==='none');
   /* 2026-11-02: an owner on an unfinished Step 1 */
-  answer.is_owner=true; answer.journey.client_name='Gretchen Sledd';
+  answer.is_owner=true; answer.journey.client_name='Gwen Slexby';
   answer.view={ rows:[
     { key:'cg.step1.availability', def:{ key:'cg.step1.availability', title:'Availability and scheduling commitment signed', stage:'step1', proof:'verified', permission:'hub', required:true }, st:{ state:'open' }, status:'ready', owner:{ role:'hub' } },
     { key:'cg.company.countersign', def:{ key:'cg.company.countersign', title:'Signed for Caring Companions', stage:'step1', proof:'record', required:true }, st:{ state:'open' }, status:'later', why:'After: Availability', owner:{ role:'owner' } },
@@ -36,7 +36,7 @@ async(CODE)=>{
   const rowEl=k=>[...document.querySelectorAll('#crBody > div > div, #crBody div')].find(d=>d.style.display==='flex' && d.innerHTML.includes(k));
   const bt=t=>[...document.querySelectorAll('#crBody button')].map(b=>b.textContent);
   const txt=document.getElementById('crBody').innerText;
-  ok('an unsigned Step 1 form says it is waiting on them, not Ready', /Not signed yet: waiting on Gretchen to sign it in Step 1/.test(txt), txt.slice(0,600));
+  ok('an unsigned Step 1 form says it is waiting on them, not Ready', /Not signed yet: waiting on Gwen to sign it in Step 1/.test(txt), txt.slice(0,600));
   ok('no button anywhere says just "Not needed"', !bt().includes('Not needed'), bt());
   ok('no Mark not needed on a form they sign themselves', ![...document.querySelectorAll('#crBody button')].some(b=>/step1\.availability/.test(b.getAttribute('onclick')||'')), bt());
   ok('the owner still has Mark not needed on other open rows (the company signature, a check)', [...document.querySelectorAll('#crBody button')].filter(b=>b.textContent==='Mark not needed').length===2, bt());

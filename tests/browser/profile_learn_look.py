@@ -1,4 +1,4 @@
-"""Learned from AxisCare and calls (Samantha 2026-11-02, her yes to the Dan Probstfield mockup): the card at the top of a client's
+"""Learned from AxisCare and calls (Samantha 2026-11-02, her yes to the Del Proxfield mockup): the card at the top of a client's
 Care tab. Offline: profile-learn.js with the server (profile-learn) faked and every request recorded, persist faked.
 Off and not an owner: nothing shows. Owner in practice: the card, marked practice. Each line says where it came from; Save on a
 care need goes to the server; Save on Life Story, safety, family and home goes on the client's profile (persist) and is then
@@ -11,21 +11,21 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.pat
 OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp'
 LOOK = {'ok': True, 'live': False, 'built_at': '2026-11-02T20:00:00Z', 'built_by': 'samantha@mo-care.com', 'episode_id': None, 'decided': 0,
   'calls': {'read': 9, 'waiting': 2, 'not_readable': 1, 'found': 12, 'first_at': '2026-10-13T15:00:00Z'},
-  'sources': [{'n': 1, 'kind': 'call', 'label': 'Call with Barbara (wife)', 'at': 'Oct 29, 2026'}, {'n': 2, 'kind': 'call', 'label': 'Call with Tina (daughter)', 'at': 'Oct 30, 2026'},
+  'sources': [{'n': 1, 'kind': 'call', 'label': 'Call with Barbara (wife)', 'at': 'Oct 29, 2026'}, {'n': 2, 'kind': 'call', 'label': 'Call with Tess (daughter)', 'at': 'Oct 30, 2026'},
     {'n': 3, 'kind': 'packet', 'label': 'Caregiver packet', 'at': 'Oct 12, 2026'}, {'n': 4, 'kind': 'topics', 'label': 'What caregivers write about', 'at': ''}],
-  'box': {'decisions': [{'key': 'dec_aaa', 'title': 'Two caregivers for transfers?', 'text': 'Tina asked for two caregivers for transfers. We never do two-person transfers; the family has started using a lift.', 'sources': [2, 1]}],
+  'box': {'decisions': [{'key': 'dec_aaa', 'title': 'Two caregivers for transfers?', 'text': 'Tess asked for two caregivers for transfers. We never do two-person transfers; the family has started using a lift.', 'sources': [2, 1]}],
     'lines': [{'key': 'nee_lift', 'section': 'needs', 'text': 'A lift is used to reposition him', 'sources': [1], 'kind': 'need_hoyer_lift', 'value': 'required'},
       {'key': 'saf_tear', 'section': 'safety', 'text': 'Skin tear on his head from repositioning, Oct 29. Watch for infection.', 'sources': [1]},
       {'key': 'lif_sport', 'section': 'life', 'text': 'Loves sports on TV and ballgames', 'sources': [4], 'life_q': 'enjoys'},
-      {'key': 'fam_night', 'section': 'family', 'text': 'At night, call Tina, not Barbara. Barbara goes to bed around 9.', 'sources': [2]},
+      {'key': 'fam_night', 'section': 'family', 'text': 'At night, call Tess, not Barbara. Barbara goes to bed around 9.', 'sources': [2]},
       {'key': 'hom_drink', 'section': 'home', 'text': 'Drinks water, soda and chicken broth', 'sources': [4]}],
-    'team': [{'key': 'tea_mary', 'text': 'Family likes Mary, Katie, Amy and Catherine; asked to take Ariel off.', 'sources': [2]}]},
+    'team': [{'key': 'tea_mary', 'text': 'Family likes Mae, Kara, Amy and Catherine; asked to take Arla off.', 'sources': [2]}]},
   'tasks': [{'name': 'Reposition every 2 hours', 'when': 'each visit', 'instructions': 'Roll him toward you using the draw sheet'}]}
 page = '''<!doctype html><meta charset="utf-8"><style>:root{--navy:#0D365F;--border:#E3E0D8}</style><body><div id="cp_learned"></div><div id="cp_needs"></div><script>
 let DATA = { ops_settings: {}, client_profiles: [{ id: 'cp_ax297', life: { enjoys: { text: 'His grandkids', by: 'Kay', at: '2026-10-01' } } }] };
 let CC_ROLES = ['care_coordinator']; let ME = { name: 'Krystal', email: 'krystal@mo-care.com' };
 /* like the Hub page: DATA, CP, CC_ROLES and ME are the page's own names, never on window (the 2026-11-02 miss) */
-const CP = { ax: '297', lead: null, r: { client_name: 'Dan Probstfield' } };
+const CP = { ax: '297', lead: null, r: { client_name: 'Del Proxfield' } };
 window.CONFIG = { supabase_url: 'https://x.supabase.co', supabase_anon_key: 'anon' };
 window.CALLS = []; window.SAVED = []; window.LOOK = %s;
 window.sb = { auth: { getSession: async () => ({ data: { session: { access_token: 't' } } }) },

@@ -47,20 +47,20 @@ async()=>{
   ok('...and says how it went, naming who wasn\'t reached', /Texted 27 caregivers\. Not sent: Zed Q \(no phone on the roster\)/.test(document.getElementById('tbRoot').innerText), document.getElementById('tbRoot').innerText.slice(0,500));
   /* the answers come back (as coverage-reply writes them) */
   CASE.asked=[
-    { id:'a1', name:'Mary Evans', state:'yes', yes_cells:['mon|am','wed|am','wed|pm'], reply:'Monday mornings and all day Wednesday', read_by:'ai', ghl_contact_id:'C1', axiscare_id:'11' },
-    { id:'a2', name:'Ariel Smith', state:'yes', any_time:true, yes_cells:[], reply:'Yes!', read_by:'ai', axiscare_id:'12' },
+    { id:'a1', name:'Mae Evxley', state:'yes', yes_cells:['mon|am','wed|am','wed|pm'], reply:'Monday mornings and all day Wednesday', read_by:'ai', ghl_contact_id:'C1', axiscare_id:'11' },
+    { id:'a2', name:'Arla Smolt', state:'yes', any_time:true, yes_cells:[], reply:'Yes!', read_by:'ai', axiscare_id:'12' },
     { id:'a3', name:'Kim Aide', state:'inquiry', yes_cells:['tue|am'], reply:'Tuesday mornings maybe, where in Nixa?', ghl_contact_id:'C3', axiscare_id:'13' },
     { id:'a4', name:'Bo Bright', state:'no', reply:'No thanks' },
     { id:'a5', name:'Di Waiting', state:'waiting' } ];
   DATA.coverage_cases=[CASE]; tbRender(); await sleep(100);
   const T2=document.getElementById('tbRoot').innerText;
-  ok('green: names with their days in the plan\'s shift names', /🟢 Yes \(2\)/.test(T2) && /Mary Evans: Mon Morning 8a–12p, Wed all day/.test(T2) && /Ariel Smith: any of it/.test(T2), T2.slice(0,1500));
+  ok('green: names with their days in the plan\'s shift names', /🟢 Yes \(2\)/.test(T2) && /Mae Evxley: Mon Morning 8a–12p, Wed all day/.test(T2) && /Arla Smolt: any of it/.test(T2), T2.slice(0,1500));
   ok('yellow: the question, their words, text back from the office line', /🟡 Questions \(1\)/.test(T2) && /Kim Aide: Tue Morning 8a–12p/.test(T2) && /where in Nixa\?/.test(T2) && /Text back from the office line/.test(T2), T2.slice(0,1500));
   ok('red, and who hasn\'t answered', /🔴 No \(1\)/.test(T2) && /Bo Bright/.test(T2) && /Not answered yet: 1 \(Di\)/.test(T2), T2.slice(0,1500));
   const cell=(k)=>[...document.querySelectorAll('#tbRoot td')].find(td=>String(td.getAttribute('onclick')).includes("'"+k+"'"));
-  ok('green names sit on the squares they said yes to', /Mary/.test(cell('mon|am').innerText) && /Ariel/.test(cell('mon|am').innerText) && !/Mary/.test(cell('mon|pm').innerText) && /Mary/.test(cell('wed|pm').innerText) && /Ariel/.test(cell('sat|pm').innerText), [cell('mon|am').innerText, cell('mon|pm').innerText]);
-  [...cell('mon|am').querySelectorAll('button')].find(b=>/Mary/.test(b.textContent)).click(); await sleep(150);
-  ok('a click on a green name pencils them in on that square (not confirmed, nothing in AxisCare)', plan.cells['mon|am'] && plan.cells['mon|am'].name==='Mary Evans' && plan.cells['mon|am'].status==='penciled' && plan.cells['mon|am'].cg_ax_id==='11', plan.cells);
+  ok('green names sit on the squares they said yes to', /Mae/.test(cell('mon|am').innerText) && /Arla/.test(cell('mon|am').innerText) && !/Mae/.test(cell('mon|pm').innerText) && /Mae/.test(cell('wed|pm').innerText) && /Arla/.test(cell('sat|pm').innerText), [cell('mon|am').innerText, cell('mon|pm').innerText]);
+  [...cell('mon|am').querySelectorAll('button')].find(b=>/Mae/.test(b.textContent)).click(); await sleep(150);
+  ok('a click on a green name pencils them in on that square (not confirmed, nothing in AxisCare)', plan.cells['mon|am'] && plan.cells['mon|am'].name==='Mae Evxley' && plan.cells['mon|am'].status==='penciled' && plan.cells['mon|am'].cg_ax_id==='11', plan.cells);
   await OPH.sort('tbOH','a3','yes'); await sleep(100);
   const k=CASE.asked.find(a=>a.id==='a3');
   ok('a person answers the question and moves it to green, keeping the days, saved with their name', k.state==='yes' && k.yes_cells.join()==='tue|am' && k.sorted_by==='Krystal Land' && window.__saved.some(([kk,it])=>kk==='coverage_cases'&&it.id==='cwh_tbOH'), k);

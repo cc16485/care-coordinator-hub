@@ -22,11 +22,11 @@ STUB = r"""
   W.fetch=async(url,o)=>{ url=String(url); if(!url.includes('/functions/v1/call-to-lead')) return realFetch(url,o);
     const b=JSON.parse(o.body); W.__log.fn.push(b);
     if(b.action==='read') return new Response(JSON.stringify({ ok:true, transcript:true, call:{ message_id:b.message_id, at:'2026-10-14T15:14:00Z', direction:'inbound', seconds:360 },
-      contact:{ id:'C77', first_name:'Linda', last_name:'Parker', phone:'+14175550142', email:'' },
-      prefill:{ first_name:'Linda', last_name:'Parker', phone:'+14175550142', email:'', source:'Referral', relationship:'Daughter', client_first_name:'Margaret', client_city:'Nixa',
+      contact:{ id:'C77', first_name:'Lila', last_name:'Paxley', phone:'+14175550142', email:'' },
+      prefill:{ first_name:'Lila', last_name:'Paxley', phone:'+14175550142', email:'', source:'Referral', relationship:'Daughter', client_first_name:'Margaret', client_city:'Nixa',
         referral_source_name:'Mercy discharge planner', desired_start_kind:'this_week', needs:['personalCare','housekeeping'], safety:['fallRisk'], mobility:'walker',
         schedule_days:['Mon','Tue','Wed','Thu','Fri'], times_needed:'Mornings, 8 to 12', number_of_hours:'20', funding_source:'private',
-        why_called:'Daughter looking for morning help for her mom after a fall', interest_notes:'Linda called about her mom Margaret in Nixa.' },
+        why_called:'Daughter looking for morning help for her mom after a fall', interest_notes:'Lila called about her mom Margaret in Nixa.' },
       heard:['source','relationship','client_first_name','client_city','referral_source_name','desired_start_kind','needs','safety','mobility','schedule_days','times_needed','number_of_hours','funding_source','why_called','interest_notes'],
       is_new_family:true, not_new_family_reason:'', medicaid_mentioned:!!W.__medicaid,
       care_plan:{ fields:{ adl_needs:'Standby help showering.', iadl_needs:'Meals and light housekeeping.', recommended_frequency:'Mon to Fri mornings', recommended_hours_per_week:'20' },
@@ -35,9 +35,9 @@ STUB = r"""
     if(b.action==='made') return new Response(JSON.stringify({ ok:true, tagged:true }), { status:200 });
     if(b.action==='read_lead') return new Response(JSON.stringify({ ok:true, transcript:true, call:{ message_id:'callNEW02', at:'2026-10-15T00:50:00Z', direction:'inbound', seconds:600 },
       calls:[{ message_id:'callNEW02', at:'2026-10-15T00:50:00Z' }, { message_id:'callOLD01', at:'2026-10-14T21:42:00Z' }],
-      contact:{ id:'C99', first_name:'', last_name:'', phone:'+14172244400', email:'' },
-      prefill:{ first_name:'Laura', last_name:'Johnson', phone:'+14172244400', source:'Phone', relationship:'Daughter', client_first_name:'Joanne', client_city:'Apex', needs:['personalCare','dementia'], funding_source:'private',
-        times_needed:'Evenings 5:30 to bedtime; weekends 8+ hours', interest_notes:'Laura called about her mom Joanne at Elfdale.' },
+      contact:{ id:'C99', first_name:'', last_name:'', phone:'+14175550110', email:'' },
+      prefill:{ first_name:'Lena', last_name:'Joxby', phone:'+14175550110', source:'Phone', relationship:'Daughter', client_first_name:'Joy', client_city:'Apex', needs:['personalCare','dementia'], funding_source:'private',
+        times_needed:'Evenings 5:30 to bedtime; weekends 8+ hours', interest_notes:'Lena called about her mom Joy at Elfdale.' },
       heard:['first_name','last_name','relationship','client_first_name','client_city','needs','times_needed','interest_notes'],
       is_new_family:true, medicaid_mentioned:false, care_plan:{ fields:{}, narrative:'', axiscare_tasks:[], heard:[] },
       profile:{ facts:{ living_situation:'facility', facility_name:'Elfdale assisted living, Apex', why_now:['caregiver_cant_continue'] }, attributes:{ dogs:'yes', female_caregiver:'preferred' },
@@ -47,11 +47,11 @@ STUB = r"""
   DATA.leads=[{ id:'L_old', first_name:'Ruth', last_name:'Old', phone:'4175550999', status:'Contacted', created_at:'2026-10-01T15:00:00Z', client_city:'Ozark', needs:['respite'], interest_notes:'First call notes.',
     care_plan_draft:{ reported:true, fields:{ adl_needs:'Help dressing.' }, narrative:'', axiscare_tasks:[{ adl_id:22, name:'Meal Preparation', days:['M'], require:1, when:0, instructions:'' }], from_calls:['msgEARLY9'] } }];
   DATA.care_assessments=[]; DATA.care_plans=[]; W.cptLoadCatalog=()=>{}; W.renderAssessments=()=>{};
-  DATA.leads.push({ id:'L_ai', first_name:'', phone:'+14172244400', ghl_contact_id:'C99', status:'New', source:'Inbound Call', created_at:'2026-10-15T00:50:00Z', funding_source:'private', price_quoted:true, quoted_price_amount:'32',
-    interest_notes:'AI call summary, not reviewed (2026-10-15): Laura Johnson called on behalf of her mother.', ai_suggestions:[{ id:'s1', source:'call-followup', reviewed:false, fields:{ needs:['bathing'] } }] });
+  DATA.leads.push({ id:'L_ai', first_name:'', phone:'+14175550110', ghl_contact_id:'C99', status:'New', source:'Inbound Call', created_at:'2026-10-15T00:50:00Z', funding_source:'private', price_quoted:true, quoted_price_amount:'32',
+    interest_notes:'AI call summary, not reviewed (2026-10-15): Lena Joxby called on behalf of her mother.', ai_suggestions:[{ id:'s1', source:'call-followup', reviewed:false, fields:{ needs:['bathing'] } }] });
   DATA.post_call_followups=[{ id:'pd1', lead_id:'L_ai', status:'pending_approval', ai_generated:true, created_at:'2026-10-15T00:51:00Z' }];
   (0,eval)(`CALLS_FILTER='all'; CALLS_FEED={ generated_at:'2026-10-14T15:40:00Z', calls:[
-    { id:'msgNEW001', name:'Linda Parker', phone:'+14175550142', contact_id:'C77', direction:'inbound', duration:360, at:'2026-10-14T15:14:00Z', has_recording:true },
+    { id:'msgNEW001', name:'Lila Paxley', phone:'+14175550142', contact_id:'C77', direction:'inbound', duration:360, at:'2026-10-14T15:14:00Z', has_recording:true },
     { id:'msgCG0002', name:'Ann Caregiver', phone:'+14175550200', contact_id:'C78', direction:'inbound', duration:40, at:'2026-10-14T15:20:00Z', has_recording:true },
     { id:'msgOLD003', name:'Ruth Old', phone:'+14175550999', contact_id:'C79', direction:'inbound', duration:90, at:'2026-10-14T15:25:00Z', has_recording:true },
     { id:'msgMISS04', name:'Missed Person', phone:'+14175550300', contact_id:'C80', direction:'inbound', duration:0, status:'no-answer', at:'2026-10-14T15:26:00Z' } ] };`);
@@ -74,10 +74,10 @@ async()=>{
   const v=id=>document.getElementById(id).value, m=document.getElementById('leadModalBackdrop');
   ok('the regular lead form opens, titled from the call', m.classList.contains('open') && /^New lead from the (Wed, Oct 14 )?10:14 am call$/.test(document.getElementById('leadModalTitle').textContent), document.getElementById('leadModalTitle').textContent);
   ok('...filled from the call: caller and phone from GoHighLevel, who it is for, town, start, schedule, payer, why, notes',
-     v('lead_first_name')==='Linda' && v('lead_phone')==='+14175550142' && v('lead_relationship')==='Daughter' && v('lead_client_first_name')==='Margaret' && v('lead_client_city')==='Nixa'
+     v('lead_first_name')==='Lila' && v('lead_phone')==='+14175550142' && v('lead_relationship')==='Daughter' && v('lead_client_first_name')==='Margaret' && v('lead_client_city')==='Nixa'
      && v('lead_desired_start_kind')==='this_week' && v('lead_times_needed')==='Mornings, 8 to 12' && v('lead_number_of_hours')==='20' && getRadioValue('lead_funding_source')==='private' && getRadioValue('lead_mobility')==='walker'
      && getCheckedValues('lead_needs_grid').join()==='personalCare,housekeeping' && getCheckedValues('lead_schedule_days').join()==='Mon,Tue,Wed,Thu,Fri' && v('lead_source')==='Referral'
-     && /after a fall/.test(v('lead_why_called')) && /Linda called/.test(v('lead_interest_notes')), { first:v('lead_first_name'), rel:v('lead_relationship'), needs:getCheckedValues('lead_needs_grid') });
+     && /after a fall/.test(v('lead_why_called')) && /Lila called/.test(v('lead_interest_notes')), { first:v('lead_first_name'), rel:v('lead_relationship'), needs:getCheckedValues('lead_needs_grid') });
   const yellow=()=>[...document.querySelectorAll('#leadModalBackdrop .cl-heard')].filter(e=>e.id!=='clBanner' && !e.closest('#clBanner'));
   ok('every heard box is yellow (typed boxes and the ticked choices); GoHighLevel\'s name and phone are not', document.getElementById('lead_client_city').classList.contains('cl-heard')
      && document.getElementById('lead_relationship').classList.contains('cl-heard') && document.querySelectorAll('#lead_needs_grid label.cl-heard').length===2
@@ -96,7 +96,7 @@ async()=>{
   ok('Save makes the lead the usual way, with the call kept on it and the GoHighLevel contact', nl && nl.from_calls && nl.from_calls[0].message_id==='msgNEW001' && nl.ghl_contact_id==='C77' && nl.last_call_at==='2026-10-14T15:14:00Z' && nl.client_city==='Nixa, MO', nl);
   ok('...and asks the server to tag the GoHighLevel contact "lead" for that lead', __log.fn.some(b=>b.action==='made' && b.message_id==='msgNEW001' && b.lead_id===nl.id), __log.fn);
   callsPaint(); await sleep(30);
-  ok('the call now shows Open lead (Linda Parker)', /Lead: Linda Parker/.test(txt('msgNEW001')) && /Open lead/.test(txt('msgNEW001')), txt('msgNEW001'));
+  ok('the call now shows Open lead (Lila Paxley)', /Lead: Lila Paxley/.test(txt('msgNEW001')) && /Open lead/.test(txt('msgNEW001')), txt('msgNEW001'));
   openLeadModal(); ok('a form opened any other way has no yellow and no banner', !document.querySelector('#leadModalBackdrop .cl-heard') && !document.getElementById('clBanner') && document.getElementById('leadModalTitle').textContent==='Add Lead');
   closeModal('leadModalBackdrop');
 
@@ -110,7 +110,7 @@ async()=>{
   /* Call Follow Ups: the waiting list */
   const rows=__READ.map(r=>Object.assign({ channel:'call', who_name:'', caller:'Ann C.' }, r));
   const box=document.createElement('div'); box.innerHTML=CallLead.waitingHtml(rows);
-  ok('Call Follow Ups lists the new families nobody has decided on (made-into-a-lead ones drop off)', /NOT A LEAD YET \(1\)/.test(box.innerText) && /Ann C\./.test(box.innerText) && !/Linda/.test(box.innerText), box.innerText);
+  ok('Call Follow Ups lists the new families nobody has decided on (made-into-a-lead ones drop off)', /NOT A LEAD YET \(1\)/.test(box.innerText) && /Ann C\./.test(box.innerText) && !/Lila/.test(box.innerText), box.innerText);
   const cb=document.createElement('div'); cb.innerHTML=CallLead.cardBar(rows[0]); ok('...and each call card has the bar (Open lead once it is one)', /Open lead/.test(cb.innerText), cb.innerText);
   cb.innerHTML=CallLead.cardBar(Object.assign({}, rows[1], { channel:'text' })); ok('...but never on a text conversation', cb.innerHTML==='');
 
@@ -120,7 +120,7 @@ async()=>{
   window.__same={ leads:[{ id:'L_old' }], clients:[] }; await CallLead.load(true); callsPaint();
   await CallLead.make('msgDUP005'); await sleep(100); await saveLead(); await sleep(150);
   const old=DATA.leads.find(l=>l.id==='L_old');
-  ok('same family: no second lead; the call is added to their open lead and their profile opens', DATA.leads.filter(l=>l.first_name==='Linda').length===1 && (old.from_calls||[]).some(x=>x.message_id==='msgDUP005') && __log.opened==='L_old'
+  ok('same family: no second lead; the call is added to their open lead and their profile opens', DATA.leads.filter(l=>l.first_name==='Lila').length===1 && (old.from_calls||[]).some(x=>x.message_id==='msgDUP005') && __log.opened==='L_old'
      && __log.toasts.some(t=>/Added this call to Ruth Old/.test(t)), { old, toasts:__log.toasts });
   ok('nothing in this module sends a text or an email', !__log.fn.some(b=>!['read','made'].includes(b.action)));
 
@@ -140,7 +140,7 @@ async()=>{
   ok('v2: ...new ticks are added to the grid (yellow), the old tick kept', getCheckedValues('lead_needs_grid').join()==='personalCare,housekeeping,respite'.split(',').filter(x=>getCheckedValues('lead_needs_grid').includes(x)).join() && getCheckedValues('lead_needs_grid').includes('respite')
      && getCheckedValues('lead_needs_grid').includes('personalCare') && document.querySelector('#lead_needs_grid input[value="personalCare"]').closest('label').classList.contains('cl-heard')
      && !document.querySelector('#lead_needs_grid input[value="respite"]').closest('label').classList.contains('cl-heard'), getCheckedValues('lead_needs_grid'));
-  ok('v2: ...the call\'s notes are added below their own', /^First call notes\.\n\nFrom the (Wed, Oct 14 )?10:14 am call: Linda called/.test(v('lead_interest_notes')), v('lead_interest_notes'));
+  ok('v2: ...the call\'s notes are added below their own', /^First call notes\.\n\nFrom the (Wed, Oct 14 )?10:14 am call: Lila called/.test(v('lead_interest_notes')), v('lead_interest_notes'));
   await saveLead(); await sleep(150);
   const ruth=DATA.leads.find(l=>l.id==='L_old');
   ok('v2: saved: the call is on her lead and her care plan draft grows (keeps what it had, adds the new, adds the new task)', (ruth.from_calls||[]).some(x=>x.message_id==='msgOLD003')
@@ -150,7 +150,7 @@ async()=>{
   ok('v2: once the call is on the lead, only Open lead shows', /Open lead/.test(txt('msgOLD003')) && !/Add from this call/.test(txt('msgOLD003')), txt('msgOLD003'));
 
   /* the care plan form starts from the calls' draft */
-  DATA.care_assessments.push({ id:'A1', lead_id:nl2.id, client_name:'Margaret Parker', visit_date:'2026-10-20', status:'Scheduled' });
+  DATA.care_assessments.push({ id:'A1', lead_id:nl2.id, client_name:'Margaret Paxley', visit_date:'2026-10-20', status:'Scheduled' });
   openPlanForAssessment('A1'); await sleep(50);
   ok('v2: a care plan not written yet opens with the calls\' draft: fields, narrative, AxisCare tasks, and says so', document.getElementById('plan_adl_needs').value==='Standby help showering.' && document.getElementById('plan_recommended_hours_per_week').value==='20'
      && /lives alone in Nixa/.test(document.getElementById('plan_narrative').value) && CPT.tasks.length===1 && CPT.tasks[0].adl_id===11 && /Started from 1 phone call[\s\S]*reported by the family/.test(document.getElementById('plan_draft_note').innerText), document.getElementById('plan_draft_note').innerText);
@@ -198,19 +198,19 @@ async()=>{
 
   /* ── v3: fixes 1 to 5 ── */
   const ai=()=>DATA.leads.find(l=>l.id==='L_ai');
-  ok('v3: a caller with no name shows as "Caller" and the number, never "(phone lead)"', cpLeadClientName(ai())==='Caller (417) 224-4400', cpLeadClientName(ai()));
+  ok('v3: a caller with no name shows as "Caller" and the number, never "(phone lead)"', cpLeadClientName(ai())==='Caller (417) 555-0110', cpLeadClientName(ai()));
   const ob=document.createElement('div'); ob.innerHTML=CallLead.oldAiHtml();
   ok('v3: the Leads board lists the old AI\'s leads that are not filled in, with Fill from the call', /MADE BY THE OLD AI, NOT FILLED IN YET \(1\)/.test(ob.innerText) && /Caller \(417\) 224-4400/.test(ob.innerText) && /Fill from the call/.test(ob.innerText), ob.innerText);
   await CallLead.fillFromLead('L_ai'); await sleep(300);
   ok('v3: Fill from the call opens their lead, with every call read', document.getElementById('lead_id').value==='L_ai' && __log.fn.some(b=>b.action==='read_lead'&&b.lead_id==='L_ai') && /Read from 2 calls/.test(document.getElementById('clBanner').innerText), document.getElementById('clBanner').innerText);
-  ok('v3: the empty name is filled (yellow); boxes already answered are kept', v('lead_first_name')==='Laura' && document.getElementById('lead_first_name').classList.contains('cl-heard') && getRadioValue('lead_funding_source')==='private' && v('lead_client_city')==='Apex', { fn:v('lead_first_name') });
-  ok('v3: the old AI\'s unreviewed summary is replaced by the calls\' summary', !/AI call summary, not reviewed/.test(v('lead_interest_notes')) && /Laura called about her mom Joanne/.test(v('lead_interest_notes')), v('lead_interest_notes'));
+  ok('v3: the empty name is filled (yellow); boxes already answered are kept', v('lead_first_name')==='Lena' && document.getElementById('lead_first_name').classList.contains('cl-heard') && getRadioValue('lead_funding_source')==='private' && v('lead_client_city')==='Apex', { fn:v('lead_first_name') });
+  ok('v3: the old AI\'s unreviewed summary is replaced by the calls\' summary', !/AI call summary, not reviewed/.test(v('lead_interest_notes')) && /Lena called about her mom Joy/.test(v('lead_interest_notes')), v('lead_interest_notes'));
   ok('v3: the banner says what goes to Home & Life and people', /Home & Life and people from the call:[\s\S]*lives in a facility \(Elfdale assisted living, Apex\)[\s\S]*dog[\s\S]*prefers female caregiver[\s\S]*Boyfriend/.test(document.getElementById('clBanner').innerText), document.getElementById('clBanner').innerText);
   await saveLead(); await sleep(200);
   const L=ai();
   ok('v3: Fill from the call on an existing lead records each call it read as a conversation, once', ai().status==='Contacted' && (ai().contact_events||[]).filter(e=>/^ghl:call(NEW02|OLD01)$/.test(e.ref)).length===2 && ai().first_human_contact_at==='2026-10-14T21:42:00Z', ai().contact_events);
-  ok('v3: saved: both calls on the lead, the checklist answers on the lead, the rest kept to file', L.first_name==='Laura' && L.from_calls.map(x=>x.message_id).join()==='callNEW02,callOLD01' && L.client_attributes.dogs==='yes' && L.client_attributes.female_caregiver==='preferred'
-     && L.call_profile.facts.facility_name==='Elfdale assisted living, Apex' && L.call_profile.people[0].relationship==='Boyfriend' && L.call_profile.said_by==='Laura Johnson', L);
+  ok('v3: saved: both calls on the lead, the checklist answers on the lead, the rest kept to file', L.first_name==='Lena' && L.from_calls.map(x=>x.message_id).join()==='callNEW02,callOLD01' && L.client_attributes.dogs==='yes' && L.client_attributes.female_caregiver==='preferred'
+     && L.call_profile.facts.facility_name==='Elfdale assisted living, Apex' && L.call_profile.people[0].relationship==='Boyfriend' && L.call_profile.said_by==='Lena Joxby', L);
   ok('v3: the old review list is closed as replaced, and the old AI draft is dropped (kept, not deleted)', L.ai_suggestions[0].reviewed===true && /Replaced by Fill from the call/.test(L.ai_suggestions[0].review_note) && L.filled_from_calls_at
      && DATA.post_call_followups[0].status==='dropped' && /Old AI recap/.test(DATA.post_call_followups[0].dropped_reason), DATA.post_call_followups[0]);
   ok('v3: it leaves the board\'s old AI list', !CallLead.oldAiLeads().some(l=>l.id==='L_ai'));
@@ -224,7 +224,7 @@ async()=>{
   for(const ch of ['person','people','why']){ LPI.began[L.id]=b; await CallLead.fileHeard(ch); }
   LPI.began[L.id]=b;
   const f1=rec.find(x=>x.kind==='living_situation'), p1=rec.find(x=>x.action==='record_person');
-  ok('v3: filed as facts said by the caller, on the phone, reported', f1 && f1.value==='facility' && f1.said_by==='Laura Johnson' && f1.said_by_relationship==='Daughter' && f1.said_how==='call' && f1.certainty==='reported' && f1.layer==='intake' && f1.said_at==='2026-10-15T00:50:00Z'
+  ok('v3: filed as facts said by the caller, on the phone, reported', f1 && f1.value==='facility' && f1.said_by==='Lena Joxby' && f1.said_by_relationship==='Daughter' && f1.said_how==='call' && f1.certainty==='reported' && f1.layer==='intake' && f1.said_at==='2026-10-15T00:50:00Z'
      && rec.some(x=>x.kind==='why_now'&&x.value.join()==='caregiver_cant_continue'), rec);
   ok('v3: the boyfriend is added as a person involved (not the caller, permission not asked)', p1 && p1.name==='Her boyfriend' && /Boyfriend: Can get in the way/.test(p1.relationship) && p1.is_caller===false && p1.permission==='not_asked', p1);
   ok('v3: once filed they no longer show as not filed', CallLead.heardHtml(L, b, 'person')==='' && CallLead.heardHtml(L, b, 'people')==='');

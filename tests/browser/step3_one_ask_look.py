@@ -13,9 +13,9 @@ async()=>{
   (0,eval)("ME={ email:'krystal@mo-care.com', name:'Krystal Land' };"); CC_ROLES=['owner_admin']; CC_ROLES_CHECKED=true;
   sb.auth.getSession=async()=>({ data:{ session:{ access_token:'t' } } });
   window.__saved=[]; (0,eval)("persist=async function(k,item){ window.__saved.push([k,JSON.parse(JSON.stringify(item))]); return true; }");
-  TB.pool=[{ name:'Ariel Smith', axiscare_id:'11', visits:[] }]; TB.journeys=[];
+  TB.pool=[{ name:'Arla Smolt', axiscare_id:'11', visits:[] }]; TB.journeys=[];
   const DAD={ id:'cov_dad', kind:'interest', status:'open', client:'Dad', client_city:'Ozark', interest_days:['mon','wed','fri'], interest_start:'09:00', interest_end:'13:00', opened_at:'2026-10-10T15:00:00Z',
-    asked:[{ id:'a1', name:'Mary Evans', state:'yes', reply:'yes!', axiscare_id:'21' }, { id:'a2', name:'Bo Bright', state:'no' }, { id:'a3', name:'Kim Aide', state:'inquiry', reply:'which town?' }, { id:'a4', name:'Di W', state:'waiting' }] };
+    asked:[{ id:'a1', name:'Mae Evxley', state:'yes', reply:'yes!', axiscare_id:'21' }, { id:'a2', name:'Bo Bright', state:'no' }, { id:'a3', name:'Kim Aide', state:'inquiry', reply:'which town?' }, { id:'a4', name:'Di W', state:'waiting' }] };
   DATA.coverage_cases=[DAD, { id:'cv1', status:'open', reason:'calloff', client:'Ruth Kay', asked:[] }]; DATA.staffing_plans=[];
   /* Cara */
   schedGo('coverage'); await sleep(200);
@@ -31,12 +31,12 @@ async()=>{
   /* Team Builder home */
   TB.planId=null; tbRender(); await sleep(100);
   const H0=document.getElementById('tbRoot').innerText;
-  ok('Team Builder lists the older check with its answers', /Earlier new-client asks from Cara \(1\)/.test(H0) && /Dad/.test(H0) && /Ozark · Mon Wed Fri 9a-1p/.test(H0) && /🟢 1 \(Mary\) · 🟡 1 · 🔴 1 · ⏳ 1/.test(H0), H0.slice(0,700));
+  ok('Team Builder lists the older check with its answers', /Earlier new-client asks from Cara \(1\)/.test(H0) && /Dad/.test(H0) && /Ozark · Mon Wed Fri 9a-1p/.test(H0) && /🟢 1 \(Mae\) · 🟡 1 · 🔴 1 · ⏳ 1/.test(H0), H0.slice(0,700));
   await OPH.convert('cov_dad'); await sleep(150);
   const plan=DATA.staffing_plans[0];
   ok('Make it a plan: Dad\'s days and hours on a new board, linked to the check', plan && plan.client==='Dad' && plan.city==='Ozark' && plan.days.join()==='mon,wed,fri' && plan.slots[0].start==='09:00' && plan.slots[0].end==='13:00' && plan.open_hours===true && plan.from_case==='cov_dad' && DAD.plan_id===plan.id && DAD.open_hours===true && DAD.offered.length===3, [plan, DAD.offered]);
   const B=document.getElementById('tbRoot').innerText;
-  ok('...its answers show in the boxes (a yes then = all of the hours)', TB.planId===plan.id && /🟢 Yes \(1\)/.test(B) && /Mary Evans: any of it/.test(B) && /🟡 Questions \(1\)/.test(B) && /🔴 No \(1\)/.test(B) && /Not answered yet: 1/.test(B), B.slice(0,900));
+  ok('...its answers show in the boxes (a yes then = all of the hours)', TB.planId===plan.id && /🟢 Yes \(1\)/.test(B) && /Mae Evxley: any of it/.test(B) && /🟡 Questions \(1\)/.test(B) && /🔴 No \(1\)/.test(B) && /Not answered yet: 1/.test(B), B.slice(0,900));
   ok('...and both were saved', window.__saved.some(([k,i])=>k==='staffing_plans'&&i.id===plan.id) && window.__saved.some(([k,i])=>k==='coverage_cases'&&i.id==='cov_dad'&&i.plan_id===plan.id));
   tbClose(); await sleep(80);
   ok('the converted check leaves the earlier list', !/Earlier new-client asks/.test(document.getElementById('tbRoot').innerText));
@@ -45,14 +45,14 @@ async()=>{
   ok('Close it: closed with who, nobody texted, gone from the list', OLD.status==='closed' && OLD.resolved_by==='Krystal Land' && !/Mrs B/.test(document.getElementById('tbRoot').innerText));
   /* Team Builder's Text box shows Cara's checks */
   const of=window.fetch;
-  window.fetch=async(u,o)=>{ if(/team-ask/.test(String(u))) return new Response(JSON.stringify({ live:true, blocked:'Ariel Smith is on the No shift texts list (asked for fewer texts)',
-      caregiver:{ first:'Ariel', on_roster:true, phone_last4:'0101', opt_out:[] }, client:{ first:'Mary', town:'Nixa', linked:false }, template:'Hi {first_name}', asked_before:[] }),{status:200}); return of(u,o); };
-  const P2={ id:'tbX', client:'Mary Example', city:'Nixa', days:['mon'], slots:[{ k:'s1', label:'Shift 1', start:'09:00', end:'13:00' }], cells:{ 'mon|s1':{ name:'Ariel Smith', status:'penciled', cg_ax_id:'11' } } };
+  window.fetch=async(u,o)=>{ if(/team-ask/.test(String(u))) return new Response(JSON.stringify({ live:true, blocked:'Arla Smolt is on the No shift texts list (asked for fewer texts)',
+      caregiver:{ first:'Arla', on_roster:true, phone_last4:'0101', opt_out:[] }, client:{ first:'Mae', town:'Nixa', linked:false }, template:'Hi {first_name}', asked_before:[] }),{status:200}); return of(u,o); };
+  const P2={ id:'tbX', client:'Mae Example', city:'Nixa', days:['mon'], slots:[{ k:'s1', label:'Shift 1', start:'09:00', end:'13:00' }], cells:{ 'mon|s1':{ name:'Arla Smolt', status:'penciled', cg_ax_id:'11' } } };
   DATA.staffing_plans.push(P2); TB.planId='tbX'; tbRender(); await sleep(50);
   await tbAskOpen('mon|s1'); await sleep(300);
   const box=[...document.querySelectorAll('[role="dialog"]')].pop(), bt=box?box.innerText:'';
   const sendBtn=box?[...box.querySelectorAll('button')].find(b=>/^Send/.test(b.textContent.trim())):null;
-  ok('the Text box says why not, from Cara\'s checks', /Ariel Smith is on the No shift texts list \(asked for fewer texts\)\./.test(bt), bt.slice(0,700));
+  ok('the Text box says why not, from Cara\'s checks', /Arla Smolt is on the No shift texts list \(asked for fewer texts\)\./.test(bt), bt.slice(0,700));
   ok('...and there is no way to send', !sendBtn || sendBtn.disabled, sendBtn&&sendBtn.outerHTML);
   return R;
 }

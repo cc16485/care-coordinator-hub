@@ -91,16 +91,16 @@ ck('a promise or call to-do stays on Today for 2 days, then moves to the older l
   B.todayOf({ kind:'call_followup', id:'cfp_1', created_at:iso(now - 1.5 * D) }, 'wait', now) === 'today' && B.todayOf({ kind:'call_followup', id:'cfp_1', created_at:iso(now - 2.5 * D) }, 'wait', now) === 'oldp'
   && B.todayOf({ kind:'call_followup', id:'cf_1', title:'Text Ann the time', created_at:iso(now - 5 * D) }, 'wait', now) === 'oldp' && B.todayOf({ kind:'send_problem' }, 'batch', now) === 'batch' && B.todayOf({}, 'old', now) === 'old');
 ck('one person: the contact or phone, else the name; never Unknown caller or a blank',
-  B.todayKey({ contact_id:'c9', about:'Ann' }) === 'c:c9' && B.todayKey({ about:'Ashley  Lloyd' }) === 'n:ashley lloyd' && B.todayKey({ about:'Unknown caller' }) === '' && B.todayKey({ about:'' }) === ''
+  B.todayKey({ contact_id:'c9', about:'Ann' }) === 'c:c9' && B.todayKey({ about:'Abby  Loxley' }) === 'n:abby loxley' && B.todayKey({ about:'Unknown caller' }) === '' && B.todayKey({ about:'' }) === ''
   && B.todayKey({ about:'A number we do not know' }) === '' && B.todayKey({ about:'(phone lead)' }) === '');
 {
   const r = (id, lane, kind, about, hrs, x) => ({ it:Object.assign({ id, kind, about, created_at:iso(now - hrs * 36e5) }, x || {}), id, lane, since:now - hrs * 36e5 });
-  const G = B.todayGroups([ r('cfp_a1', 'wait', 'call_followup', 'Ashley Lloyd', 30), r('fu_1', 'wait', 'reply_needed', 'Susan D.', 14, { contact_id:'s1' }), r('cfp_a2', 'wait', 'call_followup', 'Ashley Lloyd', 40),
+  const G = B.todayGroups([ r('cfp_a1', 'wait', 'call_followup', 'Abby Loxley', 30), r('fu_1', 'wait', 'reply_needed', 'Sue D.', 14, { contact_id:'s1' }), r('cfp_a2', 'wait', 'call_followup', 'Abby Loxley', 40),
     r('nf_1', 'wait', 'new_family_call', 'Unknown caller', 80), r('nf_2', 'wait', 'new_family_call', 'Unknown caller', 20), r('cn_1', 'care', 'care_note', 'April D.', 12), r('cn_2', 'care', 'care_note', 'Patsy W.', 3),
     r('fu_2', 'wait', 'reply_needed', 'Amy J.', 2, { contact_id:'a1' }) ], now);
   ck('Today order: possible new families on top (her word 11-23), then care (newest first), then people waiting (longest wait first), then promises',
     JSON.stringify(G.map(g => g.top.id)) === JSON.stringify(['nf_1', 'nf_2', 'cn_2', 'cn_1', 'fu_1', 'fu_2', 'cfp_a2']), G.map(g => g.top.id));
-  ck('one person is one row: Ashley\'s two promises are one group, oldest on top; two unknown callers stay two rows',
+  ck('one person is one row: Abby\'s two promises are one group, oldest on top; two unknown callers stay two rows',
     G.length === 7 && G[6].rows.length === 2 && G[6].top.id === 'cfp_a2' && G[0].rows.length === 1 && G[1].rows.length === 1, G.map(g => g.rows.length));
   const mix = B.todayGroups([ r('cfp_x', 'wait', 'call_followup', 'April D.', 5), r('cn_9', 'care', 'care_note', 'April D.', 9) ], now);
   ck('a care flag and a promise about the same person are one row, care on top', mix.length === 1 && mix[0].top.id === 'cn_9' && mix[0].tier === 0);
@@ -108,10 +108,10 @@ ck('one person: the contact or phone, else the name; never Unknown caller or a b
 ck('a call card about a client\'s health is a care call; a pay or schedule call card is not',
   B.careCall({ kind:'call_followup', domain:'client_care' }) && !B.careCall({ kind:'call_followup', domain:'money' }) && !B.careCall({ kind:'care_note', domain:'client_care' }) && !B.careCall(null));
 ck('a new family row says what the caller asked for, first sentence only',
-  B.todayWhat({ kind:'new_family_call', title:'New family? ANGELA Y.', detail:'Angie Yates called looking for a caregiver one to two days a week. She left a number.' }) === 'Angie Yates called looking for a caregiver one to two days a week.');
+  B.todayWhat({ kind:'new_family_call', title:'New family? ADA Y.', detail:'Amy Yaxley called looking for a caregiver one to two days a week. She left a number.' }) === 'Amy Yaxley called looking for a caregiver one to two days a week.');
 ck('a promise row drops "Promise not kept yet"; a reply row drops the name in front; long words are cut',
   B.todayWhat({ kind:'call_followup', id:'cfp_1', title:'Promise not kept yet: Resend portal invitation' }) === 'Resend portal invitation'
-  && B.todayWhat({ kind:'reply_needed', about:'Linda P.', detail:'Linda P.: "Can Thursday move?"' }) === '"Can Thursday move?"'
+  && B.todayWhat({ kind:'reply_needed', about:'Lila P.', detail:'Lila P.: "Can Thursday move?"' }) === '"Can Thursday move?"'
   && B.todayWhat({ kind:'call_followup', id:'cf_1', title:'x '.repeat(200) }).length <= 150);
 /* ── the calls board (her 2026-12-18 "i almost only want cards to come from calls ... Yes, build it") ── */
 ck('calls board switch: off unless ops_board_calls_live is true', !B.callsOn({}) && !B.callsOn(null) && !B.callsOn({ ops_board_calls_live:'true' }) && B.callsOn({ ops_board_calls_live:true }));
@@ -134,16 +134,16 @@ ck('topic words leave out the person\'s own name, small words and plural s',
   const G = B.callGroups([
     r('cf_t1', 'call_followup', 'Tamiko', "Enter Tamiko's manual EVV shifts in WellSky once system is back", 5),
     r('cf_t2', 'call_followup', 'Tracy G.', "Enter Tracy G.'s EVV form hours into WellSky once it is back up", 7),
-    r('cf_t3', 'call_followup', 'Anita Smith', "Enter caregivers' outage-day shifts from EVV forms once WellSky is back up", 3),
-    r('cf_k1', 'call_followup', 'Katie Parker', "Enter Katie Parker's Fri/Sat/Sun overnights with Patsy in AxisCare from Dec 26", 4),
-    r('cf_k2', 'call_followup', 'Katie Parker', "Reply to Katie Parker with Patsy's cares and morning handoff details", 4),
+    r('cf_t3', 'call_followup', 'Ava Smolt', "Enter caregivers' outage-day shifts from EVV forms once WellSky is back up", 3),
+    r('cf_k1', 'call_followup', 'Kara Paxley', "Enter Kara Paxley's Fri/Sat/Sun overnights with Patsy in AxisCare from Dec 26", 4),
+    r('cf_k2', 'call_followup', 'Kara Paxley', "Reply to Kara Paxley with Patsy's cares and morning handoff details", 4),
     r('cf_a', 'call_followup', 'Angiel', 'Reply to Angiel: Wed 2:30-8pm with Patsy; find morning cover', 6),
-    r('fu_1', 'reply_needed', 'Linda P.', 'Call or text back Linda P.', 20, { contact_id:'c1' }),
+    r('fu_1', 'reply_needed', 'Lila P.', 'Call or text back Lila P.', 20, { contact_id:'c1' }),
     r('cf_h', 'call_followup', 'Eddie M.', 'Review a possible mini stroke; check in with the family', 30, { domain:'client_care' }),
     r('cf_d', 'call_followup', 'Joel', 'Call Joel and Carol to confirm no visit Sat 12/19', 2, { looks_done:{ at:iso(now - 36e5), why:'AxisCare shows the visit gone' } }),
-    r('cf_o', 'call_followup', 'Dixie K.', 'Confirm the Friday visit', 24 * 5) ], now);
+    r('cf_o', 'call_followup', 'Dina K.', 'Confirm the Friday visit', 24 * 5) ], now);
   const ids = g => g.rows.map(x => x.id).sort().join('+');
-  ck('the WellSky outage cards from three people are one row (same topic); Katie\'s two cards are one row (same person)',
+  ck('the WellSky outage cards from three people are one row (same topic); Kara\'s two cards are one row (same person)',
     G.some(g => ids(g) === 'cf_t1+cf_t2+cf_t3' && g.topic) && G.some(g => ids(g) === 'cf_k1+cf_k2' && !g.topic), G.map(ids));
   ck('two cards that only share Patsy and morning stay apart (Angiel is her own row)', G.some(g => ids(g) === 'cf_a'), G.map(ids));
   ck('order: health from a call first, then people waiting to hear back, then to-dos (newest first), looks-done last',

@@ -15,9 +15,9 @@ async()=>{
   try{ localStorage.removeItem('cgGlance'); }catch(e){}
   const ago=d=>new Date(Date.now()-d*864e5).toISOString().slice(0,10);
   CGD.census={ caregivers:[
-    { id:'1', first:'Makala', last:'Adkins', city:'Ozark', mobile:'417-403-3030', hire_date:ago(150), classes:['Level 3'], active:true, status_label:'Active' },
-    { id:'2', first:'Kim', last:'Fakename', city:'Springfield', mobile:'971-313-4667', hire_date:ago(1500), classes:['Level 2'], active:true, status_label:'Active' },
-    { id:'3', first:'Robin', last:'Barclay', city:'Fair Grove', mobile:'417-766-8511', hire_date:ago(20), classes:['Level 2'], active:true, status_label:'Active' },
+    { id:'1', first:'Mira', last:'Adxby', city:'Ozark', mobile:'417-555-0116', hire_date:ago(150), classes:['Level 3'], active:true, status_label:'Active' },
+    { id:'2', first:'Kim', last:'Fakename', city:'Springfield', mobile:'971-555-0114', hire_date:ago(1500), classes:['Level 2'], active:true, status_label:'Active' },
+    { id:'3', first:'Rory', last:'Baxley', city:'Fair Grove', mobile:'417-555-0113', hire_date:ago(20), classes:['Level 2'], active:true, status_label:'Active' },
     { id:'4', first:'Newt', last:'Hire', city:'Ava', mobile:'', hire_date:ago(3), classes:[], active:true, status_label:'In Training' },
     { id:'5', first:'Old', last:'Timer', city:'Ozark', mobile:'', hire_date:ago(3000), classes:['Level 1'], active:false, status_label:'Terminated' } ], at:Date.now() };
   CGD.at=Date.now(); CGD.filter='active'; CGD.q='';
@@ -33,7 +33,7 @@ async()=>{
   ok('preview: four tiles', tiles.length===4, tiles);
   ok('tile 1: 3 active, by level', /Active caregivers 3 L1 0 · L2 2 · L3 1/.test(tiles[0]), tiles[0]);
   ok('tile 2: 45 h scheduled, % of wanted', /45 h/.test(tiles[1]) && /64% of the hours they want/.test(tiles[1]) && /1 haven't said/.test(tiles[1]), tiles[1]);
-  ok('tile 3: 2 want more hours (Kim 21 h short, Makala 4 h)', /Want more hours 2/.test(tiles[2]), tiles[2]);
+  ok('tile 3: 2 want more hours (Kim 21 h short, Mira 4 h)', /Want more hours 2/.test(tiles[2]), tiles[2]);
   ok('tile 4: 1 with nothing scheduled', /Nothing on the schedule 1/.test(tiles[3]), tiles[3]);
   const pills=[...document.querySelectorAll('#cgdFilters .filter-pill')].map(b=>b.innerText.replace(/\s+/g,'').trim());
   ok('counts on the filter buttons', pills.includes('Active3') && pills.includes('Onboarding(InTraining)1') && pills.includes('Inactive1') && pills.includes('Needsattention3'), pills);
@@ -41,16 +41,16 @@ async()=>{
   ok('labeled columns', /Caregiver/.test(hd)&&/Town/.test(hd)&&/Next 7 days/.test(hd)&&/With us/.test(hd)&&/Phone/.test(hd), hd);
   const rows=[...document.querySelectorAll('.cgg-row.cg')].map(r=>r.innerText.replace(/\s+/g,' ').trim());
   ok('Kim: 9 of 30 h, wants 21 h more, 4 yrs', rows.some(r=>/Kim Fakename/.test(r)&&/9 of 30 h/.test(r)&&/wants 21 h more/.test(r)&&/4 yrs/.test(r)), rows);
-  ok('Robin: none scheduled, goal not set, new', rows.some(r=>/Robin Barclay/.test(r)&&/none/.test(r)&&/goal not set/.test(r)&&/new/.test(r)), rows);
+  ok('Rory: none scheduled, goal not set, new', rows.some(r=>/Rory Baxley/.test(r)&&/none/.test(r)&&/goal not set/.test(r)&&/new/.test(r)), rows);
   ok('a key explains the dots', /checks recorded/.test(txt('cgdList')) && /background issue/.test(txt('cgdList')), txt('cgdList').slice(0,200));
   const up=document.getElementById('cggUpkeep');
   ok('upkeep lines moved under the list', up && up.contains(document.getElementById('cgaxLine')) && up.contains(document.getElementById('cgcLine')));
   CGG.pick('wantmore'); await sleep(120);
   let names=[...document.querySelectorAll('.cgg-row.cg b')].map(b=>b.innerText);
-  ok('Want more hours: biggest gap first (Kim, then Makala)', JSON.stringify(names)==='["Kim Fakename","Makala Adkins"]', names);
+  ok('Want more hours: biggest gap first (Kim, then Mira)', JSON.stringify(names)==='["Kim Fakename","Mira Adxby"]', names);
   CGG.pick('nosched'); await sleep(120);
   names=[...document.querySelectorAll('.cgg-row.cg b')].map(b=>b.innerText);
-  ok('Nothing on the schedule tile narrows to Robin', JSON.stringify(names)==='["Robin Barclay"]', names);
+  ok('Nothing on the schedule tile narrows to Rory', JSON.stringify(names)==='["Rory Baxley"]', names);
   CGG.pick('nosched'); await sleep(120);
   ok('tapping again goes back to Active', CGD.filter==='active' && document.querySelectorAll('.cgg-row.cg').length===3);
   CGG.preview(false); await sleep(120);

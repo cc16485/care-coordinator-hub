@@ -37,9 +37,9 @@ async()=>{
   DATA.coverage_cases=[
     { ...base, id:'c_ask', asked:[] },
     { ...base, id:'c_wait', client:'Ned Fakename', asked:[{ id:'w1', name:'Kim Aide', state:'waiting', at:ago(20), auto:false, picked_by_coordinator:true, phone:'+14175550101' }, { id:'w2', name:'Bo Bright', state:'waiting', at:ago(20), auto:false, picked_by_coordinator:true, phone:'+14175550102' }] },
-    { ...base, id:'c_yes', client:'Dan Probst', asked:[{ id:'y1', name:'Mary Evans', state:'yes', at:ago(30), replied_at:ago(10), reply:'yes I can', picked_by_coordinator:true }, { id:'y2', name:'Di Waiting', state:'waiting', at:ago(30), picked_by_coordinator:true }] },
-    { ...base, id:'c_q', client:'Cyn Stans', asked:[{ id:'q1', name:'Ariel Smith', state:'inquiry', at:ago(30), replied_at:ago(5), reply:'what time does it end?', picked_by_coordinator:true, ghl_contact_id:'C1' }] },
-    { ...base, id:'c_done', client:'Steve A', status:'closed', resolved_how:'covered', covered_by:'Mary Evans', resolved_at:ago(5), asked:[] } ];
+    { ...base, id:'c_yes', client:'Del Probst', asked:[{ id:'y1', name:'Mae Evxley', state:'yes', at:ago(30), replied_at:ago(10), reply:'yes I can', picked_by_coordinator:true }, { id:'y2', name:'Di Waiting', state:'waiting', at:ago(30), picked_by_coordinator:true }] },
+    { ...base, id:'c_q', client:'Cyn Stans', asked:[{ id:'q1', name:'Arla Smolt', state:'inquiry', at:ago(30), replied_at:ago(5), reply:'what time does it end?', picked_by_coordinator:true, ghl_contact_id:'C1' }] },
+    { ...base, id:'c_done', client:'Stan A', status:'closed', resolved_how:'covered', covered_by:'Mae Evxley', resolved_at:ago(5), asked:[] } ];
   ['c_ask','c_wait','c_yes','c_q','c_done'].forEach(id=>COV_EXPANDED.add(id));
   covSubGo('calloffs'); await sleep(300);
   const card=(id)=>document.getElementById('covcase_'+id), txt=(id)=>card(id)?card(id).innerText:'';
@@ -48,14 +48,14 @@ async()=>{
   const cu=[...card('c_ask').querySelectorAll('button')].find(b=>/Close uncovered/.test(b.textContent));
   ok('...everything else is tucked behind "More for this shift", closed', !!moreOf('c_ask') && !moreOf('c_ask').open && !!cu && !vis(cu) && !!cu.closest('details'), [!!moreOf('c_ask'), moreOf('c_ask')&&moreOf('c_ask').open, !!cu, cu&&vis(cu), cu&&cu.closest('details')&&cu.closest('details').open, cu&&cu.closest('details')&&cu.closest('details').querySelector('summary').textContent.slice(0,40), cu&&JSON.stringify(cu.getBoundingClientRect())]);
   ok('waiting: says who it waits on and offers the follow-up', /Waiting on 2 replies \(asked 20m ago\)/.test(txt('c_wait')) && [...card('c_wait').querySelectorAll('button')].some(b=>/Follow up with those we asked/.test(b.textContent)&&vis(b)), txt('c_wait').slice(0,500));
-  ok('a yes: "Mary Evans said yes. Confirm them below." and the confirm is right there', /Mary Evans said yes\. Confirm them below\./.test(txt('c_yes')) && [...card('c_yes').querySelectorAll('button')].some(b=>/Pick Mary/.test(b.textContent)&&vis(b)), txt('c_yes').slice(0,700));
-  ok('a question: says so, and their words with the office-line link show', /Ariel Smith asked a question\. Answer from the office line/.test(txt('c_q')) && /what time does it end\?/.test(txt('c_q')), txt('c_q').slice(0,700));
+  ok('a yes: "Mae Evxley said yes. Confirm them below." and the confirm is right there', /Mae Evxley said yes\. Confirm them below\./.test(txt('c_yes')) && [...card('c_yes').querySelectorAll('button')].some(b=>/Pick Mae/.test(b.textContent)&&vis(b)), txt('c_yes').slice(0,700));
+  ok('a question: says so, and their words with the office-line link show', /Arla Smolt asked a question\. Answer from the office line/.test(txt('c_q')) && /what time does it end\?/.test(txt('c_q')), txt('c_q').slice(0,700));
   const m=moreOf('c_wait'); m.open=true; m.dispatchEvent(new Event('toggle')); await sleep(50);
   ok('"More" opens: the steps bar, the wording, Covered ✓ and Close uncovered are all still there', /Covered ✓/.test(m.innerText) && /Close uncovered/.test(m.innerText) && /What caregivers are being texted/.test(m.innerText) && !!m.querySelector('.cov-rail'), m.innerText.slice(0,400));
   renderCoverage(); await sleep(80);
   ok('...and stays open after the board redraws', moreOf('c_wait') && moreOf('c_wait').open);
   covSubGo('history'); await sleep(200);
-  ok('a closed case reads as before (covered by, Reopen)', /covered by Mary Evans/.test(txt('c_done')) && [...card('c_done').querySelectorAll('button')].some(b=>/Reopen/.test(b.textContent)), txt('c_done').slice(0,300));
+  ok('a closed case reads as before (covered by, Reopen)', /covered by Mae Evxley/.test(txt('c_done')) && [...card('c_done').querySelectorAll('button')].some(b=>/Reopen/.test(b.textContent)), txt('c_done').slice(0,300));
   covSubGo('calloffs'); await sleep(200); window.scrollTo(0, card('c_ask').getBoundingClientRect().top+window.scrollY-120);
   return R;
 }

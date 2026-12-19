@@ -11,8 +11,8 @@ STUB = open(os.path.join(HERE, 'today_calm_look.py')).read().split('STUB = r"""'
 EXTRA = r"""
 (()=>{ DATA.ops_settings=Object.assign(DATA.ops_settings||{}, { duty_default_operations:'krystal@mo-care.com', duty_default_staffing:'krystal@mo-care.com' });
   const it=DATA.ops_items.find(x=>x.id==='cf1');
-  it.detail='Tom asked if Angela is still on for Saturday. He also wants to know whether the Monday visit can move to 1pm because of a doctor appointment, and asked for a call back before 5.';
-  it.steps=['Call back','Text the caregiver (Angela): "Hi Angela, are you still good for Saturday?"'];
+  it.detail='Ted asked if Ada is still on for Saturday. He also wants to know whether the Monday visit can move to 1pm because of a doctor appointment, and asked for a call back before 5.';
+  it.steps=['Call back','Text the caregiver (Ada): "Hi Ada, are you still good for Saturday?"'];
 })();
 """
 T = r"""
@@ -24,22 +24,22 @@ async()=>{
   eoOpen(b); await sleep(200);
   const rows=[...document.querySelectorAll('.eoRow')];
   const row=w=>rows.find(r=>r.innerText.includes(w));
-  const tom=row('Tom Herron'), joy=row('Joyce');
-  ok('a row says who AND what', tom && /Call Tom Herron back about Saturday/.test(tom.innerText), tom&&tom.innerText);
-  ok('...a line of the detail, shortened', tom && /“Tom asked if Angela is still on for Saturday\./.test(tom.innerText) && /…”/.test(tom.innerText), tom&&tom.innerText);
+  const tom=row('Ted Hexton'), joy=row('Joyce');
+  ok('a row says who AND what', tom && /Call Ted Hexton back about Saturday/.test(tom.innerText), tom&&tom.innerText);
+  ok('...a line of the detail, shortened', tom && /“Ted asked if Ada is still on for Saturday\./.test(tom.innerText) && /…”/.test(tom.innerText), tom&&tom.innerText);
   ok('...where it stands (Late)', tom && /\bLate\b/.test(tom.querySelector('.tag-chip').innerText));
   ok('Act now rows say Act now', joy && /Act now/.test(joy.innerText), joy&&joy.innerText);
   const more=tom.querySelector('details.eoMore');
   ok('More is there and closed', !!more && !more.open);
   more.open=true; await sleep(50);
-  ok('More: the whole detail, every step', /call back before 5/.test(more.innerText) && /→ Call back/.test(more.innerText) && /→ Text the caregiver \(Angela\)/.test(more.innerText), more.innerText);
+  ok('More: the whole detail, every step', /call back before 5/.test(more.innerText) && /→ Call back/.test(more.innerText) && /→ Text the caregiver \(Ada\)/.test(more.innerText), more.innerText);
   ok('More: the latest note', /Latest: .*AI \(call follow-ups\): Made from a call/.test(more.innerText), more.innerText);
-  /* hand Tom to Krystal and post */
+  /* hand Ted to Krystal and post */
   tom.querySelector('.eoWhat').value='hand';
   document.getElementById('eoGo').click(); await sleep(400);
   const rec=(DATA.handoffs||[]).slice(-1)[0];
   const line=rec && (rec.items||[]).find(i=>i.ops_id==='cf1');
-  ok('the handoff label says who and what', line && line.label==='Tom Herron (fake): Call Tom Herron back about Saturday', line);
+  ok('the handoff label says who and what', line && line.label==='Ted Hexton (fake): Call Ted Hexton back about Saturday', line);
   ok('nothing texted or emailed', !(window.__log.fn||[]).length);
   return R;
 }

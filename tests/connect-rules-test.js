@@ -114,7 +114,7 @@ function fixture() {
       { id: '110', first: 'Blake', last: 'Hart', mobile: '1-417-555-0110', active: true },
       { id: '111', first: 'Pat', last: 'Gray', mobile: '1-417-555-0111', active: true },
       { id: '112', first: 'Lee', last: 'Gray', mobile: '1-417-555-0111', active: true },
-      { id: '113', first: 'Jamie', last: 'Fox', mobile: '1-417-555-0113', active: true },
+      { id: '113', first: 'Jamie', last: 'Foxley', mobile: '1-417-555-0113', active: true },
     ],
     cgs: [
       blankCg({ id: 20, first: 'Jo', last: 'Pike', phone: '(417) 555-0101', email: '' }),
@@ -167,12 +167,12 @@ ck('running it again on the result connects nobody new', (() => {
   return P2.link.length + P2.move.length + P2.create.length === 0 && P2.review.length === 5;
 })());
 ck('phone: last 10 digits; short numbers never match', (() => {
-  const a = C.plan([{ id: 'x', first: 'Ann', last: 'Bee', mobile: '1-417-315-3952', active: true }], [{ id: 1, first: 'Zed', last: 'Q', phone: '417.315.3952' }], []);
+  const a = C.plan([{ id: 'x', first: 'Ann', last: 'Bee', mobile: '1-417-555-0115', active: true }], [{ id: 1, first: 'Zed', last: 'Q', phone: '417.555.0115' }], []);
   const b = C.plan([{ id: 'x', first: 'Ann', last: 'Bee', mobile: '3952', active: true }], [{ id: 1, first: 'Zed', last: 'Q', phone: '3952' }], []);
   return a.link.length === 1 && b.link.length === 0 && b.create.length === 1;
 })());
 ck('a record already connected to another AxisCare id with the same phone: review, never created', (() => {
-  const p = C.plan([{ id: 'x', first: 'Ann', last: 'Bee', mobile: '4173153952', active: true }], [{ id: 1, first: 'Zed', last: 'Q', phone: '4173153952', axiscare_id: '999' }], []);
+  const p = C.plan([{ id: 'x', first: 'Ann', last: 'Bee', mobile: '4175550115', active: true }], [{ id: 1, first: 'Zed', last: 'Q', phone: '4175550115', axiscare_id: '999' }], []);
   return p.review.length === 1 && p.create.length === 0;
 })());
 ck('similar name: first 3 letters + same last name (Christopher / Chris Dunn): review', (() => {
@@ -180,7 +180,7 @@ ck('similar name: first 3 letters + same last name (Christopher / Chris Dunn): r
   return p.review.length === 1 && p.create.length === 0;
 })());
 ck('similar name via AxisCare "goes by"', (() => {
-  const p = C.plan([{ id: 'x', first: 'Angela', goes_by: 'Angiel', last: 'Falig', active: true }], [{ id: 3, first: 'Angie', last: 'Falig' }], []);
+  const p = C.plan([{ id: 'x', first: 'Ada', goes_by: 'Angiel', last: 'Falig', active: true }], [{ id: 3, first: 'Amy', last: 'Falig' }], []);
   return p.review.length === 1;
 })());
 ck('a nameless AxisCare row is never created', C.plan([{ id: 'x', first: '', last: '', active: true }], [], []).create.length === 0);
