@@ -170,6 +170,17 @@
   .dsec.success li::before{ background:none; width:auto; height:auto; top:5px; left:2px; content:'✓'; color:var(--green); font-weight:800; }
   .dsec.reports li::before{ background:none; width:auto; height:auto; top:5px; left:1px; content:'▤'; color:var(--navy2); font-size:13px; }
   .dsec .empty{ color:var(--muted); font-size:13.5px; font-style:italic; }
+  .grule{ background:#fff; border:1px solid #d9e6e8; border-radius:16px; padding:16px 18px; margin:0 0 16px; }
+  .grule h3{ margin:0 0 6px; font-size:20px; }
+  .grule .rule{ display:flex; flex-wrap:wrap; gap:8px 18px; margin:6px 0 12px; font-size:15px; }
+  .grule .rule b{ color:var(--cta-h); }
+  .grule table{ width:100%; border-collapse:collapse; font-size:14.5px; }
+  .grule th{ text-align:left; font-size:12.5px; color:#5b6b70; font-weight:600; padding:6px 10px; border-bottom:2px solid #e3eced; }
+  .grule td{ padding:8px 10px; border-bottom:1px solid #eef3f4; vertical-align:top; }
+  .grule tr.next td{ background:var(--pale); }
+  .grule tr.next td:first-child{ font-weight:700; }
+  .grule .gnote{ font-size:13.5px; color:#5b6b70; margin-top:10px; }
+  .grule .tw{ overflow-x:auto; }
   .trigger{ background:var(--pale); border-radius:12px; padding:11px 14px; font-size:14px; color:var(--cta-h); }
   .dfoot{ border-top:1px solid var(--border); padding:12px 22px; display:flex; gap:8px; flex-wrap:wrap; background:#fcfbf8; }
   .edithelp{ font-size:12.5px; color:var(--muted); margin-top:4px; }
@@ -211,6 +222,7 @@
     <button class="btn sm hide" id="addSeat">＋ Add a seat</button>
   </div>
   <div class="stats" id="stats"></div>
+  <div id="growthRule" class="hide"></div>
   <div id="chartView">
     <div class="chartwrap" id="wrap"><div class="zoom"><button id="zOut" aria-label="Zoom out">−</button><button id="zIn" aria-label="Zoom in">＋</button><button class="fit" id="zFit">Fit</button></div><div id="treeHold"><div class="treebox" id="treebox"><ul class="tree" id="tree"></ul></div></div></div>
     <div class="legend">
@@ -303,7 +315,23 @@
     $('chartView').classList.toggle('hide', VIEW === 'coverage');
     $('covView').classList.toggle('hide', VIEW !== 'coverage');
     $('lgFuture').classList.toggle('hide', VIEW !== 'growth');
+    renderGrowthRule();
     if (VIEW === 'coverage') renderCoverage(); else renderTree();
+  }
+  /* How the office grows: one 'structure' item in org_chart (rule lines, a row per hours level, notes). */
+  function renderGrowthRule() {
+    var g = ROWS.find(function (x) { return x.kind === 'structure' && !x.removed; });
+    var box = $('growthRule');
+    if (VIEW !== 'growth' || !g || !Array.isArray(g.rows) || !g.rows.length) { box.classList.add('hide'); box.innerHTML = ''; return; }
+    box.classList.remove('hide');
+    box.innerHTML = '<div class="grule"><h3 class="serif">' + esc(g.title || 'How the office grows') + '</h3>'
+      + (g.lead ? '<div>' + esc(g.lead) + '</div>' : '')
+      + (Array.isArray(g.rule) && g.rule.length ? '<div class="rule">' + g.rule.map(function (r) { return '<span><b>' + esc(r.n) + '</b> ' + esc(r.t) + '</span>'; }).join('') + '</div>' : '')
+      + '<div class="tw"><table><thead><tr><th>Client hours a week</th><th>Care coordinators</th><th>Lead caregivers</th><th>What changes</th></tr></thead><tbody>'
+      + g.rows.map(function (r) { return '<tr' + (r.next ? ' class="next"' : '') + '><td>' + esc(r.hours) + '</td><td>' + esc(r.coord) + '</td><td>' + esc(r.lead) + '</td><td>' + esc(r.what) + '</td></tr>'; }).join('')
+      + '</tbody></table></div>'
+      + (Array.isArray(g.notes) ? g.notes.map(function (t) { return '<div class="gnote">' + esc(t) + '</div>'; }).join('') : '')
+      + '</div>';
   }
   function renderStats() {
     var all = seats(), f = all.filter(function (s) { return s.status === 'filled'; }).length,
