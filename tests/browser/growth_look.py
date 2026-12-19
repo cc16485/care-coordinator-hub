@@ -1,6 +1,6 @@
 """Growth Scoreboard (2026-12-18, her "Build it now"). The real growth.html, offline, Wed Feb 10 2027 10 AM Missouri, with
 made-up weeks, leads and clients. Checks the tiles (last week, its goal, ahead or behind, this week so far plus scheduled),
-the chart, the funnel table, what moved (a drop with its save step and whether Mary's task was made), that the page only
+the chart, the funnel table, what moved (a drop with its save step and whether the shared task was made), that the page only
 READS, and the words. Then the real Hub page: the Growth tab hides from the office while ops_settings.growth_scoreboard_live
 is off (owners see it), shows once it is on, opens growth.html inside the Hub, and Settings has both switches, off.
 (python3 tests/browser/growth_look.py; SHOTS=<dir> for a picture)"""
@@ -80,7 +80,7 @@ async()=>{
   ok('a holiday dip is not hours lost (it lands in other ups and downs)', dec21 && dec21[10]==='0' && /−/.test(dec21[11]), dec21);
   const mv=$('moves').innerText;
   ok('what moved: the drop, its size and the save step', /Pat F\./.test(mv) && /Hours dropped/.test(mv) && /−10 hours a week/.test(mv) && /Call the family/.test(mv) && /different schedule/.test(mv), mv);
-  ok('what moved: Mary\'s AxisCare Task was made (12-hour Central time)', /Mary's AxisCare Task made Tue, Feb 9, 7:40 AM Central/.test(mv), mv);
+  ok('what moved: the shared AxisCare Task was made (12-hour Central time)', /AxisCare Task for Krystal and Mary made Tue, Feb 9, 7:40 AM Central/.test(mv), mv);
   ok('what moved: the new client is a win', /Ned T\./.test(mv) && /New client/.test(mv));
   ok('the page only reads app_data', window.__calls.every(c=>c[0]==='select'), window.__calls);
   ok('it reads only the keys it needs', JSON.stringify(window.__calls[0][2])===JSON.stringify(['growth_weeks','growth_lost_hours','leads','care_assessments','client_status_log','ops_settings']), window.__calls[0]);

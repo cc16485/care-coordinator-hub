@@ -5,9 +5,9 @@
      onTab(tab)  'growth' opens growth.html inside the Hub; 'settings' fills the Growth settings section
    Settings (owners change them; everyone sees them):
      ops_settings.growth_scoreboard_live  the Growth tab, off by default
-     ops_settings.lost_hours_alert_live   the Lost Hours alert for Mary, off by default. The nightly growth-week job raises
+     ops_settings.lost_hours_alert_live   the Lost Hours alert for Krystal and Mary, off by default. The nightly growth-week job raises
                                           a drop once into app_data growth_lost_hours; the daily AxisCare check turns each
-                                          into an AxisCare Task for Mary
+                                          into one AxisCare Task shared by Krystal and Mary (HER WORD 12-18: "Both of them")
      ops_settings.growth_goal             { start_week, start_hours, goal_hours, goal_week, basis: 'all' | 'hourly' }
    The rules are in growth-rules.js. Nothing here contacts anyone or touches AxisCare. */
 (function () {
@@ -35,7 +35,7 @@
     var num = function (id, v, w) { return '<input id="' + id + '" value="' + esc(v) + '" ' + (own ? '' : 'disabled ') + 'style="width:' + (w || 110) + 'px;">'; };
     box.innerHTML =
       row('gsToggle', on, 'Everyone in the office sees the Growth tab on the Operations Board.', 'Only owners see the Growth tab.', 'Turn on the Growth Scoreboard', 'Turn off the Growth Scoreboard')
-      + row('lhToggle', al, 'A client whose hours drop, pause or end is raised once for Mary, and the daily AxisCare check gives her an AxisCare Task with the save step.', 'Drops still show on the Growth tab, but nothing is raised for Mary.', 'Turn on the Lost Hours alert', 'Turn off the Lost Hours alert')
+      + row('lhToggle', al, 'A client whose hours drop, pause or end is raised once, and the daily AxisCare check gives Krystal and Mary one shared AxisCare Task with the save step.', 'Drops still show on the Growth tab, but nothing is raised for Krystal and Mary.', 'Turn on the Lost Hours alert', 'Turn off the Lost Hours alert')
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0;">'
       + '<label class="field-note" for="gsStartW">Start week (a Monday)</label>' + num('gsStartW', g.start_week, 130)
       + '<label class="field-note" for="gsStartH">hours that week</label>' + num('gsStartH', g.start_hours, 80)
