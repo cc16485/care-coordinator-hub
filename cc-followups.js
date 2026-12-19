@@ -117,7 +117,9 @@
   }
   function cameIn(c) {
     const ev = (c.events || []).slice(-6).map(e => '<li><span>' + E(when(e.at)) + '</span>' + E(e.text) + '</li>').join('');
-    return '<ul class="cfu-ev">' + ev + '</ul>' + (c.urgent && c.urgentWhy ? '<div class="cfu-why">' + E(c.urgentWhy) + '</div>' : '');
+    return '<ul class="cfu-ev">' + ev + '</ul>' + (c.urgent && c.urgentWhy ? '<div class="cfu-why">' + E(c.urgentWhy) + '</div>' : '')
+      /* 2026-12-19: the call turned out answered, but a person had already worked this row, so it was not closed */
+      + (c.stillNeeded ? '<div class="cfu-why cfu-still"><b>Still needed?</b> ' + E(c.stillNeeded) + ' If not, press Done.</div>' : '');
   }
   function needSel(c) {
     return '<select class="cfu-sel" id="cfuNeed_' + E(c.id) + '" aria-label="Need" onchange="CFU.set(\'' + E(c.id) + '\',\'set_need\',{need:this.value})">'
@@ -321,7 +323,7 @@ table.cfu-t{border-collapse:separate;border-spacing:0;width:100%;min-width:1120p
 .cfu-who input[type=text]{font:inherit;font-size:13px;border:1px solid #d6dfe3;border-radius:7px;padding:3px 7px;min-width:180px}
 .cfu .cfu-m select,.cfu select.cfu-sel{width:auto;margin:0}.cfu select.cfu-sel{min-width:130px}
 .cfu .cfu-who label{display:flex;gap:6px;align-items:center;margin:0}.cfu .cfu-who label input{width:auto;margin:0}.cfu .cfu-who input[type=text]{width:auto;flex:1;margin:0}
-.cfu-err{font-size:12px;color:#b42318}.cfu-empty{padding:16px;color:#55677a}.cfu-key{font-size:12px;color:#55677a}
+.cfu-still{background:#FFF7E6;color:#7A4E00;border-radius:8px;padding:4px 8px}.cfu-err{font-size:12px;color:#b42318}.cfu-empty{padding:16px;color:#55677a}.cfu-key{font-size:12px;color:#55677a}
 .cfu-closed{font-size:13px;color:#55677a}.cfu-closed summary{cursor:pointer;font-weight:600}
 .cfu-cards{display:none}
 @media (max-width:1000px){.cfu-glance{grid-template-columns:repeat(2,minmax(0,1fr))}.cfu-chart{grid-column:1/-1}}

@@ -158,5 +158,20 @@ ck('topic words leave out the person\'s own name, small words and plural s',
   const far = B.callGroups([ r('x1', 'call_followup', 'Ann', 'Enter EVV shifts in WellSky manual', 2), r('x2', 'call_followup', 'Bob', 'Enter EVV shifts in WellSky manual', 24 * 6) ], now);
   ck('the same words 4 days apart are not joined', far.length === 2);
 }
+/* ── 2026-12-19 "Still needed?" right away when Follow-ups found the call was answered after all ── */
+{
+  const nc = { at:iso(now - 60 * 6e4), why:'This call was answered after all (Krystal L., 6 min). The first look caught it while it was ringing.' };
+  const fresh = { id:'fu_1', kind:'reply_needed', status:'open', created_at:iso(now - 2 * 36e5), needs_check:nc };
+  ck('answered after all: asks Still needed? right away, not after 3 days', B.finalAsk(fresh) && B.stillAsk(fresh, now));
+  ck('the line says why, in plain words', B.stillText(fresh, now - 2 * 36e5, now) === nc.why && /^It came in /.test(B.stillText({ created_at:iso(now - 4 * D) }, now - 4 * D, now)));
+  ck('a Yes after the question answers it (and the 3-day question waits again)', !B.finalAsk({ ...fresh, still_needed_at:iso(now) }) && !B.stillAsk({ ...fresh, still_needed_at:iso(now) }, now));
+  ck('a Yes from before the question does not answer it', B.finalAsk({ ...fresh, still_needed_at:iso(now - 2 * 36e5) }));
+  ck('a closed card never asks', !B.finalAsk({ ...fresh, status:'done' }));
+  ck('asked even when the check also said Looks done', B.stillAsk({ ...fresh, looks_done:{ at:iso(now), why:'x' } }, now));
+  const r = (id, about, extra) => ({ id, it:{ id, kind:'reply_needed', status:'open', about, title:'Call or text back ' + about, created_at:iso(now - 36e5), ...extra }, since:now - 36e5 });
+  const G = B.callGroups([ r('fu_a', 'Joan W.', { needs_check:nc }), r('fu_b', 'Phil A.', {}) ], now);
+  const ga = G.find(g => g.rows[0].id === 'fu_a'), gb = G.find(g => g.rows[0].id === 'fu_b');
+  ck('on the calls board: that card\'s row asks; the other does not', ga.still && ga.ask === 1 && !gb.still && !gb.ask);
+}
 ck('no em dashes', !/—/.test(require('fs').readFileSync(__dirname + '/../ops-board.js', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')) && !/—/.test(words));
 console.log('\n' + pass + ' passed, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

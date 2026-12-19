@@ -255,7 +255,15 @@
   function callFamily(it){ return !!it && lc(it.kind) === 'new_family_call'; }
   const STILL = 3 * DAY;
   /* "Still needed?": more than 3 days since it came in, or since someone last said Yes, still needed */
+  /* 2026-12-19 "Still needed?" right away: Follow-ups found the call this card was made for was answered after all, but a person
+     had already worked the card, so it was not closed (it.needs_check {why, at}, set by cc-followups). A Yes saved after that
+     answers it; a No closes the card, and its Follow-ups row closes with it. */
+  function finalAsk(it){
+    if(!it || !it.needs_check || it.status !== 'open') return false;
+    return (ms(it.still_needed_at) || 0) < (ms(it.needs_check.at) || 1);
+  }
   function stillAsk(it, now){
+    if(finalAsk(it)) return true;
     if(!it || (it.looks_done && !lookedNo(it))) return false;
     const a = Math.max(ms(it.created_at) || 0, ms(it.still_needed_at) || 0);
     return !!a && now - a > STILL;
@@ -305,18 +313,24 @@
         reply:rs.some(r => waitType(r.it) === 'reply'),
         done:rs.every(r => looksDone(r.it)),
         still:rs.length === 1 && stillAsk(rs[0].it, now),
+        ask:rs.filter(r => finalAsk(r.it)).length,
         oldest:rs[0].since || 0, newest:rs[rs.length - 1].since || 0,
         topic:new Set(rs.map(r => todayKey(r.it) || r.it.id)).size > 1 };
       g.tier = tier(g);
       return g;
     }).sort((a, b) => (a.tier - b.tier) || (a.tier === 1 ? a.oldest - b.oldest : b.newest - a.newest));
   }
+  /* the words on the "Still needed?" line */
+  function stillText(it, since, now){
+    if(finalAsk(it)) return String(it.needs_check.why || 'The call this came from was answered after all.');
+    return 'It came in ' + waited(Math.max(since || 0, ms(it.still_needed_at) || 0), now) + ' ago.';
+  }
   /* a call to-do row more than a week old (by its newest card): folded, never health and never Looks done */
   function oldRow(g, now){ return !!g && !g.health && !g.done && now - (g.newest || 0) > 7 * DAY; }
   const CORE = { liveOn, olderViews, care, careNow, promise, whoOf, needOf, whenOf, doWord, cleanable, startView, NEED, WHO,
     lanesOn, waitPromise, laneOf, batchOf, personKey, weekOf, weekCard, BATCH, BATCH_ORDER,
     todayOn, waitType, todayOf, todayKey, todayGroups, todayWhat, careCall, FRESH,
-    callsOn, callTodo, callFamily, stillAsk, looksDone, topicWords, callGroups, oldRow, STILL };
+    callsOn, callTodo, callFamily, stillAsk, finalAsk, stillText, looksDone, topicWords, callGroups, oldRow, STILL };
   if(typeof module !== 'undefined' && module.exports){ module.exports = CORE; return; }
 
   /* ═══════════════════════════════════ in the Hub ═══════════════════════════════════ */
@@ -751,7 +765,7 @@
     if(g.topic){ const first = a => { a = String(a || '').trim(); const p = a.split(/\s+/); return /:$/.test(p[0] || '') && p[1] ? p[1] : (p[0] || ''); };
       const ns = [...new Set(g.rows.map(x => first(x.it.about)).filter(x => x && !/^unknown|^\(/i.test(x)))]; who = ns.length ? ns.slice(0, 3).join(', ') + (ns.length > 3 ? ' and ' + (ns.length - 3) + ' more' : '') : who; }
     const sub = [g.health ? 'Health, from a call' : g.done ? 'Looks done' : SUBT[waitType(it)] || 'From a call', multi ? n + (g.topic ? ' cards, same topic' : ' things') : '',
-      r.owner && !r.mine ? (it.owner_name || name(r.owner)) : (!r.owner ? 'Nobody yet' : '')];
+      r.owner && !r.mine ? (it.owner_name || name(r.owner)) : (!r.owner ? 'Nobody yet' : ''), multi && g.ask ? 'Still needed? inside' : ''];
     const what = g.done && !multi ? 'Looks done: ' + String(it.looks_done.why || '') : todayWhat(it);
     let h = '<div class="opt-row opc-row' + (g.health ? ' health' : g.done ? ' done' : '') + '" data-id="' + id + '" data-n="' + n + '"><div class="opl-who"><b>' + esc(who) + '</b><span class="opl-sub">' + esc(sub.filter(Boolean).join(' · ')) + '</span></div>'
       + '<div class="opt-what" title="' + esc(what) + '">' + esc(what) + '</div><div class="opt-t">' + esc(waited(multi ? g.oldest : r.since, now)) + '</div><div class="opt-btns">';
@@ -762,9 +776,10 @@
       h += '<button class="' + (openNow ? 'ghost' : 'primary') + '" aria-expanded="' + openNow + '" onclick="OPB.toggle(\'' + (multi ? gid : id) + '\')">' + (openNow ? 'Close' : multi ? (n === 2 ? 'See both' : 'See all ' + n) : esc(doWord(it))) + '</button>';
     }
     h += '</div></div>';
-    if(g.still && !openNow) h += '<div class="opc-ask" data-still="' + id + '"><b>Still needed?</b> It came in ' + esc(waited(Math.max(r.since || 0, ms(it.still_needed_at) || 0), now)) + ' ago.'
+    if(g.still && !openNow) h += '<div class="opc-ask" data-still="' + id + '"><b>Still needed?</b> ' + esc(stillText(it, r.since, now))
       + '<button class="ghost" onclick="OPB.stillYes(\'' + id + '\')">Yes, keep it</button><span id="opcst_' + id + '"><button class="ghost" onclick="opsClose(\'' + id + '\',\'opcst_' + id + '\')">No, close it</button></span></div>';
-    if(openNow && multi) h += '<div class="opt-in">' + g.rows.map(x => laneRow(x, now) + (looksDone(x.it) ? '<div class="opc-ask" style="background:#EEF8F1;color:#1F6E43;"><span class="opc-ld"><b>Looks done:</b> ' + esc(x.it.looks_done.why || '') + '</span>'
+    if(openNow && multi) h += '<div class="opt-in">' + g.rows.map(x => laneRow(x, now) + (finalAsk(x.it) ? '<div class="opc-ask" data-still="' + esc(x.id) + '"><b>Still needed?</b> ' + esc(stillText(x.it, x.since, now))
+      + '<button class="ghost" onclick="OPB.stillYes(\'' + esc(x.id) + '\')">Yes, keep it</button><span id="opcst_' + esc(x.id) + '"><button class="ghost" onclick="opsClose(\'' + esc(x.id) + '\',\'opcst_' + esc(x.id) + '\')">No, close it</button></span></div>' : '') + (looksDone(x.it) ? '<div class="opc-ask" style="background:#EEF8F1;color:#1F6E43;"><span class="opc-ld"><b>Looks done:</b> ' + esc(x.it.looks_done.why || '') + '</span>'
       + '<button class="primary" onclick="opsLooksDoneClose(\'' + esc(x.id) + '\')">Close it</button><button class="ghost" onclick="opsLooksDoneNo(\'' + esc(x.id) + '\')">Not yet</button></div>' : '')).join('') + '</div>';
     else if(openNow && typeof W.myWorkCard === 'function') h += '<div class="opl-card">' + W.myWorkCard(it, -1) + (W.CS ? W.CS.panel(it) : '') + (W.CT ? W.CT.thread(it) : '') + '</div>';
     return h;
@@ -926,8 +941,9 @@
     /* Still needed? Yes: kept, and asked again 3 days from now. Saved on the card with who said so. */
     stillYes:async id => {
       const it = (D().ops_items || []).find(x => x && x.id === id); if(!it) return;
+      const why = finalAsk(it) ? 'Still needed (the call was answered after all, kept open)' : 'Still needed (asked after 3 days)';
       it.still_needed_at = new Date().toISOString();
-      try{ if(typeof W.opsLog === 'function') W.opsLog(it, 'Still needed (asked after 3 days)'); }catch(e){}
+      try{ if(typeof W.opsLog === 'function') W.opsLog(it, why); }catch(e){}
       try{ if(typeof W.persist === 'function') await W.persist('ops_items', it); }catch(e){ try{ W.ccToast('Could not save. Check your connection.'); }catch(_){} }
       redraw();
     } });
