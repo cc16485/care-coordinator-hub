@@ -23,9 +23,9 @@ async()=>{
   ok('SOPs is the lit section', !!document.querySelector('.ftab.active[data-g="sops"]'), [...document.querySelectorAll('.ftab')].filter(t=>/active|on/.test(t.className)).map(t=>t.dataset.g));
   const row=()=>[...document.querySelectorAll('#fsub-today .fpill')].filter(x=>getComputedStyle(x).display!=='none').map(x=>x.dataset.tab||x.dataset.parent);
   (0,eval)("DATA.ops_settings=Object.assign(DATA.ops_settings||{}, { growth_scoreboard_live:false }); CC_ROLES=['care_coordinator'];"); switchTab('mywork'); await sleep(150);
-  ok('Today row: Operations Board, Calendar, Team Line (Growth hidden while the scoreboard is off)', row().join()==='myworkgrp,calendar,teamline', row());
+  ok('Today row: Operations Board, Team Line, Calendar (Growth hidden while the scoreboard is off)', row().join()==='myworkgrp,teamline,calendar', row());
   (0,eval)("DATA.ops_settings.growth_scoreboard_live=true;"); switchTab('mywork'); await sleep(150);
-  ok('Growth shows for a care coordinator once the scoreboard is on (2026-12-19)', row().join()==='myworkgrp,calendar,teamline,growth', row());
+  ok('Growth shows for a care coordinator once the scoreboard is on (2026-12-19)', row().join()==='myworkgrp,teamline,calendar,growth', row());
   ok('the Operations Board strip keeps only the work', sub().join()==='mywork,callfollowups', sub());
   document.querySelector('#fsub-today .fpill[data-tab="growth"]').click(); await sleep(250);
   ok('Growth opens and its pill is lit on the Today row', (0,eval)('activeTab')==='growth' && !!document.querySelector('#fsub-today .fpill.active[data-tab="growth"]') && !$('fsub2').classList.contains('on'));
