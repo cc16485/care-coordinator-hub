@@ -127,6 +127,8 @@
   }
   function draw(){
     const box = document.getElementById('ronBox'); if(!box) return;
+    /* 2026-12-18: the Capacity board above shares this read (capacity-board.js) */
+    try{ if(root.CAP) setTimeout(() => root.CAP.draw(), 0); }catch(e){}
     const head = '<div class="ron-top"><div><b class="ron-h">Ongoing openings</b><div class="field-note">Regular weekly shifts with nobody on them in both weeks past day 21 (past the 21 days PRN can pick up). In AxisCare these are repeating schedule lines that say Unassigned, so nobody has them for good: these are the hours to hire for. When a caregiver takes one for good, put them on the repeating schedule in AxisCare and it leaves this list.</div></div>'
       + '<span style="flex:1"></span><button class="ghost" onclick="RON.load(true)"' + (ST.loading ? ' disabled' : '') + '>' + (ST.loading ? 'Reading AxisCare…' : '↻ Refresh') + '</button></div>';
     if(ST.err){ box.innerHTML = head + '<div class="ckd-msg ckd-err">Could not read AxisCare: ' + esc(ST.err) + ' <a href="javascript:void(0)" onclick="RON.load(true)">Try again</a></div>'; return; }
