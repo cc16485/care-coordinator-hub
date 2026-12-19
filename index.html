@@ -1888,7 +1888,7 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
     </section>
     <!-- First 90 tab removed 2026-12-11 (her word: simplify the Hub) -->
     <!-- ONGOING OPENINGS (2026-12-16 Krystal; own tab 2026-12-17): regular weekly shifts only PRN or nobody covers (recruit-ongoing.js) -->
-    <section class="tabpanel" id="tab-ongoing"><div id="ronBox"></div></section>
+    <section class="tabpanel" id="tab-ongoing"><div id="capBox"></div><!-- 2026-12-18 Capacity board (capacity-board.js), behind ops_settings.capacity_board_live --><div id="ronBox"></div></section>
     <section class="tabpanel" id="tab-apjourney">
       <!-- 2026-10-21 (Samantha): the "Applicant journey & messages" search box and the "See a real applicant's journey"
            finder were removed from the top of this tab. A person's journey still opens from their offer. -->
@@ -4794,6 +4794,18 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
 </div>
 </div>
 
+<!-- Capacity board (2026-12-18, her "Build it now" for the growth goal): capacity-board.js, ops_settings.capacity_board_live -->
+<div class="settings-section" data-set="capacity-board">
+<h3>📈 Capacity</h3>
+<p class="hint">On Recruit &amp; Onboard, Ongoing openings: can we take a new client next week, and with whom? For each active caregiver, the hours they want each week against the hours AxisCare has them on this week and next, so the room left is plain, grouped by care level or town and narrowed by level, town and time of day. On top: room next week by level, the hours to hire for and the open visits next week, which kind of caregiver to hire where the room falls short, and a quick check ("20 hours a week, Level 2, evenings": who has room). PRN caregivers are never counted as room. Read only: nothing is sent to anyone and nothing changes in AxisCare. While it is off, an owner can preview it for themselves. Only Samantha or Zachary can turn this on or off.</p>
+<div id="capSetNow" class="field-note" style="margin:6px 0 8px;"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px;">
+  <button class="secondary" id="capToggleBtn" onclick="CAP.toggle(this)">Turn on Capacity for everyone</button>
+  <button class="secondary" id="capPreviewBtn" onclick="CAP.preview(!CAP.previewOn());">Preview it (only me)</button>
+  <span class="field-note" id="capSaved"></span>
+</div>
+</div>
+
 <div class="settings-section" data-set="calloff-answers">
 <h3>🔎 Find covers made outside the Hub</h3>
 <p class="hint">When a shift was covered by a phone call and changed straight in AxisCare, the Hub finds it by itself. After a call-off's shift ends, Cara checks AxisCare for whoever clocked in for that client at that time, even on a different visit, and checks again each night for 6 weeks. The call-off then closes as covered by that person. Nothing is sent to anyone. (Renamed 2026-11-14; this used to be called "Was it covered? answers". Asking the office "Was it covered?" stays off on its own setting.)</p>
@@ -7155,7 +7167,7 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
 </script>
 <script src="shift-flags.js?v=4"></script>
 <script src="incidents.js?v=9"></script>
-<script src="checkins-tab.js?v=10"></script><script src="orientation-proof.js?v=1"></script><script src="orient-progress.js?v=13"></script><script src="hire-strip.js?v=2"></script><script src="hire-remind.js?v=3"></script><script src="hire-shifts.js?v=1"></script><script src="gone-quiet.js?v=2"></script><script src="caregivers-glance.js?v=1"></script><script src="clients-glance.js?v=4"></script><script src="calloff-answers.js?v=2"></script><script src="hiring-fold.js?v=1"></script><script src="onboarding-availability.js?v=4"></script><script src="recruit-ongoing.js?v=6"></script><script src="step1-progress.js?v=1"></script><!-- 2026-11-11 Step 1 box: forms signed until fully done --><script src="falloff.js?v=1"></script><!-- 2026-11-04: Caregivers at a glance (tiles, labeled columns), behind ops_settings.caregivers_glance_live --><!-- 2026-11-04: onboarding fall-offs, AxisCare line + Put back --><!-- 2026-11-04: Caregivers > Gone quiet --><!-- 2026-11-03: Tell them about shifts on onboarding rows --><!-- 2026-11-02: Send reminder on every Recruit & Onboard row --><!-- 2026-11-02: the hiring strip on every Recruit & Onboard tab --><!-- 2026-11-01: the Orientation tab and its stuck count --><!-- 2026-10-28: verified orientation (profile section, cleanup list, settings) -->
+<script src="checkins-tab.js?v=10"></script><script src="orientation-proof.js?v=1"></script><script src="orient-progress.js?v=13"></script><script src="hire-strip.js?v=2"></script><script src="hire-remind.js?v=3"></script><script src="hire-shifts.js?v=1"></script><script src="gone-quiet.js?v=2"></script><script src="caregivers-glance.js?v=1"></script><script src="clients-glance.js?v=4"></script><script src="calloff-answers.js?v=2"></script><script src="hiring-fold.js?v=1"></script><script src="onboarding-availability.js?v=4"></script><script src="recruit-ongoing.js?v=7"></script><script src="capacity-board.js?v=1"></script><script src="step1-progress.js?v=1"></script><!-- 2026-11-11 Step 1 box: forms signed until fully done --><script src="falloff.js?v=1"></script><!-- 2026-11-04: Caregivers at a glance (tiles, labeled columns), behind ops_settings.caregivers_glance_live --><!-- 2026-11-04: onboarding fall-offs, AxisCare line + Put back --><!-- 2026-11-04: Caregivers > Gone quiet --><!-- 2026-11-03: Tell them about shifts on onboarding rows --><!-- 2026-11-02: Send reminder on every Recruit & Onboard row --><!-- 2026-11-02: the hiring strip on every Recruit & Onboard tab --><!-- 2026-11-01: the Orientation tab and its stuck count --><!-- 2026-10-28: verified orientation (profile section, cleanup list, settings) -->
 <script src="prn-week.js?v=21"></script><script src="oncall-now.js?v=2"></script><script src="gap-mentor.js?v=5"></script><!-- PRN step 2 (2026-10-28): This week + on call on the PRN Teams page -->
 <script src="projects.js?v=7"></script>
 <script src="match-rules.js?v=20261121"></script><!-- the one match rule; Team Builder, the Staffing sheet and the new-hire card read its driving rule (Driver Compliance, 2026-10-13) -->
@@ -19427,6 +19439,7 @@ function lhSetFill(){
   try{ lgSetFill(); }catch(e){}
   try{ vaiSetFill(); }catch(e){}
   try{ if(window.CGG) CGG.settingsFill(); }catch(e){}
+  try{ if(window.CAP) CAP.settingsFill(); }catch(e){}
   try{ if(window.CLG) CLG.settingsFill(); }catch(e){}
   try{ if(window.CAA) CAA.settingsFill(); }catch(e){}
   try{ if(window.HFOLD) HFOLD.settingsFill(); }catch(e){}
