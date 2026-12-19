@@ -66,6 +66,7 @@ const visible = page.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\
 ck('no em dashes on the page', !/—/.test(visible))
 ck('no sentence starts with "And"', !/(^|[.!?]\s+|>\s*)And\b/.test(visible))
 ck('says not to text Samantha\'s cell', /don't text or call Samantha's cell/.test(page))
+ck('the phone link is the short one, no .html (her ask 12-18)', /open cc\.mo-care\.com\/teamline, then Share/.test(page) && !/teamline\.html/.test(visible))
 ck('texts never carry the message (said on the page)', /Texts never say what the message says/.test(page))
 ck('signs in with the Hub session', /team_line_me/.test(page) && /signInWithPassword/.test(page))
 ck('author is never sent from the page', !/author\s*:/.test(page.match(/var row = \{[^}]*\}/)[0]))
