@@ -62,7 +62,7 @@ with sync_playwright() as pw:
     b.close()
 srv.shutdown()
 html = open(os.path.join(ROOT, 'index.html')).read()
-ok('the Hub: an Operations Board tab, owners only (a coordinator lands on My Work)', "{ t:'coordlist', l:'Coordinator list'" in html and "coordlist:'mywork'" in html and "'coordinator-list.html?in=hub'" in html)
+ok('the Hub: a Today row tab, owners only (hidden for coordinators; an old link lands on My Work)', 'data-tab="coordlist"' in html and 'body.cc-coord .fpill[data-tab="coordlist"]' in html and "coordlist:'mywork'" in html and "'coordinator-list.html?in=hub'" in html)
 ok('no em dashes in the page', '—' not in open(os.path.join(ROOT, 'coordinator-list.html')).read())
 for st, n, d in R: print(st + '  ' + n + ('' if st == 'PASS' else '  ' + d))
 print(f"{sum(1 for r in R if r[0]=='PASS')}/{len(R)} passed"); sys.exit(0 if all(r[0] == 'PASS' for r in R) else 1)

@@ -1,6 +1,6 @@
 """Simpler Hub for care coordinators (2026-12-18, her "yes, do all 11 cuts", cuts 6, 7, 8, 11). The real Hub page, offline
 (files served from this folder, no server needed), made-up people only; nothing is saved or sent.
-A care coordinator no longer sees the owners' tabs (Growth, Practice Schedule, Leads Reports, Marketing Materials), the
+A care coordinator no longer sees the owners' tabs (Practice Schedule, Leads Reports, Marketing Materials), the
 retired areas (Referral Sources, Family Circles, How-to, retired procedures) or the desk line, Staffing view, Office lists
 and Today's 100 line on My Work. An owner (owner_admin) still sees all of it.  (python3 tests/browser/coordinator_cuts_look.py)"""
 import sys, pathlib
@@ -31,7 +31,7 @@ async()=>{
   for(const who of ['krystal@mo-care.com','samantha@mo-care.com']){
     const own=who.startsWith('samantha'), n=own?'owner':'coordinator';
     localStorage.clear(); as(who); switchTab('mywork'); await sleep(150);  /* the page remembers each row's last tab */
-    ok(n+': Growth and Practice Schedule '+(own?'show':'hidden')+' on the My Work row', own===(sub2().includes('practicesched')) && (!own?!sub2().includes('growth'):true), sub2());
+    ok(n+': Practice Schedule '+(own?'shows':'hidden')+' on Client Care; nothing but the work on the Operations Board row', shown('.fpill[data-tab="practicesched"]')===own && sub2().join()==='mywork,callfollowups', sub2());
     ok(n+': desk line, Staffing view, Office lists, Today\'s 100 '+(own?'can show':'hidden'),
        ['#dkDashLine','#staffingView','#oflWrap','#t100Work'].every(s=>shown(s)===own));
     ok(n+': after-hours card and overnight handoff stay', shown('#afhPin') && shown('#ohPin'));
@@ -41,7 +41,7 @@ async()=>{
     switchTab('reports'); ok(n+': a Reports link opens '+(own?'Reports':'the Leads board'), activeTab===(own?'reports':'leadsstarts'), activeTab);
     switchTab('referrers'); ok(n+': a Referral Sources link opens '+(own?'it':'Friends & Family'), activeTab===(own?'referrers':'friendsfamily'), activeTab);
     switchTab('fccheck'); ok(n+': a Family Circles link opens '+(own?'it':'Clients'), activeTab===(own?'fccheck':'clientsboard'), activeTab);
-    switchTab('growth'); ok(n+': a Growth link opens '+(own?'Growth':'My Work'), activeTab===(own?'growth':'mywork'), activeTab);
+    switchTab('growth'); ok(n+': a Growth link opens Growth (the team scoreboard is for everyone, 2026-12-19)', activeTab==='growth', activeTab);
     ccParentClick('mktgrp'); ok(n+': Marketing pill opens '+(own?'Marketing Materials':'Videos & Photos'), activeTab===(own?'materials':'videos'), activeTab);
     ok(n+': Marketing Materials '+(own?'is':'is not')+' on its row', sub2().includes('materials')===own, sub2());
     ok(n+': the pill reads '+(own?'Marketing Materials':'Videos & Care Library'), document.querySelector('.fpill[data-parent="mktgrp"]').textContent.trim()===(own?'Marketing Materials':'Videos & Care Library'));

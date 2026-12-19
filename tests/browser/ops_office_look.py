@@ -1,5 +1,6 @@
-"""Our Office on the Operations Board, My Week gone (2026-12-16, her asks). Our Office is a sub-tab of the Operations
-Board (myworkgrp) and no longer on the SOPs row; old #our-office and #myweek links still land somewhere.
+"""The Today row (2026-12-19, her "Yes, build it"): Operations Board, Calendar, Team Line and Growth side by side; the
+Operations Board strip keeps the work (board, AI call reader; My Desk where it is on). Our Office is on the SOPs row.
+Old #our-office and #myweek links still land somewhere.
 (python3 tests/browser/ops_office_look.py)"""
 import sys, pathlib, re
 from playwright.sync_api import sync_playwright
@@ -14,13 +15,22 @@ async()=>{
   (0,eval)("ME={ email:'krystal@mo-care.com', name:'Krystal Land', shift:'day' };");
   switchTab('mywork'); await sleep(200);
   const sub=()=>[...$('fsub2').querySelectorAll('.fpill2')].map(p=>p.getAttribute('data-tab'));
-  ok('Operations Board strip has Our Office', sub().includes('office'), sub());
-  ok('Our Office comes after AI call reader', sub().indexOf('office')>sub().indexOf('callfollowups'), sub());
-  ok('Our Office is not on the SOPs row', !document.querySelector('#fsub-sops [data-tab="office"]') && !document.querySelector('.fsubbar > .fpill[data-tab="office"]'));
-  [...$('fsub2').querySelectorAll('.fpill2')].find(p=>p.getAttribute('data-tab')==='office').click(); await sleep(250);
+  ok('Our Office is off the Operations Board strip (2026-12-19)', !sub().includes('office'), sub());
+  ok('Our Office is on the SOPs row', !!document.querySelector('#fsub-sops .fpill[data-tab="office"]'));
+  document.querySelector('#fsub-sops .fpill[data-tab="office"]').click(); await sleep(250);
   ok('clicking it opens Our Office', (0,eval)('activeTab')==='office' && $('tab-office').classList.contains('active'), (0,eval)('activeTab'));
-  ok('the strip stays open with Our Office lit', !!$('fsub2').querySelector('.fpill2.active[data-tab="office"]'));
-  ok('Today is the lit section', !!document.querySelector('.ftab.active[data-g="today"]') || !!document.querySelector('.ftab[data-g="today"].on'), [...document.querySelectorAll('.ftab')].filter(t=>/active|on/.test(t.className)).map(t=>t.dataset.g));
+  ok('the SOPs pill is lit', !!document.querySelector('#fsub-sops .fpill.active[data-tab="office"]'));
+  ok('SOPs is the lit section', !!document.querySelector('.ftab.active[data-g="sops"]'), [...document.querySelectorAll('.ftab')].filter(t=>/active|on/.test(t.className)).map(t=>t.dataset.g));
+  const row=()=>[...document.querySelectorAll('#fsub-today .fpill')].filter(x=>getComputedStyle(x).display!=='none').map(x=>x.dataset.tab||x.dataset.parent);
+  (0,eval)("DATA.ops_settings=Object.assign(DATA.ops_settings||{}, { growth_scoreboard_live:false }); CC_ROLES=['care_coordinator'];"); switchTab('mywork'); await sleep(150);
+  ok('Today row: Operations Board, Calendar, Team Line (Growth hidden while the scoreboard is off)', row().join()==='myworkgrp,calendar,teamline', row());
+  (0,eval)("DATA.ops_settings.growth_scoreboard_live=true;"); switchTab('mywork'); await sleep(150);
+  ok('Growth shows for a care coordinator once the scoreboard is on (2026-12-19)', row().join()==='myworkgrp,calendar,teamline,growth', row());
+  ok('the Operations Board strip keeps only the work', sub().join()==='mywork,callfollowups', sub());
+  document.querySelector('#fsub-today .fpill[data-tab="growth"]').click(); await sleep(250);
+  ok('Growth opens and its pill is lit on the Today row', (0,eval)('activeTab')==='growth' && !!document.querySelector('#fsub-today .fpill.active[data-tab="growth"]') && !$('fsub2').classList.contains('on'));
+  switchTab('teamline'); await sleep(150);
+  ok('Team Line opens from its own pill', !!document.querySelector('#fsub-today .fpill.active[data-tab="teamline"]'));
   ok('no My Week pill or page', !document.querySelector('[data-tab="myweek"]') && !$('tab-myweek'));
   ok('no Inbox or Send a Message on the Operations Board (2026-12-16)', !sub().includes('inbox') && !sub().includes('comms') && !$('tab-inbox') && !$('tab-comms'), sub());
   return R;
