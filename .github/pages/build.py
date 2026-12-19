@@ -28,7 +28,7 @@ PROHIBITED_PATHS = [
     '*.yml', '*.yaml', '*.toml', '*.ini', '*.lock', '*.diff', '*.patch', '*.b64', '*.live',
     '*.bak', '*.orig', '*.log', '*.csv', '*.tsv', '*.xlsx', '*.xls', '*.sqlite', '*.db', '*.dump',
     '*.pem', '*.key', '*.p12', '*.pfx', '*.crt', '*.jks', '*.keystore', '*.env', '.env*', '*.env.*',
-    '*.ipynb', '*.har', '*.zip', '*.tar', '*.gz', '*.7z',
+    '*.ipynb', '*.har', '*.gs', '.git*', '*.swp', '.DS_Store', '*.zip', '*.tar', '*.gz', '*.7z',
     'package.json', 'package-lock.json', 'tsconfig*.json', 'deno.json', 'deno.lock',
     '*_accept.json', '*secret*', '*credential*', '*password*', '*passwd*', '*token*.json',
     'CLAUDE*', 'AGENTS*', 'SECURITY*', '*SECURITY*', '*security-audit*', '*exposure-audit*', '*audit-20*', '*-findings*',
@@ -61,27 +61,34 @@ def tracked():
     return subprocess.check_output(['git', 'ls-files', '-z'], text=True).split('\0')[:-1]
 
 
+SHARED = 'shared-with-server:'
+
+
 def patterns():
-    out = []
+    """List lines. 'shared-with-server: <exact path>' approves ONE file that lives in a server folder
+    but is also loaded by a public page (one copy of shared rules). It is still type- and secret-checked."""
+    out, shared = [], set()
     for line in open(CFG, encoding='utf-8'):
         line = line.split('#', 1)[0].strip()
-        if line:
+        if line.startswith(SHARED):
+            shared.add(line[len(SHARED):].strip())
+        elif line:
             out.append(line)
-    return out
+    return out, shared
 
 
 def match(path, pat):
     if pat.endswith('/'):
         return path.startswith(pat)
-    # A pattern without a folder matches top-level files only; folder patterns match within that folder.
-    if path.count('/') != pat.count('/'):
+    # A pattern without a folder matches top-level files only; a folder pattern covers its subfolders too.
+    if '/' not in pat and '/' in path:
         return False
     return fnmatch.fnmatchcase(path, pat)
 
 
-def prohibited(path):
+def prohibited(path, shared=()):
     parts = path.split('/')
-    if any(p.lower() in PROHIBITED_DIRS for p in parts[:-1]):
+    if path not in shared and any(p.lower() in PROHIBITED_DIRS for p in parts[:-1]):
         return 'internal folder'
     name = parts[-1]
     low = name.lower()
@@ -151,14 +158,20 @@ def main():
     out = tempfile.mkdtemp() if check_only else (args[0] if args else '_site')
     files = tracked()
     tset = set(files)
-    pats = patterns()
-    chosen = sorted(f for f in files if any(match(f, p) for p in pats))
+    pats, shared = patterns()
+    for f in sorted(shared):
+        if f not in tset:
+            errors_pre = 'Shared file not in the repository: %s' % f
+            print(errors_pre); sys.exit(1)
+        if not f.endswith('.js'):
+            print('Only .js files may be shared with the server: %s' % f); sys.exit(1)
+    chosen = sorted(set(f for f in files if any(match(f, p) for p in pats)) | shared)
     errors, notes = [], []
     for p in pats:
         if not any(match(f, p) for f in files):
             errors.append('List entry matches nothing in the repository: %s' % p)
     for f in chosen:
-        why = prohibited(f)
+        why = prohibited(f, shared)
         if why:
             errors.append('NOT ALLOWED TO PUBLISH %s: %s' % (f, why))
     pub = set(chosen)
@@ -184,6 +197,8 @@ def main():
                     errors.append('MISSING FROM PUBLIC LIST: %s uses %s (in the repo, not published)' % (f, hit))
     open(os.path.join(out, '.nojekyll'), 'w').close()
     print('Published files: %d' % len(manifest))
+    for f in sorted(shared):
+        print('shared with the server (approved by name): ' + f)
     for f, n, h in manifest:
         print('  %s  %d  %s' % (h[:16], n, f))
     for n in sorted(set(notes)):
