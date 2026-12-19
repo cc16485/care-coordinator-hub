@@ -38,6 +38,8 @@ SETUP = r"""async(mode)=>{
     c('cf_k1','call_followup','Example: Katie P.','Enter Example Katie overnights in AxisCare from Dec 26',4,{ contact_id:'k1' }),
     c('cf_k2','call_followup','Example: Katie P.','Reply to Example Katie with the client cares',4,{ contact_id:'k1' }),
     c('fu_1','reply_needed','Example: Linda P.','Call or text back Example: Linda P.',19,{ contact_id:'c1', detail:'Example: Linda P.: "Can the Thursday visit move to Friday?"' }),
+    c('fu_9','reply_needed','Example: Carl B.','Call or text back Example: Carl B.',2,{ contact_id:'c9', detail:'Missed call. No voicemail.',
+      needs_check:{ at:ago(1), why:'This call was answered after all (Krystal L., 6 min). The first look caught it while it was ringing.' } }),
     c('cf_h','call_followup','Example: Eddie M.','Review a possible mini stroke; check in with the family',30,{ domain:'client_care' }),
     c('cf_d','call_followup','Example: Joel','Call Example Joel to confirm no visit Saturday',2,{ looks_done:{ at:ago(1), why:'AxisCare shows the Saturday visit gone', source:'proof' } }),
     c('cf_o','call_followup','Example: Dixie K.','Confirm the Friday visit',24*5),
@@ -70,7 +72,7 @@ OWNER = r"""async()=>{
   ok('Try the calls board draws it and remembers it', !!document.getElementById('opcTodo') && localStorage.getItem('opbCalls')==='1');
   ok('practice banner: only you see it, nothing closed, a way back', /Calls board, practice/.test(W()) && /Nothing was closed or changed/.test(W()) && /Back to the board you had/.test(W()), W().slice(0,300));
   const tabs=[...document.querySelectorAll('.opc-tab')].map(b=>b.innerText.replace(/\s+/g,' ').trim());
-  ok('three tabs with counts: Call to-dos 7 (one folded), New families 1, Clients starting 2', JSON.stringify(tabs)===JSON.stringify(['Call to-dos7','New families1','Clients starting2']) || JSON.stringify(tabs)===JSON.stringify(['Call to-dos 7','New families 1','Clients starting 2']), tabs);
+  ok('three tabs with counts: Call to-dos 8 (one folded), New families 1, Clients starting 2', JSON.stringify(tabs)===JSON.stringify(['Call to-dos8','New families1','Clients starting2']) || JSON.stringify(tabs)===JSON.stringify(['Call to-dos 8','New families 1','Clients starting 2']), tabs);
   ok('links to Team Line, Meetings and Calendar', /Team Line/.test(W()) && /Meetings/.test(W()) && /Calendar/.test(W()));
   ok('only cards from calls: no welcomes, intros, confirm-times, journey, Hep B or send problems',
     !/Send the welcome|Introduce the caregiver|Confirm the times|NEEDS ATTENTION|Hep B|did not go out/.test(W()), W());
@@ -86,6 +88,10 @@ OWNER = r"""async()=>{
   ok('a Looks done row says why, with Close it and Not yet', !!dn && /Looks done: AxisCare shows the Saturday visit gone/.test(dn.innerText) && /Close it/.test(dn.innerText) && /Not yet/.test(dn.innerText), dn && dn.innerText);
   const st=document.querySelector('#opcTodo .opc-ask[data-still="cf_o"]');
   ok('a 5-day-old card asks Still needed? with Yes and No', !!st && /Still needed\?/.test(st.innerText) && /Yes, keep it/.test(st.innerText) && /No, close it/.test(st.innerText), st && st.innerText);
+  const fa=document.querySelector('#opcTodo .opc-ask[data-still="fu_9"]');
+  ok('a call answered after all asks Still needed? right away, with the reason and Yes and No', !!fa && /Still needed\?/.test(fa.innerText) && /answered after all \(Krystal L\., 6 min\)/.test(fa.innerText) && /Yes, keep it/.test(fa.innerText) && /No, close it/.test(fa.innerText), fa && fa.innerText);
+  await OPB.stillYes('fu_9'); await sleep(150);
+  ok('Yes keeps it: saved on the card, the question goes away, the row stays', window.__saved.some(s=>s[1]==='fu_9' && s[2]) && !document.querySelector('.opc-ask[data-still="fu_9"]') && !!document.querySelector('#opcTodo .opc-row[data-id="fu_9"]'), window.__saved);
   await OPB.stillYes('cf_o'); await sleep(150);
   ok('Yes, keep it saves still_needed_at on the card and the question goes away', window.__saved.some(s=>s[1]==='cf_o' && s[2]) && !document.querySelector('.opc-ask[data-still="cf_o"]'), window.__saved);
   wsk.querySelector('button.primary').click(); await sleep(150);
