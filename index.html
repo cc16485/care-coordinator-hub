@@ -4865,6 +4865,12 @@ html.embedded .subbar .tab.active, .subbar .tab.active{background:#FAF9F6 !impor
 </div>
 </div>
 
+<div class="settings-section" data-set="growth">
+<h3>Growth Scoreboard and Lost Hours alert</h3>
+<p class="hint">Built 2026-12-18. The Growth tab on the Operations Board shows client hours each Monday-to-Sunday week against the goal line to 1,000, with the week's leads, home visits, new clients, hours added and hours lost. The Lost Hours alert raises a client whose hours drop, pause or end once for Mary, with a save step, as an AxisCare Task from the daily AxisCare check. Both read AxisCare only. Nothing is texted or emailed to anyone.</p>
+<div id="gsSet"></div>
+</div>
+
 <div class="settings-section" data-set="after-hours-coordinator">
 <h3>After-Hours Care Coordinator</h3>
 <p class="hint">Approved 2026-11-09. Whoever holds an After Hours window in Who's on duty sees a shift card at the top of My Work: on shift now or the next shift (Missouri time, plus their own clock when they work from another time zone), their interviews, and this role card. Being on After Hours also puts them on shift for Team Work. Weekly hours are Missouri hours wherever their computer is. Nothing is texted to anyone.</p>
@@ -5828,6 +5834,10 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
 <!-- 2026-12-18 (her ask): Practice Schedule, try changes for one client without touching AxisCare (practice-schedule.html) -->
 <section class="tabpanel" id="tab-practicesched">
   <iframe id="practiceSchedFrame" title="Practice Schedule" style="width:100%;border:0;display:block;min-height:640px;background:transparent"></iframe>
+</section>
+<!-- 2026-12-18 (her "Build it now"): the Growth Scoreboard (growth.html, growth-hub.js) -->
+<section class="tabpanel" id="tab-growth">
+  <iframe id="growthFrame" title="Growth Scoreboard" style="width:100%;border:0;display:block;min-height:640px;background:transparent"></iframe>
 </section>
 <section class="tabpanel" id="tab-supplies">
   <iframe id="suppliesFrame" title="Order Supplies" style="width:100%;border:0;display:block;min-height:480px;background:transparent"></iframe>
@@ -7120,6 +7130,7 @@ The same panel can also send a <b>custom update</b> in your own words to everyon
 <script src="bonus.js?v=2"></script>
 <script src="new-clients.js?v=2"></script><!-- New clients scoreboard + bonus v2 settings (2026-10-22): behind ops_settings.bonus_v2_live --><!-- Stage 4 of the Care Coordinator Leads and Bonus plan (2026-10-18): the Bonuses window; the records stay on the server -->
 <script src="team.js?v=5"></script><!-- Stage 5 of the Care Coordinator Leads and Bonus plan (2026-10-18): My month / Team and management reviews; the records stay on the server -->
+<script src="growth-rules.js?v=1"></script><script src="growth-hub.js?v=1"></script><!-- 2026-12-18: Growth Scoreboard + Lost Hours alert settings -->
 <script src="owner-overview.js?v=9"></script><script src="owners-inbox.js?v=2"></script><!-- 2026-11-14 Care & Connection: owners' private inbox + Message the owners --><!-- audit step 9 (2026-10-18): the Owner Overview, owners only, switched by ops_settings.owner_overview_live -->
 <script src="promise-engine.js"></script>
 <script src="client-start.js"></script>
@@ -7908,7 +7919,7 @@ document.addEventListener('click', e=>{ const m=document.getElementById('moreMen
 /* ---------------- TABS ---------------- */
 /* The old "Grow" section is gone; everything it held now lives under Care
    Coordinator, nested one level deeper. Order here is the order of the pills. */
-const CC_GROUPS={today:['owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','calendar','callfollowups','office','practicesched','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','ongoing','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
+const CC_GROUPS={today:['owneroverview','ownersinbox','mywork','mydesk','myrole','myteam','calendar','callfollowups','office','practicesched','growth','ops','calls'],interviews:['recruit','applicants','interviews','cgbackground','orientprog','first90','cgorient','offers','ongoing','apjourney'],cgdir:['cgdir'],scheduling:[],leads:['leadsstarts','reports'],clients:['soc','clientqueue','clientsboard','fccheck','clientcheckins','carematch'],partners:['referrers','friendsfamily','feedback','materials','videos','carelibrary','docfolders'],htorders:['htorders','htsupport','htlocal'],sops:['howto','sops','cctraining','sopref','playbook','docs','routing','supplies','ridehelp'],settings:['settings']};
 
 /* ---------- Third navigation level ----------
    A pill listed here is a parent rather than a page: clicking it opens its
@@ -7936,7 +7947,9 @@ const CC_SUBTABS = {
     { t:'office', l:'Our Office', i:'i-family' },
     /* 2026-12-18 (her ask, "how can we make this a Hub tool for care coordinators"): Practice Schedule. Plans for one
        client's week that never touch AxisCare (practice-schedule.html, read only toward AxisCare) */
-    { t:'practicesched', l:'Practice Schedule', i:'i-calendar' } ],
+    { t:'practicesched', l:'Practice Schedule', i:'i-calendar' },
+    /* 2026-12-18 (her "Build it now"): the Growth Scoreboard (growth.html), shown while ops_settings.growth_scoreboard_live is on (growth-hub.js) */
+    { t:'growth', l:'Growth', i:'i-chart' } ],
   /* 2026-11-15 (her ask, "move this into the marketing material tab"): Videos & Photos lives inside Marketing Materials */
   /* 2026-12-11 (her "Yes, do it", simplify the Hub): one place for how we do things. How-to (the AxisCare manual's steps),
      Procedures and Coordinator Training sit together under one pill instead of three places. */
@@ -8046,7 +8059,8 @@ function ccRenderSub2(tab){
   localStorage.setItem('cch_lastsub_'+parent, tab);
   /* My Desk shows only for the people it is switched on for (desk.js) */
   bar.innerHTML = CC_SUBTABS[parent].filter(function(k){
-    return k.t!=='mydesk' || k.t===tab || (typeof dkAllowed==='function' && dkAllowed()); }).map(function(k){
+    return (k.t!=='mydesk' || k.t===tab || (typeof dkAllowed==='function' && dkAllowed()))
+      && (k.t!=='growth' || k.t===tab || (window.GSH && GSH.visible())); }).map(function(k){
     return '<div class="fpill2'+(k.t===tab?' active':'')+'" data-tab="'+k.t+'" onclick="switchTab(\''+k.t+'\')">'
          + '<svg class="navi" aria-hidden="true"><use href="icons.svg#'+k.i+'"/></svg> '+k.l
          + '</div>';
@@ -8343,6 +8357,7 @@ const CC_SECTION_TITLES = {
   owneroverview:'Owner Overview',
   ownersinbox:'Private messages',
   callfollowups:'AI call reader',
+  growth:'Growth Scoreboard',
   schedguide:'How scheduling works',
   cgbackground:'Onboarding', orientprog:'Orientation', first90:'First 90', cgorient:'Orientation Video Calls', cgtraining:'Orientation &amp; Training', cgcheckins:'Check-ins', clientcheckins:'Client Check-ins', cgcompliance:'Background Checks', cgattendance:'Attendance', cgwriteups:'Write-Ups', hr:'Performance',
   recruit:'Recruit',
@@ -8664,6 +8679,7 @@ function renderActiveTab(){
   if(activeTab==='supplies') ccHubFrame(document.getElementById('suppliesFrame'), 'supplies.html?in=hub');
   if(activeTab==='office') ccHubFrame(document.getElementById('officeFrame'), 'office.html?in=hub');
   if(activeTab==='practicesched') ccHubFrame(document.getElementById('practiceSchedFrame'), 'practice-schedule.html?in=hub');
+  if(window.GSH){ try{ GSH.onTab(activeTab); }catch(e){} }   /* 2026-12-18: the Growth tab and its Settings section */
   if(activeTab==='ridehelp') ccHubFrame(document.getElementById('rideHelpFrame'), 'ride-help.html?in=hub');
   if(activeTab==='clientqueue') cqRender();
   if(activeTab==='careplans') cpRender();

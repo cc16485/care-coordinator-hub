@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="inhub.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growth Scoreboard · Caring Companions</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="icon" href="cc-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="growth-rules.js?v=1"></script>
+<!--
+  GROWTH SCOREBOARD (2026-12-18, Samantha: "Build it now"). An Operations Board tab, shown while
+  ops_settings.growth_scoreboard_live is on (owners can look before that). READ ONLY: it reads app_data and changes nothing.
+
+  Reads (app_data):
+    growth_weeks       one item per Monday-to-Sunday week, written each night by the Staffing job growth-week from AxisCare
+                       visits (rules in growth-rules.js): hourly hours, live-in days and hours, and each client's hours
+                       ("Jane D." and the AxisCare id only)
+    growth_lost_hours  the Lost Hours alerts the same job raised for Mary (ops_settings.lost_hours_alert_live), each with
+                       task_made_at once the daily AxisCare check made Mary's AxisCare Task
+    leads, care_assessments   new leads and home visits
+    client_status_log  AxisCare client statuses ('latest'), to tell ended from paused
+    ops_settings       growth_goal (start week and hours, goal hours and week, basis 'all' or 'hourly')
+-->
+<style>
+  :root{ --navy:#0D365F; --cta:#1F7A8C; --cta-h:#155A68; --honey:#F0A63A; --deep-honey:#C17A12; --bar:#1F5F99;
+         --cream:#faf9f6; --ink:#16283a; --muted:#55677a; --border:#e4e1d8; --pale:#EAF4F6;
+         --green:#0f7a4d; --green-bg:#e8f6ef; --red:#a33; --red-bg:#fdf0f0; --amber-bg:#fdf4e3; }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  body{ font-family:'Inter',Helvetica,Arial,sans-serif; background:var(--cream); color:var(--ink); font-size:15px; line-height:1.55; }
+  .serif{ font-family:'Source Serif 4',Georgia,serif; font-weight:600; }
+  .hide{ display:none !important; }
+  #gate{ min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--navy); padding:24px; }
+  #gate .box{ background:#fff; border-radius:18px; padding:34px 30px; width:100%; max-width:400px; text-align:center; }
+  #gate img{ width:170px; margin:0 auto 18px; display:block; }
+  #gate h1{ font-size:22px; color:var(--navy); margin-bottom:4px; }
+  #gate p{ color:var(--muted); font-size:14px; margin-bottom:18px; }
+  html.inhub #gate{ background:transparent; min-height:0; padding:30px 18px; }
+  html.inhub #gate .box{ border:1px solid var(--border); }
+  label{ display:block; font-size:12.5px; font-weight:700; color:var(--navy); margin:12px 0 5px; text-align:left; }
+  input{ width:100%; padding:10px 12px; font-size:14.5px; font-family:inherit; background:var(--cream); border:1px solid var(--border); border-radius:10px; }
+  .btn{ font-family:inherit; font-size:14px; font-weight:700; padding:10px 16px; border-radius:10px; border:none; cursor:pointer; background:var(--cta); color:#fff; min-height:40px; }
+  .btn.wide{ width:100%; margin-top:16px; }
+  .msg{ border-radius:10px; padding:10px 14px; font-size:14px; margin-top:12px; }
+  .msg.err{ background:var(--red-bg); color:var(--red); }
+  .msg.note{ background:var(--amber-bg); color:#6b4a0c; }
+  header{ background:var(--navy); color:#fff; padding:16px 22px; display:flex; align-items:center; gap:16px; }
+  header img{ height:34px; } header .ttl{ font-family:'Source Serif 4',Georgia,serif; font-size:20px; }
+  header .who{ margin-left:auto; font-size:13px; opacity:.85; }
+  main{ max-width:1240px; margin:0 auto; padding:22px 18px 80px; }
+  h2{ font-size:26px; color:var(--navy); letter-spacing:-.01em; }
+  h3{ font-size:17px; color:var(--navy); margin:26px 0 10px; }
+  .lead{ color:var(--muted); font-size:14px; max-width:78ch; margin-top:2px; }
+  .tiles{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin:18px 0 6px; }
+  .tile{ background:#fff; border:1px solid var(--border); border-radius:14px; padding:14px 16px; }
+  .tile .k{ font-size:12.5px; font-weight:600; color:var(--muted); }
+  .tile .v{ font-size:32px; font-weight:700; color:var(--navy); line-height:1.15; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .tile .s{ font-size:13px; color:var(--muted); margin-top:2px; }
+  .tile.good .v{ color:var(--green); } .tile.behind .v{ color:var(--deep-honey); }
+  .badge{ display:inline-block; font-size:12px; font-weight:700; border-radius:20px; padding:2px 9px; }
+  .badge.good{ background:var(--green-bg); color:var(--green); } .badge.behind{ background:var(--amber-bg); color:#8a5a08; }
+  .card{ background:#fff; border:1px solid var(--border); border-radius:14px; padding:14px 16px; }
+  .legend{ display:flex; gap:16px; font-size:13px; color:var(--muted); margin:2px 0 8px; flex-wrap:wrap; }
+  .legend i{ display:inline-block; width:14px; height:10px; border-radius:3px; margin-right:6px; vertical-align:middle; }
+  .legend i.line{ height:0; border-top:2px dashed var(--deep-honey); border-radius:0; }
+  #chart{ position:relative; }
+  #chart svg{ display:block; width:100%; height:auto; }
+  #tip{ position:absolute; pointer-events:none; background:#fff; border:1px solid var(--border); border-radius:10px; padding:8px 10px;
+        font-size:12.5px; box-shadow:0 6px 18px rgba(13,30,50,.12); white-space:nowrap; z-index:2; }
+  .tablewrap{ overflow-x:auto; }
+  table{ border-collapse:collapse; width:100%; font-size:13px; background:#fff; }
+  th,td{ padding:8px 7px; border-bottom:1px solid var(--border); text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  th{ font-size:12px; color:var(--muted); font-weight:600; background:#f6f4ee; position:sticky; top:0; }
+  th:first-child, td:first-child{ text-align:left; }
+  tr.now td{ background:#f4f9fa; }
+  td.pos{ color:var(--green); } td.neg{ color:#8a5a08; }
+  .moves{ display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; }
+  .mv{ border-left:4px solid var(--border); padding:8px 12px; background:#fff; border-radius:0 10px 10px 0; margin-bottom:8px; font-size:14px; }
+  .mv.lost{ border-left-color:var(--deep-honey); } .mv.won{ border-left-color:var(--green); }
+  .mv .meta{ font-size:12.5px; color:var(--muted); }
+  .mv .step{ font-size:13px; margin-top:4px; }
+  .foot{ font-size:12.5px; color:var(--muted); margin-top:22px; max-width:90ch; }
+  .foot p{ margin-top:6px; }
+</style>
+</head>
+<body>
+<div id="gate">
+  <div class="box">
+    <img src="cc-logo.png" alt="Caring Companions">
+    <h1 class="serif">Growth Scoreboard</h1>
+    <p>Same sign-in as your hub.</p>
+    <label for="em">Email</label><input id="em" type="email" autocomplete="username" placeholder="you@mo-care.com">
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;">
+    <button class="btn wide" id="signin">Sign in</button>
+    <div class="msg err hide" id="gateErr"></div>
+  </div>
+</div>
+
+<div id="app" class="hide">
+<header><img src="cc-logo-light.png" alt=""><div class="ttl">Growth Scoreboard</div><div class="who" id="who"></div></header>
+<main>
+  <h2 class="serif">Growth Scoreboard</h2>
+  <div class="lead" id="lead">Client hours each Monday-to-Sunday week, against the goal.</div>
+  <div id="msg"></div>
+  <div class="tiles" id="tiles"></div>
+
+  <h3>Every week against the goal line</h3>
+  <div class="legend"><span><i style="background:var(--bar)"></i>Client hours</span><span><i style="background:#9db7d3"></i>This week so far plus what is scheduled</span><span><i class="line"></i>Goal line</span></div>
+  <div class="card"><div id="chart"><div id="tip" class="hide"></div></div></div>
+
+  <h3>The funnel, week by week</h3>
+  <div class="tablewrap card" style="padding:0"><table id="tbl"></table></div>
+
+  <h3 id="mvTitle">What moved</h3>
+  <div class="moves" id="moves"></div>
+
+  <div class="foot" id="foot"></div>
+</main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var SUPA_URL = 'https://zngsgedlsxinbygwmxwn.supabase.co';
+  var SUPA_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpuZ3NnZWRsc3hpbmJ5Z3dteHduIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI1NDIzNDQsImV4cCI6MjA5ODExODM0NH0.L_31_UKdccyRH9n7p1GaBlZTqcJipB008H-GIvxwLxM';
+  var GR = window.GrowthRules;
+  var SHOW_WEEKS = 14;
+  var $ = function (id) { return document.getElementById(id); };
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
+  function md(ymd) { var p = ymd.split('-').map(Number); return MON[p[1] - 1] + ' ' + p[2]; }
+  function weekLabel(mon) { var sun = GR.addDays(mon, 6); return md(mon) + ' to ' + (sun.slice(5, 7) === mon.slice(5, 7) ? Number(sun.slice(8)) : md(sun)); }
+  function n0(x) { return x == null ? '' : Math.round(x).toLocaleString('en-US'); }
+  function n1(x) { return x == null ? '' : (Math.round(x * 10) / 10).toLocaleString('en-US', { maximumFractionDigits: 1 }); }
+  function signed(x) { return x == null ? '' : (x > 0 ? '+' : x < 0 ? '−' : '') + n1(Math.abs(x)); }
+  function when12(iso) {
+    try { return new Date(iso).toLocaleString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' Central'; }
+    catch (e) { return ''; }
+  }
+
+  /* ---------- sign in: the Hub's own session ---------- */
+  var sb = window.supabase.createClient(SUPA_URL, SUPA_ANON);
+  sb.auth.getSession().then(function (r) { if (r.data && r.data.session) boot(r.data.session); });
+  $('signin').addEventListener('click', signIn);
+  $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') signIn(); });
+  function signIn() {
+    $('gateErr').classList.add('hide');
+    sb.auth.signInWithPassword({ email: $('em').value.trim(), password: $('pw').value }).then(function (r) {
+      if (r.error) { $('gateErr').textContent = r.error.message; $('gateErr').classList.remove('hide'); return; }
+      boot(r.data.session);
+    });
+  }
+  function boot(session) {
+    $('gate').classList.add('hide'); $('app').classList.remove('hide');
+    $('who').textContent = String((session.user && session.user.email) || '');
+    sb.from('app_data').select('key,data').in('key', ['growth_weeks', 'growth_lost_hours', 'leads', 'care_assessments', 'client_status_log', 'ops_settings']).then(function (r) {
+      if (r.error) { $('msg').innerHTML = '<div class="msg err">Could not load the scoreboard: ' + esc(r.error.message) + '</div>'; return; }
+      var D = {}; (r.data || []).forEach(function (row) { D[row.key] = row.data; });
+      render(D);
+    });
+  }
+
+  /* ---------- the page ---------- */
+  function render(D) {
+    var settings = D.ops_settings || {};
+    var allWeeks = (Array.isArray(D.growth_weeks) ? D.growth_weeks : []).filter(function (w) { return w && /^\d{4}-\d{2}-\d{2}$/.test(w.week || ''); });
+    var meta = (Array.isArray(D.growth_weeks) ? D.growth_weeks : []).find(function (w) { return w && w.id === '__meta__'; }) || {};
+    var statusRow = (Array.isArray(D.client_status_log) ? D.client_status_log : []).find(function (x) { return x && x.id === 'latest'; }) || {};
+    var today = GR.centralYmd(new Date());
+    var sbd = GR.scoreboard({ weeks: allWeeks, settings: settings, leads: D.leads || [], assessments: D.care_assessments || [], statuses: statusRow.map || {}, today: today });
+    var goal = sbd.goal, rows = sbd.rows;
+    var basisWords = goal.basis === 'hourly' ? 'hourly client hours (live-ins not counted)' : 'client hours (hourly hours plus live-in hours)';
+    $('lead').textContent = 'Billed ' + basisWords + ' each Monday-to-Sunday week, against the goal of ' + n0(goal.goal_hours)
+      + ' a week by the week of ' + weekLabel(goal.goal_week) + ' (' + signed(goal.per_week) + ' hours a week from ' + n0(goal.start_hours) + ' in the week of ' + weekLabel(goal.start_week) + ').';
+    if (!rows.length) {
+      $('msg').innerHTML = '<div class="msg note">No weeks have been read from AxisCare yet. The weekly hours fill in after the nightly AxisCare read (the growth-week job) runs once.</div>';
+      return;
+    }
+    var closed = rows.filter(function (x) { return x.closed; }), last = closed[closed.length - 1] || null;
+    var cur = rows.find(function (x) { return x.current; }) || null;
+    tiles(last, cur, goal);
+    chart(rows.slice(-SHOW_WEEKS), goal);
+    table(rows.slice(-SHOW_WEEKS).reverse());
+    moves(last, cur, Array.isArray(D.growth_lost_hours) ? D.growth_lost_hours : []);
+    $('foot').innerHTML =
+      '<p><b>How hours are counted.</b> From AxisCare visits: a visit with a real caregiver, not removed, and not office time. A week that has ended counts verified or clocked visits only; this week adds what is still scheduled. A live-in is AxisCare\'s Daily visit, shown as its own days and hours. '
+      + (goal.basis === 'hourly' ? 'The goal counts hourly hours only.' : 'The goal counts hourly hours plus live-in hours, the way the starting ' + n0(goal.start_hours) + ' was counted.') + '</p>'
+      + '<p><b>Hours lost</b> is a client whose hours dropped by at least ' + GR.DROP_MIN_HOURS + ' hours and a quarter of their normal (the middle of their last 4 weeks) and stayed down the next week, or whose care paused or ended. A holiday week or a one-off cancellation that bounces back is left in <b>Other ups and downs</b>. Hours added, minus hours lost, plus other ups and downs, is the net change.</p>'
+      + (meta.read_at ? '<p>Last read from AxisCare ' + esc(when12(meta.read_at)) + '.</p>' : '');
+  }
+
+  function tiles(last, cur, goal) {
+    var h = '';
+    if (last) {
+      var ahead = last.vs_goal >= 0;
+      h += '<div class="tile"><div class="k">Last week, ' + esc(weekLabel(last.week)) + '</div><div class="v">' + n0(last.total) + '</div>'
+        + '<div class="s">' + n1(last.hourly) + ' hourly hours, plus ' + last.live_in_days + ' live-in day' + (last.live_in_days === 1 ? '' : 's') + ' (' + n1(last.live_in_hours) + ' hours)</div></div>';
+      h += '<div class="tile"><div class="k">The goal for that week</div><div class="v">' + n0(last.target) + '</div><div class="s">on the line to ' + n0(goal.goal_hours) + ' by June</div></div>';
+      h += '<div class="tile ' + (ahead ? 'good' : 'behind') + '"><div class="k">' + (ahead ? 'Ahead of the goal' : 'Behind the goal') + '</div><div class="v">' + n1(Math.abs(last.vs_goal)) + '</div><div class="s">hours ' + (ahead ? 'ahead' : 'behind') + ' last week</div></div>';
+      var left = GR.weeksBetween(GR.addDays(last.week, 7), goal.goal_week) + 1;
+      if (left > 0) h += '<div class="tile"><div class="k">Needed each week from here</div><div class="v">' + signed((goal.goal_hours - last.total) / left) + '</div><div class="s">net hours a week for ' + left + ' more weeks</div></div>';
+    }
+    if (cur) {
+      h += '<div class="tile"><div class="k">This week, ' + esc(weekLabel(cur.week)) + '</div><div class="v">' + n0(cur.total) + '</div>'
+        + '<div class="s">worked so far plus scheduled. Goal ' + n0(cur.target) + ' <span class="badge ' + (cur.vs_goal >= 0 ? 'good' : 'behind') + '">' + signed(cur.vs_goal) + '</span></div></div>';
+    }
+    $('tiles').innerHTML = h;
+  }
+
+  /* bars = client hours each week; dashed line = the goal line. One axis, starting at zero. */
+  function chart(rows, goal) {
+    var W = 900, H = 300, L = 46, R = 14, T = 14, B = 34;
+    var maxV = Math.max.apply(null, rows.map(function (x) { return Math.max(x.total, x.target); }).concat([goal.goal_hours * 0.5]));
+    var top = Math.ceil(maxV * 1.08 / 100) * 100, n = rows.length, bw = (W - L - R) / n;
+    var y = function (v) { return T + (H - T - B) * (1 - v / top); };
+    var g = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Weekly client hours against the goal line">';
+    for (var t = 0; t <= top; t += top / 4) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t) + '" y2="' + y(t) + '" stroke="#ece9e0"/>'
+      + '<text x="' + (L - 8) + '" y="' + (y(t) + 4) + '" text-anchor="end" font-size="11" fill="#55677a">' + n0(t) + '</text>';
+    rows.forEach(function (x, i) {
+      var bx = L + i * bw + 3, w = Math.max(4, bw - 6), yy = y(x.total), hh = Math.max(0, y(0) - yy);
+      g += '<path d="M' + bx + ',' + y(0) + 'V' + (yy + 4) + 'q0,-4 4,-4h' + (w - 8) + 'q4,0 4,4V' + y(0) + 'Z" fill="' + (x.closed ? '#1F5F99' : '#9db7d3') + '"/>';
+      g += '<rect class="hit" data-i="' + i + '" x="' + (L + i * bw) + '" y="' + T + '" width="' + bw + '" height="' + (H - T - B) + '" fill="transparent"/>';
+      if (i % 2 === (n - 1) % 2) g += '<text x="' + (bx + w / 2) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="11" fill="#55677a">' + md(x.week) + '</text>';
+    });
+    var pts = rows.map(function (x, i) { return (L + i * bw + bw / 2) + ',' + y(x.target); }).join(' ');
+    g += '<polyline points="' + pts + '" fill="none" stroke="#C17A12" stroke-width="2" stroke-dasharray="6 5"/>';
+    var lastPt = rows[n - 1];
+    g += '<text x="' + (W - R) + '" y="' + (y(lastPt.target) - 8) + '" text-anchor="end" font-size="11.5" font-weight="600" fill="#16283a">Goal ' + n0(lastPt.target) + '</text>';
+    g += '</svg>';
+    var box = $('chart'); box.innerHTML = '<div id="tip" class="hide"></div>' + g;
+    var tip = $('tip');
+    box.querySelectorAll('.hit').forEach(function (el) {
+      el.addEventListener('mousemove', function (e) {
+        var x = rows[Number(el.getAttribute('data-i'))], r = box.getBoundingClientRect();
+        tip.innerHTML = '<b>' + esc(weekLabel(x.week)) + (x.closed ? '' : ' (so far plus scheduled)') + '</b><br>Client hours ' + n1(x.total)
+          + '<br>' + n1(x.hourly) + ' hourly, ' + x.live_in_days + ' live-in days<br>Goal ' + n0(x.target) + ' (' + signed(x.vs_goal) + ')';
+        tip.classList.remove('hide');
+        var left = e.clientX - r.left + 14; if (left > r.width - 200) left = e.clientX - r.left - 200;
+        tip.style.left = left + 'px'; tip.style.top = Math.max(0, e.clientY - r.top - 20) + 'px';
+      });
+      el.addEventListener('mouseleave', function () { tip.classList.add('hide'); });
+    });
+  }
+
+  function cls(v) { return v == null ? '' : v > 0 ? 'pos' : v < 0 ? 'neg' : ''; }
+  function table(rows) {
+    var h = '<thead><tr><th>Week</th><th>Hourly hours</th><th>Live-in days</th><th>Client hours</th><th>Goal</th><th>Ahead or behind</th>'
+      + '<th>New leads</th><th>Home visits</th><th>New clients</th><th>Hours added</th><th>Hours lost</th><th>Other ups and downs</th><th>Net change</th></tr></thead><tbody>';
+    rows.forEach(function (x) {
+      h += '<tr class="' + (x.current ? 'now' : '') + '"><td>' + esc(weekLabel(x.week)) + (x.current ? ' <span class="badge good">this week</span>' : x.closed ? '' : ' <span class="badge behind">scheduled</span>') + '</td>'
+        + '<td>' + n1(x.hourly) + '</td><td>' + x.live_in_days + '</td><td><b>' + n1(x.total) + '</b></td><td>' + n0(x.target) + '</td>'
+        + '<td class="' + cls(x.vs_goal) + '">' + signed(x.vs_goal) + '</td>'
+        + '<td>' + x.leads + '</td><td>' + x.home_visits + '</td><td>' + x.starts + (x.starts ? ' (' + n1(x.start_hours) + ' h)' : '') + '</td>'
+        + '<td class="pos">' + (x.added ? '+' + n1(x.added) : '0') + '</td><td class="neg">' + (x.lost ? '−' + n1(x.lost) : '0') + '</td>'
+        + '<td class="' + cls(x.other) + '">' + signed(x.other) + '</td><td class="' + cls(x.net) + '"><b>' + signed(x.net) + '</b></td></tr>';
+    });
+    $('tbl').innerHTML = h + '</tbody>';
+  }
+
+  var KIND = { new: 'New client', grew: 'Grew', dropped: 'Hours dropped', paused: 'Care paused', ended: 'Care ended' };
+  function moves(last, cur, raised) {
+    var list = [];
+    [last, cur].forEach(function (r) { if (r) r.moves.forEach(function (m) { list.push({ m: m, week: r.week }); }); });
+    $('mvTitle').textContent = 'What moved' + (last ? ' since ' + weekLabel(last.week) : '');
+    var lost = list.filter(function (x) { return ['dropped', 'paused', 'ended'].indexOf(x.m.kind) > -1; });
+    var won = list.filter(function (x) { return x.m.kind === 'new' || x.m.kind === 'grew'; });
+    var one = function (x, bad) {
+      var a = raised.find(function (r) { return r && String(r.client_id) === x.m.client_id && Math.abs(GR.weeksBetween(String(r.week || ''), x.week)) <= 3; });
+      var task = bad ? (a ? (a.task_made_at ? 'Mary\'s AxisCare Task made ' + esc(when12(a.task_made_at)) + '.' : 'Raised for Mary; her AxisCare Task comes with the next daily check.') : 'Not raised to Mary (the Lost Hours alert is off).') : '';
+      return '<div class="mv ' + (bad ? 'lost' : 'won') + '"><b>' + esc(x.m.name || 'A client') + '</b> · ' + KIND[x.m.kind] + ' · <b>' + (bad ? '−' : '+') + n1(x.m.hours) + ' hours a week</b>'
+        + '<div class="meta">Week of ' + esc(weekLabel(x.week)) + (x.m.kind === 'new' ? '' : '. Normal ' + n1(x.m.normal) + ' hours a week, now ' + n1(x.m.now) + (x.m.next != null ? ', next week ' + n1(x.m.next) : '')) + '</div>'
+        + (bad ? '<div class="step">' + esc(GR.saveStep(x.m)) + '</div><div class="meta">' + task + '</div>' : '') + '</div>';
+    };
+    $('moves').innerHTML = '<div><div class="lead" style="margin-bottom:8px"><b>Hours lost</b></div>' + (lost.length ? lost.map(function (x) { return one(x, true); }).join('') : '<div class="lead">None.</div>') + '</div>'
+      + '<div><div class="lead" style="margin-bottom:8px"><b>Hours won</b></div>' + (won.length ? won.map(function (x) { return one(x, false); }).join('') : '<div class="lead">None.</div>') + '</div>';
+  }
+  window.GSB = { render: render };   // for the tests
+})();
+</script>
+</body>
+</html>
