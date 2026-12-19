@@ -156,16 +156,25 @@ ok('leads and home visits land in their week', r4.leads === 2 && r4.home_visits 
   ok('decided once: never judged again', G.judgeCheckpoints(wJan, goal, tb, j1, '2027-02-03', 'T').length === 0);
   ok('a week not read as ended is never guessed', G.judgeCheckpoints([wk('2027-01-25', 900, 7, false)], goal, tb, [], '2027-02-02', 'T').length === 0);
   ok('nothing before the start date', G.judgeCheckpoints(wJan, goal, G.teamBonusOf({ team_bonus: { start: '2027-03-01' } }), [], '2027-02-02', 'T').length === 0);
-  // miss Feb (700 < 734), reach Mar (820 >= 812): Feb is caught up
-  const miss = G.judgeCheckpoints([...wJan, wk('2027-02-22', 600, 7)], goal, tb, j1, '2027-03-02', 'T2');
-  ok('missed: recorded as not reached, nothing earned', miss.length === 1 && miss[0].reached === false && miss[0].earned === false, miss);
-  const catchUp = G.judgeCheckpoints([wk('2027-03-29', 722, 7)], goal, tb, [...j1, ...miss], '2027-04-06', 'T3');
-  const feb = catchUp.find((r) => r.id === 'cp_2027-02-22'), mar = catchUp.find((r) => r.id === 'cp_2027-03-29');
-  ok('catch-up: reaching March also earns the missed February', feb && feb.earned && feb.catch_up && mar && mar.earned && !mar.catch_up, catchUp);
-  const lad = G.checkpointLadder(goal, tb, [...j1, ...miss], '2027-03-10');
-  ok('ladder: earned, missed, next, ahead', lad.map((c) => c.state).join(',') === 'earned,missed,next,ahead,ahead,ahead', lad.map((c) => c.state));
+  // paid when reached, early or late (her word 12-19)
+  const early = G.judgeCheckpoints([wk('2027-01-11', 580, 7)], goal, tb, [], '2027-01-19', 'T');
+  ok('reached early: paid that week, 2 weeks early', early.length === 1 && early[0].id === 'cp_2027-01-25' && early[0].reached_week === '2027-01-11' && early[0].pace === 2, early);
+  const notYet = G.judgeCheckpoints([...wJan, wk('2027-02-22', 600, 7)], goal, tb, j1, '2027-03-02', 'T2');
+  ok('not reached yet (698 < 734): nothing saved, it stays open', notYet.length === 0, notYet);
+  const late = G.judgeCheckpoints([wk('2027-02-22', 600, 7), wk('2027-03-08', 640, 7)], goal, tb, j1, '2027-03-16', 'T3');
+  ok('reached late: paid when hit, 2 weeks behind schedule', late.length === 1 && late[0].id === 'cp_2027-02-22' && late[0].reached_week === '2027-03-08' && late[0].pace === -2 && G.paceWords(-2) === '2 weeks behind schedule', late);
+  const dip = G.judgeCheckpoints([wk('2027-02-01', 560, 7), wk('2027-02-08', 590, 7)], goal, tb, j1, '2027-02-16', 'T');
+  ok('a dip and a climb back to a number already paid pays nothing new', dip.length === 0, dip);
+  const jump = G.judgeCheckpoints([wk('2027-03-29', 722, 7)], goal, tb, j1, '2027-04-06', 'T4');
+  const feb = jump.find((r) => r.id === 'cp_2027-02-22'), mar = jump.find((r) => r.id === 'cp_2027-03-29');
+  ok('one week that reaches two numbers earns both, each once', jump.length === 2 && feb && mar && feb.pace === -5 && mar.pace === 0, jump);
+  ok('weeks before the start never count', G.judgeCheckpoints([wk('2026-12-28', 700, 7)], goal, tb, [], '2027-01-12', 'T').length === 0);
+  const lad = G.checkpointLadder(goal, tb, j1, '2027-03-10');
+  ok('ladder: earned, then next (behind schedule), then ahead', lad.map((c) => c.state).join(',') === 'earned,next,ahead,ahead,ahead,ahead' && lad[1].late && lad[1].weeks_late === 1 && !lad[2].late && lad[0].pace_words === 'right on time', lad.slice(0, 3));
+  ok('pace words', G.paceWords(0) === 'right on time' && G.paceWords(1) === '1 week early' && G.paceWords(-3) === '3 weeks behind schedule');
   const w = G.checkpointWords(j1[0], tb, goal);
-  ok('words: a team bonus, both names, the live-in rule, the next stop', /team bonus/i.test(w.pay) && /Krystal and Mary/.test(w.subject) && /14 hours, never the 24/.test(w.count) && /734 hours/.test(w.next), w);
+  ok('words: a team bonus, both names, the live-in rule, the next stop', /team bonus/i.test(w.pay) && /Krystal and Mary/.test(w.subject) && /14 hours, never the 24/.test(w.count) && /734 hours/.test(w.next) && /right on time/.test(w.lead), w);
+  ok('words: a late one says behind schedule', /2 weeks behind schedule/.test(G.checkpointWords(late[0], tb, goal).lead));
   const all = Object.values(w).join(' ') + Object.values(G.checkpointWords(feb, tb, goal)).join(' ');
   ok('words: no em dashes, no sentence starts with "And"', !/—/.test(all) && !/(^|[.!?]\s+)And\b/.test(all));
 }
