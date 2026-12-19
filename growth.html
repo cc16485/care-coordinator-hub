@@ -187,7 +187,7 @@
     moves(last, cur, Array.isArray(D.growth_lost_hours) ? D.growth_lost_hours : []);
     $('foot').innerHTML =
       '<p><b>How hours are counted.</b> From AxisCare visits: a visit with a real caregiver, not removed, and not office time. A week that has ended counts verified or clocked visits only; this week adds what is still scheduled. A live-in is AxisCare\'s Daily visit, shown as its own days. '
-      + (goal.basis === 'hourly' ? 'The goal counts hourly hours only.' : 'The goal counts hourly hours plus each live-in day as ' + GR.LIVE_IN_DAY_HOURS + ' hours (a live-in day is billed about the same as ' + GR.LIVE_IN_DAY_HOURS + ' hours of hourly care), the way the starting ' + n0(goal.start_hours) + ' was counted.') + '</p>'
+      + (goal.basis === 'hourly' ? 'The goal counts hourly hours only.' : 'The goal counts hourly hours plus each live-in day as ' + GR.LIVE_IN_DAY_HOURS + ' hours (never the 24 hours the caregiver is there, so this number is never more than the hours we really bill), the way the starting ' + n0(goal.start_hours) + ' was counted.') + '</p>'
       + '<p><b>Hours lost</b> is a client whose hours dropped by at least ' + GR.DROP_MIN_HOURS + ' hours and a quarter of their normal (the middle of their last 4 weeks) and stayed down the next week, or whose care paused or ended. A holiday week or a one-off cancellation that bounces back is left in <b>Other ups and downs</b>. Hours added, minus hours lost, plus other ups and downs, is the net change.</p>'
       + (meta.read_at ? '<p>Last read from AxisCare ' + esc(when12(meta.read_at)) + '.</p>' : '');
   }
@@ -197,7 +197,7 @@
     if (last) {
       var ahead = last.vs_goal >= 0;
       h += '<div class="tile"><div class="k">Last week, ' + esc(weekLabel(last.week)) + '</div><div class="v">' + n0(last.total) + '</div>'
-        + '<div class="s">' + n1(last.hourly) + ' hourly hours, plus ' + last.live_in_days + ' live-in day' + (last.live_in_days === 1 ? '' : 's') + ' (' + n0(last.live_in_days * GR.LIVE_IN_DAY_HOURS) + ' hours at ' + GR.LIVE_IN_DAY_HOURS + ' a day)</div></div>';
+        + '<div class="s">' + (goal.basis === 'hourly' ? n0(last.hourly) + ' hourly hours (live-ins not counted)' : n0(last.hourly) + ' hourly + ' + last.live_in_days + ' live-in day' + (last.live_in_days === 1 ? '' : 's') + ' &times; ' + GR.LIVE_IN_DAY_HOURS + ' = ' + n0(last.total) + '<br>A live-in day counts ' + GR.LIVE_IN_DAY_HOURS + ' hours, not the 24 the caregiver is there.') + '</div></div>';
       h += '<div class="tile"><div class="k">The goal for that week</div><div class="v">' + n0(last.target) + '</div><div class="s">on the line to ' + n0(goal.goal_hours) + ' by June</div></div>';
       h += '<div class="tile ' + (ahead ? 'good' : 'behind') + '"><div class="k">' + (ahead ? 'Ahead of the goal' : 'Behind the goal') + '</div><div class="v">' + n1(Math.abs(last.vs_goal)) + '</div><div class="s">hours ' + (ahead ? 'ahead' : 'behind') + ' last week</div></div>';
       var left = GR.weeksBetween(GR.addDays(last.week, 7), goal.goal_week) + 1;

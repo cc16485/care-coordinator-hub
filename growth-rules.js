@@ -5,7 +5,7 @@
    database, calls AxisCare, sends or changes anything.
 
    THE GOAL (her word 12-16, redone from the Dec 7-13 week): 1,000 client hours a week by the end of June 2027, from about
-   569 in the week of Dec 7-13, 2026 (464 hourly + 7 live-in days at 15 hours), so about +15 net hours every week. The goal line runs straight from the start week
+   562 in the week of Dec 7-13, 2026 (464 hourly + 7 live-in days x 14 hours = 562), so about +16 net hours every week. The goal line runs straight from the start week
    to the last full Monday-to-Sunday week of June 2027 (Jun 21-27). Every number is changeable in Settings
    (ops_settings.growth_goal), so nothing here needs a code change when she moves the goal.
 
@@ -21,10 +21,11 @@
        days verified by Monday morning.
      · a live-in is AxisCare's "Daily" visit type (or a live-in service, or one visit of 20 hours or more). Its days are
        counted apart, and its hours are counted apart, never mixed into the hourly number.
-   A LIVE-IN DAY COUNTS AS 15 HOURS toward client hours and the goal (HER WORD 12-18: "15 hours"): a day is billed $450,
-   the same as about 15 hours of hourly care at the usual $30. The worked hours AxisCare records (about 24 a day) are kept
-   as live_in_hours for reference, never counted. The first start (616) counted 24 a day; it is now 569 the same way.
-   The goal line compares against hourly + live-in days x 15 unless Settings says hourly only (basis 'hourly').
+   A LIVE-IN DAY COUNTS AS 14 HOURS toward client hours and the goal (HER WORD 12-19: 14 a day, replacing the 15 of
+   12-18), never the about 24 hours the caregiver is there, so the coordinators never see more hours than are really
+   billed. The worked hours AxisCare records (about 24 a day) are kept as live_in_hours for reference, never counted.
+   The first start (616) counted 24 a day, then 569 at 15; it is now 562 at 14.
+   The goal line compares against hourly + live-in days x 14 unless Settings says hourly only (basis 'hourly').
 
    THE FUNNEL for each week: new leads (Hub leads created that week, not spam or a duplicate), home visits held (a booked
    home visit whose time has passed that week, or a Home Visit record for that day), new client starts and their hours,
@@ -49,8 +50,8 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   var TZ = 'America/Chicago';
-  var DROP_MIN_HOURS = 4, DROP_MIN_SHARE = 0.25, MIN_NORMAL = 3, NORMAL_WEEKS = 4, LIVE_IN_SPAN_H = 20, LIVE_IN_DAY_HOURS = 15;
-  var GOAL_DEFAULTS = { start_week: '2026-12-07', start_hours: 569, goal_hours: 1000, goal_week: '2027-06-21', basis: 'all' };
+  var DROP_MIN_HOURS = 4, DROP_MIN_SHARE = 0.25, MIN_NORMAL = 3, NORMAL_WEEKS = 4, LIVE_IN_SPAN_H = 20, LIVE_IN_DAY_HOURS = 14;
+  var GOAL_DEFAULTS = { start_week: '2026-12-07', start_hours: 562, goal_hours: 1000, goal_week: '2027-06-21', basis: 'all' };
 
   function s(v) { return String(v == null ? '' : v).trim(); }
   function r1(n) { return Math.round(n * 10) / 10; }
