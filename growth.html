@@ -19,8 +19,8 @@
     growth_weeks       one item per Monday-to-Sunday week, written each night by the Staffing job growth-week from AxisCare
                        visits (rules in growth-rules.js): hourly hours, live-in days and hours, and each client's hours
                        ("Jane D." and the AxisCare id only)
-    growth_lost_hours  the Lost Hours alerts the same job raised for Mary (ops_settings.lost_hours_alert_live), each with
-                       task_made_at once the daily AxisCare check made Mary's AxisCare Task
+    growth_lost_hours  the Lost Hours alerts the same job raised for Krystal and Mary (ops_settings.lost_hours_alert_live), each with
+                       task_made_at once the daily AxisCare check made their shared AxisCare Task (HER WORD 12-18: "Both of them")
     leads, care_assessments   new leads and home visits
     client_status_log  AxisCare client statuses ('latest'), to tell ended from paused
     ops_settings       growth_goal (start week and hours, goal hours and week, basis 'all' or 'hourly')
@@ -269,7 +269,7 @@
     var won = list.filter(function (x) { return x.m.kind === 'new' || x.m.kind === 'grew'; });
     var one = function (x, bad) {
       var a = raised.find(function (r) { return r && String(r.client_id) === x.m.client_id && Math.abs(GR.weeksBetween(String(r.week || ''), x.week)) <= 3; });
-      var task = bad ? (a ? (a.task_made_at ? 'Mary\'s AxisCare Task made ' + esc(when12(a.task_made_at)) + '.' : 'Raised for Mary; her AxisCare Task comes with the next daily check.') : 'Not raised to Mary (the Lost Hours alert is off).') : '';
+      var task = bad ? (a ? (a.task_made_at ? 'AxisCare Task for Krystal and Mary made ' + esc(when12(a.task_made_at)) + '.' : 'Raised for Krystal and Mary; their AxisCare Task comes with the next daily check.') : 'Not raised (the Lost Hours alert is off).') : '';
       return '<div class="mv ' + (bad ? 'lost' : 'won') + '"><b>' + esc(x.m.name || 'A client') + '</b> · ' + KIND[x.m.kind] + ' · <b>' + (bad ? '−' : '+') + n1(x.m.hours) + ' hours a week</b>'
         + '<div class="meta">Week of ' + esc(weekLabel(x.week)) + (x.m.kind === 'new' ? '' : '. Normal ' + n1(x.m.normal) + ' hours a week, now ' + n1(x.m.now) + (x.m.next != null ? ', next week ' + n1(x.m.next) : '')) + '</div>'
         + (bad ? '<div class="step">' + esc(GR.saveStep(x.m)) + '</div><div class="meta">' + task + '</div>' : '') + '</div>';
