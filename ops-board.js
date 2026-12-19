@@ -240,9 +240,83 @@
     if(t === 'promise') return cut(String(it.title || '').replace(/^promise not kept yet:\s*/i, ''), 150);
     return cut(it.title || it.detail, 150);
   }
+  /* ── THE CALLS BOARD (Samantha 2026-12-18: "i love the ai call reader - i almost only want cards to come from calls, to-dos
+     from calls we take, then list of clients onboarding ... its still is just busy and not helpful"; "Yes, build it").
+     Three tabs and nothing else: Call to-dos (cards the AI call reader made from calls, texts and voicemails), New families
+     (callers the AI read as a family asking about care) and Clients starting (the Clients page's Starting care list, the same
+     one). Every other kind of card stays where it is and is simply not shown here; nothing is closed or changed by this view.
+     Call to-dos: one row per person or topic (the same contact, or three or more of the same words in the title within 3
+     days: the WellSky outage cards from Tamiko, Tracy and the caregivers become one row). A card the check saw done says
+     "Looks done" with Close it. A card more than 3 days old asks "Still needed?": Yes keeps it 3 more days, No closes it.
+     Switch: ops_settings.ops_board_calls_live (off). While off, owners can try it from "Try the calls board". ── */
+  function callsOn(settings){ return !!(settings && settings.ops_board_calls_live === true); }
+  const CALL_TODO = /^(call_followup|reply_needed|missed_call|family_call|health_news)$/;
+  function callTodo(it){ return !!it && CALL_TODO.test(lc(it.kind)); }
+  function callFamily(it){ return !!it && lc(it.kind) === 'new_family_call'; }
+  const STILL = 3 * DAY;
+  /* "Still needed?": more than 3 days since it came in, or since someone last said Yes, still needed */
+  function stillAsk(it, now){
+    if(!it || (it.looks_done && !lookedNo(it))) return false;
+    const a = Math.max(ms(it.created_at) || 0, ms(it.still_needed_at) || 0);
+    return !!a && now - a > STILL;
+  }
+  /* the check said it looks done, and nobody has said Not yet since (the same rule the card itself uses) */
+  function lookedNo(it){ return !!(it && it.looks_done_no && (ms(it.looks_done_no.at) || 0) >= (ms(it.looks_done && it.looks_done.at) || 0)); }
+  function looksDone(it){ return !!(it && it.looks_done && it.status === 'open' && !lookedNo(it)); }
+  const STOP = new Set(('the and for with from into onto about that this their them they she her his him our you your not but are was has have had will can '
+    + 'once after before back call calls text texts email reply enter confirm tell let know update ask check send see get make need needs add set find plan '
+    + 'follow today tomorrow monday tuesday wednesday thursday friday saturday sunday mon tue wed thu fri sat sun week day days time client clients caregiver '
+    + 'family office care visit visits schedule axiscare hub new left still also any all she\'ll it\'s is it to of in on at by or if be up out how why who what when').split(/\s+/));
+  /* the words a card's title is about, never the person's own name, plural s dropped from longer words */
+  function topicWords(it){
+    const names = new Set(lc(it && it.about).split(/[^a-z0-9]+/).filter(Boolean)), out = new Set();
+    lc(it && it.title).replace(/^\s*promise not kept yet:\s*/, '').replace(/['’]s\b/g, '').split(/[^a-z0-9]+/).forEach(w => {
+      if(w.length < 3 || /^\d/.test(w) || STOP.has(w) || names.has(w)) return;
+      out.add(w.length > 4 ? w.replace(/s$/, '') : w);
+    });
+    return out;
+  }
+  /* rows [{it, since}] into groups: the same person (todayKey) or the same topic (3+ shared words, made within 3 days) */
+  function callGroups(rows, now){
+    /* 1 the same person is one group; 2 a person with only one card may join a topic: three or more of the same words as
+       that topic's words, within 3 days of its first card (a person with several cards never joins a topic, so topics do
+       not chain people together) */
+    const list = (rows || []).slice().sort((a, b) => (a.since || 0) - (b.since || 0));
+    const keys = list.map(r => todayKey(r.it)), by = {}, order = [];
+    list.forEach((r, i) => { const k = keys[i] ? 'p:' + keys[i] : 'i:' + r.it.id; if(!by[k]){ by[k] = []; order.push(k); } by[k].push(r); });
+    const seeds = [];
+    order.slice().forEach(k => {
+      if(by[k].length !== 1) return;
+      const r = by[k][0], w = topicWords(r.it);
+      const s = seeds.find(x => Math.abs((r.since || 0) - (x.since || 0)) <= STILL && [...w].filter(t => x.words.has(t)).length >= 3);
+      if(s){ by[s.key].push(r); delete by[k]; w.forEach(t => s.words.add(t)); } else seeds.push({ key:k, words:w, since:r.since || 0 });
+    });
+    /* a card that came before the rest of its topic had grown: one more look, now that the topics are whole */
+    seeds.forEach(x => {
+      if(!by[x.key] || by[x.key].length !== 1) return;
+      const s = seeds.find(y => y !== x && by[y.key] && by[y.key].length > 1 && Math.abs(x.since - y.since) <= STILL && [...x.words].filter(t => y.words.has(t)).length >= 3);
+      if(s){ by[s.key].push(by[x.key][0]); delete by[x.key]; x.words.forEach(t => s.words.add(t)); }
+    });
+    const tier = g => g.health ? 0 : g.done ? 3 : g.reply ? 1 : 2;
+    return Object.keys(by).map(k => {
+      const rs = by[k].sort((a, b) => (a.since || 0) - (b.since || 0));
+      const g = { key:'g:' + (keys[list.indexOf(rs[0])] || rs[0].it.id), rows:rs, top:rs[rs.length - 1],
+        health:rs.some(r => careCall(r.it) || lc(r.it.kind) === 'health_news'),
+        reply:rs.some(r => waitType(r.it) === 'reply'),
+        done:rs.every(r => looksDone(r.it)),
+        still:rs.length === 1 && stillAsk(rs[0].it, now),
+        oldest:rs[0].since || 0, newest:rs[rs.length - 1].since || 0,
+        topic:new Set(rs.map(r => todayKey(r.it) || r.it.id)).size > 1 };
+      g.tier = tier(g);
+      return g;
+    }).sort((a, b) => (a.tier - b.tier) || (a.tier === 1 ? a.oldest - b.oldest : b.newest - a.newest));
+  }
+  /* a call to-do row more than a week old (by its newest card): folded, never health and never Looks done */
+  function oldRow(g, now){ return !!g && !g.health && !g.done && now - (g.newest || 0) > 7 * DAY; }
   const CORE = { liveOn, olderViews, care, careNow, promise, whoOf, needOf, whenOf, doWord, cleanable, startView, NEED, WHO,
     lanesOn, waitPromise, laneOf, batchOf, personKey, weekOf, weekCard, BATCH, BATCH_ORDER,
-    todayOn, waitType, todayOf, todayKey, todayGroups, todayWhat, careCall, FRESH };
+    todayOn, waitType, todayOf, todayKey, todayGroups, todayWhat, careCall, FRESH,
+    callsOn, callTodo, callFamily, stillAsk, looksDone, topicWords, callGroups, oldRow, STILL };
   if(typeof module !== 'undefined' && module.exports){ module.exports = CORE; return; }
 
   /* ═══════════════════════════════════ in the Hub ═══════════════════════════════════ */
@@ -643,8 +717,121 @@
     if(foot.length) h += '<div class="opl-foot">' + foot.join('<span aria-hidden="true">·</span>') + '</div>';
     wrap.innerHTML = h + olderHtml();
   }
+  /* ── the calls board, in the Hub (2026-12-18) ── */
+  const C = { tab:'todo', more:false, old:false, CAP:8, cjSeen:-1, cjTimer:null };
+  /* on: everyone gets it, though an owner can still go back; off: only an owner who chose to try it */
+  const callsView = () => { const pref = ls('opbCalls'); if(owner() && pref === '0') return false; return callsOn(settings()) || (owner() && pref === '1'); };
+  const CCSS = '<style id="opbCallsCss">'
+    + '.opc-tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;}'
+    + '.opc-tab{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--border);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px;color:var(--navy);background:var(--card,#fff);}'
+    + '.opc-tab:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}.opc-tab.on{background:var(--navy);border-color:var(--navy);color:#fff;}'
+    + '.opc-tab .n{display:inline-block;min-width:1.6ch;margin-left:6px;padding:0 7px;border-radius:999px;background:var(--bg);color:var(--navy);font-variant-numeric:tabular-nums;font-size:12.5px;}'
+    + '.opc-tab.on .n{background:rgba(255,255,255,.2);color:#fff;}.opc-go{font-size:13px;color:var(--text-muted);margin-left:auto;}'
+    + '.opc-row.health{box-shadow:inset 4px 0 0 var(--red);}.opc-row.done{background:#EEF8F1;}.opc-row.done .opl-who b{color:#1F6E43;}'
+    + '.opc-ask{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:7px 14px 9px;background:var(--amber-bg);color:var(--amber);font-size:13px;border-top:1px dashed var(--border);}'
+    + '.opc-ask button{padding:4px 11px;font-size:12.5px;}.opc-ld{color:#1F6E43;font-size:12.5px;}'
+    + '</style>';
+  function callsModel(){
+    const now = Date.now(), all = rows().filter(r => r.kind === 'card');
+    const scope = r => L.who === 'all' || r.mine || !r.owner;
+    const todo = all.filter(r => callTodo(r.it) && scope(r)), fam = all.filter(r => callFamily(r.it) && scope(r)).sort((a, b) => (a.since || 0) - (b.since || 0));
+    const team = {};
+    if(owner() && L.who !== 'all') all.filter(r => callTodo(r.it) && r.owner && !r.mine).forEach(r => { team[r.owner] = (team[r.owner] || 0) + 1; });
+    let nClients = 0; try{ nClients = typeof W.cjStartingCount === 'function' ? W.cjStartingCount() : 0; }catch(e){}
+    return { now, groups:callGroups(todo, now), fam, nClients, team, nTodo:todo.length };
+  }
+  /* the count on the tab and the header chip: call to-do rows (people or topics) */
+  function callsCount(){ try{ return callsModel().groups.length; }catch(e){ return 0; } }
+  function callRow(g, now){
+    const r = g.top, it = r.it, n = g.rows.length, multi = n > 1, id = esc(r.id), gid = esc(g.key);
+    const openNow = multi ? S.open === g.key : S.open === r.id;
+    let who = String(it.about || '').trim();
+    if(!who || /^\s*\(phone lead\)\s*$/i.test(who)) who = 'Name not on file';
+    if(/^unknown caller$/i.test(who)) who = 'Caller we do not know';
+    if(g.topic){ const first = a => { a = String(a || '').trim(); const p = a.split(/\s+/); return /:$/.test(p[0] || '') && p[1] ? p[1] : (p[0] || ''); };
+      const ns = [...new Set(g.rows.map(x => first(x.it.about)).filter(x => x && !/^unknown|^\(/i.test(x)))]; who = ns.length ? ns.slice(0, 3).join(', ') + (ns.length > 3 ? ' and ' + (ns.length - 3) + ' more' : '') : who; }
+    const sub = [g.health ? 'Health, from a call' : g.done ? 'Looks done' : SUBT[waitType(it)] || 'From a call', multi ? n + (g.topic ? ' cards, same topic' : ' things') : '',
+      r.owner && !r.mine ? (it.owner_name || name(r.owner)) : (!r.owner ? 'Nobody yet' : '')];
+    const what = g.done && !multi ? 'Looks done: ' + String(it.looks_done.why || '') : todayWhat(it);
+    let h = '<div class="opt-row opc-row' + (g.health ? ' health' : g.done ? ' done' : '') + '" data-id="' + id + '" data-n="' + n + '"><div class="opl-who"><b>' + esc(who) + '</b><span class="opl-sub">' + esc(sub.filter(Boolean).join(' · ')) + '</span></div>'
+      + '<div class="opt-what" title="' + esc(what) + '">' + esc(what) + '</div><div class="opt-t">' + esc(waited(multi ? g.oldest : r.since, now)) + '</div><div class="opt-btns">';
+    if(!multi && g.done) h += '<button class="primary" onclick="opsLooksDoneClose(\'' + id + '\')">Close it</button><button class="ghost" onclick="opsLooksDoneNo(\'' + id + '\')">Not yet</button>';
+    else {
+      if(!multi && !r.owner) h += '<button class="ghost" onclick="opsTakeIt(\'' + id + '\')">Take it</button>';
+      if(!multi && !openNow) h += '<span id="opcdn_' + id + '"><button class="ghost" onclick="opsClose(\'' + id + '\',\'opcdn_' + id + '\')">Done</button></span>';
+      h += '<button class="' + (openNow ? 'ghost' : 'primary') + '" aria-expanded="' + openNow + '" onclick="OPB.toggle(\'' + (multi ? gid : id) + '\')">' + (openNow ? 'Close' : multi ? (n === 2 ? 'See both' : 'See all ' + n) : esc(doWord(it))) + '</button>';
+    }
+    h += '</div></div>';
+    if(g.still && !openNow) h += '<div class="opc-ask" data-still="' + id + '"><b>Still needed?</b> It came in ' + esc(waited(Math.max(r.since || 0, ms(it.still_needed_at) || 0), now)) + ' ago.'
+      + '<button class="ghost" onclick="OPB.stillYes(\'' + id + '\')">Yes, keep it</button><span id="opcst_' + id + '"><button class="ghost" onclick="opsClose(\'' + id + '\',\'opcst_' + id + '\')">No, close it</button></span></div>';
+    if(openNow && multi) h += '<div class="opt-in">' + g.rows.map(x => laneRow(x, now) + (looksDone(x.it) ? '<div class="opc-ask" style="background:#EEF8F1;color:#1F6E43;"><span class="opc-ld"><b>Looks done:</b> ' + esc(x.it.looks_done.why || '') + '</span>'
+      + '<button class="primary" onclick="opsLooksDoneClose(\'' + esc(x.id) + '\')">Close it</button><button class="ghost" onclick="opsLooksDoneNo(\'' + esc(x.id) + '\')">Not yet</button></div>' : '')).join('') + '</div>';
+    else if(openNow && typeof W.myWorkCard === 'function') h += '<div class="opl-card">' + W.myWorkCard(it, -1) + (W.CS ? W.CS.panel(it) : '') + (W.CT ? W.CT.thread(it) : '') + '</div>';
+    return h;
+  }
+  /* Clients starting comes from the journey list, which loads on its own: draw again once it has arrived */
+  function watchClients(){
+    if(C.cjTimer) return;
+    C.cjTimer = setInterval(() => {
+      if(!(callsView() && MYWORK_ON_BOARD())){ clearInterval(C.cjTimer); C.cjTimer = null; return; }
+      let n = -1; try{ const t = W.cjTableRows && W.cjTableRows(); n = (t && t.loaded ? 1000 : 0) + (W.cjStartingCount ? W.cjStartingCount() : 0) + (W.__cqRows ? 2000 : 0); }catch(e){}
+      if(n !== C.cjSeen){ C.cjSeen = n; redraw(); }
+    }, 2000);
+  }
+  function renderCalls(wrap){
+    ['opbCss', 'opbLaneCss', 'opbTodayCss', 'opbCallsCss'].forEach((id, i) => { if(!document.getElementById(id)){ const t = document.createElement('div'); t.innerHTML = [CSS, LCSS, TCSS, CCSS][i]; document.head.appendChild(t.firstChild); } });
+    const M = callsModel(), now = M.now, G = M.groups;
+    helpBox(false);   /* the old "How this page works" box describes the lanes; the tabs say it here */
+    if(S.open && !G.some(g => g.key === S.open) && !rows().some(r => r.id === S.open)) S.open = '';
+    watchClients();
+    let h = '';
+    if(!callsOn(settings())) h += '<div class="card" style="padding:10px 14px;margin:0 0 12px;background:var(--amber-bg);color:var(--amber);font-size:13.5px;"><b>Calls board, practice.</b> Only you see it. '
+      + 'It shows only what came from calls, new families, and clients starting care. Nothing was closed or changed: every other card is still on the board you had. '
+      + '<button class="linklike" style="font:inherit;" onclick="OPB.callsTry(false)">Back to the board you had</button></div>';
+    if(W.CT) h += W.CT.strip();
+    const tab = (k, label, n) => '<button class="opc-tab' + (C.tab === k ? ' on' : '') + '" role="tab" aria-selected="' + (C.tab === k) + '" data-tab="' + k + '" onclick="OPB.callsTab(\'' + k + '\')">' + esc(label) + '<span class="n">' + n + '</span></button>';
+    const go = (t, l) => '<button class="linklike" style="font:inherit;" onclick="switchTab(\'' + t + '\')">' + esc(l) + '</button>';
+    h += '<div class="opc-tabs" role="tablist">' + tab('todo', 'Call to-dos', G.length) + tab('fam', 'New families', M.fam.length) + tab('clients', 'Clients starting', M.nClients)
+      + '<span class="opc-go">' + go('teamline', 'Team Line') + ' · ' + go('teammeetings', 'Meetings') + ' · ' + go('calendar', 'Calendar') + '</span></div>';
+    if(C.tab === 'todo'){
+      /* rows whose newest card is more than a week old fold into one quiet line (never health, never Looks done) */
+      const Gold = G.filter(g => oldRow(g, now)), Gnow = G.filter(g => !oldRow(g, now));
+      const shown = C.more ? Gnow : Gnow.slice(0, C.CAP), rest = Gnow.length - shown.length, nDone = G.filter(g => g.done).length;
+      h += '<div class="opt-card" id="opcTodo"><div class="opt-hd"><div><h3>Call to-dos</h3> <span>' + (G.length ? 'What we said we would do on a call, a text or a voicemail' + (nDone ? ' · ' + nDone + ' look done' : '') : 'Nothing waiting from calls') + '</span></div>'
+        + '<small>' + esc(new Date(now).toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' })) + '</small></div>'
+        + (Gnow.length ? shown.map(g => callRow(g, now)).join('') : '<div class="opt-none">' + (Gold.length ? 'Nothing from calls this week.' : 'Every call to-do is done. New ones show up here as the AI reads each call.') + '</div>')
+        + (rest > 0 ? '<button class="opt-line more" aria-expanded="false" onclick="OPB.callsMore()"><span>Show ' + rest + ' more</span><span aria-hidden="true">▾</span></button>'
+          : (C.more && Gnow.length > C.CAP ? '<button class="opt-line more" aria-expanded="true" onclick="OPB.callsMore()"><span>Show fewer</span><span aria-hidden="true">▴</span></button>' : ''))
+        + (Gold.length ? '<button class="opt-line" data-list="older" aria-expanded="' + C.old + '" onclick="OPB.callsOld()"><span><b>' + Gold.length + '</b>Older call to-dos, more than a week old. Close what is done.</span><span aria-hidden="true">' + (C.old ? '▾' : '›') + '</span></button>'
+          + (C.old ? '<div class="opt-in" id="opcOld">' + Gold.map(g => callRow(g, now)).join('') + '</div>' : '') : '') + '</div>';
+    } else if(C.tab === 'fam'){
+      h += '<div class="opt-card" id="opcFam"><div class="opt-hd"><div><h3>New families</h3> <span>Calls the AI read as a family asking about care. Make a lead, or say who it was.</span></div></div>'
+        + (M.fam.length ? M.fam.map(r => laneRow(r, now)).join('') : '<div class="opt-none">No new family calls waiting.</div>') + '</div>';
+    } else {
+      let ch = ''; try{ ch = typeof W.cjStartingHtml === 'function' ? W.cjStartingHtml() : ''; }catch(e){ ch = ''; }
+      h += '<div id="opcClients"><div class="opt-hd" style="padding:0 0 8px;"><div><h3 style="margin:0;font-size:17px;color:var(--navy);display:inline;">Clients starting care</h3> <span style="color:var(--text-muted);font-size:13px;">The same list as Clients, Starting care. Open a name for its next step.</span></div></div>'
+        + (ch || '<div class="card" style="padding:16px 18px;color:var(--text-muted);">Reading who is starting care…</div>') + '</div>';
+    }
+    const foot = [];
+    if(owner()) foot.push('Showing ' + (L.who === 'all' ? 'everyone\'s' : 'yours and nobody\'s') + ' · <button class="linklike" style="font:inherit;" onclick="OPB.lanesWho(\'' + (L.who === 'all' ? 'mine' : 'all') + '\')">' + (L.who === 'all' ? 'Show only mine and nobody\'s' : 'Show everyone') + '</button>');
+    const TM = Object.keys(M.team).sort((a, b) => M.team[b] - M.team[a]);
+    if(TM.length) foot.push('Team: ' + TM.map(e => esc(name(e)) + ' ' + M.team[e]).join(' · '));
+    if(owner() && callsOn(settings())) foot.push('<button class="linklike" style="font:inherit;" onclick="OPB.callsTry(false)">See the board you had</button>');
+    if(foot.length) h += '<div class="opl-foot">' + foot.join('<span aria-hidden="true">·</span>') + '</div>';
+    wrap.innerHTML = h;
+  }
+  /* owners on any other layout: one line to try the calls board */
+  const callsTryHtml = () => owner() && !callsView() ? '<div class="field-note" style="margin:0 0 10px;"><b>New:</b> the calls board. Only call to-dos, new families and clients starting care. '
+    + '<button class="linklike" style="font:inherit;" onclick="OPB.callsTry(true)">Try the calls board</button> (only you see it)</div>' : '';
+  function helpBox(show){ try{ const d = document.querySelector('#tab-mywork > .ht-tabhelp'); if(d) d.style.display = show ? '' : 'none'; }catch(e){} }
   function render(wrap){
     if(!wrap) return;
+    if(callsView()) return renderCalls(wrap);
+    helpBox(true);
+    renderOther(wrap);
+    if(callsTryHtml()) wrap.insertAdjacentHTML('afterbegin', callsTryHtml());
+  }
+  function renderOther(wrap){
     if(todayView()) return renderToday(wrap);
     if(lanesView()) return renderLanes(wrap);
     const now = Date.now(), all = rows(), shown = all.filter(r => pass(r));
@@ -729,5 +916,19 @@
     todayView, todayModel, todayCount, today:T,
     todayTry:yes => { ls('opbToday', yes ? '1' : '0'); S.open = ''; redraw(); try{ W.ccRenderPulse(); }catch(e){} },
     todayFlip:k => { T[k] = !T[k]; if(k === 'lists' && !T.lists) L.bopen = ''; redraw(); },
-    jump:id => { const e = document.getElementById(id); if(e) e.scrollIntoView({ behavior:'smooth', block:'start' }); } });
+    jump:id => { const e = document.getElementById(id); if(e) e.scrollIntoView({ behavior:'smooth', block:'start' }); },
+    /* the calls board (2026-12-18) */
+    callsView, callsModel, callsCount, calls:C,
+    callsTry:yes => { ls('opbCalls', yes ? '1' : '0'); S.open = ''; redraw(); try{ W.ccRenderPulse(); }catch(e){} },
+    callsTab:k => { C.tab = /^(todo|fam|clients)$/.test(k) ? k : 'todo'; S.open = ''; redraw(); },
+    callsMore:() => { C.more = !C.more; redraw(); },
+    callsOld:() => { C.old = !C.old; redraw(); },
+    /* Still needed? Yes: kept, and asked again 3 days from now. Saved on the card with who said so. */
+    stillYes:async id => {
+      const it = (D().ops_items || []).find(x => x && x.id === id); if(!it) return;
+      it.still_needed_at = new Date().toISOString();
+      try{ if(typeof W.opsLog === 'function') W.opsLog(it, 'Still needed (asked after 3 days)'); }catch(e){}
+      try{ if(typeof W.persist === 'function') await W.persist('ops_items', it); }catch(e){ try{ W.ccToast('Could not save. Check your connection.'); }catch(_){} }
+      redraw();
+    } });
 })(typeof window !== 'undefined' ? window : globalThis);
