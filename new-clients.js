@@ -20,6 +20,12 @@
   const owner = () => typeof ccIsOwner === 'function' && ccIsOwner();
   const live = () => S().bonus_v2_live === true;
   const money = n => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
+  /* Samantha 2026-12-19: the team hours bonus (Growth tab) replaces $75 per new client from its start date, by itself.
+     From then this card stops showing the 8-client team goal and each person's counts (it is one team total now); a $75
+     still being finished from before keeps its "+$75" moment for the person who earns it. */
+  const teamStart = () => { const v = (S().team_bonus || {}).start; return /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? v : '2027-01-01'; };
+  const todayCT = () => new Date().toLocaleString('sv-SE', { timeZone:'America/Chicago' }).slice(0, 10);
+  const teamOn = () => todayCT() >= teamStart();
   const STAGE = { pending:['Pending', 'nc-pend'], earned:['Earned', 'nc-earn'], paid:['Paid', 'nc-paid'] };
   function css(){
     if(document.getElementById('ncCss')) return;
@@ -65,6 +71,9 @@
   function html(d){
     if(!d || d.off) return '';
     if(d.error) return '<div class="nc-card nc-note">The new clients scoreboard could not load (' + esc(d.error) + ').</div>';
+    if(teamOn()) return '<div class="nc-wrap" aria-label="New clients">' + momentsHtml(d)
+      + '<div class="nc-card"><div class="nc-goal-t">The $75 per new client has ended</div>'
+      + '<div class="nc-sub" style="margin-top:4px;">From ' + esc(teamStart()) + ' the team hours bonus takes its place: one total for the whole team, with a bonus at each checkpoint on the way to 1,500 hours. It is on the Growth tab of the Operations Board. Clients who started before then still finish the old way and are paid as before.</div></div></div>';
     const g = d.goal || {}, pct = g.count ? Math.min(100, Math.round(100 * g.got / g.count)) : 0;
     const team = (d.moments || []).filter(m => !m.you);
     return '<div class="nc-wrap" aria-label="New clients this month">'
