@@ -21,7 +21,7 @@ r = verdict({ shift_date:'2026-11-03', shift_time:'10pm-8am', client_axiscare_id
 ok('an overnight shift finds the visit after midnight', /Kim Night clocked in/.test(r.say), r);
 r = verdict({ shift_date:'2026-10-14', shift_time:'', client_axiscare_id:'120' }, [V('2026-10-14', '18:00', '20:00', 'Pat Helper', '18:01')]);
 ok('no times on the call-off: the whole day for that client', /Pat Helper clocked in/.test(r.say), r);
-ok('how it was opened, in words', /open slot.*sweep/.test(howOpened({ opened_by:'ongoing-sweep' })) && /Iris Dorsey was taken off the shift in AxisCare/.test(howOpened({ opened_by:'axiscare-watch', calling_off:'Iris Dorsey' }))
+ok('how it was opened, in words', /open slot.*sweep/.test(howOpened({ opened_by:'ongoing-sweep' })) && /Ivy Doxley was taken off the shift in AxisCare/.test(howOpened({ opened_by:'axiscare-watch', calling_off:'Ivy Doxley' }))
   && /phone call from Rebecca.*no client attached/.test(howOpened({ opened_by:'cara-flag', calling_off:'Rebecca' })) && /Opened by Samantha/.test(howOpened({ opened_by:'Samantha' })));
 ok('five answers, Not needed among them', ANSWERS.length === 5 && wordsFor('not_needed') === 'not needed: no care was owed');
 console.log(pass, '/', pass + fail); process.exit(fail ? 1 : 0);

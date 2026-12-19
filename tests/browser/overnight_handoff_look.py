@@ -17,8 +17,8 @@ EXTRA = r"""
     { id:'note_2026-10-29', kind:'note', for_date:'2026-10-29', text:'Please call the Harper family first thing (fake).', by:'samantha@mo-care.com', by_name:'Samantha Troutman', at:'2026-10-29T04:14:00Z' },
     { id:'report_2026-10-29', kind:'report', date:'2026-10-29', from:'2026-10-28 20:00:00', to:'2026-10-29 07:00:00', sent_at:'2026-10-29T13:00:30Z', sent:2,
       note:{ text:'Please call the Harper family first thing (fake).', by_name:'Samantha Troutman' },
-      needs:[{ at:'2026-10-29 05:40:00', key:'coverage_cases', id:'cx1', text:'Call-in, not covered yet: Jo Smith called off Mr. Ellis (Thu 9:00am).' }],
-      handled:[{ at:'2026-10-28 22:15:00', key:'coverage_cases', id:'cx2', text:'Call-in covered: Dana Fox took Mrs. Cole for Kim Day.' }],
+      needs:[{ at:'2026-10-29 05:40:00', key:'coverage_cases', id:'cx1', text:'Call-in, not covered yet: Jo Smolt called off Mr. Elxby (Thu 9:00am).' }],
+      handled:[{ at:'2026-10-28 22:15:00', key:'coverage_cases', id:'cx2', text:'Call-in covered: Dot Foxley took Mrs. Cole for Kim Day.' }],
       came_in:[{ at:'2026-10-29 05:40:00', key:'ops_items', id:'cf_night', text:'Call to the office line: Daughter asked about Saturday (fake).' },
                { at:'2026-10-28 21:02:00', key:'leads', id:'L1', text:'New lead: Ann Gray, weekday mornings.' }], errors:[] }];
   DATA.coverage_cases=(DATA.coverage_cases||[]).concat([{ id:'cx1', status:'open' }, { id:'cx2', status:'resolved' }]);
@@ -59,7 +59,7 @@ async()=>{
   ok('My Work · the night sky card is pinned above the summary and the tabs', card && card.classList.contains('oh-sky') && $('ohPin').compareDocumentPosition($('myWorkTabs')) & Node.DOCUMENT_POSITION_FOLLOWING);
   ok('the look · a dark night-to-dawn sky with a moon, stars and the sun coming up', /linear-gradient/.test(getComputedStyle(card).backgroundImage) && card.querySelectorAll('.oh-star').length>=8 && !!card.querySelector('.oh-sun') && getComputedStyle(card).color==='rgb(243, 241, 250)', getComputedStyle(card).backgroundImage);
   ok('the note first, then the counts', /NOTE FROM SAMANTHA/i.test(pin()) && /2\s*need you/i.test(pin()) && /1\s*handled/i.test(pin()) && /2\s*came in/i.test(pin()), pin());
-  ok('what needs you is open from the start; the rest folds', /NEEDS YOU THIS MORNING · 2/i.test(pin()) && /Jo Smith called off Mr\. Ellis/.test(pin()) && /Show what was handled \(1\) and what came in \(2\)/.test(pin()), pin());
+  ok('what needs you is open from the start; the rest folds', /NEEDS YOU THIS MORNING · 2/i.test(pin()) && /Jo Smolt called off Mr\. Elxby/.test(pin()) && /Show what was handled \(1\) and what came in \(2\)/.test(pin()), pin());
   ok('coordinators get no note box', !/Leave a note for the morning/.test(pin()));
   ok('every line can move to my desk, and Move all 2', card.querySelectorAll('.oh-desk:not(.all)').length===2 && /Move all 2 to my desk/.test(pin()));
   OH.toggleOpen(); await sleep(60);
@@ -72,7 +72,7 @@ async()=>{
   ok('Done · saved, and says so', !!H('note_2026-10-29').done.at && /Done by Krystal/.test(pin()));
   await OH.move('needs:cx1'); await sleep(60);
   const j1=window.__jots[0]||{};
-  ok('Move to my desk · on her desk page, words and all', window.__jots.length===1 && j1.t==='Overnight: Call-in, not covered yet: Jo Smith called off Mr. Ellis (Thu 9:00am).' && j1.n===false, window.__jots);
+  ok('Move to my desk · on her desk page, words and all', window.__jots.length===1 && j1.t==='Overnight: Call-in, not covered yet: Jo Smolt called off Mr. Elxby (Thu 9:00am).' && j1.n===false, window.__jots);
   ok('Move to my desk · the handoff remembers who took it', H('moved_2026-10-29').lines['needs:cx1'].by==='krystal@mo-care.com' && L.writes.includes('overnight_handoff:moved_2026-10-29') && /On Krystal's desk/.test(pin()), H('moved_2026-10-29'));
   ok('Move all now says 1', /Move all 1 to my desk/.test(pin()), pin());
   await OH.moveAll(); await sleep(60);

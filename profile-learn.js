@@ -1,6 +1,6 @@
 /* =====================================================================================================================
    LEARNED FROM AXISCARE AND CALLS (Samantha 2026-11-02: "pull from ADL tasks and all info from clients and any calls or info to
-   fill out their client profile"; mockup on Dan Probstfield, her yes: "Calls from the family's first call onward, and open a
+   fill out their client profile"; mockup on Del Proxfield, her yes: "Calls from the family's first call onward, and open a
    Journey on the first Save for clients with no inquiry.")
    One card at the top of a client's Care tab (Assessments & care plans). "Read what's new" has the server (Staffing
    profile-learn) read the family's calls not read yet, the AxisCare task list, the last 30 days of visit notes, the caregiver

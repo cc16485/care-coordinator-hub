@@ -12,9 +12,9 @@ async()=>{
   const ymd=d=>new Date(Date.now()+d*864e5).toLocaleDateString('en-CA',{timeZone:'America/Chicago'});
   const words=d=>new Date(ymd(d)+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
   DATA.leads=[
-    { id:'L1', first_name:'Tammy', last_name:'Smith (fake)', status:'Assessment Scheduled', assessment_at:words(2)+' 2:00 PM' },
+    { id:'L1', first_name:'Tammy', last_name:'Smolt (fake)', status:'Assessment Scheduled', assessment_at:words(2)+' 2:00 PM' },
     { id:'L2', first_name:'Ann', last_name:'Today (fake)', status:'Assessment Scheduled', assessment_at:ymd(0)+'T09:30' },
-    { id:'L3', first_name:'Shawn', last_name:'Alcorn (fake)', status:'Assessment Scheduled', assessment_at:'Monday, September 14, 2026 1:30 PM' },
+    { id:'L3', first_name:'Seth', last_name:'Alxby (fake)', status:'Assessment Scheduled', assessment_at:'Monday, September 14, 2026 1:30 PM' },
     { id:'L4', first_name:'Test Dementia', last_name:'Lead', status:'Assessment Scheduled' },
     { id:'L5', first_name:'Won', last_name:'Already', status:'Converted', assessment_at:words(3)+' 1:00 PM' } ];
   DATA.ops_items=[]; window.__store.ops_items=[];
@@ -23,9 +23,9 @@ async()=>{
   switchTab('mywork'); await sleep(400); myWorkGo('today'); await sleep(200);
   const W=document.getElementById('myWorkWrap'), txt=W.innerText;
   ok('no more "Consultation set"', !/Consultation set/.test(txt));
-  ok('an upcoming assessment shows as "Assessment booked" with the day and time', new RegExp('Assessment booked: Tammy Smith \\(fake\\), '+new Date(ymd(2)+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+', 2:00pm').test(txt), txt.slice(0,800));
-  ok("...today's says today, and they're in time order (today first)", /Assessment booked: Ann Today \(fake\), today, 9:30am/.test(txt) && txt.indexOf('Ann Today')<txt.indexOf('Tammy Smith'));
-  ok('a past date and no date are not "being handled": one line names them and points to Leads & Starts', /2 leads still say Assessment Scheduled with a past date or no date: Shawn Alcorn \(fake\), Test Dementia Lead\. Update them in Leads & Starts\./.test(txt) && !/Assessment booked: Shawn/.test(txt));
+  ok('an upcoming assessment shows as "Assessment booked" with the day and time', new RegExp('Assessment booked: Tammy Smolt \\(fake\\), '+new Date(ymd(2)+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+', 2:00pm').test(txt), txt.slice(0,800));
+  ok("...today's says today, and they're in time order (today first)", /Assessment booked: Ann Today \(fake\), today, 9:30am/.test(txt) && txt.indexOf('Ann Today')<txt.indexOf('Tammy Smolt'));
+  ok('a past date and no date are not "being handled": one line names them and points to Leads & Starts', /2 leads still say Assessment Scheduled with a past date or no date: Seth Alxby \(fake\), Test Dementia Lead\. Update them in Leads & Starts\./.test(txt) && !/Assessment booked: Seth/.test(txt));
   ok('a won lead is not listed', !/Won Already/.test(txt));
   [...W.querySelectorAll('div')].find(d=>/^Assessment booked: Tammy/.test(d.textContent)).click(); await sleep(50);
   ok('clicking a booked assessment opens the lead (care tab)', JSON.stringify(window.__opened)==='["L1","care"]', window.__opened);

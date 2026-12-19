@@ -38,24 +38,24 @@ STUB = r"""
     due, created_at:callAt, source:{ type:'call_reading', call_at:callAt } }, own);
   DATA.ops_items=[
     /* right now */
-    Object.assign({ id:'tk1', kind:'staffing_issue', title:'NO CLOCK-IN: Joyce for Linda', about:'Joyce (fake)', opened_by:'timekeeper',
+    Object.assign({ id:'tk1', kind:'staffing_issue', title:'NO CLOCK-IN: Joyce for Lila', about:'Joyce (fake)', opened_by:'timekeeper',
       urgency:'urgent', due:H(-0.1), created_at:H(-0.2) }, own),
     /* "urgent" but two days past due: no longer right now */
-    cf('oldurg','Follow up now: Steve not answering door at 9:30 visit', H(-50), H(-49), 'urgent'),
+    cf('oldurg','Follow up now: Stan not answering door at 9:30 visit', H(-50), H(-49), 'urgent'),
     /* late, no day to read: stays late */
-    cf('callback','Call Iris Dorsey back; she could not reach the office', H(-60), H(-30)),
+    cf('callback','Call Ivy Doxley back; she could not reach the office', H(-60), H(-30)),
     /* past its day: visit on Mon Oct 5 (call Sun Oct 4) */
-    cf('cancel','Cancel Angela\'s 10/5 visit for Betty Herron at family\'s request', '2026-10-04T15:00:00Z', H(-30), 'urgent'),
+    cf('cancel','Cancel Ada\'s 10/5 visit for Bess Hexley at family\'s request', '2026-10-04T15:00:00Z', H(-30), 'urgent'),
     /* "today" read against the call's day (Mon Oct 5) */
-    cf('today','Open a call-off case for Karen\'s 8am visit today (Iris sick)', '2026-10-05T12:30:00Z', H(-20), 'urgent'),
+    cf('today','Open a call-off case for Karen\'s 8am visit today (Ivy sick)', '2026-10-05T12:30:00Z', H(-20), 'urgent'),
     /* weekday read against the call's day: call Fri Oct 2, "Monday" = Oct 5 */
-    cf('dow','Confirm Steve\'s Monday DMV shift 09:30-12:30 with sons', '2026-10-02T15:00:00Z', H(-40)),
+    cf('dow','Confirm Stan\'s Monday DMV shift 09:30-12:30 with sons', '2026-10-02T15:00:00Z', H(-40)),
     /* never past: pay still needs doing after the day */
-    cf('pay','Pay Angela for cancelled 10/5 Betty Herron visit as if worked', '2026-10-04T15:00:00Z', H(-30)),
+    cf('pay','Pay Ada for cancelled 10/5 Bess Hexley visit as if worked', '2026-10-04T15:00:00Z', H(-30)),
     /* never past: latest day named is still ahead (Oct 12) */
-    cf('later','Remove Steve\'s Mon 10/12 visit; Friday 10/2 replaces it', '2026-10-01T15:00:00Z', H(-40)),
+    cf('later','Remove Stan\'s Mon 10/12 visit; Friday 10/2 replaces it', '2026-10-01T15:00:00Z', H(-40)),
     /* never past: ongoing */
-    cf('ongoing','Add Ashley\'s Sunday shifts to schedule starting October 4', '2026-10-01T15:00:00Z', H(-40)),
+    cf('ongoing','Add Abby\'s Sunday shifts to schedule starting October 4', '2026-10-01T15:00:00Z', H(-40)),
     /* a second past one, kept once already for that same day: back in Late */
     Object.assign(cf('kept','Change April\'s Fri Oct 2 visit to start at 3:00 PM', '2026-10-01T15:00:00Z', H(-40)), { past_day_keep:'2026-10-02' }),
     /* a third past one, for the bulk close */
@@ -63,7 +63,7 @@ STUB = r"""
     /* due later today */
     Object.assign({ id:'due1', kind:'request', title:'Betsy callback', about:'Betsy (fake) callback', due:H(3), created_at:H(-3) }, own),
     /* a non-call card with a past date in its title: never past (a red flag still matters) */
-    Object.assign({ id:'flag', kind:'care_note', title:'Red flag: Elizabeth\'s Mon, Oct 5 visit, sudden illness', about:'Elizabeth (fake)',
+    Object.assign({ id:'flag', kind:'care_note', title:'Red flag: Edna\'s Mon, Oct 5 visit, sudden illness', about:'Edna (fake)',
       urgency:'urgent', due:H(-30), created_at:H(-40) }, own)
   ];
 })();
@@ -135,7 +135,7 @@ async()=>{
   /* Close all (2 left: dow, bulk2) */
   $('#pastCloseAll').click(); await sleep(150);
   const pop=document.body.innerText;
-  ok('close-all names and counts them', /Close 2 cards whose day has passed\?/.test(pop) && /Confirm LeeAnn/.test(pop) && /Confirm Steve/.test(pop));
+  ok('close-all names and counts them', /Close 2 cards whose day has passed\?/.test(pop) && /Confirm LeeAnn/.test(pop) && /Confirm Stan/.test(pop));
   document.getElementById('pcGo').click(); await sleep(250);
   ok('close-all closed both', item('dow').status==='done' && item('bulk2').status==='done');
   ok('close-all left everything else open', ['tk1','oldurg','callback','pay','later','ongoing','kept','today','due1','flag'].every(i=>item(i).status==='open'));

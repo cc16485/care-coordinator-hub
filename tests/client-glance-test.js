@@ -5,17 +5,17 @@ const C = require('../client-glance.js');
 let pass = 0, fail = 0; const ck = (n, ok, x) => { ok ? pass++ : fail++; console.log((ok ? 'PASS  ' : 'FAIL  ') + n + (ok || x === undefined ? '' : '  ' + JSON.stringify(x).slice(0, 600))); };
 const f = (m, k) => m.facts.find(x => x.k === k);
 const glance = { dob:'1939-04-12', address:'1420 E Cherry St, Springfield, MO 65802', phone:'(417) 555-0134', start_date:'2025-03-03',
-  contact:{ name:'Susan', relationship:'Daughter', phone:'(417) 555-0190', from:'AxisCare' } };
-const base = { stageK:'care', status:'Receiving care', ax:'297', name:'Dan Probstfield', glance, today:'2026-10-29',
+  contact:{ name:'Sue', relationship:'Daughter', phone:'(417) 555-0190', from:'AxisCare' } };
+const base = { stageK:'care', status:'Receiving care', ax:'297', name:'Del Proxfield', glance, today:'2026-10-29',
   payer:'Private pay', cc:'Krystal', level:'<b>Level 2</b>', care:[{ tone:'bad', t:'Fall risk' }],
   due:[{ kind:'calloff', tone:'dim', label:'7 call-offs in 30 days', tab:'team' }, { kind:'checkin', tone:'warn', label:'no check-in yet', tab:'checkins' }] };
 let m = C.model(base);
 ck('a client receiving care gets the card', m.show);
-ck('when care started; the name, status and AxisCare # are not repeated (the page title says them)', f(m, 'Care started').v === 'Mar 3, 2025' && !m.facts.some(x => /Dan|297|Receiving/.test(x.v)), m.facts);
+ck('when care started; the name, status and AxisCare # are not repeated (the page title says them)', f(m, 'Care started').v === 'Mar 3, 2025' && !m.facts.some(x => /Del|297|Receiving/.test(x.v)), m.facts);
 ck('born with age (birthday not reached yet this year counts)', f(m, 'Born').v === 'Apr 12, 1939 (age 87)', f(m, 'Born'));
 ck('address and phone from AxisCare', f(m, 'Address').v === glance.address && f(m, 'Phone').v === glance.phone && f(m, 'Phone').phone);
 ck('care level, payer, Care Coordinator', f(m, 'Care level').v === '<b>Level 2</b>' && f(m, 'Pays by').v === 'Private pay' && f(m, 'Care Coordinator').v === 'Krystal');
-ck('main contact names the relationship and carries the phone to call', f(m, 'Main contact').v === 'Susan (Daughter)' && f(m, 'Main contact').contact.phone === '(417) 555-0190');
+ck('main contact names the relationship and carries the phone to call', f(m, 'Main contact').v === 'Sue (Daughter)' && f(m, 'Main contact').contact.phone === '(417) 555-0190');
 ck('needs attention: the worst first', m.due[0].label === 'no check-in yet' && m.due[1].tone === 'dim');
 ck('safety chips pass through', m.care.length === 1 && m.care[0].t === 'Fall risk');
 

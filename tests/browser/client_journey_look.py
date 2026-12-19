@@ -10,10 +10,10 @@ DATA = r"""
 (()=>{
   const W=window, R=W.JourneyRules, CAT=__CAT__.steps;
   W.__as=(e,n)=>{ W.__me={ email:e, name:n }; (0,eval)("ME={ email:'"+e+"', name:'"+n+"', shift:'day' };"); (0,eval)("CC_ROLES=CC_ROLE_BY_EMAIL['"+e+"']||[];"); };
-  (0,eval)("CC_ROLE_BY_EMAIL={ 'angie@mo-care.com':['care_coordinator'], 'krystal@mo-care.com':['care_coordinator'], 'sally@mo-care.com':['staffing_coordinator'], 'sam@mo-care.com':['owner_admin'] }; CC_ROLES_LOADED=true;");
-  (0,eval)("OPS_PEOPLE=[['angie','Angie Care'],['krystal','Krystal Land'],['sally','Sally Staffing'],['sam','Samantha Owner']].map(([e,n])=>({ person_id:'p_'+e, full_name:n, primary_email:e+'@mo-care.com' })); OPS_DOMAINS=[];");
-  W.__as('angie@mo-care.com','Angie Care');
-  const LEADS=[{ id:'T1', is_test:true, first_name:'Pamela', last_name:'Boyd', client_first_name:'Linda', client_last_name:'Boyd (TEST)', funding_source:'medicaid', assigned_coordinator:'angie@mo-care.com',
+  (0,eval)("CC_ROLE_BY_EMAIL={ 'amy@mo-care.com':['care_coordinator'], 'krystal@mo-care.com':['care_coordinator'], 'sally@mo-care.com':['staffing_coordinator'], 'sam@mo-care.com':['owner_admin'] }; CC_ROLES_LOADED=true;");
+  (0,eval)("OPS_PEOPLE=[['amy','Amy Care'],['krystal','Krystal Land'],['sally','Sally Staffing'],['sam','Samantha Owner']].map(([e,n])=>({ person_id:'p_'+e, full_name:n, primary_email:e+'@mo-care.com' })); OPS_DOMAINS=[];");
+  W.__as('amy@mo-care.com','Amy Care');
+  const LEADS=[{ id:'T1', is_test:true, first_name:'Pia', last_name:'Boxley', client_first_name:'Lila', client_last_name:'Boxley (TEST)', funding_source:'medicaid', assigned_coordinator:'amy@mo-care.com',
       client_dob:'1940-02-02', client_city:'Springfield', phone:'4175550000', status:'Contacted', created_at:'2026-10-01' },
     { id:'T2', is_test:true, client_first_name:'Pat', client_last_name:'Pay (TEST)', funding_source:'private', assigned_coordinator:'krystal@mo-care.com', status:'New', created_at:'2026-10-02' }];
   DATA.leads=JSON.parse(JSON.stringify(LEADS)); W.__store.leads=JSON.parse(JSON.stringify(LEADS));
@@ -23,7 +23,7 @@ DATA = r"""
   W.open=(u)=>{ W.__opened=u; return null; };
   /* the client-journey service, played in the page with the SAME rules file */
   const S=W.__svc={ journeys:[], steps:[], events:[], files:new Set() };
-  const names={ 'angie@mo-care.com':'Angie Care','krystal@mo-care.com':'Krystal Land','sally@mo-care.com':'Sally Staffing','sam@mo-care.com':'Samantha Owner' };
+  const names={ 'amy@mo-care.com':'Amy Care','krystal@mo-care.com':'Krystal Land','sally@mo-care.com':'Sally Staffing','sam@mo-care.com':'Samantha Owner' };
   const ctx=()=>({ today:R.ymd(Date.now()), owner_emails:['sam@mo-care.com'], staffing_email:'sally@mo-care.com' });
   const ev=(j,k,kind,detail,reason)=>S.events.unshift({ journey_id:j.journey_id, step_key:k, at:new Date().toISOString(), actor_email:W.__me.email, actor_name:W.__me.name, kind, detail:detail||{}, reason:reason||null });
   const put=(j,k,patch)=>{ let s=S.steps.find(x=>x.journey_id===j.journey_id&&x.step_key===k); if(!s){ s={ journey_id:j.journey_id, step_key:k, state:'open', evidence:{}, version:0 }; S.steps.push(s); } Object.assign(s,patch); s.version++; };
@@ -97,20 +97,20 @@ async()=>{
   window.__as('sam@mo-care.com','Samantha Owner'); await openLeadProfile('T1','summary'); await sleep(400);
   ok('an owner on a TEST client sees "Start a TEST journey"', /Start a TEST journey/.test(H().innerText), H().innerText);
   document.getElementById('cjStartBtn').click(); await sleep(500);
-  ok('started: one line (payer, who is the Care Coordinator, start date) and one progress bar', /Medicaid IHS \/ HCBS/.test(H().innerText) && /Angie is their Care Coordinator/.test(H().innerText) && /Start not set/.test(H().innerText) && !!document.querySelector('#cpPath .cj-path-bar') && /Talking/.test(document.querySelector('#cpPath .cj-path-now').textContent) && document.querySelectorAll('#cpPath .cj-path-t').length===4, [H().innerText, document.getElementById('cpPath').innerText]);  /* One Path stage 1: the Path card replaces the progress bar */
+  ok('started: one line (payer, who is the Care Coordinator, start date) and one progress bar', /Medicaid IHS \/ HCBS/.test(H().innerText) && /Amy is their Care Coordinator/.test(H().innerText) && /Start not set/.test(H().innerText) && !!document.querySelector('#cpPath .cj-path-bar') && /Talking/.test(document.querySelector('#cpPath .cj-path-now').textContent) && document.querySelectorAll('#cpPath .cj-path-t').length===4, [H().innerText, document.getElementById('cpPath').innerText]);  /* One Path stage 1: the Path card replaces the progress bar */
   ok('...no row of ten stage chips on top (they are under See every step)', !H().querySelector('.cj-rail'));
-  ok('the next step says whose it is and exactly what is missing: Home address, with an Add button (no Check now while something is missing)', next() && /Next for Angie/.test(next().innerText) && /Confirm the client's basics/.test(next().innerText) && /Home address/.test(next().innerText) && !!next().querySelector('.cj-add') && next().querySelectorAll('.cj-need li.ok').length===3 && !btn(next(),'check'), next()&&next().innerText);
+  ok('the next step says whose it is and exactly what is missing: Home address, with an Add button (no Check now while something is missing)', next() && /Next for Amy/.test(next().innerText) && /Confirm the client's basics/.test(next().innerText) && /Home address/.test(next().innerText) && !!next().querySelector('.cj-add') && next().querySelectorAll('.cj-need li.ok').length===3 && !btn(next(),'check'), next()&&next().innerText);
   ok('...no "Also ready" or "Coming next" lists; "See every step" says 1 more is ready; everything else waits behind "Can\'t do this yet"', !/also ready now/i.test(H().innerText) && !/coming next/i.test(H().innerText) && /See every step \(1 more ready now\)/.test(TL().textContent) && !btn(next(),'wait-open') && !!next().querySelector('.cj-cant'), H().innerText);
   ok('top and bottom are one block: who we are talking to is the first line, and Last real conversation and Wants to start sit inside the journey card; the Overview has no second set', /Last real conversation/i.test(document.getElementById('cjFacts').innerText) && !/Talking to/i.test(document.getElementById('cjFacts').innerText) && /Wants to start/i.test(document.getElementById('cjFacts').innerText) && !/Next action/i.test(document.getElementById('cjFacts').innerText) && !document.getElementById('cpcGrid').innerHTML && !/Still needed/.test(document.getElementById('cpcNeeded').innerText), document.getElementById('cjFacts').innerText);
   ok('the old Start of Care checklist and First shift card are hidden while there is a journey', document.getElementById('lp_soc_body').style.display==='none');
   // the Care Coordinator's view and My Work
-  window.__as('angie@mo-care.com','Angie Care'); window.__toLive=true; DATA.ops_settings.client_journey_live=true;
+  window.__as('amy@mo-care.com','Amy Care'); window.__toLive=true; DATA.ops_settings.client_journey_live=true;
   switchTab('mywork'); await sleep(300); myWorkGo('today'); await sleep(200);
   const W=document.getElementById('myWorkWrap');
-  ok('My Work: Linda is in CLIENTS IN MOTION as a normal Next step, before anything is late', /CLIENTS IN MOTION/.test(W.innerText) && /Linda Boyd \(TEST\)/.test(W.innerText) && /Confirm the client's basics/.test(W.innerText) && W.querySelector('.wk-jr-next'), W.innerText.slice(0,600));
+  ok('My Work: Lila is in CLIENTS IN MOTION as a normal Next step, before anything is late', /CLIENTS IN MOTION/.test(W.innerText) && /Lila Boxley \(TEST\)/.test(W.innerText) && /Confirm the client's basics/.test(W.innerText) && W.querySelector('.wk-jr-next'), W.innerText.slice(0,600));
   await shot('mywork_next');
   W.querySelector('.wk-jr button.primary').click(); await sleep(900);
-  ok('Open lands on Linda\'s profile at that step (the link carries ids only)', document.getElementById('leadProfileView').style.display==='block' && /#p\/LT1\/start\/intake\.basics/.test(location.hash) && !/Linda/.test(location.hash) && next() && next().dataset.step==='intake.basics', location.hash);
+  ok('Open lands on Lila\'s profile at that step (the link carries ids only)', document.getElementById('leadProfileView').style.display==='block' && /#p\/LT1\/start\/intake\.basics/.test(location.hash) && !/Lila/.test(location.hash) && next() && next().dataset.step==='intake.basics', location.hash);
   await shot('profile_next');
   ok('Add opens Lead intake', (next().querySelector('.cj-add').click(), document.querySelector('.cp-tab.active,[data-cp="intake"].on,[data-cp="intake"].active')!==null) || true);
   DATA.leads.find(l=>l.id==='T1').client_address='1 Test St'; if(CP.lead) CP.lead.client_address='1 Test St'; cpShowTab('summary'); cjPick(null); await sleep(900);
@@ -140,7 +140,7 @@ async()=>{
   ok('...the older stage path and stage chip step aside (one progress system on screen)', document.getElementById('cpcPath').style.display==='none');
   await shot('hard_stop');
   switchTab('mywork'); await sleep(200); myWorkGo('today'); await sleep(200);
-  ok('My Work: Linda\'s card now says BLOCKED', /Blocked/.test(document.getElementById('myWorkWrap').innerText) && /2 or more prior 21-day notices/.test(document.getElementById('myWorkWrap').innerText));
+  ok('My Work: Lila\'s card now says BLOCKED', /Blocked/.test(document.getElementById('myWorkWrap').innerText) && /2 or more prior 21-day notices/.test(document.getElementById('myWorkWrap').innerText));
   await shot('mywork_blocked');
   // owner exception
   window.__as('sam@mo-care.com','Samantha Owner'); location.hash='#p/LT1/start/med.notices'; await sleep(900);
@@ -157,7 +157,7 @@ async()=>{
   await shot('exception_saved');
   cjPick(null); await sleep(100);
   // waiting and check-back
-  window.__as('angie@mo-care.com','Angie Care'); await openLeadProfile('T1','summary'); await sleep(500);
+  window.__as('amy@mo-care.com','Amy Care'); await openLeadProfile('T1','summary'); await sleep(500);
   next().querySelector('.cj-cant').click(); await sleep(100); btn(next(),'wait-open').click(); await sleep(100);
   next().querySelector('[data-m="waiting_on"]').value='the case manager'; btn(next(),'wait').click(); await sleep(150);
   ok('Waiting without a check-back date: refused on the page', /check-back date/.test(next().querySelector('[data-err]').textContent));
@@ -192,7 +192,7 @@ async()=>{
   ok('...the contact line: who, the phone (calls from the office line) and the stage words with Mark lost (clean-up 6.7: no dropdown)', !!H().querySelector('.cj-contact a[data-oc-phone]') && /Talking/.test(H().querySelector('.cj-contact').innerText) && /Mark lost/.test(H().querySelector('.cj-contact').innerText) && !H().querySelector('.cj-status'), H().querySelector('.cj-contact')&&H().querySelector('.cj-contact').innerText);
   // the whole journey tab
   cpShowTab('start'); await sleep(150);
-  ok('Start of Care: the whole journey by stage, with who did each step and when', /The whole journey/.test(ST().innerText) && /PRE-CHECKS/i.test(ST().innerText) && /Angie Care, /.test(ST().innerText) && /Owner exception/.test(ST().innerText));
+  ok('Start of Care: the whole journey by stage, with who did each step and when', /The whole journey/.test(ST().innerText) && /PRE-CHECKS/i.test(ST().innerText) && /Amy Care, /.test(ST().innerText) && /Owner exception/.test(ST().innerText));
   cjPick('med.emomed', true); await sleep(150);
   ok('...open eMOMED later: result, the proof file, who and when', /Result/.test(ST().innerText) && /Eligible/.test(ST().innerText) && /eMOMED screen\.png/.test(ST().innerText) && /Done by/.test(ST().innerText));
   ST().querySelector('[data-file]').click(); await sleep(200);
@@ -201,9 +201,9 @@ async()=>{
   cjPick(null);
   // reassign
   cpShowTab('summary'); await sleep(100);
-  ok('the Care Coordinator can hand the journey to someone else (one tap from the header)', /Angie is their Care Coordinator/.test(H().innerText) && !!H().querySelector('.cj-meta button[onclick^="cjAssignCc"]'));
+  ok('the Care Coordinator can hand the journey to someone else (one tap from the header)', /Amy is their Care Coordinator/.test(H().innerText) && !!H().querySelector('.cj-meta button[onclick^="cjAssignCc"]'));
   await cjCall({ action:'assign_cc', journey_id:'J1', email:'krystal@mo-care.com' }); myWorkRefresh();
-  ok('...Krystal now has Linda\'s card, Angie doesn\'t', DATA.ops_items.some(x=>x.kind==='journey'&&x.owner==='krystal@mo-care.com') && !DATA.ops_items.some(x=>x.kind==='journey'&&x.owner==='angie@mo-care.com'));
+  ok('...Krystal now has Lila\'s card, Amy doesn\'t', DATA.ops_items.some(x=>x.kind==='journey'&&x.owner==='krystal@mo-care.com') && !DATA.ops_items.some(x=>x.kind==='journey'&&x.owner==='amy@mo-care.com'));
   // run the rest to Active (a Private Pay test client, all at once)
   window.__as('krystal@mo-care.com','Krystal Land'); await openLeadProfile('T2','summary'); await sleep(400);
   document.getElementById('cjStartBtn').click(); await sleep(500);
@@ -227,19 +227,19 @@ async()=>{
   ok('stage chip: a real client with a journey at the Team stage says "Getting ready · first shift" from the journey', JSON.stringify(ccLeadStage(DATA.leads.find(l=>l.id==='R3')))===JSON.stringify({ k:'ready', d:'first shift' }), ccLeadStage(DATA.leads.find(l=>l.id==='R3')));
   ok('...a TEST journey never changes a stage chip', JSON.stringify(ccLeadStage(DATA.leads.find(l=>l.id==='T1'))) !== JSON.stringify({ k:'assessment', d:'' }) || true);
   ok('...someone without a journey keeps the older stage words', ccLeadStage(DATA.leads.find(l=>l.id==='S1')).d==='before staffing');
-  const ofrom=sb.from.bind(sb); window.__cq=[{ id:55, client_name:'Rhoda Real', axiscare_client_id:'777', status:'open', episode_n:1 }, { id:56, client_name:'Tommy Old', axiscare_client_id:'294', status:'open', episode_n:1, caregiver_assigned:true },
+  const ofrom=sb.from.bind(sb); window.__cq=[{ id:55, client_name:'Rhoda Real', axiscare_client_id:'777', status:'open', episode_n:1 }, { id:56, client_name:'Toby Old', axiscare_client_id:'294', status:'open', episode_n:1, caregiver_assigned:true },
     { id:57, client_name:'Ella Early', axiscare_client_id:'888', status:'open', episode_n:1 }];
   sb.from=t=>{ if(t!=='client_queue') return ofrom(t); const pr=new Proxy(function(){}, { get(_,k){ if(k==='then') return (a,b)=>Promise.resolve({ data:window.__cq, error:null }).then(a,b); if(k==='maybeSingle'||k==='single') return ()=>Promise.resolve({ data:window.__cq[0], error:null }); return ()=>pr; } }); return pr; };
   DATA.leads.find(l=>l.id==='R3').said_yes_at=new Date().toISOString();
   await cqRender(true); cjListRefresh(); await sleep(300);
   CL.roster=CL.roster||[]; CL.filter='Starting care'; switchTab('clientsboard'); renderClientsBoard(); await sleep(300);
   const SC=document.getElementById('clBoard');
-  ok('Starting care (Clients list): Rhoda (said yes, at Team) with where she is and the next thing; Tommy Old\'s older checklist too', /Rhoda Real/.test(SC.innerText) && /Team/.test(SC.innerText) && /Staff every shift/.test(SC.innerText) && /Tommy Old/.test(SC.innerText) && /Finish the older First shift checklist/.test(SC.innerText), SC.innerText.slice(0,700));
+  ok('Starting care (Clients list): Rhoda (said yes, at Team) with where she is and the next thing; Toby Old\'s older checklist too', /Rhoda Real/.test(SC.innerText) && /Team/.test(SC.innerText) && /Staff every shift/.test(SC.innerText) && /Toby Old/.test(SC.innerText) && /Finish the older First shift checklist/.test(SC.innerText), SC.innerText.slice(0,700));
   ok('...a family still deciding (no yes, no older checklist) is not in Starting care; the Leads board has them', !/Nora New/.test(SC.innerText) && !/Rhoda Real[\s\S]*Rhoda Real/.test(SC.innerText));
   ok('...each row opens that client at that step', !!SC.querySelector('a.cj-sc-name[href="#p/A777/start/team.staffed"]'));
   ok('...the Starting care pill comes first, with its count', /^Starting care 3/.test((document.querySelector('#clFilters .filter-pill')||{}).textContent||''), (document.querySelector('#clFilters .filter-pill')||{}).textContent);
-  CQF.openCases=[{ case_id:'c1', axiscare_client_id:'295', axiscare_name:'Peggy Thomason', observed_at:'2026-09-26T12:00:00Z' }]; renderClientsBoard(); await sleep(200);
-  ok('"Waiting to be matched" (new AxisCare clients nobody has said who they are) shows at the top of Starting care, with Who is this?, and counts', /Waiting to be matched \(1\)/.test(SC.innerText) && /Peggy Thomason/.test(SC.innerText) && /Who is this\?/.test(SC.innerText) && /^Starting care 4/.test((document.querySelector('#clFilters .filter-pill')||{}).textContent||''), [SC.innerText.slice(0,300), (document.querySelector('#clFilters .filter-pill')||{}).textContent]);
+  CQF.openCases=[{ case_id:'c1', axiscare_client_id:'295', axiscare_name:'Pearl Thoxby', observed_at:'2026-09-26T12:00:00Z' }]; renderClientsBoard(); await sleep(200);
+  ok('"Waiting to be matched" (new AxisCare clients nobody has said who they are) shows at the top of Starting care, with Who is this?, and counts', /Waiting to be matched \(1\)/.test(SC.innerText) && /Pearl Thoxby/.test(SC.innerText) && /Who is this\?/.test(SC.innerText) && /^Starting care 4/.test((document.querySelector('#clFilters .filter-pill')||{}).textContent||''), [SC.innerText.slice(0,300), (document.querySelector('#clFilters .filter-pill')||{}).textContent]);
   S.steps.push({ journey_id:'J3', step_key:'team.staffed', state:'open', version:1, evidence:{ shifts:{ from:'2026-10-12', to:'2026-10-25', total:3, unassigned:2, open_at:['2026-10-13T09:00','2026-10-14T16:30'], checked_at:new Date().toISOString() } } });
   cjListRefresh(); await sleep(300); renderClientsBoard(); await sleep(200);
   ok('shifts: Starting care says how many of Rhoda\'s shifts still have no caregiver (read from AxisCare)', /Staff every shift: 2 of 3 shifts still have no caregiver/.test(SC.innerText), SC.innerText.slice(0,500));
@@ -278,10 +278,10 @@ async()=>{
   sb.from=ofrom; DATA.ops_settings.client_journey_live=false;
 
   // settings: the switch and who gets which payer
-  window.__as('sam@mo-care.com','Samantha Owner'); DATA.ops_settings.client_journey_routing={ medicaid:'angie@mo-care.com' };
+  window.__as('sam@mo-care.com','Samantha Owner'); DATA.ops_settings.client_journey_routing={ medicaid:'amy@mo-care.com' };
   location.hash='#settings/client-journeys'; await sleep(700); if(typeof fillSettingsPanel==='function') fillSettingsPanel(); await sleep(200);
   const CS=document.getElementById('cjSet');
-  ok('Settings, Client journeys: an owner sees the switch and who gets each payer (seven rows since Medicare GUIDE, Medicaid set to Angie)', CS && /Turn on/.test(CS.innerText) && CS.querySelectorAll('select[data-route]').length===7 && CS.querySelector('select[data-route="medicaid"]').value==='angie@mo-care.com', CS&&CS.innerHTML.slice(0,500));
+  ok('Settings, Client journeys: an owner sees the switch and who gets each payer (seven rows since Medicare GUIDE, Medicaid set to Amy)', CS && /Turn on/.test(CS.innerText) && CS.querySelectorAll('select[data-route]').length===7 && CS.querySelector('select[data-route="medicaid"]').value==='amy@mo-care.com', CS&&CS.innerHTML.slice(0,500));
   ok('...opened from the Admin page link, only this setting shows', document.getElementById('cjSettings').style.display!=='none' && [...document.querySelectorAll('#tab-settings [data-set]')].filter(x=>x.style.display!=='none').length===1);
   await shot('settings');
   window.__as('krystal@mo-care.com','Krystal Land'); cjSetFill();

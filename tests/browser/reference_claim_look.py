@@ -30,14 +30,14 @@ def run(p, t, claimed, label):
         route.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body='"saved"')
     page.route('**/functions/v1/reference-tasks', lambda r: r.fulfill(status=200, headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'}) if r.request.method == 'OPTIONS' else tasks(r))
     page.route('**/rest/v1/rpc/reference_answer', lambda r: r.fulfill(status=200, headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'}) if r.request.method == 'OPTIONS' else answer(r))
-    page.goto(f'http://127.0.0.1:{PORT}/reference.html?r={RID}&c=Jordan%20Ellis&n=Susie&t={t}&co=Mercy%20Hospital')
+    page.goto(f'http://127.0.0.1:{PORT}/reference.html?r={RID}&c=Jordan%20Ellis&n=Suki&t={t}&co=Mercy%20Hospital')
     page.wait_for_timeout(1200)
     return page, calls
 
 def fill_rest(page, pro=True):
     for name, v in ([('rehire', 'yes')] if pro else [('trust', 'yes')]) + [('concerns', 'none'), ('recommend', 'yes')]:
         page.check(f'input[name="{name}"][value="{v}"]')
-    page.fill('#who', 'Susie Manning')
+    page.fill('#who', 'Suki Maxning')
 
 with sync_playwright() as p:
     b = p.chromium.launch(); ctx = b

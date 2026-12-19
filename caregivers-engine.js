@@ -1445,7 +1445,7 @@ function offerRejectedWhy(o){
   if(!o.step1_done_at&&obOfferApplicantDeclined(o)) return 'Not moving forward';
   return '';
 }
-/* 2026-11-19 (Samantha: "i put this in for Tina Shorr but shes still in our onboarding tab"): "Not moving forward" on the
+/* 2026-11-19 (Samantha: "i put this in for Tess Shoxby but shes still in our onboarding tab"): "Not moving forward" on the
    application that got this offer (the applicant record with an offer or hire stamp, same phone or email) closes the offer
    here too, so the person leaves Onboarding. Only applications that reached an offer count, so an old declined application
    never closes a newer offer, and an offer whose Step 1 is done is left alone. */

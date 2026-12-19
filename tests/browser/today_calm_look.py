@@ -37,19 +37,19 @@ STUB = r"""
   const kry=(id,title,lvl,hrs)=>({ id, kind:'care_note', title, about:'Client '+id, owner:K, owner_name:'Krystal Land', domain:'client_care', status:'open',
     due:H(-hrs), created_at:H(-hrs-5), escalation:{ to:S, to_name:'Samantha Troutman', level:lvl, why:'it\'s overdue', at:H(-2) } });
   DATA.ops_items=[
-    Object.assign({ id:'tk1', kind:'staffing_issue', title:'NO CLOCK-IN: Joyce for Linda', about:'Joyce (fake)', opened_by:'timekeeper', created_by:'timekeeper-watch',
+    Object.assign({ id:'tk1', kind:'staffing_issue', title:'NO CLOCK-IN: Joyce for Lila', about:'Joyce (fake)', opened_by:'timekeeper', created_by:'timekeeper-watch',
       urgency:'urgent', due:H(-0.1), created_at:H(-0.2) }, mine),
-    Object.assign({ id:'cf1', kind:'call_followup', title:'Call Tom Herron back about Saturday', about:'Tom Herron (fake)', urgency:'normal',
-      detail:'Tom asked if Angela is still on for Saturday.', next_action:'Call back', steps:['Call back'], due:H(-26), created_at:H(-40),
+    Object.assign({ id:'cf1', kind:'call_followup', title:'Call Ted Hexton back about Saturday', about:'Ted Hexton (fake)', urgency:'normal',
+      detail:'Ted asked if Ada is still on for Saturday.', next_action:'Call back', steps:['Call back'], due:H(-26), created_at:H(-40),
       source:{ type:'call_reading', channel:'call', call_at:'2026-10-05T15:00:00Z' },
-      history:[{ at:H(-40), by:'AI (call follow-ups)', text:'Made from a call with Tom Herron, Monday, October 5, 2026 at 10:00 AM; Samantha Troutman owns scheduling and coverage' }] }, mine),
-    Object.assign({ id:'hand1', kind:'request', title:'Order gloves for Linda', about:'Linda (fake) supplies', due:H(2), created_at:H(-10),
+      history:[{ at:H(-40), by:'AI (call follow-ups)', text:'Made from a call with Ted Hexton, Monday, October 5, 2026 at 10:00 AM; Samantha Troutman owns scheduling and coverage' }] }, mine),
+    Object.assign({ id:'hand1', kind:'request', title:'Order gloves for Lila', about:'Lila (fake) supplies', due:H(2), created_at:H(-10),
       owner_history:[{ at:H(-3), by:K, by_name:'Krystal Land', from:K, to:S, to_name:'Samantha Troutman', how:'handed', note:'Call the daughter first' }],
       history:[{ at:H(-9), by:'Krystal Land', text:'Opened' },{ at:H(-3), by:'Krystal Land', text:'Handed to Samantha: call the daughter first' }] }, mine),
-    kry('k1','Red flag: Elizabeth Kurtz visit, sudden illness','urgent',30),
+    kry('k1','Red flag: Eve Kuxley visit, sudden illness','urgent',30),
     kry('k2','Yellow flag: Josephine visit, confusion','overdue',20),
-    kry('k3','Call Ashley back about Sundays','overdue',50),
-    kry('k4','Update Emma availability','overdue',10)
+    kry('k3','Call Abby back about Sundays','overdue',50),
+    kry('k4','Update Ella availability','overdue',10)
   ];
 })();
 """
@@ -80,7 +80,7 @@ async()=>{
   const team=$$('.wk-team');
   ok('one team card for Krystal', team.length===1 && /Krystal has 4 late items/.test(team[0].innerText), team.map(t=>t.innerText));
   ok('team card says how many are urgent', /1 urgent/.test(team[0].innerText));
-  ok('urgent one listed first, nothing hidden', /^· Red flag: Elizabeth/m.test(team[0].innerText) && /and 1 more/.test(team[0].innerText), team[0].innerText);
+  ok('urgent one listed first, nothing hidden', /^· Red flag: Edna/m.test(team[0].innerText) && /and 1 more/.test(team[0].innerText), team[0].innerText);
   ok('Krystal\'s items are not my cards on Today', !card('k1') && !card('k2'));
   ok('team card sits above Act now', $('#myWorkWrap').innerText.indexOf('Krystal has')<$('#myWorkWrap').innerText.indexOf('ACT NOW'));
   team[0].querySelector('button').click(); await sleep(200);
@@ -103,7 +103,7 @@ async()=>{
   const menu=$$('.ccpick-row').map(r=>r.textContent);
   ok('Jot on my desk is in the ⋯ menu (when My Desk is on)', typeof dkAllowed!=='function' || !dkAllowed() || menu.some(t=>/Jot on my desk/.test(t)), menu);
   ccPopClose();
-  ok('detail and next step still on the card', /Tom asked if Angela/.test(c1) && /→ Call back/.test(c1));
+  ok('detail and next step still on the card', /Ted asked if Ada/.test(c1) && /→ Call back/.test(c1));
   return R;
 }
 """

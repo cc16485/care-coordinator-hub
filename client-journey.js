@@ -866,7 +866,7 @@
   /* ── STARTING CARE (Samantha 2026-10-07: "not across many pages and tabs"): no Getting ready tab once journeys are
      live. Care Coordinators work from My Work (one card per client, like a project) and the client's profile; the
      big picture is the Clients list's "Starting care" group. Older First shift launches no journey speaks for
-     (Tommy Mason) show there too until they're finished. ── */
+     (Toby Maxon) show there too until they're finished. ── */
   const leadOf = j => j && j.lead_id && typeof DATA !== 'undefined' ? (DATA.leads || []).find(l => String(l.id) === String(j.lead_id)) || null : null;
   function progressOf(j){
     if(!j) return 0; if(j.status === 'active') return 100;
