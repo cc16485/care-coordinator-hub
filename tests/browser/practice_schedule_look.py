@@ -237,9 +237,14 @@ HUB = r"""
 async()=>{
   const R=[], ok=(n,c,d)=>R.push([c?'PASS':'FAIL',n,c?'':JSON.stringify(d===undefined?'':d).slice(0,400)]); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   document.getElementById('appScreen').classList.add('on'); document.getElementById('signinScreen').style.display='none';
-  switchTab('mywork'); await sleep(200);
-  const strip=[...document.getElementById('fsub2').querySelectorAll('.fpill2')].map(p=>p.getAttribute('data-tab')+':'+p.innerText.trim());
-  ok('the Hub has a Practice Schedule tab on the Operations Board', strip.includes('practicesched:Practice Schedule') && strip[0].startsWith('mywork') && strip[1].startsWith('calendar'), strip);
+  /* 2026-12-18 (her "yes, do all 11 cuts", PR 1172): Practice Schedule is an owners' tool, off care coordinators' menus */
+  const as=(e,roles)=>{ (0,eval)("CC_ROLE_BY_EMAIL={ '"+e+"':"+JSON.stringify(roles)+" }; CC_ROLES_CHECKED=true; ME={ email:'"+e+"', name:'x', shift:'day' }; CC_ROLES="+JSON.stringify(roles)+";"); ccApplyRoleUi(); };
+  const stripNow=()=>[...document.getElementById('fsub2').querySelectorAll('.fpill2')].map(p=>p.getAttribute('data-tab')+':'+p.innerText.trim());
+  as('krystal@mo-care.com',['care_coordinator']); switchTab('mywork'); await sleep(200);
+  ok('a care coordinator does not see Practice Schedule on the Operations Board', !stripNow().some(t=>t.startsWith('practicesched')), stripNow());
+  as('samantha@mo-care.com',['owner_admin']); switchTab('mywork'); await sleep(200);
+  const strip=stripNow();
+  ok('an owner has a Practice Schedule tab on the Operations Board', strip.includes('practicesched:Practice Schedule') && strip[0].startsWith('mywork') && strip[1].startsWith('calendar'), strip);
   switchTab('practicesched'); await sleep(300);
   const f=document.getElementById('practiceSchedFrame');
   ok('opening it shows the practice page inside the Hub', (0,eval)('activeTab')==='practicesched' && /practice-schedule\.html\?in=hub$/.test(f.dataset.src||f.src) && document.getElementById('tab-practicesched').classList.contains('active'), [f.src, document.getElementById('tab-practicesched').className]);
